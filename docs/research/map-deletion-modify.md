@@ -31,8 +31,8 @@ All declaration names below are in `Search.OrderedMap` unless qualified.
 | Valid-input semantics through the existing independent observer | `DeleteOps.restrict`, `ValidDeleteLaws.restrict`, `DeleteLaws.restrict_iff`, `DeleteLaws.valid` |
 | Donor `Map.lean`: update/update/delete from arbitrary valid starts | `deleteClient`, `ValidDeleteLaws.client_intermediate_valid`, `client_lookup`, query corollaries and `client_observation_agrees` |
 | Donor `AList.lean` and function realization | `deleteAlists`, `deleteFunctions`, their `DeleteLaws` and derived `ValidDeleteLaws` |
-| Exercise 6.2: optional-value callbacks and both law transports | `ModifyOps`, `ModifyLaws`, `ModifyOps.toDeleteOps`, `DeleteOps.toModifyOps`, `ModifyLaws.to_delete_ops`, `ValidDeleteLaws.to_modify_ops` |
-| Unconditional Map→Modify→Map | `DeleteOps.to_delete_ops_to_modify_ops` |
+| Exercise 6.2: optional-value callbacks and both law transports | `ModifyOps`, `ModifyLaws`, `ModifyOps.toDeleteOps`, `DeleteOps.toModifyOps`, `ModifyLaws.toDeleteOps_laws`, `ValidDeleteLaws.toModifyOps_laws` |
+| Unconditional Map→Modify→Map | `DeleteOps.toDeleteOps_toModifyOps` |
 | Valid-input reverse observation and closure | `ModifyLaws.round_trip_lookup`, `round_trip_valid` |
 | Donor `SetMapContracts.lean` map clients and boundaries | `Counted.ops`, `Counted.laws`, `Examples.MapDeletion` |
 | Donor `MapModify.lean` sequence, invalid raw state, AList and history controls | `Examples.MapModify` |

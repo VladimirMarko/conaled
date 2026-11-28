@@ -17,7 +17,7 @@ abbrev State := Counted.State (Fin 2) Bool
 def start : State := (fun key => if key = 1 then some true else none, 0)
 def ops : ModifyOps (Fin 2) Bool State := Counted.ops.toModifyOps
 
-theorem laws : ModifyLaws ops Counted.Valid := Counted.laws.to_modify_ops
+theorem laws : ModifyLaws ops Counted.Valid := Counted.laws.toModifyOps_laws
 theorem start_valid : Counted.Valid start := ⟨0, rfl⟩
 
 def created := ops.modify 0 (fun _ => some false) start
@@ -63,7 +63,7 @@ theorem raw_round_trip :
       Counted.ops.bind 0 false oddStart ∧
     Counted.ops.toModifyOps.toDeleteOps.delete 0 oddStart =
       Counted.ops.delete 0 oddStart := by
-  rw [DeleteOps.to_delete_ops_to_modify_ops]
+  rw [DeleteOps.toDeleteOps_toModifyOps]
   exact ⟨rfl, rfl⟩
 
 theorem odd_results :
@@ -78,7 +78,7 @@ theorem alist_modified_entries :
 
 theorem alist_modified_query :
     (deleteAlists Nat Bool).lookup 0 alistModified = some true := by
-  have h := (delete_alists_valid.to_modify_ops.modify_lookup
+  have h := (delete_alists_valid.toModifyOps_laws.modify_lookup
     0 (Option.map Bool.not) MapDeletion.second True.intro).1
   exact h.trans (by decide)
 
@@ -141,7 +141,7 @@ theorem stored_none_created :
     (deleteAlists Nat (Option Bool)).toModifyOps.lookup 0
       ((deleteAlists Nat (Option Bool)).toModifyOps.modify 0 (fun _ => some none) ∅) =
       some none :=
-  ((delete_alists_valid (κ := Nat) (ν := Option Bool)).to_modify_ops.modify_lookup
+  ((delete_alists_valid (κ := Nat) (ν := Option Bool)).toModifyOps_laws.modify_lookup
     0 (fun _ => some none) ∅ True.intro).1
 
 universe u v w
@@ -152,11 +152,11 @@ theorem no_empty_carrier {κ : Type u} {ν : Type v} :
 theorem empty_key_initialized :
     Counted.Valid
       ((Counted.ops : DeleteOps Empty Bool (Counted.State Empty Bool)).toModifyOps.empty) :=
-  Counted.laws.to_modify_ops.empty_valid
+  Counted.laws.toModifyOps_laws.empty_valid
 
 theorem independent_universes
     (raw : DeleteOps (ULift.{u} Nat) (ULift.{v} Bool) (ULift.{w} (Nat → Option Bool))) :
     raw.toModifyOps.toDeleteOps = raw :=
-  raw.to_delete_ops_to_modify_ops
+  raw.toDeleteOps_toModifyOps
 
 end Examples.MapModify

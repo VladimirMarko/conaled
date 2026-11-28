@@ -43,7 +43,7 @@ def DeleteOps.toModifyOps (ops : DeleteOps κ ν M) : ModifyOps κ ν M where
     | some value => ops.bind key value m
   lookup := ops.lookup
 
-theorem ModifyLaws.to_delete_ops {ops : ModifyOps κ ν M} {Valid : M → Prop}
+theorem ModifyLaws.toDeleteOps_laws {ops : ModifyOps κ ν M} {Valid : M → Prop}
     (h : ModifyLaws ops Valid) : ValidDeleteLaws ops.toDeleteOps Valid where
   empty_lookup := h.empty_lookup
   empty_valid := h.empty_valid
@@ -52,7 +52,7 @@ theorem ModifyLaws.to_delete_ops {ops : ModifyOps κ ν M} {Valid : M → Prop}
   delete_lookup key m hm := h.modify_lookup key (fun _ => none) m hm
   delete_valid key m hm := h.modify_valid key (fun _ => none) m hm
 
-theorem ValidDeleteLaws.to_modify_ops {ops : DeleteOps κ ν M} {Valid : M → Prop}
+theorem ValidDeleteLaws.toModifyOps_laws {ops : DeleteOps κ ν M} {Valid : M → Prop}
     (h : ValidDeleteLaws ops Valid) : ModifyLaws ops.toModifyOps Valid where
   empty_lookup := h.empty_lookup
   empty_valid := h.empty_valid
@@ -66,7 +66,7 @@ theorem ValidDeleteLaws.to_modify_ops {ops : DeleteOps κ ν M} {Valid : M → P
     | some value => simpa only [DeleteOps.toModifyOps, result] using h.bind_valid key value m hm
 
 /-- Equality of the entire raw record, without validity or law assumptions. -/
-theorem DeleteOps.to_delete_ops_to_modify_ops (ops : DeleteOps κ ν M) :
+theorem DeleteOps.toDeleteOps_toModifyOps (ops : DeleteOps κ ν M) :
     ops.toModifyOps.toDeleteOps = ops := by
   cases ops
   rfl
@@ -83,14 +83,14 @@ theorem lookup_modify (h : ModifyLaws ops Valid) [DecidableEq κ]
 theorem round_trip_valid (h : ModifyLaws ops Valid)
     (key : κ) (f : Option ν → Option ν) {m : M} (hm : Valid m) :
     Valid (ops.toDeleteOps.toModifyOps.modify key f m) :=
-  h.to_delete_ops.to_modify_ops.modify_valid key f m hm
+  h.toDeleteOps_laws.toModifyOps_laws.modify_valid key f m hm
 
 theorem round_trip_lookup (h : ModifyLaws ops Valid)
     (key : κ) (f : Option ν → Option ν) {m : M} (hm : Valid m) :
     (fun query => ops.lookup query (ops.toDeleteOps.toModifyOps.modify key f m)) =
       fun query => ops.lookup query (ops.modify key f m) := by
   classical
-  exact (h.to_delete_ops.to_modify_ops.lookup_modify key f hm).trans
+  exact (h.toDeleteOps_laws.toModifyOps_laws.lookup_modify key f hm).trans
     (h.lookup_modify key f hm).symm
 
 end ModifyLaws
