@@ -24,16 +24,16 @@ theorem paired_client (s : Boolean.State α) (hs : Boolean.Valid s) (a b q : α)
       q ≠ a ∧ (q = b ∨ Boolean.pairedObserve s q)) ∧
     Boolean.pairedOps.member q (client Boolean.pairedOps a b s) =
       Boolean.ops.member q (client Boolean.ops a b s.1) :=
-  ⟨Boolean.pairedLaws.client_valid a b hs, Boolean.pairedLaws.member_client a b hs q,
-    Boolean.pairedLaws.member_client_eq Boolean.laws a b hs trivial rfl q⟩
+  ⟨Boolean.paired_laws.client_valid a b hs, Boolean.paired_laws.member_client a b hs q,
+    Boolean.paired_laws.member_client_eq Boolean.laws a b hs trivial rfl q⟩
 
 theorem repeated_key (s : Boolean.State α) (hs : Boolean.Valid s) (a : α) :
     Boolean.pairedOps.member a (client Boolean.pairedOps a a s) = false :=
-  Boolean.pairedLaws.client_deleted a a hs
+  Boolean.paired_laws.client_deleted a a hs
 
 theorem second_key (s : Boolean.State α) (hs : Boolean.Valid s) (a b : α) (hne : b ≠ a) :
     Boolean.pairedOps.member b (client Boolean.pairedOps a b s) = true :=
-  Boolean.pairedLaws.client_second a b hs hne
+  Boolean.paired_laws.client_second a b hs hne
 
 theorem hidden_states (f : α → Bool) (a b q : α) :
     Boolean.Valid (f, 0) ∧ Boolean.Valid (f, 2) ∧
@@ -44,7 +44,7 @@ theorem hidden_states (f : α → Bool) (a b q : α) :
   have h0 : Boolean.Valid (f, 0) := ⟨0, rfl⟩
   have h2 : Boolean.Valid (f, 2) := ⟨1, rfl⟩
   refine ⟨h0, h2, ?_, rfl,
-    Boolean.pairedLaws.member_client_eq Boolean.pairedLaws a b h0 h2 rfl q⟩
+    Boolean.paired_laws.member_client_eq Boolean.paired_laws a b h0 h2 rfl q⟩
   intro h
   have := congrArg Prod.snd h
   exact Nat.noConfusion this
@@ -57,7 +57,7 @@ theorem client_square (s : Boolean.State α) (contents : Set α)
     (h : (representation Boolean.pairedObserve Boolean.Valid).Rel s contents) (a b : α) :
     (representation Boolean.pairedObserve Boolean.Valid).Rel
       (client Boolean.pairedOps a b s) (remove a (add b (add a contents))) :=
-  (Boolean.pairedLaws.clientSquare a b).preserves h
+  (Boolean.paired_laws.clientSquare a b).preserves h
 
 theorem primitive_schemas (s : Boolean.State α) (contents : Set α)
     (h : (representation Boolean.pairedObserve Boolean.Valid).Rel s contents) (a q : α) :
@@ -66,28 +66,28 @@ theorem primitive_schemas (s : Boolean.State α) (contents : Set α)
     (representation Boolean.pairedObserve Boolean.Valid).Rel
       (Boolean.pairedOps.delete a s) (remove a contents) ∧
     (Boolean.pairedOps.member q s = true ↔ contents q) :=
-  ⟨(Boolean.pairedLaws.toLaws.insertSquare a).preserves h,
-    (Boolean.pairedLaws.deleteSquare a).preserves h,
-    (Boolean.pairedLaws.member q s h.1).trans (h.2 q)⟩
+  ⟨(Boolean.paired_laws.toLaws.insertSquare a).preserves h,
+    (Boolean.paired_laws.deleteSquare a).preserves h,
+    (Boolean.paired_laws.member q s h.1).trans (h.2 q)⟩
 
 theorem initialized :
     (representation Boolean.pairedObserve Boolean.Valid).Rel
       (Boolean.pairedOps.empty : Boolean.State α) (∅ : Set α) :=
-  ⟨Boolean.pairedLaws.empty_valid, fun q => ⟨Boolean.pairedLaws.empty q, False.elim⟩⟩
+  ⟨Boolean.paired_laws.empty_valid, fun q => ⟨Boolean.paired_laws.empty q, False.elim⟩⟩
 
 /-- Initialization does not need an inhabitant of the key type. -/
 example : Boolean.Valid (Boolean.pairedOps.empty : Boolean.State Empty) :=
-  Boolean.pairedLaws.empty_valid
+  Boolean.paired_laws.empty_valid
 
 def finalState : Boolean.State (Fin 2) := client Boolean.pairedOps 0 1 Boolean.pairedOps.empty
 
 theorem final_valid : Boolean.Valid finalState :=
-  Boolean.pairedLaws.client_valid 0 1 Boolean.pairedLaws.empty_valid
+  Boolean.paired_laws.client_valid 0 1 Boolean.paired_laws.empty_valid
 
 example : Boolean.pairedOps.member 0 finalState = false ∧
     Boolean.pairedOps.member 1 finalState = true ∧ finalState.2 = 6 :=
-  ⟨Boolean.pairedLaws.client_deleted 0 1 Boolean.pairedLaws.empty_valid,
-    Boolean.pairedLaws.client_second 0 1 Boolean.pairedLaws.empty_valid (by decide), rfl⟩
+  ⟨Boolean.paired_laws.client_deleted 0 1 Boolean.paired_laws.empty_valid,
+    Boolean.paired_laws.client_second 0 1 Boolean.paired_laws.empty_valid (by decide), rfl⟩
 
 /-- This deletion is absent: the three-operation client has already removed 0. -/
 theorem absent_after_client :
@@ -97,11 +97,11 @@ theorem absent_after_client :
     (Boolean.pairedOps.delete 0 finalState).2 = 8 ∧
     Boolean.pairedOps.delete 0 finalState ≠ finalState := by
   have absent : ¬ Boolean.pairedObserve finalState 0 := by
-    rw [← Boolean.pairedLaws.member 0 finalState final_valid]
-    rw [finalState, Boolean.pairedLaws.client_deleted 0 1 Boolean.pairedLaws.empty_valid]
+    rw [← Boolean.paired_laws.member 0 finalState final_valid]
+    rw [finalState, Boolean.paired_laws.client_deleted 0 1 Boolean.paired_laws.empty_valid]
     decide
-  refine ⟨Boolean.pairedLaws.delete_valid 0 finalState final_valid,
-    Boolean.pairedLaws.delete_absent 0 final_valid absent, rfl, ?_⟩
+  refine ⟨Boolean.paired_laws.delete_valid 0 finalState final_valid,
+    Boolean.paired_laws.delete_absent 0 final_valid absent, rfl, ?_⟩
   intro h
   have : (8 : Nat) = 6 := congrArg Prod.snd h
   omega
@@ -110,7 +110,7 @@ def withThird : Boolean.State Nat := (Function.update (fun _ => false) 2 true, 0
 
 theorem retains_third :
     Boolean.pairedOps.member 2 (client Boolean.pairedOps 0 1 withThird) = true := by
-  rw [Boolean.pairedLaws.client_unaffected 0 1
+  rw [Boolean.paired_laws.client_unaffected 0 1
     (s := withThird) ⟨0, rfl⟩ 2 (by decide) (by decide)]
   rfl
 

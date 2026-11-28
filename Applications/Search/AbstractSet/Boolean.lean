@@ -62,7 +62,7 @@ theorem refinement [DecidableEq α] :
   auxiliary_delete _ s hs _ := hs.add (by exact ⟨1, rfl⟩)
   member _ _ _ _ := rfl
 
-theorem pairedLaws [DecidableEq α] :
+theorem paired_laws [DecidableEq α] :
     DeleteLaws (pairedOps : DeleteOps α (State α)) pairedObserve Valid :=
   (refinement.laws laws).congr_valid (fun _ => ⟨And.left, fun h => ⟨h, trivial⟩⟩)
 
