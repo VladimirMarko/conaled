@@ -14,7 +14,7 @@ set_option autoImplicit false
 set_option warningAsError true
 
 namespace Search.AbstractSet
-universe u v
+universe u v w
 variable {α : Type u} {S : Type v}
 
 structure Ops (α : Type u) (S : Type v) where
@@ -30,6 +30,17 @@ structure Laws (ops : Ops α S) (observe : S → α → Prop) (Valid : S → Pro
   insert_valid : ∀ x s, Valid s → Valid (ops.insert x s)
   insert : ∀ x s, Valid s → ∀ y, observe (ops.insert x s) y ↔ add x (observe s) y
   member : ∀ x s, Valid s → (ops.member x s = true ↔ observe s x)
+
+/-- Equal observations give equal executable answers without a state refinement. -/
+theorem Laws.member_eq {T : Type w} {ops : Ops α S} {other : Ops α T}
+    {observe : S → α → Prop} {observe' : T → α → Prop}
+    {Valid : S → Prop} {Valid' : T → Prop}
+    (laws : Laws ops observe Valid) (otherLaws : Laws other observe' Valid')
+    {s : S} {t : T} (hs : Valid s) (ht : Valid' t)
+    (agree : observe s = observe' t) (x : α) :
+    ops.member x s = other.member x t := by
+  apply Bool.eq_iff_iff.mpr
+  rw [laws.member x s hs, otherLaws.member x t ht, agree]
 
 /-- Change the observer only where the fixed operations' validity contract
 applies. Empty and inserted states are valid by the original laws. -/

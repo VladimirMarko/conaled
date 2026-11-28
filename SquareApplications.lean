@@ -1,4 +1,5 @@
 import Examples.ArrowSheafification
+import Examples.AbstractSetDeletion
 import Examples.CategoryCharacterizations
 import Examples.RenderingResponse
 import Examples.LargeFamilyFillingRecovery

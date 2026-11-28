@@ -105,10 +105,10 @@
       "existing_at_same_path": {},
       "required_existing_path_merges": [],
       "current_disposition": {
-        "date": "2026-11-14",
-        "issue": "INT-020",
-        "status": "preserved-pending",
-        "note": "INT-032 recovers the binding-only map validity specialization; this donor capability is not declared integrated. Retain modification round trips, set deletion and generic valid-graph composition for coherent subsequent adoption."
+        "date": "2026-11-28",
+        "issue": "#588",
+        "status": "recovered-through-current-interface",
+        "note": "The seven set obligations use Applications/Search/AbstractSet.lean and AbstractSet/Deletion.lean. AbstractSet/DeletionClient.lean recovers arbitrary-valid-start client semantics, query agreement and edge cases; existing relational squares supply mutation and composed-client preservation. Boolean.lean and Examples/AbstractSetDeletion.lean recover concrete set clients. See docs/research/abstract-set-deletion.md for provenance, licence and coverage limits. This does not claim the donor's separate generic valid-graph framework or map modification round trips."
       }
     },
     {
@@ -774,7 +774,13 @@
         "Mathlib.Logic.Function.Basic"
       ],
       "existing_at_same_path": {},
-      "required_existing_path_merges": []
+      "required_existing_path_merges": [],
+      "current_disposition": {
+        "date": "2026-11-28",
+        "issue": "#588",
+        "status": "partially-recovered",
+        "note": "The Boolean-function and even-counter set realizations and set clients are recovered through Applications/Search/AbstractSet/Boolean.lean and Examples/AbstractSetDeletion.lean, including unequal valid states with equal observations. Map/association-list material remains outside this recovery. C06-035 embedding and normalization are not established by an absence-versus-false control; abstract laws do not deliver full BST/interval-list algorithms. See docs/research/abstract-set-deletion.md."
+      }
     },
     {
       "path": "Examples/TreeAccumulator.lean",
