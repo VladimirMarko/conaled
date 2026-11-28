@@ -1,6 +1,6 @@
 import Applications.Search.OrderedMap.Interface
 
-/-! An additive deletion capability for finite maps. Keys, payloads and
+/-! An additive deletion capability for partial maps. Keys, payloads and
 carriers have independent universes. Existing bind-only clients use `toOps`
 and `toLaws`; successful optional payloads remain distinct from missing keys. -/
 set_option autoImplicit false

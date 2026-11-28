@@ -48,19 +48,25 @@
       "existing_at_same_path": {},
       "required_existing_path_merges": [],
       "current_disposition": {
-        "date": "2026-11-14",
-        "issue": "INT-032",
-        "candidate": "16440863ddb14d95c402ce65498e22497e246e72",
-        "status": "selected-capabilities-recovered; focused-pass; full-acceptance-pending",
+        "date": "2026-11-28",
+        "issue": "#587",
+        "previous_candidate": "16440863ddb14d95c402ce65498e22497e246e72",
+        "status": "recovered-through-current-interface",
         "owners": [
           "Applications/Search/OrderedMap/Interface.lean",
           "Applications/Search/OrderedMap/Invariant.lean",
           "Applications/Search/OrderedMap/AssociationList.lean",
+          "Applications/Search/OrderedMap/DeletionModels.lean",
           "Examples/TextbookMaps.lean"
         ],
         "recovered": "Actual Mathlib AList empty/bind/lookup realization and connected arbitrary-write clients through existing OrderedMap Laws.",
-        "preserved_pending": "Stronger six-law deletion contract and its deletion/Modify capabilities; original source remains exactly retained. No parallel Collections.Map framework introduced.",
-        "validation": "books/common/evidence/maps-focused-r3.json"
+        "preserved_pending": "Historical INT-032 baseline; #587 extends this recovery as recorded below.",
+        "previous_validation": "books/common/evidence/maps-focused-r3.json",
+        "subsequent_recovery": {
+          "issue": "#587",
+          "status": "recovered-through-current-interface",
+          "note": "OrderedMap/DeletionModels.lean extends alists with actual AList.erase, proves DeleteLaws and derives ValidDeleteLaws. Examples/MapDeletion.lean and MapModify.lean check arbitrary-start observations, concrete entries, erasure and modification. No copied ordered-list algorithm. See docs/research/map-deletion-modify.md."
+        }
       }
     },
     {
@@ -77,19 +83,26 @@
       "existing_at_same_path": {},
       "required_existing_path_merges": [],
       "current_disposition": {
-        "date": "2026-11-14",
-        "issue": "INT-032",
-        "candidate": "16440863ddb14d95c402ce65498e22497e246e72",
-        "status": "selected-capabilities-recovered; focused-pass; full-acceptance-pending",
+        "date": "2026-11-28",
+        "issue": "#587",
+        "previous_candidate": "16440863ddb14d95c402ce65498e22497e246e72",
+        "status": "recovered-through-current-interface",
         "owners": [
           "Applications/Search/OrderedMap/Interface.lean",
           "Applications/Search/OrderedMap/Invariant.lean",
           "Applications/Search/OrderedMap/AssociationList.lean",
+          "Applications/Search/OrderedMap/DeletionInvariant.lean",
+          "Applications/Search/OrderedMap/DeletionClient.lean",
           "Examples/TextbookMaps.lean"
         ],
         "recovered": "Valid-state empty/bind/lookup obligations via existing Laws on the valid subtype, arbitrary chronological-client observation agreement, and the existing ordered-tree consumer.",
-        "preserved_pending": "Stronger six-law deletion contract and its deletion/Modify capabilities; original source remains exactly retained. No parallel Collections.Map framework introduced.",
-        "validation": "books/common/evidence/maps-focused-r3.json"
+        "preserved_pending": "Historical INT-032 baseline; #587 extends this recovery as recorded below.",
+        "previous_validation": "books/common/evidence/maps-focused-r3.json",
+        "subsequent_recovery": {
+          "issue": "#587",
+          "status": "recovered-through-current-interface",
+          "note": "OrderedMap/DeletionInvariant.lean recovers the six-law validity-relative contract on existing DeleteOps and its two-way subtype/independent-observer bridge. DeletionClient.lean recovers arbitrary-valid-start bind/bind/delete semantics, intermediate validity and observation agreement. Existing Square consumers are reused; the separate generic ValidGraphs framework is not claimed recovered. See docs/research/map-deletion-modify.md."
+        }
       }
     },
     {
@@ -105,10 +118,10 @@
       "existing_at_same_path": {},
       "required_existing_path_merges": [],
       "current_disposition": {
-        "date": "2026-11-14",
-        "issue": "INT-020",
-        "status": "preserved-pending",
-        "note": "INT-032 recovers the binding-only map validity specialization; this donor capability is not declared integrated. Retain modification round trips, set deletion and generic valid-graph composition for coherent subsequent adoption."
+        "date": "2026-11-28",
+        "issue": "#587",
+        "status": "recovered-through-current-interface",
+        "note": "OrderedMap/Modify.lean recovers optional-value callbacks, both law-preserving translations, unconditional whole raw map-operation recovery, and valid-input reverse lookup/validity. Examples/MapModify.lean retains invalid-input applications, identity state change and the history-sensitive reverse counterexample. No callback-count or reverse state-equality claim. See docs/research/map-deletion-modify.md."
       }
     },
     {
@@ -599,7 +612,13 @@
         "Applications.Collections.Modify"
       ],
       "existing_at_same_path": {},
-      "required_existing_path_merges": []
+      "required_existing_path_merges": [],
+      "current_disposition": {
+        "date": "2026-11-28",
+        "issue": "#587",
+        "status": "recovered-through-current-interface",
+        "note": "Examples/MapModify.lean uses OrderedMap translations for creation, identity, overwrite, deletion, invalid raw bind/delete recovery and actual AList modification. The identity and callback-sensitive history counterexamples retain unequal states with equal observations. See docs/research/map-deletion-modify.md."
+      }
     },
     {
       "path": "Examples/MappedPotentialAccounting.lean",
@@ -779,7 +798,7 @@
         "date": "2026-11-28",
         "issue": "#588",
         "status": "partially-recovered",
-        "note": "The Boolean-function and even-counter set realizations and set clients are recovered through Applications/Search/AbstractSet/Boolean.lean and Examples/AbstractSetDeletion.lean, including unequal valid states with equal observations. Map/association-list material remains outside this recovery. C06-035 embedding and normalization are not established by an absence-versus-false control; abstract laws do not deliver full BST/interval-list algorithms. See docs/research/abstract-set-deletion.md."
+        "note": "The Boolean-function and even-counter set realizations and set clients are recovered through Applications/Search/AbstractSet/Boolean.lean and Examples/AbstractSetDeletion.lean, including unequal valid states with equal observations. #587 additionally recovers function/AList/even-counter map realizations and arbitrary-start, intermediate-validity, coinciding/unrelated/absent-key, empty-domain and absence controls through OrderedMap/DeletionModels.lean and Examples/MapDeletion.lean; the finite AList non-surjectivity boundary is retained. C06-035 embedding and normalization are not established by an absence-versus-false control; abstract laws do not deliver full BST/interval-list algorithms. See docs/research/abstract-set-deletion.md and docs/research/map-deletion-modify.md."
       }
     },
     {

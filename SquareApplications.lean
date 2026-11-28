@@ -185,6 +185,8 @@ import Examples.OrderedSearch
 import Examples.OrderedTree
 import Examples.OrderedMap
 import Examples.TextbookMaps
+import Examples.MapDeletion
+import Examples.MapModify
 import Examples.TotalTables
 import Examples.SymmetricLists
 import Examples.SharedList

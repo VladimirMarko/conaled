@@ -11,9 +11,8 @@ an additional capability and is not required of every existing map realization.
 
 The source correspondence is the valid-state part of retained FDSA-XA01 donor
 `20a5b5537a704be016d09e4eb31db0dad8a12d61`, `Applications/Collections/Map.lean`.
-Its six-law update/delete interface remains a stronger, separately preserved
-capability. This module recovers its validity/observation bridge for empty and
-binding through the current shared owner.
+This module recovers its validity/observation bridge for empty and binding.
+`DeletionInvariant.lean` extends that bridge to the optional six-law capability.
 -/
 set_option autoImplicit false
 set_option warningAsError true

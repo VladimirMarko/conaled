@@ -13,7 +13,8 @@ the raw first-match list representation.
 The VFA source is the retained table-observation draft identified in
 `OrderedMap.Observations`. The AList adaptation comes from FDSA-XA01 donor
 `20a5b5537a704be016d09e4eb31db0dad8a12d61`, `Applications/Collections/AList.lean`.
-Deletion and the original six-law Map contract remain separately preserved.
+`DeletionModels.lean` adds actual AList erasure and connects the original six-law
+Map contract through `DeletionInvariant.lean`, leaving this bind-only API intact.
 The adapted FDSA contract carries the following retained source notice.
 
 ISABELLE COPYRIGHT NOTICE, LICENCE AND DISCLAIMER.
