@@ -25,6 +25,10 @@ existing Nixpkgs input share its lock; update that pin intentionally with
 Validate tooling changes with `nix flake check` and, for example,
 `nix develop --command lean --version`.
 
+Before using OpenCode for repository work or changing its configuration, read
+the [OpenCode guide](agents/opencode.md) for delegation, isolation and compaction
+policy. The repository configuration requires OpenCode 2.4.2 or later.
+
 ## Build and audit
 
 Lean is pinned in [lean-toolchain](../lean-toolchain), the Mathlib requirement in

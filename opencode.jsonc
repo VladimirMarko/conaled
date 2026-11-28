@@ -1,0 +1,39 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openai/gpt-6-astra",
+  // Keep these together: project experimental settings can shadow user defaults.
+  "experimental": {
+    // Arbitrary ceiling until OpenCode supports Codex V2's uncapped nesting (#749).
+    "subagent_depth": 32,
+    "compaction_jobs": true
+  },
+  "agents": {
+    "build": { "model": "openai/gpt-6-astra#medium" },
+    "plan": { "model": "openai/gpt-6-astra#medium" },
+    "general": {
+      "model": "openai/gpt-6-astra#medium",
+      "permissions": [
+        { "action": "subagent", "resource": "*", "effect": "allow" }
+      ]
+    },
+    "explore": { "model": "openai/gpt-6-astra#medium" },
+    "compaction": { "model": "openai/gpt-6-astra#medium" }
+  },
+  "providers": {
+    "openai": {
+      "models": {
+        "gpt-6-astra": {
+          // Chosen operating window, not the model's API maximum; see the guide.
+          "limit": { "context": 272000, "input": 272000 },
+          "settings": { "compaction": { "type": "native" } }
+        }
+      }
+    }
+  },
+  "compaction": {
+    "auto": true,
+    "background": true,
+    "buffer": "10%",
+    "keep": { "tokens": 64000 }
+  }
+}
