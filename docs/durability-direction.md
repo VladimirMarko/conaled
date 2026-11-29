@@ -70,6 +70,46 @@ Recovering a bounded instance would test the generality of the constructions.
 A complete derivation, universal optimality and automatic inference of weakest
 requirements remain unestablished hypotheses.
 
+## Evolution, security and protocol requirements
+
+Durability, software evolution, cryptographic protection and distributed
+interaction are independent capabilities. A fixed-version durable component
+need not support upgrades; a live state transfer need not survive crashes.
+When a program requires several of these capabilities, investigate their
+compatibility laws without imposing that combination on other clients.
+
+For evolution, distinguish lossless representation changes, directed changes
+of meaning, enrichment requiring new evidence, and deliberate information loss.
+Compare migrations valid for every old state with migrations justified by a
+predicate checked on a particular snapshot. Separate the reusable correctness
+theorem, evidence about the snapshot and the protocol binding that evidence to
+the state actually migrated. Missing historical information cannot be recovered
+by declaring a conversion. Retain the historical meaning and decoder contracts
+needed for compatibility without making release identifiers or version-control
+history substitutes for those contracts. When evolution and durability are
+combined, include interrupted upgrade, recovery metadata and continued operation.
+
+Typed in-program operations can avoid an executable query-text interface.
+Encoding typed values for storage is a separate representation choice, with
+its own decoding and validity obligations. Neither typing nor removing a parser
+establishes authorization or cryptographic security. Security contracts must
+identify adversary capabilities, permitted observations and leakage, and any
+computational or environmental assumptions. Functional preservation alone does
+not establish preservation of observation distributions or resistance to timing
+and memory-access leakage. Mathematical channel hiding does not prove physical
+inaccessibility.
+
+Protocol realizations should expose the isolation, communication, failure and
+progress properties they provide. Specialized distributed protocols and direct
+single-writer modules can both be useful; persistence alone requires neither a
+network nor an autonomous database service. Assess protocol costs under named
+workloads and models, and distinguish protocol verification from conformance of
+an executable implementation or physical storage system.
+
+The [preliminary comparison](research/durable-evolution-security-protocols.md)
+records primary-source evidence and bounded investigations. It selects no
+universal database architecture or mandatory combined capability interface.
+
 ## Verification and research method
 
 Follow preservation obligations through serialization, storage ordering,
@@ -113,11 +153,28 @@ preliminary survey does not complete this direction or gate all related work.
 The [recovery assessment](research/durability-contract-experiment.md) specifies
 an accepted-history experiment with log and checkpoint/tail realizations,
 conditional encoding, and explicit retained-cell/atomic-root assumptions.
-[#240](https://github.com/VladimirMarko/conaled/issues/240) owns its implementation.
+[#240](https://github.com/VladimirMarko/conaled/issues/240) delivered the
+[bounded semantic implementation](research/accepted-history-implementation.md).
 The [storage and diagnostic comparison](research/persistence-diagnostic-specialization.md)
 adds freshness, snapshot and workload distinctions;
-[#241](https://github.com/VladimirMarko/conaled/issues/241) owns the proposed
-projection extension. These assessments specify future proofs; they do not
-establish a production storage system. Their target and resource questions
+[#241](https://github.com/VladimirMarko/conaled/issues/241) delivered the
+[projection extension](research/diagnostic-projection-implementation.md).
+These results do not establish a production storage system, arbitrary schema
+evolution or cryptographic protection. Their target and resource questions
 reuse the [capability assessment](research/data-structure-target-capabilities.md)
 and [resource assessment](research/data-structure-resource-contracts.md).
+
+The owner requested further investigation on 2026-11-29:
+
+- [#752](https://github.com/VladimirMarko/conaled/issues/752): conditional data
+  evolution and compatibility with recovery when both are required.
+- [#753](https://github.com/VladimirMarko/conaled/issues/753): cryptographic
+  observation contracts and security-preserving realizations, under #196.
+- [#754](https://github.com/VladimirMarko/conaled/issues/754): verified transaction
+  protocols as optional realizations, under #196 and coordinated with #225.
+- [#755](https://github.com/VladimirMarko/conaled/issues/755): invariant-rich
+  relational capabilities across relation and partition representations.
+
+These issues own research and bounded follow-up specifications, not completed
+Lean capabilities. [#581](https://github.com/VladimirMarko/conaled/issues/581)
+retains physical durable-peer feasibility; the new work does not duplicate it.
