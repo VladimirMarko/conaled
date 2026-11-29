@@ -325,6 +325,10 @@ import Applications.Circuits.Syntax
 import Applications.Convolution.Polynomial
 import Applications.Convolution.Series
 import Applications.Convolution.Finite
+import Applications.Convolution.Decomposition
+import Applications.Convolution.MonoidDecomposition
+import Applications.Convolution.WordDecomposition
+import Applications.Convolution.Shuffle
 import Applications.Convolution.Sparse
 import Applications.Convolution.Proper
 import Applications.Incremental.Arithmetic
@@ -332,6 +336,7 @@ import Applications.Incremental.Core
 import Applications.Intervals.Arithmetic
 import Applications.Intervals.HigherOrder
 import Applications.Languages.ConvolutionBridge
+import Applications.Languages.DecompositionBridge
 import Applications.Languages.Machines
 import Applications.Languages.Parser
 import Applications.Languages.ParserBridge
@@ -947,6 +952,8 @@ import Examples.CoordinateSensitivity
 import Examples.FixedRankSelection
 import Examples.GeneralMedianBounds
 import Examples.GeneralizedConvolution
+import Examples.RelationalConvolution
+import Examples.WitnessConvolution
 import Examples.GroupSelectionRecurrence
 import Examples.HalvingTrace
 import Examples.ListChunks
