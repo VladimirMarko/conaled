@@ -1384,5 +1384,6 @@ import Examples.PrincipalBibundleBicategory
 
 import Examples.AffinePolynomialCompiler
 import Examples.AffineBaseChange
+import Examples.LatticePresentations
 
 /-! Complete public entrypoint. The separate ProofAudit module checks every local proof root. -/
