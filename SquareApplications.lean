@@ -17,6 +17,7 @@ import Examples.LawvereRecovery
 import Examples.LawvereUniversal
 import Examples.LawvereRestriction
 import Examples.LawvereCombinations
+import Examples.EquationalExtensions
 import Examples.LawvereLattices
 import Examples.Kunneth
 import Examples.CartesianClassifier
