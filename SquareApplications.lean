@@ -1,3 +1,4 @@
+import Examples.PointedMonoidAlgebra
 import Examples.ArrowSheafification
 import Examples.HomwisePrestackification
 import Examples.AbstractSetDeletion
