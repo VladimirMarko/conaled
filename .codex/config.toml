@@ -1,0 +1,13 @@
+# Keep coding prompts focused; scope and restoration: docs/agents/codex.md.
+[features]
+image_generation = false
+
+# App controls remove remote tools locally without uninstalling account plugins.
+[apps.connector_openai_pages]
+enabled = false
+
+[apps.connector_20205bf7d4e99a89d7154bb849718324] # Sites
+enabled = false
+
+[apps.connector_openai_chatgpt_pets]
+enabled = false

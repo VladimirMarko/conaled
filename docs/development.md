@@ -25,6 +25,9 @@ existing Nixpkgs input share its lock; update that pin intentionally with
 Validate tooling changes with `nix flake check` and, for example,
 `nix develop --command lean --version`.
 
+Before using or changing Codex's project settings, read the
+[Codex guide](agents/codex.md) for intentional tool exclusions and restoration.
+
 Before using OpenCode for repository work or changing its configuration, read
 the [OpenCode guide](agents/opencode.md) for delegation, isolation and compaction
 policy. The repository configuration requires OpenCode 2.4.2 or later.
