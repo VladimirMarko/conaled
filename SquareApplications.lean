@@ -1,3 +1,4 @@
+import Examples.GeometricAmbientCompiler
 import Examples.PointedMonoidAlgebra
 import Examples.ArrowSheafification
 import Examples.HomwisePrestackification
