@@ -1,0 +1,29 @@
+direnv: loading ~/Code/conaled-743-702/.envrc
+direnv: using flake
+direnv: nix-direnv: Using cached dev shell
+'RestrictedDecoderProbe.noConstantHost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.glue_unglue_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.integerPresentation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.admittedInteger' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.toNative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.endpointZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.endpointOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.diagonal_tube_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.full_witness_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.inverse_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.aligned_witness_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.native_restriction_recovers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.interval_witness_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.diagonal_not_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.universalAdmission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestrictedDecoderProbe.diagonalCofibration' depends on axioms: [propext, Classical.choice, Quot.sound]
+/tmp/conaled-743-wave/702/Missing.lean:361:2: error: Type mismatch
+  Presheaf.SmallUniverse.NativeDecode.filling (𝟙 Presheaf.smallFamilyCodes)
+has type
+  Presheaf.Filling (Presheaf.SmallUniverse.liftedDecode (𝟙 Presheaf.smallFamilyCodes))
+but is expected to have type
+  Cartesian.Filling universal
+/tmp/conaled-743-wave/702/Missing.lean:367:75: error: unsolved goals
+p : Cartesian.total (Cartesian.interval Δ₂) ⟶ Cartesian.restrict Presheaf.smallFamilyCodes
+b : Cartesian.OpenBox (Cartesian.reindex universal p) diagonalTube r
+⊢ { t // b.Fills t }

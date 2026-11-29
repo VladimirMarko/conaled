@@ -1,0 +1,354 @@
+import Examples.NativeStructureCoherence
+import SquareKit.Internal.Cubical.CartesianWitnesses
+import SquareKit.Internal.Cubical.CartesianClassifierComparison
+
+set_option autoImplicit false
+set_option warningAsError true
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical
+
+noncomputable abbrev admission {Γ : Presheaf.Context.{1}} :=
+  Examples.NativeLatticeTransport.Presheaf.admission (Γ := Γ) ℤ
+noncomputable abbrev shift {Γ : Presheaf.Context.{1}} :=
+  Examples.NativeStructureCoherence.Presheaf.shift (admission (Γ := Γ)) 1
+noncomputable abbrev witness {Γ : Presheaf.Context.{1}} :=
+  (Examples.NativeStructureCoherence.Presheaf.move (admission (Γ := Γ)) 0 1).witness
+noncomputable def path {Γ : Presheaf.Context.{1}} :=
+  Presheaf.SmallUniverse.NativeUnivalence.ua (admission (Γ := Γ)).code admission.code shift.hom witness
+noncomputable def B {Γ : Presheaf.Context.{1}} := Presheaf.SmallUniverse.liftedDecode (Presheaf.SmallUniverse.codeOfPath (path (Γ := Γ)))
+noncomputable def R {Γ : Presheaf.Context.{1}} := Cartesian.relativeFamily (B (Γ := Γ))
+noncomputable def integerSmall {Γ : Presheaf.Context.{1}} : Cartesian.SmallUniverse.SmallPresentation.Data (R (Γ := Γ)) where
+  Fiber x := (Presheaf.SmallUniverse.decodePresentation (Presheaf.SmallUniverse.codeOfPath path)).Fiber ((Cartesian.intervalElements Γ).obj x)
+  equiv x := (Presheaf.SmallUniverse.decodePresentation (Presheaf.SmallUniverse.codeOfPath path)).equiv ((Cartesian.intervalElements Γ).obj x)
+
+noncomputable def universal := Cartesian.restrictFamily (Presheaf.SmallUniverse.liftedDecode (𝟙 Presheaf.smallFamilyCodes.{0}))
+def universalSmall : Cartesian.SmallUniverse.SmallPresentation.Data universal where
+  Fiber x := (Presheaf.SmallUniverse.decodePresentation (𝟙 Presheaf.smallFamilyCodes.{0})).Fiber ((Cartesian.elements _).obj x)
+  equiv x := (Presheaf.SmallUniverse.decodePresentation (𝟙 Presheaf.smallFamilyCodes.{0})).equiv ((Cartesian.elements _).obj x)
+
+abbrev terminal : Presheaf.Context.{1} := (Functor.const _).obj PUnit.{2}
+noncomputable def actual (X : Type) := Examples.NativeLatticeTransport.Presheaf.admission (Γ := terminal) X
+def point : terminal.Elements := terminal.elementsMk (.op ⟨0⟩) PUnit.unit
+noncomputable def universePoint (X : Type) : (Cartesian.restrict Presheaf.smallFamilyCodes.{0}).Elements :=
+  (Cartesian.restrict Presheaf.smallFamilyCodes.{0}).elementsMk (.op ⟨0⟩) ((actual X).code.app (.op ⟨0⟩) PUnit.unit)
+noncomputable def fiber (X : Type) : universal.obj (universePoint X) ≃ X :=
+  ((actual X).decoding.app point).toEquiv.trans Equiv.ulift
+
+theorem noConstantHost (S : Type 1) : ¬ Nonempty (universal ≅ Cartesian.constantFamily _ S) := by
+  rintro ⟨e⟩
+  let unit : S ≃ Unit := ((e.app (universePoint Unit)).symm.toEquiv).trans (fiber Unit)
+  let bool : S ≃ Bool := ((e.app (universePoint Bool)).symm.toEquiv).trans (fiber Bool)
+  have h : bool.symm false = bool.symm true := unit.injective (Subsingleton.elim _ _)
+  have h' : (false : Bool) = true := bool.symm.injective h
+  cases h'
+
+-- An actual Glue fiber, including face data at every later restriction.
+section Glue
+universe u
+open SquareKit.Cubical.Presheaf
+variable {Γ : Context.{u}} (φ : Cofibration Γ) (A : Family Γ)
+  (T : Family (restrictContext φ)) (e : T ≅ reindex A (restrictInclusion φ))
+def fromAmbient (x : Γ.Elements) (a : A.obj x) : Glue.CompatibleElement φ A T e.hom x where
+  ambient := a
+  face f h := e.inv.app (Glue.faceObj φ _ h) (A.map f a)
+  naturality f g h := by
+    exact (e.inv.naturality_apply (Glue.faceHom φ g h) (A.map f a)).symm.trans
+      (congrArg (e.inv.app _) (A.map_comp_apply f g a).symm)
+  compatible f h := e.inv_hom_id_app_apply _ _
+theorem ambient_bijective (x : Γ.Elements) :
+    Function.Bijective (fun s : Glue.CompatibleElement φ A T e.hom x => s.ambient) := by
+  constructor
+  · intro s t h
+    apply Glue.CompatibleElement.ext φ A T e.hom h
+    intro y f hy
+    apply (e.app (Glue.faceObj φ y hy)).toEquiv.injective
+    exact (s.compatible f hy).trans ((congrArg (A.map f) h).trans (t.compatible f hy).symm)
+  · intro a
+    exact ⟨fromAmbient φ A T e x a, rfl⟩
+theorem glue_unglue_bijective (x : Γ.Elements) :
+    Function.Bijective ((Glue.unglue φ A T e.hom).app x) :=
+  (ambient_bijective φ A T e x).comp ((Glue.familyIso φ A T e.hom).app x).toEquiv.bijective
+end Glue
+
+-- Both precise admission interfaces, with lawfulness kept as a separate input.
+noncomputable def integerAdmission {Γ : Presheaf.Context.{1}} (F : Cartesian.Filling (R (Γ := Γ))) (hF : F.Lawful) :=
+  Cartesian.SmallUniverse.LargeConstructors.construct integerSmall F hF
+noncomputable def universalAdmission (F : Cartesian.Filling universal) (hF : F.Lawful) :=
+  Cartesian.SmallUniverse.LargeConstructors.construct universalSmall F hF
+
+#print axioms noConstantHost
+#print axioms glue_unglue_bijective
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical
+noncomputable def targetAdmission {Γ : Presheaf.Context.{1}} :=
+  Examples.NativeLatticeTransport.Cartesian.admission (Γ := Cartesian.restrict Γ) ℤ
+noncomputable def endpointZero {Γ : Presheaf.Context.{1}} :
+    Cartesian.reindex (R (Γ := Γ)) (Cartesian.endpointSub _ false) ≅
+      Cartesian.SmallUniverse.liftedDecode targetAdmission.code :=
+  Functor.isoWhiskerLeft (Cartesian.elements Γ)
+    (eqToIso (Presheaf.SmallUniverse.NativeUnivalence.decode_zero path) ≪≫ admission.decoding) ≪≫
+      targetAdmission.decoding.symm
+noncomputable def endpointOne {Γ : Presheaf.Context.{1}} :
+    Cartesian.reindex (R (Γ := Γ)) (Cartesian.endpointSub _ true) ≅
+      Cartesian.SmallUniverse.liftedDecode targetAdmission.code :=
+  Functor.isoWhiskerLeft (Cartesian.elements Γ)
+    (eqToIso (Presheaf.SmallUniverse.NativeUnivalence.decode_one path) ≪≫ admission.decoding) ≪≫
+      targetAdmission.decoding.symm
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical
+noncomputable def toNative {Γ : Presheaf.Context.{1}} {A B : Presheaf.Family Γ}
+    {f : A ⟶ B} (E : Cartesian.Equivalence f) :
+    Cartesian.HomotopyEquivalence (Cartesian.restrictFamilyMap f) where
+  fibers := E.fibers.reindex (Cartesian.totalComparison B).inv
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical
+noncomputable def chartShift {Γ : Presheaf.Context.{1}} {Δ : Presheaf.Context.{0}}
+    (σ : Presheaf.raisedContext Δ ⟶ Γ) :
+    Presheaf.decode (σ ≫ (admission (Γ := Γ)).code) ≅ Presheaf.decode (σ ≫ admission.code) where
+  hom := Presheaf.SmallUniverse.lowerChartMap admission.code admission.code σ shift.hom
+  inv := Presheaf.SmallUniverse.lowerChartMap admission.code admission.code σ shift.inv
+  hom_inv_id := by
+    ext x z
+    exact congrArg (fun k => (k.app (σ.mapElements.obj ((Presheaf.raisedElements Δ).obj x)) (ULift.up z)).down)
+      (shift (Γ := Γ)).hom_inv_id
+  inv_hom_id := by
+    ext x z
+    exact congrArg (fun k => (k.app (σ.mapElements.obj ((Presheaf.raisedElements Δ).obj x)) (ULift.up z)).down)
+      (shift (Γ := Γ)).inv_hom_id
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical.Presheaf
+noncomputable def boundaryIso {Δ : Context.{0}}
+    (a b : raisedContext Δ ⟶ smallFamilyCodes.{0}) (k : decode a ≅ decode b) :
+    decode (CodeSystem.boundary a b) ≅ reindex (decode (Univalence.ambient b))
+      (restrictInclusion Univalence.face) := by
+  let f := Univalence.boundaryMap a b k.hom
+  have hl (y) : Function.Bijective ((Univalence.boundaryLeft a b k.hom).app y) :=
+    ((Functor.isoWhiskerLeft (restrictInclusion (intervalFace Δ false) ≫ projection (interval Δ)).mapElements k).app y).toEquiv.bijective.comp
+      ((eqToIso (Univalence.boundary_left a b)).app y).toEquiv.bijective
+  have hr (y) : Function.Bijective ((Univalence.boundaryRight a b).app y) :=
+    ((eqToIso (Univalence.boundary_right a b)).app y).toEquiv.bijective
+  have hf (x) : Function.Bijective (f.app x) := by
+    change Function.Bijective (CodeSystem.Maps.value _ _ x)
+    by_cases h : (intervalFace Δ false).Full (CodeSystem.Maps.original x)
+    · have hv := funext (CodeSystem.Maps.value_left (Univalence.boundaryLeft a b k.hom)
+        (Univalence.boundaryRight a b) x h)
+      rw [hv]
+      exact hl _
+    · have hh := (((Cofibration.full_join _ _ _).mp x.val.property).resolve_left h)
+      have hv := funext (CodeSystem.Maps.value_right (Univalence.boundaryLeft a b k.hom)
+        (Univalence.boundaryRight a b)
+        (CodeSystem.Maps.disjoint_compatible _ _ intervalFace_disjoint) x hh)
+      rw [hv]
+      exact hr _
+  letI : ∀ x, IsIso (f.app x) := fun x => (isIso_iff_bijective _).mpr (hf x)
+  letI : IsIso f := NatIso.isIso_of_isIso_app f
+  exact asIso f
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical.Presheaf
+noncomputable def smallUnglueIso {Δ : Context.{0}}
+    (a b : raisedContext Δ ⟶ smallFamilyCodes.{0}) (k : decode a ≅ decode b)
+    (E : HomotopyEquivalence k.hom) :
+    decode (Univalence.uaCode a b k.hom E) ≅
+      reindex (decode b) (projection (interval Δ)) := by
+  let g := Univalence.unglueLine a b k.hom E
+  have hg (x) : Function.Bijective (g.app x) := by
+    change Function.Bijective ((Glue.codeUnglue _ _ _ _ _).app x)
+    rw [Glue.codeUnglue_native]
+    exact (glue_unglue_bijective _ _ _ (boundaryIso a b k) x).comp
+      ((Glue.codeNativeIso _ _ _ _ _).app x).toEquiv.bijective
+  letI : ∀ x, IsIso (g.app x) := fun x => (isIso_iff_bijective _).mpr (hg x)
+  letI : IsIso g := NatIso.isIso_of_isIso_app g
+  exact asIso g
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical.Cartesian
+abbrev Γ₀ := restrict terminal
+abbrev Γ₁ := total (interval Γ₀)
+abbrev Δ₂ := total (interval Γ₁)
+def r : Term (interval Δ₂) := Term.reindex (generic (interval Γ₀)) (projection (interval Γ₁))
+def s : Term (interval Δ₂) := generic (interval Γ₁)
+def diagonalTube : Subcontext Δ₂ := Subcontext.intervalEq r s
+def diagonal : Γ₁ ⟶ Δ₂ := pair (𝟙 Γ₁) (generic (interval Γ₀))
+theorem diagonal_tube_top : diagonalTube.reindex diagonal = Subcontext.top := by
+  apply Subcontext.ext
+  intro x
+  exact ⟨fun _ => trivial, fun _ => rfl⟩
+noncomputable def diagonalCofibration : Cofibration Δ₂ := diagonalTube.toCofibration
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical.Presheaf
+noncomputable def integerUnglue {Γ : Context.{1}} :
+    B (Γ := Γ) ⟶ reindex (SmallUniverse.liftedDecode admission.code) (projection (interval Γ)) :=
+  SmallUniverse.NativeUnivalence.unglue admission.code admission.code shift.hom witness
+noncomputable def integerUnglueIso {Γ : Context.{1}} :
+    B (Γ := Γ) ≅ reindex (SmallUniverse.liftedDecode admission.code) (projection (interval Γ)) := by
+  have hg (x) : Function.Bijective ((integerUnglue (Γ := Γ)).app x) := by
+    let σ := SmallUniverse.chart (intervalBase x)
+    let E := SmallUniverse.lowerChartEquivalence admission.code admission.code σ shift.hom witness
+    have hc := ((smallUnglueIso (σ ≫ admission.code) (σ ≫ admission.code) (chartShift σ) E).app
+      (SmallUniverse.NativeUnivalence.smallPoint x)).toEquiv.bijective
+    exact (Equiv.cast (congrArg (SmallUniverse.liftedDecode admission.code).obj
+      (SmallUniverse.NativeUnivalence.chartBasePoint_eq x))).bijective.comp
+      (Equiv.ulift.symm.bijective.comp (hc.comp Equiv.ulift.bijective))
+  letI : ∀ x, IsIso ((integerUnglue (Γ := Γ)).app x) := fun x => (isIso_iff_bijective _).mpr (hg x)
+  letI : IsIso (integerUnglue (Γ := Γ)) := NatIso.isIso_of_isIso_app _
+  exact asIso integerUnglue
+noncomputable def integerPresentation {Γ : Context.{1}} :
+    R (Γ := Γ) ≅ SquareKit.Cubical.Cartesian.constantFamily _ (ULift.{1} ℤ) :=
+  Functor.isoWhiskerLeft (SquareKit.Cubical.Cartesian.intervalElements Γ)
+    (integerUnglueIso ≪≫ Functor.isoWhiskerLeft (projection (interval Γ)).mapElements admission.decoding)
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical
+noncomputable def admittedInteger {Γ : Presheaf.Context.{1}} :=
+  integerAdmission (Γ := Γ) (Cartesian.presentedFilling integerPresentation)
+    (Cartesian.presentedFilling_lawful integerPresentation)
+example {Γ : Presheaf.Context.{1}} :
+    Functor.whiskerLeft (Presheaf.endpointSub Γ false).mapElements integerUnglue =
+      eqToHom (Presheaf.SmallUniverse.NativeUnivalence.decode_zero path) ≫ shift.hom :=
+  Presheaf.SmallUniverse.NativeUnivalence.unglue_zero admission.code admission.code shift.hom witness
+example {Γ : Presheaf.Context.{1}} :
+    Functor.whiskerLeft (Presheaf.endpointSub Γ true).mapElements integerUnglue =
+      eqToHom (Presheaf.SmallUniverse.NativeUnivalence.decode_one path) :=
+  Presheaf.SmallUniverse.NativeUnivalence.unglue_one admission.code admission.code shift.hom witness
+#print axioms integerPresentation
+#print axioms admittedInteger
+#print axioms toNative
+#print axioms endpointZero
+#print axioms endpointOne
+#print axioms diagonal_tube_top
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical.Cartesian
+example (F : Filling universal) (hF : F.Lawful)
+    (p : total (interval Δ₂) ⟶ restrict SquareKit.Cubical.Presheaf.smallFamilyCodes.{0})
+    (b : OpenBox (reindex universal p) diagonalTube r) :
+    F.fill (intervalSub diagonal ≫ p) (diagonalTube.reindex diagonal)
+      (Term.reindex r diagonal) (b.reindex diagonal) =
+      Term.reindex (F.fill p diagonalTube r b) (intervalSub diagonal) :=
+  hF.uniform p diagonalTube r b diagonal
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical
+noncomputable def carrierComparison {Γ : Presheaf.Context.{1}} :
+    Cartesian.restrictFamily (Presheaf.SmallUniverse.liftedDecode (admission (Γ := Γ)).code) ≅
+      Cartesian.SmallUniverse.liftedDecode targetAdmission.code :=
+  Functor.isoWhiskerLeft (Cartesian.elements Γ) admission.decoding ≪≫ targetAdmission.decoding.symm
+noncomputable def targetShift {Γ : Presheaf.Context.{1}} :=
+  Examples.NativeStructureCoherence.Cartesian.shift (targetAdmission (Γ := Γ)) 1
+noncomputable def transportedWitness {Γ : Presheaf.Context.{1}} :=
+  (toNative (Cartesian.restrictEquivalence (witness (Γ := Γ)))).conjugateIso
+    carrierComparison.symm carrierComparison
+theorem transported_map {Γ : Presheaf.Context.{1}} :
+    carrierComparison.inv ≫ Cartesian.restrictFamilyMap (shift (Γ := Γ)).hom ≫ carrierComparison.hom =
+      targetShift.hom := by
+  ext x z
+  change targetAdmission.decoding.inv.app x
+    (admission.decoding.hom.app ((Cartesian.elements Γ).obj x)
+      (admission.decoding.inv.app ((Cartesian.elements Γ).obj x)
+        (ULift.up ((admission.decoding.hom.app ((Cartesian.elements Γ).obj x)
+          (admission.decoding.inv.app ((Cartesian.elements Γ).obj x)
+            (targetAdmission.decoding.hom.app x z))).down + 1)))) = _
+  rw [admission.decoding.inv_hom_id_app_apply, admission.decoding.inv_hom_id_app_apply]
+  rfl
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical
+noncomputable def targetWitness {Γ : Presheaf.Context.{1}} :=
+  (Examples.NativeStructureCoherence.Cartesian.move (targetAdmission (Γ := Γ)) 0 1).witness
+noncomputable def transportedRecord {Γ : Presheaf.Context.{1}} :
+    Σ f : Cartesian.SmallUniverse.liftedDecode (targetAdmission (Γ := Γ)).code ⟶
+      Cartesian.SmallUniverse.liftedDecode targetAdmission.code, Cartesian.HomotopyEquivalence f :=
+  ⟨_, transportedWitness⟩
+theorem full_witness_comparison {Γ : Presheaf.Context.{1}} :
+    transportedRecord (Γ := Γ) = ⟨targetShift.hom, targetWitness⟩ :=
+  Cartesian.ClassifierComparison.DiscreteRecords.record_eq_iso targetAdmission.decoding targetShift
+    (Cartesian.SmallUniverse.NativeDecode.filling targetAdmission.code)
+    (Cartesian.SmallUniverse.NativeDecode.filling_lawful targetAdmission.code)
+    transportedRecord transported_map
+
+theorem inverse_comparison {Γ : Presheaf.Context.{1}} :
+    (transportedRecord (Γ := Γ)).2.selectedInverse = targetWitness.selectedInverse :=
+  by rw [full_witness_comparison]; rfl
+
+-- Aligning the map exposes equality of the complete fiber contraction records.
+theorem aligned_witness_comparison {Γ : Presheaf.Context.{1}} :
+    (transported_map (Γ := Γ) ▸ transportedWitness) = targetWitness :=
+  Cartesian.ClassifierComparison.DiscreteRecords.iso_witness_unique targetAdmission.decoding targetShift _ _
+#print axioms full_witness_comparison
+#print axioms inverse_comparison
+#print axioms aligned_witness_comparison
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical
+theorem toNative_injective {Γ : Presheaf.Context.{1}} {A B : Presheaf.Family Γ}
+    {f : A ⟶ B} : Function.Injective (toNative (f := f)) := by
+  intro E D h
+  have hf := congrArg (fun w : Cartesian.HomotopyEquivalence (Cartesian.restrictFamilyMap f) =>
+    w.fibers.reindex (Cartesian.totalComparison B).hom) h
+  change (E.fibers.reindex (Cartesian.totalComparison B).inv).reindex (Cartesian.totalComparison B).hom =
+    (D.fibers.reindex (Cartesian.totalComparison B).inv).reindex (Cartesian.totalComparison B).hom at hf
+  change E.fibers = D.fibers at hf
+  cases E
+  cases D
+  cases hf
+  rfl
+
+theorem native_restriction_recovers {Γ : Presheaf.Context.{1}} {A B : Presheaf.Family Γ}
+    {f : A ⟶ B} : Function.Injective
+      (fun E : Presheaf.HomotopyEquivalence f => toNative (Cartesian.restrictEquivalence E)) :=
+  toNative_injective.comp Cartesian.restrictEquivalence_injective
+#print axioms native_restriction_recovers
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical
+example {Γ : Presheaf.Context.{1}} :
+    (transported_map (Γ := Γ) ▸ transportedWitness).fibers = targetWitness.fibers :=
+  congrArg (fun E : Cartesian.HomotopyEquivalence (targetShift (Γ := Γ)).hom => E.fibers)
+    aligned_witness_comparison
+example {Γ : Presheaf.Context.{1}} :
+    (transported_map (Γ := Γ) ▸ transportedWitness).fibers.center = targetWitness.fibers.center :=
+  congrArg (fun E : Cartesian.HomotopyEquivalence (targetShift (Γ := Γ)).hom => E.fibers.center)
+    aligned_witness_comparison
+example {Γ : Presheaf.Context.{1}} :
+    HEq (transported_map (Γ := Γ) ▸ transportedWitness).fibers.contraction (targetWitness (Γ := Γ)).fibers.contraction := by
+  have congr (E H : Cartesian.HomotopyEquivalence (targetShift (Γ := Γ)).hom) (h : E = H) :
+      HEq E.fibers.contraction H.fibers.contraction := by
+    cases h
+    rfl
+  exact congr _ _ aligned_witness_comparison
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical
+noncomputable def reindexRecord {Γ Δ : Cartesian.Context.{1}} {A : Cartesian.Family Γ}
+    (e : Σ f : A ⟶ A, Cartesian.HomotopyEquivalence f) (σ : Δ ⟶ Γ) :
+    Σ f : Cartesian.reindex A σ ⟶ Cartesian.reindex A σ, Cartesian.HomotopyEquivalence f :=
+  ⟨Functor.whiskerLeft σ.mapElements e.1, e.2.reindex σ⟩
+theorem interval_witness_comparison {Γ : Presheaf.Context.{1}} :
+    reindexRecord (transportedRecord (Γ := Γ)) (Cartesian.projection (Cartesian.interval (Cartesian.restrict Γ))) =
+      reindexRecord ⟨targetShift.hom, targetWitness⟩ (Cartesian.projection (Cartesian.interval (Cartesian.restrict Γ))) :=
+  congrArg (fun e => reindexRecord e (Cartesian.projection (Cartesian.interval (Cartesian.restrict Γ))))
+    full_witness_comparison
+#print axioms interval_witness_comparison
+end RestrictedDecoderProbe
+namespace RestrictedDecoderProbe
+open CategoryTheory SquareKit.Cubical
+example {Γ : Presheaf.Context.{1}} : R (Γ := Γ) =
+    Cartesian.reindex (Cartesian.restrictFamily B) (Cartesian.intervalContextInclusion Γ) := rfl
+
+def twoVariablePoint : Δ₂.Elements := Δ₂.elementsMk (.op ⟨2⟩)
+  ⟨⟨PUnit.unit, ⟨fun _ => Cartesian.Dim.var 0⟩⟩, ⟨fun _ => Cartesian.Dim.var 1⟩⟩
+theorem diagonal_not_full : ¬ diagonalTube.Holds twoVariablePoint := by
+  intro h
+  have hh : (0 : Fin 2) = 1 := Cartesian.Dim.var.inj (congrArg (fun k => k.down 0) h)
+  exact (by decide : (0 : Fin 2) ≠ 1) hh
+#print axioms diagonal_not_full
+end RestrictedDecoderProbe
+
+#print axioms RestrictedDecoderProbe.universalAdmission
+#print axioms RestrictedDecoderProbe.diagonalCofibration

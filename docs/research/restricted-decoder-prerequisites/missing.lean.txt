@@ -1,0 +1,15 @@
+-- Append this file to probe.lean.txt; these are deliberately failing experiments.
+namespace RestrictedDecoderMissing
+open CategoryTheory SquareKit.Cubical RestrictedDecoderProbe
+
+-- The source native decoder filler cannot directly fill a restricted target family.
+example : Cartesian.Filling universal :=
+  Presheaf.SmallUniverse.NativeDecode.filling (𝟙 Presheaf.smallFamilyCodes.{0})
+
+-- The first retained variable-source diagonal box obligation, before uniformity.
+example (p : Cartesian.total (Cartesian.interval Δ₂) ⟶
+    Cartesian.restrict Presheaf.smallFamilyCodes.{0})
+    (b : Cartesian.OpenBox (Cartesian.reindex universal p) diagonalTube r) :
+    { t : Cartesian.Term (Cartesian.reindex universal p) // b.Fills t } := by
+  skip
+end RestrictedDecoderMissing
