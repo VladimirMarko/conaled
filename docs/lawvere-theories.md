@@ -203,3 +203,91 @@ nonliteral powers. A theory with two distinct, isomorphic tagged copies of every
 arity checks the nonskeletal construction. The De Morgan complement separation
 remains unchanged. These tests distinguish the exact action/algebra round trips
 from the algebra/model and theory/context equivalences.
+
+## Subalgebras, congruences and quotients
+
+[Subalgebras.lean](../SquareKit/Lawvere/Subalgebras.lean) gives `Action O X` a
+`Subalgebra` type on the specified carrier `X`. It uses Mathlib's relation-free
+first-order substructures, with a function symbol for each operation of `O`.
+`ofClosed`, `act_mem` and `constant_mem` expose closure without requiring callers
+to install first-order instances. The complete lattice has intersections as
+meets and generated closure of unions as joins (`sSup_eq_closure`).
+`closure_le` is the generation universal property. Homomorphism image and
+preimage form a Galois connection, and each subalgebra has its subtype algebra
+and inclusion.
+
+[Congruences.lean](../SquareKit/Lawvere/Congruences.lean) defines a congruence as a
+setoid compatible with every finite-arity operation. Its complete lattice is
+ordered by relation inclusion. Meets are intersections; `sSup_eq_generated`
+identifies joins with the least compatible equivalence relation containing the
+union. `equivalenceSubalgebraOrderIso` also presents congruences as subalgebras of
+`A × A` whose membership relation is an equivalence relation. No distributivity
+assumption is imposed.
+
+[Quotients.lean](../SquareKit/Lawvere/Quotients.lean) descends the operations using
+Mathlib's finite-tuple quotient construction. `quotient_act_mk` states the
+evaluation equation for every arity, including zero. `lift`, `mk_lift` and
+`lift_unique` give the quotient universal property, and `kernel_mk` recovers the
+original congruence. `quotientKernelRangeIso` identifies an arbitrary
+homomorphism's kernel quotient with its image; `quotientKernelIso` specializes
+this to a surjective homomorphism. Quotient order runs from finer to coarser:
+`c ≤ d` exactly when the quotient map for `d` factors through that for `c`.
+Surjective homomorphisms have equal kernels exactly when their targets are
+isomorphic over the source.
+
+There are two correspondence theorems for a congruence `c`:
+
+- `subalgebraCorrespondence` sends a subalgebra of `A/c` to its preimage in `A`.
+  Its codomain consists of **saturated subalgebras**: `c x y` and `x ∈ S` imply
+  `y ∈ S`. Its inverse is quotient image.
+- `congruenceCorrespondence` sends a congruence of `A/c` to its preimage relation.
+  Its codomain is the interval `Set.Ici c` of congruences containing `c`.
+
+Both are order isomorphisms. Saturated subalgebras have a complete lattice from
+the saturation Galois insertion. Their meets are ambient intersections, but their
+joins require saturation of the ambient generated join (`saturated_sSup_val`).
+
+[Subobjects.lean](../SquareKit/Lawvere/Subobjects.lean) proves
+`Subalgebra.subobjectOrderIso` for all categorical subobjects. The proof uses
+`mono_iff_injective`, established by pullbacks without a restriction relating
+the operation and carrier universes. A congruence's relation algebra is its
+product subalgebra. Its projections form the kernel pair of the quotient map,
+and the quotient is their pushout. Conversely, `InternalRelation.recoveryIso`
+recovers any internal equivalence relation object, with both the isomorphism
+and its inverse commuting with both projections. `InternalRelation.effective`
+therefore supplies a Mathlib `EffectiveEquivalenceRelation` for the original
+pair of maps.
+
+[ModelLattices.lean](../SquareKit/Lawvere/ModelLattices.lean) carries these results
+through `Model.originalRecovery`. For an arbitrary, possibly nonskeletal
+`Theory T`, `M.Subalgebra` and `M.Congruence` use exactly
+`M.toFunctor.obj T.generator`. The subobject classifier's membership equation
+is the image of the original generator component; `kernel_rel` is equality of
+that component's outputs. `quotientCarrier` compares the quotient model's
+generator with the setoid quotient, and `quotientCarrier_mk` sends the model
+quotient map to `Quotient.mk`. `quotient_evaluation` gives the corresponding
+all-arity operation equation on the original generator. The module provides both
+correspondences, kernel/image isomorphisms and arbitrary internal-relation recovery
+at model level. These constructions allow empty carriers when the operations do,
+and do not require literal function-type powers.
+
+[GroupLattices.lean](../SquareKit/Lawvere/GroupLattices.lean) interprets the group
+operations `FreeGroup (Fin n)` on a native group. Its order isomorphisms recover
+subgroups and normal subgroups. The general saturated-subalgebra correspondence
+becomes the subgroup correspondence above a normal subgroup; the general
+congruence interval correspondence becomes the normal-subgroup correspondence.
+The equations `subgroupCorrespondence_eq_native` and
+`normalQuotientCorrespondence_coe` identify these maps with native quotient
+preimage. [PresentedLattices.lean](../SquareKit/Lawvere/PresentedLattices.lean)
+lets clients of a presented theory prove closure, compatibility or homomorphism
+laws only for primitive symbols, reusing the existing term semantics.
+
+[Lattice examples](../Examples/LawvereLattices.lean) use the public interfaces
+under default transparency settings. They check a unary orbit closure,
+generation beyond the union of two congruences, typed parity classes, native
+group multiplication and constants, empty carriers in independent universes,
+and transport of subsets, relations and quotient representatives. Wrapped
+smooth powers and the nonskeletal tagged theory check the original-generator
+equations. A wrapped relation object checks inverse recovery over both
+projections. Rejection proofs rule out a subset missing an interpreted constant
+and an equivalence relation that fails operation compatibility.
