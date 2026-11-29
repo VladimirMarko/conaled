@@ -1390,4 +1390,9 @@ import Examples.AffineBaseChange
 import Examples.LatticePresentations
 import Examples.NullableConvolution
 
+import Examples.OriginalSiteStackification
+import Examples.OriginalSiteStackificationComposite
+import Examples.SheafGroupoidOriginalSite
+import Examples.OriginalSiteStackificationRepresented
+
 /-! Complete public entrypoint. The separate ProofAudit module checks every local proof root. -/
