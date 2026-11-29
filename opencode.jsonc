@@ -1,6 +1,13 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "openai/gpt-6-astra",
+  // Omit media generation and scheduling schemas from coding prompts.
+  // Restore individual plugins when needed; see docs/agents/opencode.md.
+  "plugins": [
+    "-opencode.tool.image-generate",
+    "-opencode.tool.video-generate",
+    "-opencode.tool.automation"
+  ],
   // Keep these together: project experimental settings can shadow user defaults.
   "experimental": {
     // Arbitrary ceiling until OpenCode supports Codex V2's uncapped nesting (#749).

@@ -12,6 +12,30 @@ library-work trials and recovery checks. Configuration loading alone does not
 establish suitability. The API promotional grant is an independent funding
 choice; these workflows can be evaluated with existing authorized access.
 
+## Tool scope and prompt cost
+
+The project configuration disables OpenCode's image-generation,
+video-generation and scheduled-automation tool plugins. Their descriptions
+occupied context even in a short coding smoke test. Removing these plugins
+reduces the tool catalog sent with coding requests; the resulting token and
+cost savings have not been measured with a paid request.
+
+Missing `generate_image`, `generate_video` and `automation` tools are intentional
+in this repository. The automation plugin provides timers, recurring schedules
+and event watches. This change leaves shell/file tools, skills, subagents and
+their background work available. It does not cancel existing scheduled jobs
+or change credentials, models, effort or compaction policy.
+
+To restore a capability, remove its negative `opencode.tool.*` entry from
+`plugins` in the root configuration. Restart OpenCode after editing and check
+`/plugins` before relying on the capability. The setting applies to agents using
+this project's configuration, including worktrees containing it; other projects
+retain their own settings. Older conversation history may still mention removed
+tools, so use a new session when comparing prompt overhead.
+
+This uses OpenCode's documented
+[plugin disabling syntax](https://github.com/anomalyco/opencode/blob/v2.4.2/services/site/src/docs/content/plugins.mdx#control).
+
 ## Delegation and isolation
 
 OpenCode discovers this repository's `.agents/skills` through its compatibility
