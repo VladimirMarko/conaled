@@ -19,6 +19,8 @@ import Examples.LawvereRecovery
 import Examples.LawvereUniversal
 import Examples.LawvereRestriction
 import Examples.LawvereCombinations
+import Examples.LawvereFinitaryMonad
+import Examples.LawvereCoherentComparison
 import Examples.EquationalExtensions
 import Examples.LawvereLattices
 import Examples.Kunneth
