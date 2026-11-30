@@ -47,6 +47,7 @@ import Examples.IncrementalSearchHeuristics
 import Examples.IncrementalSearchFreshCosts
 import Examples.IncrementalRows
 import Examples.TrackedRecursion
+import Examples.ProgramObservation
 import Examples.OracleComputation
 import Examples.FFTUnitaryBounds
 import Examples.FFTUnitaryOptimality
