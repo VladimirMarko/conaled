@@ -82,9 +82,8 @@ The original diagonal fixture is no longer the full starting point.
   [internal certificate solver](internal-selected-certificate-solver.md)
   records a constructed tracked selection with parameter-change laws.
   These conclusions have different assumptions and should not be identified.
-  The older [cut iteration report](internal-cut-iteration.md) still calls P5
-  open; the later solver and
-  [prerequisite inventory](internal-sdt-prerequisites.md) supersede that status.
+  The [prerequisite inventory](internal-sdt-prerequisites.md) records the
+  completed bounded P4/P5 provider.
 
 ## Breadth of the comparison
 

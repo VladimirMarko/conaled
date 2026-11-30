@@ -11,8 +11,9 @@ transport and parameter-substitution laws.
 [P4 now constructs completeness of the intended uniformly realizable family](internal-complete-certificate-family.md).
 The P3 selection theorem retains its general all-context completeness hypothesis.
 The original lifted-natural examples below were conditional; P4 adds instances
-using constructed completeness. P5's selected certificate comparison remains open,
-so #371 is not complete.
+using constructed completeness. [P5 constructs the certificate algebra, internal
+countdown and selected-solution comparison](internal-selected-certificate-solver.md),
+completing the [bounded #371 provider](internal-sdt-prerequisites.md).
 
 ## Source and model boundary
 
@@ -143,7 +144,9 @@ nor rejects computable negation as an assembly arrow.
 
 P4 now supplies concrete all-context completeness for naturals and their lift,
 function assemblies, the exponential comparison and the uniformly tracked
-certificate family. P5 still owes that family's algebra, its internal countdown
-functional and its selected-solution comparison. Native external clients retain
-their existing contracts. This milestone establishes neither operational
-countdown adequacy nor a productivity advantage.
+certificate family. [P5](internal-selected-certificate-solver.md) constructs that
+family's algebra and internal countdown, proves uniform membership of the
+selected solution, and compares its full partial state with the unchanged
+external cpo client. Its transport and parameter-substitution laws reuse P3.
+Native external clients retain their existing contracts. Operational countdown
+adequacy and productivity claims remain separate.
