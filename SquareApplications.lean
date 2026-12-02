@@ -1305,6 +1305,9 @@ import Examples.RetainedFirstHit
 import Examples.GroupoidCorrespondence
 import Examples.FiniteDependentCorrespondence
 import Examples.ExceptionalInternalHom
+import Examples.ExceptionalHomTransport
+import Examples.ExceptionalHomModuleTransport
+import Examples.FixedPointClosedComparison
 import Examples.NativeCanonicalInverse
 
 import Examples.OrthographicRendering
