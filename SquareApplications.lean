@@ -1,3 +1,4 @@
+import Examples.PointedMonoidGeometry
 import Examples.ProjectiveLine
 import Examples.GeometricAmbientCompiler
 import Examples.PointedMonoidAlgebra
