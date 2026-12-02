@@ -830,11 +830,13 @@ def openIsoOfRangeEq {X Y Z : PointedMonoidScheme.Scheme.{u}} (f : X ⟶ Z) (g :
   PointedMonoidScheme.Scheme.Hom.ext (InducedCategory.hom_ext
     (PresheafedSpace.IsOpenImmersion.lift_fac g.toHom.hom f.toHom.hom h.le))
 
-/-- Extension preserves every intrinsic open immersion, independently of whether
-its map extends to the two ambient affine monoids. -/
-instance map_isOpenImmersion {X Y : OpenPresentation.{u}} (F : X.toScheme ⟶ Y.toScheme)
-    [hF : SheafedSpace.IsOpenImmersion F.toHom] :
-    AlgebraicGeometry.IsOpenImmersion (map F) := by
+/-- Every intrinsic open immersion into an affine-open presentation factors
+through its ambient image open by an actual intrinsic isomorphism. -/
+theorem exists_inclusion_factor {X Y : OpenPresentation.{u}} (F : X.toScheme ⟶ Y.toScheme)
+    [SheafedSpace.IsOpenImmersion F.toHom] :
+    ∃ (W : Opens (space Y.monoid)) (hW : W ≤ Y.opens)
+      (e : X.toScheme ≅ (⟨Y.monoid, W⟩ : OpenPresentation).toScheme),
+      e.hom ≫ inclusion Y.monoid W Y.opens hW = F := by
   let j := (PointedMonoidScheme.Scheme.affine Y.monoid).ofRestrict Y.opens
   let g := F ≫ j
   have hg : SheafedSpace.IsOpenImmersion g.toHom := by
@@ -860,6 +862,14 @@ instance map_isOpenImmersion {X Y : OpenPresentation.{u}} (F : X.toScheme ⟶ Y.
     change (inclusion Y.monoid W Y.opens hW).toHom ≫ j.toHom = k.toHom at hinc
     rw [Category.assoc, hinc]
     exact congrArg PointedMonoidScheme.Scheme.Hom.toHom (openIsoOfRangeEq_hom_fac g k hr)
+  exact ⟨W, hW, e, hfac⟩
+
+/-- Extension preserves every intrinsic open immersion, independently of whether
+its map extends to the two ambient affine monoids. -/
+instance map_isOpenImmersion {X Y : OpenPresentation.{u}} (F : X.toScheme ⟶ Y.toScheme)
+    [hF : SheafedSpace.IsOpenImmersion F.toHom] :
+    AlgebraicGeometry.IsOpenImmersion (map F) := by
+  obtain ⟨W, hW, e, hfac⟩ := exists_inclusion_factor F
   rw [← hfac, map_comp]
   change AlgebraicGeometry.IsOpenImmersion ((mapIso e).hom ≫ map (inclusion Y.monoid W Y.opens hW))
   infer_instance

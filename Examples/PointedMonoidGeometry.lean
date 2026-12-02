@@ -1,5 +1,5 @@
 import Applications.Geometry.PointedMonoidCategory
-import Applications.Geometry.PointedMonoidBaseExtension
+import Applications.Geometry.PointedMonoidAtlasExtension
 import Mathlib.Geometry.RingedSpace.PresheafedSpace.Gluing
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.Nat.Units
@@ -249,6 +249,22 @@ theorem extended_identity :
     PointedMonoidBaseExtension.OpenPresentation.map (𝟙 presentation.toScheme) =
       𝟙 presentation.ordinary := presentation.map_id
 
+/-- Global extension is constructed even for the double with its nonaffine overlap. -/
+def globalExtension := PointedMonoidAtlasExtension.extension doubled
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The intrinsic left chart supplies an actual affine-open index of the global construction. -/
+def leftAtlasChart : PointedMonoidAtlasExtension.Chart doubled := by
+  have := Scheme.doubleι_isOpenImmersion plane puncturedOpen false
+  exact ⟨Scheme.openRange (plane.doubleι puncturedOpen false), PointedCommMonCat.of M,
+    ⟨Scheme.isoOpenRange (plane.doubleι puncturedOpen false)⟩⟩
+
+/-- This chart is an actual open immersion into the resulting ordinary scheme. -/
+theorem extended_left_chart_isOpenImmersion : AlgebraicGeometry.IsOpenImmersion
+    (PointedMonoidAtlasExtension.chartι doubled leftAtlasChart) :=
+  PointedMonoidAtlasExtension.chartι_isOpenImmersion _ _
+
 end PuncturedPlane
 
 namespace RingExtension
@@ -277,6 +293,27 @@ theorem coordinate_inclusion_isOpenImmersion : AlgebraicGeometry.IsOpenImmersion
     (OpenPresentation.map (OpenPresentation.inclusion (PointedCommMonCat.of PuncturedPlane.M)
       (principalOpen PuncturedPlane.M PuncturedPlane.x) PuncturedPlane.puncturedOpen le_sup_left)) :=
   OpenPresentation.map_inclusion_isOpenImmersion _ _ _ _
+
+/-- Global atlas extension recovers the ordinary extension of the genuinely
+nonaffine punctured-plane presentation. -/
+def punctured_global_recovery :
+    PointedMonoidAtlasExtension.extension PuncturedPlane.presentation.toScheme ≅
+      PuncturedPlane.presentation.ordinary :=
+  PointedMonoidAtlasExtension.presentationIso _
+
+/-- Recovery is compatible with every intrinsic map of this nonaffine open. -/
+theorem punctured_global_recovery_natural
+    (f : PuncturedPlane.presentation.toScheme ⟶ PuncturedPlane.presentation.toScheme) :
+    PointedMonoidAtlasExtension.map f ≫ punctured_global_recovery.hom =
+      punctured_global_recovery.hom ≫ OpenPresentation.map f :=
+  PointedMonoidAtlasExtension.presentationComparison_natural f
+
+/-- The trivial pointed affine remains empty under the global construction. -/
+theorem global_trivial_empty : IsEmpty (PointedMonoidAtlasExtension.extension
+    (OpenPresentation.toScheme ⟨PointedCommMonCat.of PUnit, ⊤⟩)) := by
+  let P : OpenPresentation := ⟨PointedCommMonCat.of PUnit, ⊤⟩
+  have : IsEmpty P.ordinary := ⟨fun q => isEmptyElim (contraction PUnit q.val)⟩
+  exact ⟨fun x => isEmptyElim ((PointedMonoidAtlasExtension.presentationIso P).hom x)⟩
 
 end RingExtension
 
