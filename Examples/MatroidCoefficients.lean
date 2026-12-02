@@ -1,5 +1,6 @@
 import Applications.Matroid.Krasner
 import Applications.Matroid.FieldRepresentation
+import Mathlib.Data.ZMod.Basic
 import Examples.MatroidPresentations
 import Examples.CircuitElimination
 import Examples.SubmodularRank
@@ -238,4 +239,89 @@ example (X : Set (Fin 3)) :
       ⟨(SubmodularRank.uniformRank Set.univ (Set.toFinite _) 2).matroid,inferInstance⟩).native.eRk X =
         (min 2 X.ncard : ℕ) := by
   simp [SubmodularRankPresentation.matroid_eRk, SubmodularRank.uniformRank]
+end Examples.MatroidCoefficients
+
+namespace Examples.MatroidCoefficients
+open Applications.Matroid
+
+/-- Three basis columns and three pair sums exercise length-four GP relations. -/
+def sixColumns (k : Type*) [Field k] : Fin 6 → Fin 3 → k :=
+  ![![1,0,0], ![0,1,0], ![0,0,1], ![1,1,0], ![1,0,1], ![0,1,1]]
+
+theorem sixColumns_minor (k : Type*) [Field k] :
+    FieldPlucker.minor (sixColumns k) ![0,1,2] = 1 := by
+  change (Matrix.of (fun i j => sixColumns k (![0,1,2] i) j)).det = 1
+  rw [Matrix.det_fin_three]
+  norm_num [sixColumns]
+
+noncomputable def sixCoordinates (k : Type*) [Field k] : PluckerCoordinates k (Fin 6) 3 :=
+  FieldPlucker.maximalMinors (sixColumns k) ⟨![0,1,2],by rw [sixColumns_minor]; exact one_ne_zero⟩
+
+ theorem sixCoordinates_strong (k : Type*) [Field k] : (sixCoordinates k).Strong :=
+  FieldPlucker.maximalMinors_strong _ _
+
+example : (sixCoordinates ℚ).Strong := sixCoordinates_strong ℚ
+example : (sixCoordinates (ZMod 2)).Strong := sixCoordinates_strong (ZMod 2)
+
+/-- Repeated-label vanishing remains explicit in characteristic two. -/
+example : sixCoordinates (ZMod 2) ![0,0,2] = 0 :=
+  (sixCoordinates (ZMod 2)).repeated _ 0 1 (by decide) (by rfl)
+
+example : Module.finrank ℚ (FieldPlucker.rowSpace (sixColumns ℚ)) = 3 :=
+  FieldPlucker.rowSpace_finrank _ ⟨![0,1,2],by rw [sixColumns_minor]; exact one_ne_zero⟩
+
+/-- The weak quotient route retains the previously checked loop and parallel labels. -/
+example : (KrasnerRecovery.weakLabelledEquiv.symm labelledFixture.toFiniteMatroid).native =
+    labelledFixture.native := KrasnerRecovery.weakLabelledEquiv_symm_native _
+end Examples.MatroidCoefficients
+
+namespace Examples.MatroidCoefficients
+open Applications.Matroid Applications.Matroid.Coefficients
+
+/-- The chart reconstructs every minor of the retained four-column configurations. -/
+theorem four_chart_recovers (a : ℚ) (x : Fin 2 → Fin 4) :
+    FieldPlucker.minor (FieldPlucker.chart (fourCoordinates a) ![0,1]) x = fourCoordinates a x := by
+  have hb : fourCoordinates a ![0,1] = 1 := by
+    norm_num [fourCoordinates, FieldPlucker.rankTwo, FieldPlucker.minorTwo, fourColumns]
+  rw [FieldPlucker.minor_chart _ (four_strong a) _ (by rw [hb]; exact one_ne_zero), hb, div_one]
+
+/-- Distinct projective realizations recover distinct actual rank-two subspaces. -/
+theorem rational_subspace_separation :
+    FieldPlucker.toSubspace (StrongCoefficientMatroid.mk (fourCoordinates 2) (four_strong 2)) ≠
+    FieldPlucker.toSubspace (StrongCoefficientMatroid.mk (fourCoordinates 3) (four_strong 3)) := by
+  intro h
+  exact rational_projective_separation (FieldPlucker.subspaceEquiv.injective h)
+
+example : FieldPlucker.toSubspace
+    (StrongCoefficientMatroid.mk (PluckerCoordinates.rankZero (F := ℚ) (E := Fin 0))
+      PluckerCoordinates.rankZero_strong) = ⟨⊥,by simp⟩ := rfl
+
+example : FieldPlucker.toSubspace
+    (StrongCoefficientMatroid.mk (PluckerCoordinates.rankZero (F := ℚ) (E := Fin 3))
+      PluckerCoordinates.rankZero_strong) = ⟨⊥,by simp⟩ := rfl
+
+/-- Full subspace rank is r, rather than quotient rank r. -/
+example : FieldPlucker.toSubspace
+    (FieldPlucker.ofSubspace (⟨⊤,by simp⟩ : FieldPlucker.RankSubspace ℚ (Fin 3) 3)) =
+      ⟨⊤,by simp⟩ := FieldPlucker.toSubspace_ofSubspace _
+
+example : IsEmpty (FieldPlucker.RankSubspace ℚ (Fin 3) 4) :=
+  ⟨fun W => by have h := W.rank_le_card; norm_num at h⟩
+
+/-- Extension includes arbitrary target-field multiples, not merely source-field values. -/
+example {K : Type*} [Field K] (f : ℚ →+* K) (t : K) :
+    (fun _ : Fin 1 => t) ∈ FieldPlucker.scalarSpan f (⊤ : Submodule ℚ (Fin 1 → ℚ)) := by
+  have h : (fun _ : Fin 1 => (1 : K)) ∈
+      FieldPlucker.scalarSpan f (⊤ : Submodule ℚ (Fin 1 → ℚ)) := by
+    apply Submodule.subset_span
+    exact ⟨⟨fun _ => 1, Submodule.mem_top⟩,by ext; simp⟩
+  simpa only [Pi.smul_def, smul_eq_mul, mul_one] using
+    (FieldPlucker.scalarSpan f (⊤ : Submodule ℚ (Fin 1 → ℚ))).smul_mem t h
+
+example {K : Type*} [Field K] (f : ℚ →+* K) :
+    FieldPlucker.toSubspace (StrongCoefficientMatroid.map (Hom.ofRingHom f)
+      (StrongCoefficientMatroid.mk (fourCoordinates 2) (four_strong 2))) =
+    FieldPlucker.scalarExtend f
+      (FieldPlucker.toSubspace (StrongCoefficientMatroid.mk (fourCoordinates 2) (four_strong 2))) :=
+  FieldPlucker.toSubspace_map f _
 end Examples.MatroidCoefficients

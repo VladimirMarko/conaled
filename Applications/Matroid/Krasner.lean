@@ -543,3 +543,69 @@ theorem support_eq_recovery (P : LabelledStrongMatroid F α) :
   rw [LabelledStrongMatroid.native_map, ofFiniteMatroid_native]
   rfl
 end Applications.Matroid.KrasnerRecovery
+
+namespace Applications.Matroid.KrasnerRecovery
+open Coefficients
+variable {E : Type*} [Finite E] {r : ℕ}
+
+/-- For finite-ground Krasner coordinates the weak hypotheses imply every GP relation. -/
+theorem weak_iff_strong (p : PluckerCoordinates Krasner E r) : p.Weak ↔ p.Strong := by
+  constructor
+  · intro hp
+    exact strong_of_native_bases p (p.native hp) (fun x => (p.isBase_range x).symm)
+  · exact PluckerCoordinates.Strong.weak
+
+/-- Weak and strong projective Krasner objects agree without changing their representatives. -/
+noncomputable def weakStrongEquiv :
+    WeakCoefficientMatroid Krasner E r ≃ StrongCoefficientMatroid Krasner E r where
+  toFun := Quotient.map (fun p => ⟨p.val, (weak_iff_strong p.val).mp p.property⟩)
+    (fun _ _ h => h)
+  invFun := Quotient.map (fun p => ⟨p.val, p.property.weak⟩) (fun _ _ h => h)
+  left_inv p := by induction p using Quotient.inductionOn; rfl
+  right_inv p := by induction p using Quotient.inductionOn; rfl
+
+@[simp] theorem weakStrongEquiv_mk (p : PluckerCoordinates Krasner E r) (hp : p.Weak) :
+    weakStrongEquiv (WeakCoefficientMatroid.mk p hp) =
+      StrongCoefficientMatroid.mk p ((weak_iff_strong p).mp hp) := rfl
+
+@[simp] theorem weakStrongEquiv_native (p : WeakCoefficientMatroid Krasner E r) :
+    StrongCoefficientMatroid.native (weakStrongEquiv p) = WeakCoefficientMatroid.native p := by
+  induction p using Quotient.inductionOn
+  rfl
+end Applications.Matroid.KrasnerRecovery
+
+namespace Applications.Matroid.KrasnerRecovery
+open Coefficients
+variable {α : Type*}
+
+noncomputable def labelledWeakStrongEquiv :
+    LabelledWeakMatroid Krasner α ≃ LabelledStrongMatroid Krasner α where
+  toFun P := ⟨P.ground, P.finite_ground, P.rank, weakStrongEquiv P.coordinates⟩
+  invFun P := ⟨P.ground, P.finite_ground, P.rank, weakStrongEquiv.symm P.coordinates⟩
+  left_inv P := by
+    cases P
+    simp
+  right_inv P := by
+    cases P
+    simp
+
+@[simp] theorem labelledWeakStrongEquiv_native (P : LabelledWeakMatroid Krasner α) :
+    (labelledWeakStrongEquiv P).native = P.native := by
+  exact congrArg (fun N : _root_.Matroid P.ground =>
+    N.mapEmbedding ⟨Subtype.val, Subtype.val_injective⟩) (weakStrongEquiv_native P.coordinates)
+
+/-- The same full labelled recovery holds for weak Krasner matroids. -/
+noncomputable def weakLabelledEquiv : LabelledWeakMatroid Krasner α ≃ FiniteMatroid α :=
+  labelledWeakStrongEquiv.trans labelledEquiv
+
+@[simp] theorem weakLabelledEquiv_apply (P : LabelledWeakMatroid Krasner α) :
+    weakLabelledEquiv P = P.toFiniteMatroid := by
+  apply Subtype.ext
+  exact labelledWeakStrongEquiv_native P
+
+@[simp] theorem weakLabelledEquiv_symm_native (M : FiniteMatroid α) :
+    (weakLabelledEquiv.symm M).native = M.val := by
+  have h := weakLabelledEquiv.apply_symm_apply M
+  rw [weakLabelledEquiv_apply] at h
+  exact congrArg Subtype.val h
+end Applications.Matroid.KrasnerRecovery

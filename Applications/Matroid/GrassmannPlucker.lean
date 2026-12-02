@@ -100,6 +100,25 @@ theorem nonzero_perm (p : PluckerCoordinates F E r) (σ : Equiv.Perm (Fin r))
   obtain ⟨x,rfl,hx⟩ := hB
   simpa using Set.ncard_range_of_injective (p.injective_of_ne_zero hx)
 
+/-- A tuple whose range is a basis has no repeated labels, by basis cardinality. -/
+theorem injective_of_isBase_range (p : PluckerCoordinates F E r) {x : Fin r → E}
+    (hx : p.IsBase (Set.range x)) : Function.Injective x := by
+  classical
+  let := (Set.finite_range x).fintype
+  have hc : Fintype.card (Fin r) = Fintype.card (Set.range x) := by
+    simpa only [Set.ncard, ← Set.coe_fintypeCard, ENat.toNat_natCast, Fintype.card_fin]
+      using hx.ncard.symm
+  have hi := ((Fintype.bijective_iff_surjective_and_card (Set.rangeFactorization x)).mpr
+    ⟨Set.rangeFactorization_surjective, hc⟩).injective
+  exact fun _ _ h => hi (Subtype.ext h)
+
+ theorem isBase_range (p : PluckerCoordinates F E r) (x : Fin r → E) :
+    p.IsBase (Set.range x) ↔ p x ≠ 0 := by
+  constructor
+  · intro hx
+    exact (p.isBase_range_iff (p.injective_of_isBase_range hx)).mp hx
+  · intro hx; exact ⟨x,rfl,hx⟩
+
 /-- Pointwise coefficient change retains every nonzero coordinate. -/
 noncomputable def map {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
     (f : Coefficients.Hom F G) (p : PluckerCoordinates F E r) : PluckerCoordinates G E r where
@@ -502,6 +521,70 @@ def WeakCoefficientMatroid (r : ℕ) :=
   Quotient (PluckerCoordinates.restrictedScalarSetoid (F := F) (E := E)
     (r := r) PluckerCoordinates.Weak)
 
+namespace WeakCoefficientMatroid
+variable {F E} {r : ℕ}
+
+noncomputable def mk (p : PluckerCoordinates F E r) (hp : p.Weak) :
+    WeakCoefficientMatroid F E r := Quotient.mk _ ⟨p,hp⟩
+
+ theorem mk_eq_mk {p q : PluckerCoordinates F E r} {hp : p.Weak} {hq : q.Weak} :
+    mk p hp = mk q hq ↔ p.ScalarEquivalent q := Quotient.eq
+
+noncomputable def map {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
+    (f : Coefficients.Hom F G) : WeakCoefficientMatroid F E r → WeakCoefficientMatroid G E r :=
+  Quotient.map (fun p => ⟨p.val.map f, p.property.map f⟩) (by
+    rintro p q ⟨u,h⟩
+    refine ⟨Units.map f.toMonoidWithZeroHom.toMonoidHom u, ?_⟩
+    change p.val.map f = (q.val.map f).scale _
+    rw [h, PluckerCoordinates.map_scale])
+
+@[simp] theorem map_mk {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
+    (f : Coefficients.Hom F G) (p : PluckerCoordinates F E r) (hp : p.Weak) :
+    map f (mk p hp) = mk (p.map f) (hp.map f) := rfl
+
+@[simp] theorem map_id (p : WeakCoefficientMatroid F E r) : map (Coefficients.Hom.id F) p = p := by
+  induction p using Quotient.inductionOn with
+  | _ p =>
+    change mk (p.val.map _) _ = mk p.val _
+    apply mk_eq_mk.mpr
+    rw [PluckerCoordinates.map_id]
+    exact PluckerCoordinates.scalarEquivalent_refl _
+
+ theorem map_comp {G H : Type*} [CommGroupWithZero G] [CommGroupWithZero H]
+    [NullRelation G] [NullRelation H] [Tract G] [Tract H]
+    (g : Coefficients.Hom G H) (f : Coefficients.Hom F G) (p : WeakCoefficientMatroid F E r) :
+    map (g.comp f) p = map g (map f p) := by
+  induction p using Quotient.inductionOn with
+  | _ p =>
+    apply mk_eq_mk.mpr
+    rw [PluckerCoordinates.map_comp]
+    exact PluckerCoordinates.scalarEquivalent_refl _
+
+noncomputable def native [Finite E] : WeakCoefficientMatroid F E r → _root_.Matroid E :=
+  Quotient.lift (fun p => p.val.native p.property)
+    (fun p q h => PluckerCoordinates.native_eq_of_scalarEquivalent p.property q.property h)
+
+@[simp] theorem native_mk [Finite E] (p : PluckerCoordinates F E r) (hp : p.Weak) :
+    native (mk p hp) = p.native hp := rfl
+
+@[simp] theorem native_ground [Finite E] (p : WeakCoefficientMatroid F E r) :
+    (native p).E = Set.univ := by
+  induction p using Quotient.inductionOn with
+  | _ p => rfl
+
+instance nativeFinite [Finite E] (p : WeakCoefficientMatroid F E r) : (native p).Finite :=
+  ⟨by rw [native_ground]; exact Set.toFinite _⟩
+
+ theorem native_map [Finite E] {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
+    (f : Coefficients.Hom F G) (p : WeakCoefficientMatroid F E r) : native (map f p) = native p := by
+  induction p using Quotient.inductionOn with
+  | _ p =>
+    apply _root_.Matroid.ext_isBase
+    · rfl
+    · intro B _
+      exact p.val.map_isBase f B
+end WeakCoefficientMatroid
+
 namespace StrongCoefficientMatroid
 variable {F E} {r : ℕ}
 
@@ -574,6 +657,136 @@ instance rankZeroSubsingleton : Subsingleton (StrongCoefficientMatroid F E 0) wh
       | _ q => exact Quotient.sound (p.val.rank_zero_scalarEquivalent q.val)
 end StrongCoefficientMatroid
 
+namespace PluckerCoordinates
+variable {F E} {r : ℕ}
+
+@[simp] theorem relabel_isBase {D : Type*} (e : E ≃ D) (p : PluckerCoordinates F E r)
+    (B : Set D) : (p.relabel e).IsBase B ↔ p.IsBase (e.symm '' B) := by
+  constructor
+  · rintro ⟨x,rfl,hx⟩
+    exact ⟨e.symm ∘ x, Set.range_comp _ _, hx⟩
+  · rintro ⟨x,hx,hp⟩
+    refine ⟨e ∘ x, ?_, ?_⟩
+    · rw [Set.range_comp, hx]
+      simp
+    · simpa [relabel_apply, Function.comp_def] using hp
+
+ theorem ThreeTerm.relabel {D : Type*} (e : E ≃ D) {p : PluckerCoordinates F E r}
+    (hp : p.ThreeTerm) : (p.relabel e).ThreeTerm := by
+  cases r with
+  | zero => trivial
+  | succ n =>
+    intro x y hxy
+    rw [show (p.relabel e).relationTerms x y =
+      p.relationTerms (e.symm ∘ x) (e.symm ∘ y) from
+      funext (fun k => relationTerms_relabel e p x y k)]
+    apply hp
+    rw [Set.range_comp, Set.range_comp, ← Set.image_sdiff e.symm.injective,
+      Set.ncard_image_of_injective _ e.symm.injective]
+    exact hxy
+
+ theorem Weak.relabel [Finite E] {D : Type*} (e : E ≃ D) {p : PluckerCoordinates F E r}
+    (hp : p.Weak) : (p.relabel e).Weak := by
+  refine ⟨?_, hp.2.relabel e⟩
+  have h := (p.native hp).mapEquiv e |>.isBase_exchange
+  simpa only [_root_.Matroid.ExchangeProperty, _root_.Matroid.mapEquiv_isBase_iff,
+    native_isBase, relabel_isBase] using h
+
+ theorem native_relabel [Finite E] {D : Type*} [Finite D] (e : E ≃ D)
+    (p : PluckerCoordinates F E r) (hp : p.Weak) :
+    (p.relabel e).native (hp.relabel e) = (p.native hp).mapEquiv e := by
+  apply _root_.Matroid.ext_isBase
+  · simp
+  · intro B _
+    simp
+
+ theorem relabel_scale {D : Type*} (e : E ≃ D) (u : Fˣ) (p : PluckerCoordinates F E r) :
+    (p.scale u).relabel e = (p.relabel e).scale u := by ext; rfl
+end PluckerCoordinates
+
+namespace StrongCoefficientMatroid
+variable {F E} {r : ℕ}
+
+noncomputable def relabel {D : Type*} (e : E ≃ D) :
+    StrongCoefficientMatroid F E r → StrongCoefficientMatroid F D r :=
+  Quotient.map (fun p => ⟨p.val.relabel e,p.property.relabel e⟩) (by
+    rintro p q ⟨u,h⟩
+    refine ⟨u, ?_⟩
+    change p.val.relabel e = (q.val.relabel e).scale u
+    rw [h, PluckerCoordinates.relabel_scale])
+
+@[simp] theorem relabel_mk {D : Type*} (e : E ≃ D) (p : PluckerCoordinates F E r)
+    (hp : p.Strong) : relabel e (mk p hp) = mk (p.relabel e) (hp.relabel e) := rfl
+
+@[simp] theorem relabel_refl (p : StrongCoefficientMatroid F E r) : relabel (Equiv.refl E) p = p := by
+  induction p using Quotient.inductionOn with
+  | _ p =>
+    apply Quotient.sound
+    change (p.val.relabel _).ScalarEquivalent p.val
+    rw [PluckerCoordinates.relabel_refl]
+    exact PluckerCoordinates.scalarEquivalent_refl _
+
+ theorem relabel_trans {D H : Type*} (e : E ≃ D) (f : D ≃ H)
+    (p : StrongCoefficientMatroid F E r) : relabel (e.trans f) p = relabel f (relabel e p) := by
+  induction p using Quotient.inductionOn with
+  | _ p =>
+    apply Quotient.sound
+    change (p.val.relabel _).ScalarEquivalent ((p.val.relabel _).relabel _)
+    rw [PluckerCoordinates.relabel_trans]
+    exact PluckerCoordinates.scalarEquivalent_refl _
+
+ theorem map_relabel {D G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
+    (e : E ≃ D) (f : Coefficients.Hom F G) (p : StrongCoefficientMatroid F E r) :
+    map f (relabel e p) = relabel e (map f p) := by
+  induction p using Quotient.inductionOn with
+  | _ p =>
+    apply Quotient.sound
+    change ((p.val.relabel e).map f).ScalarEquivalent ((p.val.map f).relabel e)
+    rw [PluckerCoordinates.map_relabel]
+    exact PluckerCoordinates.scalarEquivalent_refl _
+
+ theorem native_relabel [Finite E] {D : Type*} [Finite D] (e : E ≃ D)
+    (p : StrongCoefficientMatroid F E r) : native (relabel e p) = (native p).mapEquiv e := by
+  induction p using Quotient.inductionOn with
+  | _ p => exact p.val.native_relabel e p.property.weak
+
+ def castRank {s : ℕ} (h : r = s) : StrongCoefficientMatroid F E r → StrongCoefficientMatroid F E s :=
+  h ▸ id
+
+@[simp] theorem castRank_refl (p : StrongCoefficientMatroid F E r) : castRank rfl p = p := rfl
+
+ theorem native_castRank [Finite E] {s : ℕ} (h : r = s) (p : StrongCoefficientMatroid F E r) :
+    native (castRank h p) = native p := by subst s; rfl
+end StrongCoefficientMatroid
+
+namespace WeakCoefficientMatroid
+variable {F E} {r : ℕ}
+
+noncomputable def relabel [Finite E] {D : Type*} (e : E ≃ D) :
+    WeakCoefficientMatroid F E r → WeakCoefficientMatroid F D r :=
+  Quotient.map (fun p => ⟨p.val.relabel e,p.property.relabel e⟩) (by
+    rintro p q ⟨u,h⟩
+    refine ⟨u, ?_⟩
+    change p.val.relabel e = (q.val.relabel e).scale u
+    rw [h, PluckerCoordinates.relabel_scale])
+
+@[simp] theorem relabel_mk [Finite E] {D : Type*} (e : E ≃ D) (p : PluckerCoordinates F E r)
+    (hp : p.Weak) : relabel e (mk p hp) = mk (p.relabel e) (hp.relabel e) := rfl
+
+ theorem native_relabel [Finite E] {D : Type*} [Finite D] (e : E ≃ D)
+    (p : WeakCoefficientMatroid F E r) : native (relabel e p) = (native p).mapEquiv e := by
+  induction p using Quotient.inductionOn with
+  | _ p => exact p.val.native_relabel e p.property
+
+ def castRank {s : ℕ} (h : r = s) : WeakCoefficientMatroid F E r → WeakCoefficientMatroid F E s :=
+  h ▸ id
+
+@[simp] theorem castRank_refl (p : WeakCoefficientMatroid F E r) : castRank rfl p = p := rfl
+
+ theorem native_castRank [Finite E] {s : ℕ} (h : r = s) (p : WeakCoefficientMatroid F E r) :
+    native (castRank h p) = native p := by subst s; rfl
+end WeakCoefficientMatroid
+
 /-- A finite actual ground and rank are retained outside the scalar quotient. -/
 structure LabelledStrongMatroid (α : Type*) where
   ground : Set α
@@ -632,5 +845,62 @@ noncomputable def map {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract 
     (StrongCoefficientMatroid.native_map f M.coordinates)
 
 end LabelledStrongMatroid
+
+/-- Weak coefficient objects retain the same actual finite ground and rank data. -/
+structure LabelledWeakMatroid (α : Type*) where
+  ground : Set α
+  finite_ground : ground.Finite
+  rank : ℕ
+  coordinates : WeakCoefficientMatroid F ground rank
+
+namespace LabelledWeakMatroid
+variable {F} {α : Type*}
+
+instance groundFinite (M : LabelledWeakMatroid F α) : Finite M.ground :=
+  M.finite_ground.to_subtype
+
+noncomputable def native (M : LabelledWeakMatroid F α) : _root_.Matroid α :=
+  (WeakCoefficientMatroid.native M.coordinates).mapEmbedding ⟨Subtype.val, Subtype.val_injective⟩
+
+@[simp] theorem native_ground (M : LabelledWeakMatroid F α) : M.native.E = M.ground := by
+  simp [native]
+
+instance nativeFinite (M : LabelledWeakMatroid F α) : M.native.Finite := ⟨by
+  rw [native_ground]
+  exact M.finite_ground⟩
+
+noncomputable def toFiniteMatroid (M : LabelledWeakMatroid F α) : FiniteMatroid α :=
+  ⟨M.native, inferInstance⟩
+
+noncomputable def map {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
+    (f : Coefficients.Hom F G) (M : LabelledWeakMatroid F α) :
+    LabelledWeakMatroid G α where
+  ground := M.ground
+  finite_ground := M.finite_ground
+  rank := M.rank
+  coordinates := WeakCoefficientMatroid.map f M.coordinates
+
+@[simp] theorem map_ground {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
+    (f : Coefficients.Hom F G) (M : LabelledWeakMatroid F α) : (M.map f).ground = M.ground := rfl
+
+@[simp] theorem map_rank {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
+    (f : Coefficients.Hom F G) (M : LabelledWeakMatroid F α) : (M.map f).rank = M.rank := rfl
+
+@[simp] theorem map_id (M : LabelledWeakMatroid F α) : M.map (Coefficients.Hom.id F) = M := by
+  cases M
+  simp [map]
+
+ theorem map_comp {G H : Type*} [CommGroupWithZero G] [CommGroupWithZero H]
+    [NullRelation G] [NullRelation H] [Tract G] [Tract H]
+    (g : Coefficients.Hom G H) (f : Coefficients.Hom F G) (M : LabelledWeakMatroid F α) :
+    M.map (g.comp f) = (M.map f).map g := by
+  simp [map, WeakCoefficientMatroid.map_comp]
+
+@[simp] theorem native_map {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
+    (f : Coefficients.Hom F G) (M : LabelledWeakMatroid F α) : (M.map f).native = M.native := by
+  exact congrArg (fun N : _root_.Matroid M.ground =>
+    N.mapEmbedding ⟨Subtype.val, Subtype.val_injective⟩)
+    (WeakCoefficientMatroid.native_map f M.coordinates)
+end LabelledWeakMatroid
 
 end Applications.Matroid

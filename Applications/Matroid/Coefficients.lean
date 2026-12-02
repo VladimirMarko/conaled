@@ -386,3 +386,21 @@ theorem exists_other_nonzero {ι : Type*} [Fintype ι] {f : ι → F}
 end Tract
 
 end Applications.Matroid.Coefficients
+
+namespace Applications.Matroid.Coefficients.Hom
+variable {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
+
+/-- Ring homomorphisms preserve the finite null sums defined by evaluation to zero. -/
+def ofRingHom (f : R →+* S) : Hom R S where
+  toMonoidWithZeroHom := f.toMonoidWithZeroHom
+  map_null {s} hs := by
+    change (s.map f).sum = 0
+    rw [← map_multiset_sum f, (ring_null_iff R s).mp hs, f.map_zero]
+
+@[simp] theorem ofRingHom_apply (f : R →+* S) (x : R) : ofRingHom f x = f x := rfl
+
+@[simp] theorem ofRingHom_id : ofRingHom (RingHom.id R) = Hom.id R := by ext; rfl
+
+@[simp] theorem ofRingHom_comp (g : S →+* T) (f : R →+* S) :
+    ofRingHom (g.comp f) = (ofRingHom g).comp (ofRingHom f) := by ext; rfl
+end Applications.Matroid.Coefficients.Hom
