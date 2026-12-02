@@ -1,7 +1,10 @@
 import Applications.Matroid.Krasner
 import Applications.Matroid.CoefficientRing
+import Applications.Geometry.PointedMonoidSemiring
+import Applications.Matroid.BlueprintRing
 import Applications.Matroid.FieldGrassmannian
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Data.Int.NatAbs
 import Examples.MatroidPresentations
 import Examples.CircuitElimination
 import Examples.SubmodularRank
@@ -473,4 +476,117 @@ example : ¬ Function.Injective (UniversalRing.unit Krasner) := by
     rw [Hom.map_one, Hom.map_zero]
     exact krasner_universalRing_one_eq_zero
   exact one_ne_zero (h he)
+end Examples.MatroidCoefficients
+
+namespace Examples.MatroidCoefficients
+open PointedMonoidSemiring
+
+example : generator (ZMod 6) 2 * generator (ZMod 6) 3 = 0 := by
+  rw [← map_mul]
+  have h : (2 : ZMod 6) * 3 = 0 := by decide
+  rw [h, map_zero]
+
+example : generator (ZMod 6) 2 ≠ 0 := by
+  intro h
+  have he : generator (ZMod 6) 2 = generator (ZMod 6) 0 := by simpa using h
+  exact (by decide : (2 : ZMod 6) ≠ 0) (generator_injective (ZMod 6) he)
+
+example : (1 : Free (ZMod 1)) = 0 := by
+  have h : generator (ZMod 1) 1 = generator (ZMod 1) 0 := congrArg _ (Subsingleton.elim _ _)
+  simpa using h
+
+/-- A pointed map can kill a nonzero coefficient; free extension erases its image. -/
+example : map (Int.castRingHom (ZMod 2)).toMonoidWithZeroHom (generator ℤ 2) = 0 := by
+  rw [map_generator]
+  change generator (ZMod 2) (2 : ZMod 2) = 0
+  have h : (2 : ZMod 2) = 0 := by decide
+  rw [h, map_zero]
+
+example : normalForm ℤ (ofMultiset ℤ (0 ::ₘ 2 ::ₘ 2 ::ₘ 0)) = 2 ::ₘ 2 ::ₘ 0 := by
+  rw [normalForm_ofMultiset]
+  norm_num
+
+example (f : ℤ →*₀ ℚ) : homEquiv (B := ℤ) (S := ℚ) (lift f) = f :=
+  homEquiv.apply_symm_apply f
+
+example (g : Free ℤ →+* ℚ) : lift (homEquiv g) = g := homEquiv.symm_apply_apply g
+end Examples.MatroidCoefficients
+
+namespace Examples.MatroidCoefficients
+open Applications.Matroid Applications.Matroid.Coefficients PointedMonoidSemiring
+
+/-- The usual order is a valid blueprint order but does not give unique weak inverses. -/
+def naturalBlueprint : OrderedBlueprint where
+  Coeff := ℕ
+  Ambient := ℕ
+  coeffComm := inferInstance
+  ambientComm := inferInstance
+  order := inferInstance
+  ι := MonoidWithZeroHom.id ℕ
+  injective := Function.injective_id
+  generates x := ⟨{x},by simp⟩
+  add_mono h c := Nat.add_le_add_right h c
+  mul_mono h c := Nat.mul_le_mul_left c h
+
+ theorem naturalBlueprint_not_unique : ¬ OrderedBlueprint.UniqueWeakInverses naturalBlueprint := by
+  intro h
+  obtain ⟨b,_,hu⟩ := @OrderedBlueprint.UniqueWeakInverses.unique_partner naturalBlueprint h 0
+  have h0 : (0 : ℕ) = b := hu 0 (by change (0 : ℕ) ≤ 0+0; exact Nat.zero_le _)
+  have h1 : (1 : ℕ) = b := hu 1 (by change (0 : ℕ) ≤ 0+1; exact Nat.zero_le _)
+  exact Nat.zero_ne_one (h0.trans h1.symm)
+
+/-- Even a positive ordered-blueprint map sending both signs to one does not
+force unique weak inverses in its target. -/
+noncomputable def signedToNatural : OrderedBlueprint.Hom (OrderedBlueprint.positive ℤ) naturalBlueprint where
+  coeff := Int.natAbsHom
+  ambient := PointedMonoidSemiring.lift Int.natAbsHom
+  commutes b := lift_generator _ b
+  monotone := fun {x y : Free ℤ} h => by
+    rcases h with ⟨n,_,rfl⟩
+    change PointedMonoidSemiring.lift Int.natAbsHom x ≤ PointedMonoidSemiring.lift Int.natAbsHom (x+n)
+    rw [map_add]
+    exact Nat.le_add_right _ _
+
+example : signedToNatural.coeff (-1 : ℤ) = 1 := rfl
+
+example (f : Hom ℤ ℚ) :
+    OrderedBlueprint.positiveHomEquiv (OrderedBlueprint.positiveMap f) = f :=
+  OrderedBlueprint.positiveHomEquiv.apply_symm_apply f
+
+example (f : OrderedBlueprint.Hom (OrderedBlueprint.positive ℤ) (OrderedBlueprint.algebraic ℚ)) :
+    OrderedBlueprint.extend (OrderedBlueprint.restrict f) = f := OrderedBlueprint.extend_restrict f
+
+example : (OrderedBlueprint.recover ℤ).comp (OrderedBlueprint.embedRecovered ℤ) = Hom.id ℤ :=
+  OrderedBlueprint.recover_embedRecovered ℤ
+
+example {n : ℕ} {E : Type*} (p : PluckerCoordinates ℚ E (n+1))
+    (x : Fin (n+2) → E) (y : Fin n → E) :
+    NullFamily (p.relationTerms x y) ↔
+      @LE.le (OrderedBlueprint.positive ℚ).Ambient (OrderedBlueprint.positive ℚ).order.toLE 0
+        (ofMultiset ℚ (Finset.univ.val.map (p.relationTerms x y))) :=
+  OrderedBlueprint.positive_family_iff _
+
+example : @LE.le (OrderedBlueprint.positive ℚ).Ambient (OrderedBlueprint.positive ℚ).order.toLE 0
+    (ofMultiset ℚ (Finset.univ.val.map (fun _ : Fin 5 => (0 : ℚ)))) :=
+  (OrderedBlueprint.positive_family_iff _).mp nullFamily_zero
+
+/-- Positive free presentations retain additive information that a ring presentation imposes. -/
+theorem opposite_formal_sum_ne_zero : generator ℤ 1 + generator ℤ (-1) ≠ 0 := by
+  intro h
+  have he := congrArg (normalForm ℤ) h
+  simp [normalForm_generator] at he
+
+example : PointedMonoidSemiring.lift (MonoidWithZeroHom.id ℤ)
+    (generator ℤ 1 + generator ℤ (-1)) = 0 := by simp
+
+example (x : OrderedBlueprint.RingExtension.Extension (OrderedBlueprint.positive ℤ)) :
+    (OrderedBlueprint.RingExtension.positiveRingEquiv ℤ).symm
+      (OrderedBlueprint.RingExtension.positiveRingEquiv ℤ x) = x :=
+  (OrderedBlueprint.RingExtension.positiveRingEquiv ℤ).symm_apply_apply x
+
+example (f : Hom ℤ ℚ) :
+    (OrderedBlueprint.RingExtension.positiveRingEquiv ℚ).toRingHom.comp
+      (OrderedBlueprint.RingExtension.map (OrderedBlueprint.positiveMap f)) =
+      (UniversalRing.map f).comp (OrderedBlueprint.RingExtension.positiveRingEquiv ℤ).toRingHom :=
+  OrderedBlueprint.RingExtension.positiveRingEquiv_natural f
 end Examples.MatroidCoefficients
