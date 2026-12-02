@@ -1,5 +1,5 @@
 import Applications.Matroid.Krasner
-import Applications.Matroid.FieldRepresentation
+import Applications.Matroid.FieldGrassmannian
 import Mathlib.Data.ZMod.Basic
 import Examples.MatroidPresentations
 import Examples.CircuitElimination
@@ -324,4 +324,88 @@ example {K : Type*} [Field K] (f : ℚ →+* K) :
     FieldPlucker.scalarExtend f
       (FieldPlucker.toSubspace (StrongCoefficientMatroid.mk (fourCoordinates 2) (four_strong 2))) :=
   FieldPlucker.toSubspace_map f _
+end Examples.MatroidCoefficients
+
+namespace Examples.MatroidCoefficients
+open Applications.Matroid Applications.Matroid.FieldPlucker
+
+/-- A row vector and a column-dependency vector describe different subspaces. -/
+def weightedLine : Fin 2 → Fin 1 → ℚ := fun e _ => ![1, 2] e
+
+theorem weightedLine_minor : ∃ x, minor weightedLine x ≠ 0 :=
+  ⟨fun _ => 0, by
+    change Matrix.det (Matrix.of fun _ _ : Fin 1 => (1 : ℚ)) ≠ 0
+    rw [Matrix.det_fin_one]
+    norm_num⟩
+
+example : (![1, 2] : Fin 2 → ℚ) ∈ rowSpace weightedLine :=
+  Submodule.subset_span ⟨0, rfl⟩
+
+example : (![-2, 1] : Fin 2 → ℚ) ∈ dependencySpace weightedLine := by
+  simp [mem_dependencySpace, weightedLine, Fin.sum_univ_two]
+
+example : (![1, 2] : Fin 2 → ℚ) ∉ dependencySpace weightedLine := by
+  norm_num [mem_dependencySpace, weightedLine, Fin.sum_univ_two]
+
+example : dependencySpace weightedLine =
+    Submodule.span ℚ {(![-2, 1] : Fin 2 → ℚ)} := by
+  apply le_antisymm
+  · intro x hx
+    have h := (mem_dependencySpace weightedLine x).mp hx 0
+    simp only [weightedLine, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      one_mul] at h
+    have he : x = x 1 • (![-2, 1] : Fin 2 → ℚ) := by
+      ext e
+      fin_cases e
+      · change x 0 = x 1 * (-2)
+        linarith
+      · simp
+    rw [he]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton _))
+  · apply Submodule.span_le.mpr
+    rintro _ rfl
+    simp [mem_dependencySpace, weightedLine, Fin.sum_univ_two]
+
+example : Module.finrank ℚ (dependencySpace weightedLine) = 1 := by
+  simpa using dependencySpace_finrank weightedLine weightedLine_minor
+
+example : (dependencyGrassmannian weightedLine weightedLine_minor).toSubmodule =
+    dependencySpace weightedLine := rfl
+
+example : (grassmannianEquiv (k := ℚ) (E := Fin 3) (r := 0) (by omega)
+    ⟨⊥,by simp⟩).toSubmodule = ⊥ := rfl
+
+example : (grassmannianEquiv (k := ℚ) (E := Fin 3) (r := 3) (by simp)
+    ⟨⊤,by simp⟩).toSubmodule = ⊤ := rfl
+
+example : (grassmannianEquiv (k := ℚ) (E := Fin 0) (r := 0) (by simp)).symm
+    (toGrassmannian (⟨⊥,by simp⟩ : RankSubspace ℚ (Fin 0) 0)) = ⟨⊥,by simp⟩ :=
+  (grassmannianEquiv (by simp)).symm_apply_apply _
+
+/-- Truncated subtraction gives a nonempty native target even at an impossible source rank. -/
+example : Nonempty (Module.Grassmannian ℚ (Fin 3 → ℚ) (3 - 4)) :=
+  ⟨toGrassmannian (r := 3) (⟨⊤,by simp⟩ : RankSubspace ℚ (Fin 3) 3)⟩
+end Examples.MatroidCoefficients
+
+namespace Examples.MatroidCoefficients
+open Applications.Matroid Applications.Matroid.FieldPlucker
+
+example {k : Type*} [Field k] :
+    dependencySpace (fun _ : Fin 3 => (fun i : Fin 0 => Fin.elim0 i) : Fin 3 → Fin 0 → k) = ⊤ := by
+  ext x
+  simp [mem_dependencySpace]
+
+example {k : Type*} [Field k] :
+    dependencySpace (fun e i : Fin 3 => (if e = i then 1 else 0 : k)) = ⊥ := by
+  classical
+  ext x
+  simp only [mem_dependencySpace, Submodule.mem_bot]
+  simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  exact funext_iff.symm
+
+example : (coefficientGrassmannianEquiv (k := ℚ) (E := Fin 4) (r := 2) (by decide)).symm
+    (coefficientGrassmannianEquiv (by decide)
+      (StrongCoefficientMatroid.mk (fourCoordinates 2) (four_strong 2))) =
+      StrongCoefficientMatroid.mk (fourCoordinates 2) (four_strong 2) :=
+  (coefficientGrassmannianEquiv (by decide)).symm_apply_apply _
 end Examples.MatroidCoefficients
