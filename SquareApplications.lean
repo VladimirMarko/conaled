@@ -1090,6 +1090,7 @@ import Examples.CartesianLargeFamilyConstructors
 import Examples.CartesianConstructorTransport
 import Examples.NativeStructureCoherence
 import Examples.RestrictedIntegerComparison
+import Examples.RestrictedFaceFillingObstruction
 import Examples.NativeFiniteCoherence
 import Examples.NativeStructureSethood
 import Examples.NativeStructureDescriptions

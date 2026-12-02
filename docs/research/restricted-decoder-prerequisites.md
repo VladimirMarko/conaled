@@ -9,9 +9,10 @@ the native Cartesian interface and conjugated by the carrier comparison, equals
 the independently selected Cartesian translation witness.
 
 The restricted universal decoder has small fibers but no constant-host
-presentation. Its lawful Cartesian filling remains unconstructed. The retained
-variable-source diagonal box below is the next evidence-producing prerequisite.
-These are distinct outcomes: the integer example does not meet
+presentation. The subsequent [face-family obstruction](restricted-universe-filling-obstruction.md)
+proves that it cannot have a lawful Cartesian filling. The retained historical
+probe below records the earlier open prerequisite; its proposed universal-admission
+route is now ruled out. The integer example does not meet
 [#688](https://github.com/VladimirMarko/conaled/issues/688)'s beyond-common-host
 acceptance criteria.
 
@@ -146,7 +147,7 @@ an equivalence between universes. `interval_witness_comparison` reindexes the
 full compared records along the nonidentity interval projection. It compares
 these reindexed selections, not arbitrary freshly chosen witnesses.
 
-## Universal decoder and the unresolved box
+## Historical universal decoder probe and unresolved box
 
 The separate candidate is exactly
 
@@ -204,8 +205,9 @@ satisfy the tube. `diagonal_tube_top` proves the pulled-back tube is the whole c
 instantiates `hF.uniform` with this substitution, retaining the actual reindexed
 box and variable source. This exposes a consequential equation any construction
 must satisfy. It does not construct `F`, and solving this one box pattern would
-still leave uniformity and the other quantified boxes. No nonexistence theorem
-for a lawful filling is claimed.
+still leave uniformity and the other quantified boxes. This historical probe contains no nonexistence theorem. The integrated
+[successor](restricted-universe-filling-obstruction.md) proves nonexistence using
+an actual originally admitted small family and an unfillable diagonal box.
 
 ## Next selected comparison and prerequisite
 
@@ -230,9 +232,9 @@ existing substitution comparison paths. This whole-line 2-path is not constructe
 in this probe. The proved constant presentation establishes that this successor
 is decoder/witness interoperability, not beyond-presentation progress for #688.
 
-For the universal candidate, #688's next prerequisite is the displayed diagonal
-box filler, extended to a single lawful `F` with the full quantified uniformity
-contract. If that succeeds, `universalAdmission F hF` gives the precise classifier
+The historical universal route required the displayed diagonal box filler,
+extended to a single lawful `F` with the full quantified uniformity contract.
+The checked obstruction now rules out this premise. Conditionally, `universalAdmission F hF` gives the precise classifier
 `κ = universalSmall.code F hF` and decoder
 `universalSmall.nativeIso F hF`. A bounded successor may then select an original
 ua line, pull this decoder comparison back along its restricted code and interval
