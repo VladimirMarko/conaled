@@ -409,4 +409,59 @@ instance primeMap_isLocalHom {B : Type v} [CommMonoidWithZero B]
   exact (congrArg (primeMap f q)
     ((Localization.monoidOf (comap f q).complement).mk'_spec a s)).trans (primeMap_of f q a)
 
+/-- Localizing first at a denominator submonoid and then at a prime gives
+the same monoid as localizing at its inverse-image prime. -/
+def localizationPrimeEquiv (q : Prime (_root_.Localization S)) :
+    (comap (PointedMonoidLocalization.of S) q).Localization ≃* q.Localization := by
+  let p := comap (PointedMonoidLocalization.of S) q
+  let f := primeMap (PointedMonoidLocalization.of S) q
+  let g : _root_.Localization S →*₀ p.Localization :=
+    PointedMonoidLocalization.lift S (PointedMonoidLocalization.of p.complement)
+      (fun s => (Localization.monoidOf p.complement).map_units
+        ⟨s, comap_localization_avoids S q s.property⟩)
+  have hg (a : A) : g (PointedMonoidLocalization.of S a) =
+      PointedMonoidLocalization.of p.complement a :=
+    PointedMonoidLocalization.lift_of S _ _ a
+  have hu (z : _root_.Localization S) (hz : z ∉ q) : IsUnit (g z) := by
+    obtain ⟨a, s, rfl⟩ := (Localization.monoidOf S).mk'_surjective z
+    have ha : a ∉ p := (mk_mem_iff S q a s).not.mp hz
+    have heq := congrArg g ((Localization.monoidOf S).mk'_spec a s)
+    change g (_ * PointedMonoidLocalization.of S s) = g (PointedMonoidLocalization.of S a) at heq
+    rw [map_mul, hg a] at heq
+    exact isUnit_of_mul_isUnit_left (heq.symm ▸ (isUnit_of_iff p a).mpr ha)
+  let inv : q.Localization →*₀ p.Localization :=
+    PointedMonoidLocalization.lift q.complement g (fun s => hu s s.property)
+  have hfg : f.comp g = PointedMonoidLocalization.of q.complement := by
+    apply PointedMonoidLocalization.hom_ext
+    intro a
+    change f (g (PointedMonoidLocalization.of S a)) = _
+    rw [hg]
+    exact primeMap_of (PointedMonoidLocalization.of S) q a
+  have hleft : inv.comp f = MonoidWithZeroHom.id _ := by
+    apply PointedMonoidLocalization.hom_ext
+    intro a
+    change inv (f (PointedMonoidLocalization.of p.complement a)) = _
+    rw [show f (PointedMonoidLocalization.of p.complement a) =
+      PointedMonoidLocalization.of q.complement (PointedMonoidLocalization.of S a) from
+        primeMap_of (PointedMonoidLocalization.of S) q a]
+    exact (PointedMonoidLocalization.lift_of q.complement g _ _).trans (hg a)
+  have hright : f.comp inv = MonoidWithZeroHom.id _ := by
+    apply PointedMonoidLocalization.hom_ext
+    intro z
+    change f (inv (PointedMonoidLocalization.of q.complement z)) = _
+    have hi : inv (PointedMonoidLocalization.of q.complement z) = g z :=
+      PointedMonoidLocalization.lift_of q.complement g _ z
+    rw [hi]
+    exact congrArg (fun h => h z) hfg
+  exact
+    { toFun := f
+      invFun := inv
+      left_inv := fun x => congrArg (fun h => h x) hleft
+      right_inv := fun x => congrArg (fun h => h x) hright
+      map_mul' := f.map_mul }
+
+@[simp] theorem localizationPrimeEquiv_apply (q : Prime (_root_.Localization S))
+    (x : (comap (PointedMonoidLocalization.of S) q).Localization) :
+    localizationPrimeEquiv S q x = primeMap (PointedMonoidLocalization.of S) q x := rfl
+
 end PointedMonoidSpectrum

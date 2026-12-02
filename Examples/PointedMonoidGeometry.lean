@@ -1,5 +1,5 @@
 import Applications.Geometry.PointedMonoidCategory
-import Applications.Geometry.PointedMonoidSheaf
+import Applications.Geometry.PointedMonoidScheme
 import Mathlib.Geometry.RingedSpace.PresheafedSpace.Gluing
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.Nat.Units
@@ -162,5 +162,69 @@ theorem stalk_ext {X Y : SheafedSpace PointedCommMonCat.{u}} (f g : X ⟶ Y)
     (h' : ∀ x, f.hom.stalkMap x =
       (Y.presheaf.stalkCongr (h ▸ rfl)).hom ≫ g.hom.stalkMap x) : f = g :=
   SheafedSpace.hom_stalk_ext f g h h'
+
+namespace PuncturedPlane
+open PointedMonoidScheme TopologicalSpace
+/-- The free pointed commutative monoid on the two coordinate generators. -/
+abbrev M := WithZero (Multiplicative ℕ × Multiplicative ℕ)
+def x : M := ((Multiplicative.ofAdd 1, 1) : Multiplicative ℕ × Multiplicative ℕ)
+def y : M := ((1, Multiplicative.ofAdd 1) : Multiplicative ℕ × Multiplicative ℕ)
+def killX : M →*₀ Initial.{0} := WithZero.lift'
+  ((powersHom Initial.{0} 0).comp (MonoidHom.fst (Multiplicative ℕ) (Multiplicative ℕ)))
+def killY : M →*₀ Initial.{0} := WithZero.lift'
+  ((powersHom Initial.{0} 0).comp (MonoidHom.snd (Multiplicative ℕ) (Multiplicative ℕ)))
+def pointX : Prime M := comap killX zeroPrime
+def pointY : Prime M := comap killY zeroPrime
+theorem x_mem : x ∈ pointX := by simp [pointX, killX, x, zeroPrime]
+theorem y_mem : y ∈ pointY := by simp [pointY, killY, y, zeroPrime]
+theorem y_not_mem : y ∉ pointX := by simp [pointX, killX, y, zeroPrime]
+theorem x_not_mem : x ∉ pointY := by simp [pointY, killY, x, zeroPrime]
+def plane := Scheme.affine (PointedCommMonCat.of M)
+def puncturedOpen : Opens plane := principalOpen M x ⊔ principalOpen M y
+/-- The union of the two coordinate principal opens. -/
+def punctured := plane.restrict puncturedOpen
+def chart : Bool → Opens punctured
+  | false => (Opens.map (plane.ofRestrict puncturedOpen).toHom.hom.base).obj (principalOpen M x)
+  | true => (Opens.map (plane.ofRestrict puncturedOpen).toHom.hom.base).obj (principalOpen M y)
+instance : Nonempty punctured := ⟨⟨pointX, Or.inr y_not_mem⟩⟩
+theorem chart_proper (b : Bool) : chart b ≠ ⊤ := by
+  cases b
+  · intro h
+    have hp : (⟨pointX, Or.inr y_not_mem⟩ : punctured) ∈ chart false := by rw [h]; trivial
+    exact hp x_mem
+  · intro h
+    have hp : (⟨pointY, Or.inl x_not_mem⟩ : punctured) ∈ chart true := by rw [h]; trivial
+    exact hp y_mem
+theorem chart_cover (p : punctured) : ∃ b, p ∈ chart b := by
+  rcases p.property with hx | hy
+  · exact ⟨false, hx⟩
+  · exact ⟨true, hy⟩
+/-- Neither proper coordinate open alone covers the union, obstructing affineness. -/
+theorem nonaffine (A : PointedCommMonCat) : ¬ Nonempty (punctured ≅ Scheme.affine A) :=
+  Scheme.not_affine_of_proper_open_cover punctured chart chart_proper chart_cover A
+
+/-- Two rank-two affine charts glued along their nonaffine coordinate-open union. -/
+def doubled := Scheme.double plane puncturedOpen
+
+/-- Concrete gluing data, with every triple-overlap condition already proved. -/
+def gluingData := plane.doubleData puncturedOpen
+
+/-- The off-diagonal overlap in the actual gluing is exactly the punctured plane. -/
+theorem overlap_is_punctured :
+    (Scheme.glueOverlap gluingData (fun _ => plane.locallyAffine) ⟨false⟩ ⟨true⟩).toSheafedSpace =
+      punctured.toSheafedSpace := rfl
+
+/-- This nonaffine overlap is the actual intersection, in the scheme category. -/
+def overlap_is_intersection :
+    IsLimit (Scheme.gluePullbackCone gluingData (fun _ => plane.locallyAffine) ⟨false⟩ ⟨true⟩) :=
+  Scheme.gluePullbackIsLimit gluingData (fun _ => plane.locallyAffine) ⟨false⟩ ⟨true⟩
+
+/-- Both affine charts agree on the nonaffine overlap. -/
+theorem chart_agreement :
+    plane.ofRestrict puncturedOpen ≫ plane.doubleι puncturedOpen false =
+      plane.ofRestrict puncturedOpen ≫ plane.doubleι puncturedOpen true :=
+  Scheme.double_overlap plane puncturedOpen
+
+end PuncturedPlane
 
 end Examples.PointedMonoidGeometry
