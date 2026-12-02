@@ -600,6 +600,37 @@ instance nativeFinite (M : LabelledStrongMatroid F α) : M.native.Finite := ⟨b
 
 noncomputable def toFiniteMatroid (M : LabelledStrongMatroid F α) : FiniteMatroid α :=
   ⟨M.native, inferInstance⟩
+/-- Coefficient change retains the actual ground and the rank index. -/
+noncomputable def map {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
+    (f : Coefficients.Hom F G) (M : LabelledStrongMatroid F α) :
+    LabelledStrongMatroid G α where
+  ground := M.ground
+  finite_ground := M.finite_ground
+  rank := M.rank
+  coordinates := StrongCoefficientMatroid.map f M.coordinates
+
+@[simp] theorem map_ground {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
+    (f : Coefficients.Hom F G) (M : LabelledStrongMatroid F α) : (M.map f).ground = M.ground := rfl
+
+@[simp] theorem map_rank {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
+    (f : Coefficients.Hom F G) (M : LabelledStrongMatroid F α) : (M.map f).rank = M.rank := rfl
+
+@[simp] theorem map_id (M : LabelledStrongMatroid F α) : M.map (Coefficients.Hom.id F) = M := by
+  cases M
+  simp [map]
+
+ theorem map_comp {G H : Type*} [CommGroupWithZero G] [CommGroupWithZero H]
+    [NullRelation G] [NullRelation H] [Tract G] [Tract H]
+    (g : Coefficients.Hom G H) (f : Coefficients.Hom F G) (M : LabelledStrongMatroid F α) :
+    M.map (g.comp f) = (M.map f).map g := by
+  simp [map, StrongCoefficientMatroid.map_comp]
+
+@[simp] theorem native_map {G : Type*} [CommGroupWithZero G] [NullRelation G] [Tract G]
+    (f : Coefficients.Hom F G) (M : LabelledStrongMatroid F α) : (M.map f).native = M.native := by
+  exact congrArg (fun N : _root_.Matroid M.ground =>
+    N.mapEmbedding ⟨Subtype.val, Subtype.val_injective⟩)
+    (StrongCoefficientMatroid.native_map f M.coordinates)
+
 end LabelledStrongMatroid
 
 end Applications.Matroid

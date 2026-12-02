@@ -1,6 +1,6 @@
-# Finite null coefficients and the first GP constructions
+# Finite null coefficients and labelled Krasner recovery
 
-This is an implementation checkpoint for [#737](https://github.com/VladimirMarko/conaled/issues/737), following the [framework comparison](f1-framework-comparison.md). It supplies coefficient laws, Grassmann–Plücker coordinates, derived native support and separating examples. It does **not** yet supply the Krasner equivalence, arbitrary-rank field/subspace equivalence, generalized circuit cryptomorphisms or ordered-blueprint comparison. Those remain required work in #737.
+This is an implementation checkpoint for [#737](https://github.com/VladimirMarko/conaled/issues/737), following the [framework comparison](f1-framework-comparison.md). It supplies coefficient laws, Grassmann–Plücker coordinates, derived native support, the full strong Krasner equivalence with labelled finite matroids, and separating examples. It does **not** yet supply arbitrary-rank field/subspace equivalence, generalized circuit cryptomorphisms or ordered-blueprint comparison. Those remain required work in #737.
 
 ## Implemented contracts
 
@@ -14,7 +14,11 @@ Coefficient change preserves strong and weak GP laws and has identity/compositio
 
 `PluckerCoordinates.Strong.exchange` derives basis exchange at tract strength in every rank. The resulting `BasisPresentation` constructs the native matroid and exposes its exact bases and independence. This descends through global scalar equivalence; coefficient change preserves the resulting native object. `LabelledStrongMatroid` packages a finite actual ground subset of an arbitrary ambient type and its rank outside the quotient. Its native map embeds that ground, with exact ground equality and a `FiniteMatroid` result. It does not turn ambient elements outside the ground into loops.
 
-The native `KrasnerRecovery.mem_exchange_inter_iff` identifies a fundamental circuit/cocircuit intersection exactly with the distinguished element and simultaneous basis-exchange indices. `simultaneous_exchange` derives the existence of another index from the native circuit/cocircuit non-singleton theorem. These are ingredients of the Krasner converse; they are not the converse itself.
+The native `KrasnerRecovery.mem_exchange_inter_iff` identifies a fundamental circuit/cocircuit intersection exactly with the distinguished element and simultaneous basis-exchange indices. `simultaneous_exchange` derives the existence of another index from the native circuit/cocircuit non-singleton theorem. `coordinates` now constructs Krasner tuples from any native finite matroid: a tuple has value one exactly when its range is a basis. Basis cardinality proves repeated-label vanishing. `strong_of_native_bases` proves all GP relations. For injective outer tuples it uses simultaneous exchange; for repeated outer tuples it proves that deleting either duplicate leaves the same range. Neither case assumes a recovery equivalence.
+
+`KrasnerRecovery.labelledEquiv` is the proved equivalence between `LabelledStrongMatroid Krasner α` and the existing `FiniteMatroid α`. The construction uses the actual native ground subtype, including empty grounds, loops and parallel elements. Both inverse laws are proved. Injectivity recovers the ground, the rank index and the projective coordinates from native support. Native equality yields the public ground/base/independence/circuit/rank/closure preservation laws. Existing basis, independence and closure presentations round-trip through the equivalence. The primitive `CircuitEliminationPresentation` and `SubmodularRankPresentation` APIs have explicit checked round trips, as do the older `CircuitPresentation` and `RankPresentation` adapters. This theorem concerns strong Krasner objects; a weak-object equivalence and weak/strong coincidence theorem are not yet supplied.
+
+Labelled coefficient change now has identity, composition, exact ground/rank and native-support laws. `support_eq_recovery` identifies coefficient erasure with the inverse of the native equivalence on the same labels. Krasner is fixed in `Type`, avoiding an irrelevant universe parameter in closed recovery examples.
 
 [Field coordinates](../../Applications/Matroid/FieldRepresentation.lean) construct rank-two coordinates from actual two-column determinants over any field and prove all their strong GP relations. No realization witness or final equivalence is assumed. Rank-one and rank-zero strong constructors also work at tract strength.
 
@@ -25,11 +29,12 @@ The native `KrasnerRecovery.mem_exchange_inter_iff` identifies a fundamental cir
 - Two rational four-column configurations with parameters two and three give strong rank-two coordinates. Their coefficient images are equal, but their global-unit projective classes are unequal. Hence projective coefficient erasure is not injective.
 - Rank-one rational coordinates `(1,1)` and `(1,2)` are related by label rescaling and are not global scalar multiples.
 - The retained three-column configuration gives strong rational coordinates and strong Krasner coordinates through the coefficient map.
-- An ambient four-label fixture has ground `{0,1,2}`, a proved loop at `2`, singleton nonloop bases at `0` and `1`, and `3` outside the recovered ground. A separate named parallelism theorem and full recovery round trips remain pending.
-- Empty-ground rank-zero objects exist; rank-zero projective objects on a nonempty ground are unique.
+- An ambient four-label fixture has ground `{0,1,2}`, a proved loop at `2`, singleton nonloop bases at `0` and `1`, and `3` outside the recovered ground. The two-element circuit `{0,1}` certifies the named parallel nonloops. All these observations survive the native-to-Krasner recovery.
+- Empty-ground rank-zero objects exist; rank-zero projective objects on a nonempty ground are unique. Recovery checks include an empty native matroid, every all-loop matroid on a subset of three labels, and full-rank free matroids with exact independence. The retained native U₂,₃ also recovers its independent pair and dependent triple.
+- Direct `singleCircuit` elimination data retains its prescribed circuit after recovery; direct `uniformRank` submodular data retains every truncated-cardinality rank value. These use the primitive inputs without assuming a native realization.
 - The nonadditive tract control uses the public primitive laws and rejects an unintended band instance.
 
-These examples are connected to the implemented API. They do not replace the missing universal recovery theorems.
+These examples use the public constructors and recovery equivalence. They do not replace the remaining field and generalized-circuit theorems.
 
 ## Sources and conventions
 
@@ -45,8 +50,8 @@ The five substantive #737 components remain owned here:
 
 | Component | Remaining work |
 |---|---|
-| Coefficients and GP transport | General repeated-tuple zero/two-term reduction without additive closure; finish weak quotient, labelled relabelling/transport/extensionality and all quotient-level rescaling/compatibility laws; retain characteristic-two and rank-three controls. |
-| Labelled Krasner recovery | Construct coordinates from every native finite matroid, prove full GP relations, package both equivalences and round trips, and recover ground, bases, independence, circuits, ranks and closure through the existing standard constructors. The exact intersection lemma above is available for this proof. |
+| Coefficients and GP transport | General repeated-tuple zero/two-term reduction without additive closure; finish weak quotient and labelled relabelling/transport and all quotient-level rescaling/compatibility laws; retain characteristic-two and rank-three controls. |
+| Labelled Krasner recovery | The strong equivalence, both inverse laws and standard-constructor/observable compatibility are proved. Finish weak/strong coincidence and the weak quotient equivalence, and extend the remaining relabelling/transport API consistently with this result. |
 | Field recovery | Arbitrary-rank maximal minors, normalized chart reconstruction of every minor, chart independence, dimension and both inverse laws with rank-r subspaces. Prove scalar-extension compatibility and the row-space/column-kernel comparison. |
 | Generalized circuits | Exact primitive weak/strong predicates, support construction, GP/circuit cryptomorphisms, fundamental ratios and unit-saturated coefficient change. Include rank-zero and empty/full-rank boundaries. |
 | Coefficient comparison | Pointed formal-sum comparison; positive ordered-blueprint embedding/extraction, Hom equivalence, null/GP reflection and round trip; ring recovery and natural ring-route comparison; retain additive versus fusion distinctions and the initial-tract control. |

@@ -1,5 +1,8 @@
 import Applications.Matroid.Krasner
 import Applications.Matroid.FieldRepresentation
+import Examples.MatroidPresentations
+import Examples.CircuitElimination
+import Examples.SubmodularRank
 
 /-! # Coefficient information and boundary cases
 
@@ -152,4 +155,87 @@ theorem fixture_nonloop_bases :
   ⟨fixture_base ⟨0,by simp [fixtureGround]⟩ (by decide),
     fixture_base ⟨1,by simp [fixtureGround]⟩ (by decide)⟩
 
+end Examples.MatroidCoefficients
+
+namespace Examples.MatroidCoefficients
+open Applications.Matroid Applications.Matroid.Coefficients
+
+/-- The two distinct nonloops form a circuit: the labelled parallel pair is retained. -/
+theorem fixture_parallel_circuit : labelledFixture.native.IsCircuit {0,1} := by
+  rw [_root_.Matroid.isCircuit_iff_dep_forall_sdiff_singleton_indep]
+  constructor
+  · convert fixture_nonloop_bases.2.insert_dep (show (0 : Fin 4) ∈
+      labelledFixture.native.E \ {1} by rw [fixture_ground]; decide) using 1
+  · intro e he
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at he
+    rcases he with rfl | rfl
+    · simpa using fixture_nonloop_bases.2.indep
+    · simpa using fixture_nonloop_bases.1.indep
+
+noncomputable def recoveredFixture : LabelledStrongMatroid Krasner (Fin 4) :=
+  KrasnerRecovery.ofFiniteMatroid labelledFixture.toFiniteMatroid
+
+ theorem recoveredFixture_boundaries :
+    recoveredFixture.ground = fixtureGround ∧
+    recoveredFixture.native.IsLoop 2 ∧
+    recoveredFixture.native.IsCircuit {0,1} ∧
+    3 ∉ recoveredFixture.native.E := by
+  have h : recoveredFixture.native = labelledFixture.native :=
+    KrasnerRecovery.ofFiniteMatroid_native _
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · change labelledFixture.native.E = fixtureGround
+    exact fixture_ground
+  · rw [h]; exact fixture_loop
+  · rw [h]; exact fixture_parallel_circuit
+  · rw [h]; exact fixture_outside
+
+noncomputable def recoveredU23 : LabelledStrongMatroid Krasner (Fin 3) :=
+  KrasnerRecovery.ofFiniteMatroid ⟨MatroidPresentations.u23,inferInstance⟩
+
+ theorem recoveredU23_native : recoveredU23.native = MatroidPresentations.u23 :=
+  KrasnerRecovery.ofFiniteMatroid_native _
+
+ theorem recoveredU23_independence :
+    recoveredU23.native.Indep {0,1} ∧ ¬ recoveredU23.native.Indep Set.univ := by
+  rw [recoveredU23_native]
+  constructor
+  · simp only [MatroidPresentations.u23, MatroidPresentations.uniform_indep]
+    norm_num
+  · simp only [MatroidPresentations.u23, MatroidPresentations.uniform_indep]
+    simp [Set.ncard_univ]
+
+/-- Both directions of recovery apply to the empty ground and rank-zero objects. -/
+noncomputable def recoveredEmpty : LabelledStrongMatroid Krasner (Fin 0) :=
+  KrasnerRecovery.ofFiniteMatroid ⟨_root_.Matroid.emptyOn (Fin 0),inferInstance⟩
+
+example : KrasnerRecovery.ofFiniteMatroid
+    (KrasnerRecovery.labelledEquiv recoveredEmpty) = recoveredEmpty := by
+  change KrasnerRecovery.ofFiniteMatroid recoveredEmpty.toFiniteMatroid = recoveredEmpty
+  exact KrasnerRecovery.native_ofFiniteMatroid recoveredEmpty
+
+example (E : Set (Fin 3)) :
+    (KrasnerRecovery.ofFiniteMatroid ⟨_root_.Matroid.loopyOn E,inferInstance⟩).native =
+      _root_.Matroid.loopyOn E := KrasnerRecovery.ofFiniteMatroid_native _
+
+/-- Full-rank data recovers every independent subset, with no complement convention. -/
+example (E I : Set (Fin 3)) :
+    (KrasnerRecovery.ofFiniteMatroid ⟨_root_.Matroid.freeOn E,inferInstance⟩).native.Indep I ↔
+      I ⊆ E := by simp
+end Examples.MatroidCoefficients
+
+namespace Examples.MatroidCoefficients
+open Applications.Matroid
+
+/-- A directly prescribed circuit is retained by the coefficient recovery route. -/
+example {α : Type*} (E C : Set α) (hE : E.Finite) (hCE : C ⊆ E) (hC : C.Nonempty) :
+    (KrasnerRecovery.ofFiniteMatroid
+      ⟨(CircuitElimination.singleCircuit E C hE hCE hC).matroid,inferInstance⟩).native.IsCircuit C := by
+  simp [CircuitEliminationPresentation.matroid_isCircuit, CircuitElimination.singleCircuit]
+
+/-- Direct truncated-cardinality data retains every rank value after recovery. -/
+example (X : Set (Fin 3)) :
+    (KrasnerRecovery.ofFiniteMatroid
+      ⟨(SubmodularRank.uniformRank Set.univ (Set.toFinite _) 2).matroid,inferInstance⟩).native.eRk X =
+        (min 2 X.ncard : ℕ) := by
+  simp [SubmodularRankPresentation.matroid_eRk, SubmodularRank.uniformRank]
 end Examples.MatroidCoefficients
