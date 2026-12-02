@@ -1,4 +1,5 @@
 import Applications.Matroid.Krasner
+import Applications.Matroid.CoefficientRing
 import Applications.Matroid.FieldGrassmannian
 import Mathlib.Data.ZMod.Basic
 import Examples.MatroidPresentations
@@ -408,4 +409,68 @@ example : (coefficientGrassmannianEquiv (k := ℚ) (E := Fin 4) (r := 2) (by dec
       (StrongCoefficientMatroid.mk (fourCoordinates 2) (four_strong 2))) =
       StrongCoefficientMatroid.mk (fourCoordinates 2) (four_strong 2) :=
   (coefficientGrassmannianEquiv (by decide)).symm_apply_apply _
+end Examples.MatroidCoefficients
+
+namespace Examples.MatroidCoefficients
+open Applications.Matroid Applications.Matroid.Coefficients
+
+example {R S : Type*} [CommRing R] [CommRing S] (f : Hom R S) (a b : R) :
+    f (a + b) = f a + f b := f.map_add a b
+
+example {R S : Type*} [CommRing R] [CommRing S] (f : Hom R S) :
+    Hom.ofRingHom f.toRingHom = f := Hom.ofRingHom_toRingHom f
+
+example {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) :
+    (Hom.ofRingHom f).toRingHom = f := Hom.toRingHom_ofRingHom f
+
+example (z : ℤ) : UniversalRing.ringEquiv ℤ (UniversalRing.unit ℤ z) = z :=
+  UniversalRing.ringEquiv_unit z
+
+example (q : ℚ) : UniversalRing.ringEquiv ℚ (UniversalRing.unit ℚ q) = q :=
+  UniversalRing.ringEquiv_unit q
+
+/-- Ordinary recovery includes zero divisors. -/
+example (x : ZMod 4) : UniversalRing.ringEquiv (ZMod 4) (UniversalRing.unit (ZMod 4) x) = x :=
+  UniversalRing.ringEquiv_unit x
+
+/-- The trivial ring is included; no nontriviality is assumed. -/
+example (x : UniversalRing.Extension (ZMod 1)) :
+    (UniversalRing.ringEquiv (ZMod 1)).symm (UniversalRing.ringEquiv (ZMod 1) x) = x :=
+  (UniversalRing.ringEquiv (ZMod 1)).symm_apply_apply x
+
+example {B R : Type*} [CommMonoidWithZero B] [NullRelation B] [CommRing R] (f : Hom B R) :
+    UniversalRing.restrict (UniversalRing.lift f) = f :=
+  UniversalRing.homEquiv.apply_symm_apply f
+
+example : (UniversalRing.ringEquiv ℚ).toRingHom.comp
+    (UniversalRing.map (Hom.ofRingHom (Int.castRingHom ℚ))) =
+    (Int.castRingHom ℚ).comp (UniversalRing.ringEquiv ℤ).toRingHom :=
+  UniversalRing.ringEquiv_natural _
+
+example {k K : Type*} [Field k] [Field K] (f : Hom k K)
+    (P : StrongCoefficientMatroid k (Fin 4) 2) :
+    FieldPlucker.toSubspace (StrongCoefficientMatroid.map f P) =
+      FieldPlucker.scalarExtend f.toRingHom (FieldPlucker.toSubspace P) :=
+  FieldPlucker.toSubspace_map_hom f P
+
+/-- Ring extension loses Krasner information: its null pair and triple force 1=0. -/
+theorem krasner_universalRing_one_eq_zero :
+    (1 : UniversalRing.Extension Krasner) = 0 := by
+  have hp : IsNull ((1 : Krasner) ::ₘ 1 ::ₘ 0) := by
+    norm_num [Krasner.null_iff, nonzeroCount_cons]
+  have ht : IsNull ((1 : Krasner) ::ₘ 1 ::ₘ 1 ::ₘ 0) := by
+    norm_num [Krasner.null_iff, nonzeroCount_cons]
+  have h2 : (1 : UniversalRing.Extension Krasner) + 1 = 0 := by
+    simpa using (UniversalRing.unit Krasner).map_null hp
+  have h3 : (1 : UniversalRing.Extension Krasner) + 1 + 1 = 0 := by
+    simpa [add_assoc] using (UniversalRing.unit Krasner).map_null ht
+  rw [h2, zero_add] at h3
+  exact h3
+
+example : ¬ Function.Injective (UniversalRing.unit Krasner) := by
+  intro h
+  have he : UniversalRing.unit Krasner 1 = UniversalRing.unit Krasner 0 := by
+    rw [Hom.map_one, Hom.map_zero]
+    exact krasner_universalRing_one_eq_zero
+  exact one_ne_zero (h he)
 end Examples.MatroidCoefficients

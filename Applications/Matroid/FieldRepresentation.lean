@@ -748,3 +748,14 @@ theorem RankSubspace.rank_le_card (W : RankSubspace k E r) : r ≤ Fintype.card 
   rw [W.property] at h
   simpa using h
 end Applications.Matroid.FieldPlucker
+
+namespace Applications.Matroid.FieldPlucker
+open Coefficients
+variable {k K E : Type*} [Field k] [Field K] [Fintype E] {r : ℕ}
+
+/-- Every null-preserving coefficient map between ordinary fields is additive,
+so the field recovery equivalence is natural for every such map. -/
+theorem toSubspace_map_hom (f : Hom k K) (P : StrongCoefficientMatroid k E r) :
+    toSubspace (StrongCoefficientMatroid.map f P) = scalarExtend f.toRingHom (toSubspace P) := by
+  simpa only [Hom.ofRingHom_toRingHom] using toSubspace_map f.toRingHom P
+end Applications.Matroid.FieldPlucker

@@ -404,3 +404,48 @@ def ofRingHom (f : R →+* S) : Hom R S where
 @[simp] theorem ofRingHom_comp (g : S →+* T) (f : R →+* S) :
     ofRingHom (g.comp f) = (ofRingHom g).comp (ofRingHom f) := by ext; rfl
 end Applications.Matroid.Coefficients.Hom
+
+namespace Applications.Matroid.Coefficients.Hom
+variable {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
+/-- Null pairs force preservation of the ordinary ring negative. -/
+@[simp] theorem map_neg (f : Hom R S) (a : R) : f (-a) = -f a := by
+  have h := f.map_null (show IsNull (a ::ₘ -a ::ₘ 0 : Multiset R) by simp)
+  have h' : f a + f (-a) = 0 := by simpa using h
+  exact eq_neg_of_add_eq_zero_right h'
+/-- The null triple a,b,−(a+b) forces additivity. -/
+@[simp] theorem map_add (f : Hom R S) (a b : R) : f (a+b) = f a + f b := by
+  have h := f.map_null (show IsNull (a ::ₘ b ::ₘ -(a+b) ::ₘ 0 : Multiset R) by
+    simp [← add_assoc])
+  change f a + (f b + (f (-(a+b)) + 0)) = 0 at h
+  rw [map_neg] at h
+  have h' : f a + f b - f (a+b) = 0 := by simpa only [add_zero, ← add_assoc, sub_eq_add_neg] using h
+  exact (sub_eq_zero.mp h').symm
+
+/-- Recover an ordinary ring map from null preservation, with no extra hypotheses. -/
+def toRingHom (f : Hom R S) : R →+* S :=
+  { f.toMonoidWithZeroHom with map_add' := f.map_add }
+@[simp] theorem toRingHom_apply (f : Hom R S) (a : R) : f.toRingHom a = f a := rfl
+@[simp] theorem ofRingHom_toRingHom (f : Hom R S) : ofRingHom f.toRingHom = f := by ext; rfl
+@[simp] theorem toRingHom_ofRingHom (f : R →+* S) : (ofRingHom f).toRingHom = f := by ext; rfl
+/-- Ordinary rings embed fully faithfully into finite-null coefficient objects. -/
+def ringHomEquiv : Hom R S ≃ (R →+* S) where
+  toFun := toRingHom
+  invFun := ofRingHom
+  left_inv := ofRingHom_toRingHom
+  right_inv := toRingHom_ofRingHom
+end Applications.Matroid.Coefficients.Hom
+
+namespace Applications.Matroid.Coefficients.Hom
+variable {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
+
+@[simp] theorem toRingHom_id : (Hom.id R).toRingHom = RingHom.id R := by ext; rfl
+
+@[simp] theorem toRingHom_comp (g : Hom S T) (f : Hom R S) :
+    (g.comp f).toRingHom = g.toRingHom.comp f.toRingHom := by ext; rfl
+
+/-- Conversion commutes with ordinary ring maps on either side. -/
+theorem toRingHom_natural {U : Type*} [CommRing U]
+    (a : R →+* S) (f : Hom S T) (b : T →+* U) :
+    ((ofRingHom b).comp (f.comp (ofRingHom a))).toRingHom =
+      b.comp (f.toRingHom.comp a) := by ext; rfl
+end Applications.Matroid.Coefficients.Hom
