@@ -1,5 +1,5 @@
 import Applications.Geometry.PointedMonoidCategory
-import Applications.Geometry.PointedMonoidScheme
+import Applications.Geometry.PointedMonoidBaseExtension
 import Mathlib.Geometry.RingedSpace.PresheafedSpace.Gluing
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.Nat.Units
@@ -225,6 +225,59 @@ theorem chart_agreement :
       plane.ofRestrict puncturedOpen ≫ plane.doubleι puncturedOpen true :=
   Scheme.double_overlap plane puncturedOpen
 
+/-- The genuinely nonaffine overlap is an auxiliary affine-open presentation. -/
+def presentation : PointedMonoidBaseExtension.OpenPresentation :=
+  ⟨PointedCommMonCat.of M, puncturedOpen⟩
+
+def principalX : presentation.Principal := ⟨x, le_sup_left⟩
+def principalY : presentation.Principal := ⟨y, le_sup_right⟩
+
+/-- Ring extension retains the genuine intersection of the two coordinate charts. -/
+theorem extended_chart_intersection :
+    IsPullback
+      (PointedMonoidBaseExtension.affineMap
+        (presentation.restriction (presentation.meet principalX principalY) principalX
+          (presentation.meet_le_left principalX principalY)))
+      (PointedMonoidBaseExtension.affineMap
+        (presentation.restriction (presentation.meet principalX principalY) principalY
+          (presentation.meet_le_right principalX principalY)))
+      (presentation.principalι principalX) (presentation.principalι principalY) :=
+  presentation.meetIsPullback principalX principalY
+
+/-- Descent preserves the identity on this nonaffine overlap. -/
+theorem extended_identity :
+    PointedMonoidBaseExtension.OpenPresentation.map (𝟙 presentation.toScheme) =
+      𝟙 presentation.ordinary := presentation.map_id
+
 end PuncturedPlane
+
+namespace RingExtension
+open PointedMonoidBaseExtension
+
+/-- The full pointed morphism class survives geometric extension, including
+this map that kills the free generator. -/
+theorem killing_map_recovery :
+    OpenPresentation.map (OpenPresentation.restrictedMap
+      (A := PointedCommMonCat.of Free) (B := PointedCommMonCat.of Free)
+      killGenerator ⊤ ⊤ (by intro _ _; trivial)) =
+      openMap killGenerator ⊤ ⊤ (by intro _ _; trivial) :=
+  OpenPresentation.map_restrictedMap _ _ _ _
+
+/-- A nonzero nilpotent still defines the empty open after ring extension. -/
+theorem nilpotent_open_empty : openExtension (ZMod 4) (principalOpen (ZMod 4) 2) = ⊥ := by
+  apply SetLike.coe_injective
+  ext q
+  change contraction (ZMod 4) q ∈ basicOpen (2 : ZMod 4) ↔ False
+  rw [nilpotent_two_open_empty]
+  rfl
+
+/-- Ordinary extension preserves the coordinate-open inclusion into the
+nonaffine punctured overlap. -/
+theorem coordinate_inclusion_isOpenImmersion : AlgebraicGeometry.IsOpenImmersion
+    (OpenPresentation.map (OpenPresentation.inclusion (PointedCommMonCat.of PuncturedPlane.M)
+      (principalOpen PuncturedPlane.M PuncturedPlane.x) PuncturedPlane.puncturedOpen le_sup_left)) :=
+  OpenPresentation.map_inclusion_isOpenImmersion _ _ _ _
+
+end RingExtension
 
 end Examples.PointedMonoidGeometry
