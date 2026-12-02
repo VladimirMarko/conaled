@@ -15,6 +15,14 @@ These are distinct outcomes: the integer example does not meet
 [#688](https://github.com/VladimirMarko/conaled/issues/688)'s beyond-common-host
 acceptance criteria.
 
+The integer successor is now a connected public example in
+[RestrictedIntegerComparison.lean](../../Examples/RestrictedIntegerComparison.lean).
+It constructs the endpoint-adjusted native whole-line 2-path, complete witness
+recovery and substitution comparison; see the
+[successor report](restricted-integer-native-comparison.md). The historical probe
+and its limits below remain unchanged. This successor does not construct the
+universal decoder filling.
+
 ## Source and replay
 
 The [checked probe](restricted-decoder-prerequisites/probe.lean.txt) and
