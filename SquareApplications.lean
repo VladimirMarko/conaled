@@ -1,3 +1,4 @@
+import Examples.SmoothEtaleGluing
 import Examples.PointedMonoidGeometry
 import Examples.ProjectiveLine
 import Examples.GeometricAmbientCompiler
