@@ -6,7 +6,7 @@ and its target is a local diffeomorphism. The construction uses the original
 smooth presentation site, including its nonreduced stages. It does not ask for a
 representative of the bundle total space.
 
-This is part of #722. Geometric tensor products, the full anafunctor comparison,
+This is part of #722. Geometric tensor products, full bibundle mapping categories, the anafunctor comparison,
 properness transport, and the global C4 clutching application remain unfinished.
 
 ## Mathematical contract
@@ -70,9 +70,44 @@ presentation stages before smooth maps are reconstructed.
    [action-total calculus](../../SquareKit/SheafGroupoidBundleActionTotal.lean).
 
 Continuity is retained in `smooth_of_etale_comp`: smoothness after an étale
-projection alone cannot select a continuous sheet. The geometric principality
-contract still needs a smooth division map and its inverse equations. Pointwise
-freeness and transitivity alone will not discharge that remaining obligation.
+projection alone cannot select a continuous sheet. The smooth division construction below supplies geometric principality for each
+reconstructed principal bundle. Its proof uses the all-stage cartesian square;
+pointwise freeness and transitivity alone are not the hypothesis used.
+
+## Smooth geometric principality
+
+[SheafGroupoidBundleDivision](../../SquareKit/SheafGroupoidBundleDivision.lean)
+proves that the original action-total map and its first projection form the
+pullback of the bundle projection with itself. It derives this square from the
+existing `Bundle.localIso` and the reindexing pullback, so no division map is
+supplied as input. The argument applies to arbitrary sheaf test objects.
+
+[SmoothGroupoidBundlePrincipality](../../SquareKit/SmoothGroupoidBundlePrincipality.lean)
+constructs `EqualBase` as the actual subtype of pairs of native total-space points
+with equal base projection. Its smooth structure comes from the étale pullback
+model and its all-stage square `model_isPullback`. Comparing that square with the
+action square gives `actionPairing`, a diffeomorphism. `actionPairing_apply`
+identifies its coordinates as `(action q, q.val.1)`. Thus smooth invertibility is
+proved for the actual action pairing, rather than assumed for an unrelated map.
+
+The inverse's arrow component is `division`. It is smooth from the equal-base
+manifold to the native arrow manifold. `divisionLift_first`, `division_target`
+and `division_spec` identify its initial point, target, and action result.
+`division_action` recovers the original arrow after action pairing, and
+`division_unique` proves uniqueness for any arrow with those endpoints and action
+result. Together with the already proved surjective étale projection, these give
+the smooth-cover and smooth-division properties for every reconstructed `P`.
+They do not yet define or compare the full intrinsic category of geometric
+bibundles with both commuting actions.
+
+The [division consumer](../../Examples/SmoothEtalePrincipality.lean) exercises
+these results on the discrete-group regular example over `Space 2`. It recovers
+the actual arrow label from an action pair even though the group acts trivially
+on the one-dimensional object manifold. Injectivity of the action pairing proves
+that different labels act differently on the principal total; a concrete C4
+quarter-turn control checks this conclusion. This checks a consequence of smooth
+principality through the new diffeomorphism, beyond the earlier distinction of
+points obtained from the independent regular model.
 
 ## Checked uses and statement assessment
 
@@ -94,7 +129,7 @@ required by #722.
 
 The universal theorem permits arbitrary principal bundles; the regular example
 does not restrict that quantifier. Conversely, these examples do not establish
-balanced quotient topology, geometric principality, or anafunctor coherence.
+balanced quotient topology, full geometric mapping categories, or anafunctor coherence.
 The already delivered sheaf bibundle calculus and original-site completion are
 reused as dependencies, not counted as new geometric results.
 
@@ -126,7 +161,7 @@ that issue or claim an equivalence of the full geometric mapping categories.
 
 | Obligation | Required next result |
 |---|---|
-| Geometric principality | Smooth division map on the actual equal-base fiber product; inverse equations and smooth-cover contract. |
+| Intrinsic geometric category | Incorporate the derived smooth-cover/division properties into the full geometric bibundle interface and prove its converse realization comparison. |
 | Bibundle closure | Realize both commuting actions and all biequivariant maps, preserving their anchors. |
 | Balanced tensor | Construct the ordinary balanced quotient topology and prove its smooth realization and agreement with the sheaf tensor. |
 | Anafunctors | Cover spans, all maps on common refinements, vertical composition via triple-refinement descent, actual composites/units, compositors and bicategorical coherence. |

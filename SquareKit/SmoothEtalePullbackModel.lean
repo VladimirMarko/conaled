@@ -88,4 +88,32 @@ theorem model_first_localDiffeomorph :
       (fun q : Model hf hg => fst (fromModel hf hg q)) :=
   (sheets hf hg).localDiffeomorph
 
+/-- The normalized model's actual second projection is smooth. -/
+theorem model_second_smooth : ContMDiff (modelWithCorners m) (modelWithCorners n) ∞
+    (fun q : Model hf hg => (fromModel hf hg q).val.2) := by
+  let := SmoothTransversePullback.chartedSpace hf hg.contMDiff (transverse f hg)
+  exact (smooth_snd hf hg.contMDiff (transverse f hg)).comp (fromModel_smooth hf hg)
+
+/-- The two ordinary projections give a pullback square at every sheaf stage. -/
+theorem model_isPullback : CategoryTheory.IsPullback
+    (map (fun q : Model hf hg => q.val.1) (sheets hf hg).smooth_proj)
+    (map (fun q : Model hf hg => q.val.2) (model_second_smooth hf hg))
+    (map f hf) (map g hg.contMDiff) := by
+  let := SmoothTransversePullback.chartedSpace hf hg.contMDiff (transverse f hg)
+  let := SmoothTransversePullback.isManifold hf hg.contMDiff (transverse f hg)
+  refine (Realization.isPullback hf hg.contMDiff (transverse f hg)).of_iso'
+    (diffeomorphIso (modelDiffeomorph hf hg)).symm (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
+  · simp only [Iso.refl_hom, Category.comp_id]
+    change map (fromModel hf hg) (fromModel_smooth hf hg) ≫
+      map fst (smooth_fst hf hg.contMDiff (transverse f hg)) = _
+    rw [← map_comp]
+    rfl
+  · simp only [Iso.refl_hom, Category.comp_id]
+    change map (fromModel hf hg) (fromModel_smooth hf hg) ≫
+      map snd (smooth_snd hf hg.contMDiff (transverse f hg)) = _
+    rw [← map_comp]
+    rfl
+  · simp
+  · simp
+
 end SquareKit.SmoothEtalePullback

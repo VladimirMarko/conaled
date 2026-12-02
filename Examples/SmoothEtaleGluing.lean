@@ -1,3 +1,4 @@
+import Examples.SmoothEtalePrincipality
 import Examples.SmoothEtaleBundleRealization
 import SquareKit.SmoothGroupoidBundleActionLaws
 import SquareKit.SmoothGroupoidBundleGeometry
