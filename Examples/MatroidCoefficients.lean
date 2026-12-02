@@ -1,0 +1,155 @@
+import Applications.Matroid.Krasner
+import Applications.Matroid.FieldRepresentation
+
+/-! # Coefficient information and boundary cases
+
+These cases use the public coordinate constructors, GP laws, scalar quotient and
+coefficient maps. The two rational U₂,₄ representations forget to equal Krasner
+coordinates but remain distinct projective objects.
+-/
+set_option autoImplicit false
+set_option warningAsError true
+
+namespace Examples.MatroidCoefficients
+open Applications.Matroid Applications.Matroid.Coefficients
+open FieldPlucker
+
+ def fourColumns (a : ℚ) : Fin 4 → ℚ × ℚ := ![(1,0),(0,1),(1,1),(1,a)]
+
+noncomputable def fourCoordinates (a : ℚ) : PluckerCoordinates ℚ (Fin 4) 2 :=
+  rankTwo (fourColumns a) ⟨0,1,by norm_num [minorTwo, fourColumns]⟩
+
+ theorem four_strong (a : ℚ) : (fourCoordinates a).Strong := rankTwo_strong _ _
+
+ theorem parameter_of_scalarEquivalent {a b : ℚ}
+    (h : (fourCoordinates a).ScalarEquivalent (fourCoordinates b)) : a = b := by
+  obtain ⟨u,h⟩ := h
+  have h01 := congrArg (fun p : PluckerCoordinates ℚ (Fin 4) 2 => p ![0,1]) h
+  have h03 := congrArg (fun p : PluckerCoordinates ℚ (Fin 4) 2 => p ![0,3]) h
+  norm_num [fourCoordinates, rankTwo, minorTwo, fourColumns,
+    PluckerCoordinates.scale_apply] at h01 h03
+  simpa [← h01] using h03
+
+ theorem rational_projective_separation :
+    StrongCoefficientMatroid.mk (fourCoordinates 2) (four_strong 2) ≠
+      StrongCoefficientMatroid.mk (fourCoordinates 3) (four_strong 3) := by
+  intro h
+  have := parameter_of_scalarEquivalent (StrongCoefficientMatroid.mk_eq_mk.mp h)
+  norm_num at this
+
+ theorem rational_support_erasure :
+    (fourCoordinates 2).map (Krasner.support ℚ) = (fourCoordinates 3).map (Krasner.support ℚ) := by
+  ext x
+  simp only [PluckerCoordinates.map_apply, Krasner.support_apply, fourCoordinates, rankTwo,
+    minorTwo]
+  generalize h0 : x 0 = i
+  generalize h1 : x 1 = j
+  fin_cases i <;> fin_cases j <;> norm_num [fourColumns, Krasner.supportMap]
+
+ theorem rational_projective_erasure :
+    StrongCoefficientMatroid.map (Krasner.support ℚ)
+      (StrongCoefficientMatroid.mk (fourCoordinates 2) (four_strong 2)) =
+    StrongCoefficientMatroid.map (Krasner.support ℚ)
+      (StrongCoefficientMatroid.mk (fourCoordinates 3) (four_strong 3)) := by
+  apply StrongCoefficientMatroid.mk_eq_mk.mpr
+  rw [rational_support_erasure]
+  exact PluckerCoordinates.scalarEquivalent_refl _
+
+ theorem projective_erasure_not_injective :
+    ¬ Function.Injective (StrongCoefficientMatroid.map (E := Fin 4) (r := 2) (Krasner.support ℚ)) := by
+  intro h
+  exact rational_projective_separation (h rational_projective_erasure)
+
+noncomputable def lineCoordinates (a : ℚ) : PluckerCoordinates ℚ (Fin 2) 1 :=
+  PluckerCoordinates.rankOne ![1,a] ⟨0,by norm_num⟩
+
+ theorem line_strong (a : ℚ) : (lineCoordinates a).Strong := PluckerCoordinates.rankOne_strong _ _
+
+ theorem line_not_scalarEquivalent : ¬ (lineCoordinates 1).ScalarEquivalent (lineCoordinates 2) := by
+  rintro ⟨u,h⟩
+  have h0 := congrArg (fun p : PluckerCoordinates ℚ (Fin 2) 1 => p ![0]) h
+  have h1 := congrArg (fun p : PluckerCoordinates ℚ (Fin 2) 1 => p ![1]) h
+  norm_num [lineCoordinates, PluckerCoordinates.rankOne, PluckerCoordinates.scale_apply] at h0 h1
+  linarith
+
+noncomputable def labelUnits : Fin 2 → ℚˣ := ![1,Units.mk0 2 (by norm_num)]
+
+ theorem line_label_rescaling : (lineCoordinates 1).rescale labelUnits = lineCoordinates 2 := by
+  ext x
+  simp only [PluckerCoordinates.rescale_apply]
+  simp [lineCoordinates, PluckerCoordinates.rankOne, labelUnits]
+  generalize x 0 = i
+  fin_cases i <;> norm_num
+
+ theorem empty_rank_zero : Nonempty (StrongCoefficientMatroid ℚ (Fin 0) 0) :=
+  ⟨StrongCoefficientMatroid.mk PluckerCoordinates.rankZero PluckerCoordinates.rankZero_strong⟩
+
+ theorem all_loop_rank_zero_unique : Subsingleton (StrongCoefficientMatroid ℚ (Fin 4) 0) :=
+  inferInstance
+
+ theorem nonadditive_tract_control : @Tract Krasner inferInstance PairNull.relation := PairNull.tract
+
+ theorem nonadditive_band_rejection : ¬ @Band Krasner inferInstance PairNull.relation :=
+  PairNull.not_band
+
+def threeColumns : Fin 3 → ℚ × ℚ := ![(1,0),(0,1),(1,1)]
+
+noncomputable def u23Coordinates : PluckerCoordinates ℚ (Fin 3) 2 :=
+  rankTwo threeColumns ⟨0,1,by norm_num [minorTwo,threeColumns]⟩
+
+theorem u23_strong : u23Coordinates.Strong := rankTwo_strong _ _
+
+theorem u23_krasner_strong : (u23Coordinates.map (Krasner.support ℚ)).Strong :=
+  u23_strong.map _
+
+def fixtureGround : Set (Fin 4) := {0,1,2}
+def fixtureFamily (e : fixtureGround) : ℚ := if e.val = 2 then 0 else 1
+
+theorem fixture_nonzero : ∃ e, fixtureFamily e ≠ 0 :=
+  ⟨⟨0,by simp [fixtureGround]⟩,by norm_num [fixtureFamily]⟩
+
+noncomputable def fixtureCoordinates : PluckerCoordinates ℚ fixtureGround 1 :=
+  PluckerCoordinates.rankOne fixtureFamily fixture_nonzero
+
+noncomputable def labelledFixture : LabelledStrongMatroid ℚ (Fin 4) where
+  ground := fixtureGround
+  finite_ground := Set.toFinite _
+  rank := 1
+  coordinates := StrongCoefficientMatroid.mk fixtureCoordinates
+    (PluckerCoordinates.rankOne_strong _ _)
+
+theorem fixture_ground : labelledFixture.native.E = {0,1,2} :=
+  LabelledStrongMatroid.native_ground _
+
+theorem fixture_outside : (3 : Fin 4) ∉ labelledFixture.native.E := by
+  rw [fixture_ground]
+  decide
+
+theorem fixture_loop : labelledFixture.native.IsLoop 2 := by
+  let e : fixtureGround := ⟨2,by simp [fixtureGround]⟩
+  let emb : fixtureGround ↪ Fin 4 := ⟨Subtype.val,Subtype.val_injective⟩
+  have h : ((PluckerCoordinates.rankOne fixtureFamily fixture_nonzero).native
+      (PluckerCoordinates.rankOne_strong _ _).weak).IsLoop e :=
+    (PluckerCoordinates.rankOne_native_isLoop fixtureFamily fixture_nonzero e).mpr
+      (by simp [fixtureFamily,e])
+  exact (_root_.Matroid.mapEmbedding_isLoop_iff (f := emb)).mpr h
+
+theorem fixture_base (e : fixtureGround) (he : e.val ≠ 2) :
+    labelledFixture.native.IsBase {e.val} := by
+  change (((PluckerCoordinates.rankOne fixtureFamily fixture_nonzero).native
+    (PluckerCoordinates.rankOne_strong _ _).weak).mapEmbedding
+    (⟨Subtype.val,Subtype.val_injective⟩ : fixtureGround ↪ Fin 4)).IsBase {e.val}
+  have h : ((PluckerCoordinates.rankOne fixtureFamily fixture_nonzero).native
+      (PluckerCoordinates.rankOne_strong _ _).weak).IsBase {e} :=
+    (PluckerCoordinates.rankOne_isBase fixtureFamily fixture_nonzero {e}).mpr
+      ⟨e,by simp [fixtureFamily,he],rfl⟩
+  convert h.mapEmbedding (⟨Subtype.val,Subtype.val_injective⟩ : fixtureGround ↪ Fin 4) using 1;
+    simp only [Set.image_singleton]
+  rfl
+
+theorem fixture_nonloop_bases :
+    labelledFixture.native.IsBase {0} ∧ labelledFixture.native.IsBase {1} :=
+  ⟨fixture_base ⟨0,by simp [fixtureGround]⟩ (by decide),
+    fixture_base ⟨1,by simp [fixtureGround]⟩ (by decide)⟩
+
+end Examples.MatroidCoefficients
