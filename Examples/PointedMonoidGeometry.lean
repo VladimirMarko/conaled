@@ -1,5 +1,5 @@
 import Applications.Geometry.PointedMonoidCategory
-import Applications.Geometry.PointedMonoidSpectrum
+import Applications.Geometry.PointedMonoidSheaf
 import Mathlib.Geometry.RingedSpace.PresheafedSpace.Gluing
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.Nat.Units
@@ -80,6 +80,72 @@ theorem killing_localized_coordinate :
       (PointedMonoidLocalization.of (Submonoid.powers generator) generator) =
         (0 : Localization (⊤ : Submonoid Free)) := by
   rw [PointedMonoidLocalization.map_of, killGenerator_value, map_zero]
+
+open PointedMonoidSheaf
+
+/-- The actual sheaf retains the affine line's free coordinate globally. -/
+theorem global_free_coordinate :
+    globalEquiv Free (sectionOf Free ⊤ generator) = generator :=
+  globalEquiv_sectionOf Free generator
+
+/-- Restriction to the nonempty proper torus chart recovers its localization. -/
+theorem torus_chart_coordinate :
+    principalEquiv Free generator
+      (sectionOf Free (principalOpen Free generator) generator) =
+        PointedMonoidLocalization.of (Submonoid.powers generator) generator :=
+  principalEquiv_sectionOf Free generator generator
+
+/-- Nilpotents survive in global sections; the structure sheaf is not reduced. -/
+theorem nilpotent_global_section_ne_zero : sectionOf (ZMod 4) ⊤ 2 ≠ 0 := by
+  intro h
+  have h' := congrArg (globalEquiv (ZMod 4)) h
+  rw [globalEquiv_sectionOf, map_zero] at h'
+  exact nilpotent_two_ne_zero h'
+
+/-- The same nonzero nilpotent has only one section on its empty principal open. -/
+theorem nilpotent_principal_sections_trivial :
+    Subsingleton (Sections (ZMod 4) (principalOpen (ZMod 4) 2)) := by
+  letI := nilpotent_two_localization_trivial
+  exact ⟨fun s t => (principalEquiv (ZMod 4) 2).injective (Subsingleton.elim _ _)⟩
+
+/-- Global recovery also covers the trivial monoid and its empty spectrum. -/
+def trivial_global_recovery : Sections PUnit ⊤ ≃* PUnit := globalEquiv PUnit
+
+/-- The actual stalk of the coordinate section has its expected fraction value. -/
+theorem coordinate_germ (p : Prime Free) :
+    stalkEquiv Free p (germ Free ⊤ p (by trivial) (sectionOf Free ⊤ generator)) =
+      PointedMonoidLocalization.of p.complement generator :=
+  stalkEquiv_germ Free ⊤ p (by trivial) (sectionOf Free ⊤ generator)
+
+/-- Killing the generator still induces a geometric map with local stalk maps. -/
+theorem killing_affine_map_local : LocalStalkMaps (affineMap killGenerator) :=
+  fun q => affineMap_stalk_isLocalHom killGenerator q
+
+/-- Affine Hom recovery retains this pointed map rather than restricting to zero-reflecting maps. -/
+theorem recover_killing_affine_map : globalMap (affineMap killGenerator) = killGenerator :=
+  globalMap_affineMap killGenerator
+
+/-- The zero-killing map has empty inverse image of the torus chart. -/
+theorem killing_torus_preimage_empty :
+    (comap killGenerator) ⁻¹' basicOpen generator = ∅ := by
+  ext q
+  change (killGenerator generator ∉ q) ↔ False
+  rw [killGenerator_value]
+  simp
+
+/-- Locality is a substantive condition: localization at the generic point
+makes a nonunit coordinate invertible. -/
+theorem generic_localization_not_local :
+    ¬ IsLocalHom (PointedMonoidLocalization.of (zeroPrime (A := Free)).complement) := by
+  intro h
+  letI := h
+  have hu : IsUnit (PointedMonoidLocalization.of (zeroPrime (A := Free)).complement generator) :=
+    (isUnit_of_iff zeroPrime generator).mpr generator_ne_zero
+  exact generator_not_isUnit (hu.of_map _ _)
+
+/-- Full affine recovery applies even when the target monoid is trivial. -/
+def trivial_affine_hom_recovery : (Free →*₀ PUnit) ≃
+    {F : sheafedSpace PUnit ⟶ sheafedSpace Free // LocalStalkMaps F} := affineHomEquiv
 
 universe u
 

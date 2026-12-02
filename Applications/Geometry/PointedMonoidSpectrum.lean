@@ -1,3 +1,5 @@
+import Mathlib.Topology.Homeomorph.Lemmas
+import Mathlib.GroupTheory.MonoidLocalization.Divisibility
 import Applications.Geometry.PointedMonoidLocalization
 import Mathlib.Topology.Bases
 
@@ -175,5 +177,236 @@ theorem exists_eq_univ_of_cover [Nontrivial A] {ι : Type*}
   have hp : closedPoint (A := A) ∈ ⋃ i, U i := hcover.symm ▸ Set.mem_univ _
   obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hp
   exact ⟨i, open_eq_univ_of_closedPoint_mem (hU i) hi⟩
+
+end PointedMonoidSpectrum
+
+noncomputable section
+open scoped Classical
+open PointedMonoidAlgebra
+namespace PointedMonoidSpectrum
+variable {A : Type u} [CommMonoidWithZero A]
+
+/-- Characteristic multiplicative map of a prime, with zero on the ideal. -/
+def characteristic (p : Prime A) : A →*₀ Initial.{0} where
+  toFun a := if a ∈ p then 0 else 1
+  map_zero' := by simp
+  map_one' := by simp
+  map_mul' a b := by
+    classical
+    simp only [mul_mem_iff]
+    by_cases ha : a ∈ p <;> by_cases hb : b ∈ p <;> simp [ha, hb]
+
+@[simp] theorem characteristic_eq_zero (p : Prime A) (a : A) :
+    characteristic p a = 0 ↔ a ∈ p := by
+  classical
+  change (if a ∈ p then (0 : Initial.{0}) else 1) = 0 ↔ _
+  split_ifs <;> simp_all
+
+variable (S : Submonoid A)
+
+/-- A prime in a localization avoids the inverted elements. -/
+theorem comap_localization_avoids (q : Prime (Localization S)) :
+    S ≤ (comap (PointedMonoidLocalization.of S) q).complement := by
+  intro a ha
+  exact not_mem_of_isUnit q ((Localization.monoidOf S).map_units ⟨a, ha⟩)
+
+/-- Prime membership of a fraction is prime membership of its numerator. -/
+theorem mk_mem_iff (q : Prime (Localization S)) (a : A) (s : S) :
+    (Localization.monoidOf S).mk' a s ∈ q ↔ PointedMonoidLocalization.of S a ∈ q := by
+  have hu := not_mem_of_isUnit q ((Localization.monoidOf S).map_units s)
+  have h := (Localization.monoidOf S).mk'_spec a s
+  change (Localization.monoidOf S).mk' a s * PointedMonoidLocalization.of S s =
+    PointedMonoidLocalization.of S a at h
+  rw [← h, mul_mem_iff]
+  exact (or_iff_left hu).symm
+
+/-- Extend a prime disjoint from the denominators using its characteristic map. -/
+def extend (p : Prime A) (hp : S ≤ p.complement) : Prime (Localization S) :=
+  comap (PointedMonoidLocalization.lift S (characteristic p) (by
+    intro s
+    have hs := hp s.property
+    change s.val ∉ p at hs
+    change IsUnit (if s.val ∈ p then (0 : Initial.{0}) else 1)
+    simpa [hs] using (isUnit_one : IsUnit (1 : Initial.{0})))) zeroPrime
+
+@[simp] theorem of_mem_extend (p : Prime A) (hp : S ≤ p.complement) (a : A) :
+    PointedMonoidLocalization.of S a ∈ extend S p hp ↔ a ∈ p := by
+  change PointedMonoidLocalization.lift S (characteristic p) _
+    (PointedMonoidLocalization.of S a) = 0 ↔ _
+  rw [PointedMonoidLocalization.lift_of, characteristic_eq_zero]
+
+@[simp] theorem mk_mem_extend (p : Prime A) (hp : S ≤ p.complement) (a : A) (s : S) :
+    (Localization.monoidOf S).mk' a s ∈ extend S p hp ↔ a ∈ p := by
+  rw [mk_mem_iff, of_mem_extend]
+
+@[simp] theorem comap_extend (p : Prime A) (hp : S ≤ p.complement) :
+    comap (PointedMonoidLocalization.of S) (extend S p hp) = p := by
+  apply SetLike.coe_injective
+  ext a
+  exact of_mem_extend S p hp a
+
+/-- Localized primes are determined by their inverse-image prime. -/
+theorem comap_localization_injective :
+    Function.Injective (comap (PointedMonoidLocalization.of S)) := by
+  intro p q h
+  apply SetLike.coe_injective
+  ext z
+  obtain ⟨a, s, rfl⟩ := (Localization.monoidOf S).mk'_surjective z
+  change (Localization.monoidOf S).mk' a s ∈ p ↔ (Localization.monoidOf S).mk' a s ∈ q
+  rw [mk_mem_iff, mk_mem_iff]
+  exact Iff.of_eq (congrArg (fun p => a ∈ p) h)
+
+/-- Primes of a localization are precisely primes avoiding its denominators. -/
+def localizationEquiv : Prime (Localization S) ≃ {p : Prime A // S ≤ p.complement} where
+  toFun q := ⟨comap (PointedMonoidLocalization.of S) q, comap_localization_avoids S q⟩
+  invFun p := extend S p.val p.property
+  left_inv q := comap_localization_injective S (comap_extend S _ _)
+  right_inv p := Subtype.ext (comap_extend S p.val p.property)
+
+/-- The prime classification respects the subspace topology, for arbitrary denominators. -/
+def localizationHomeomorph : Prime (Localization S) ≃ₜ {p : Prime A // S ≤ p.complement} where
+  toEquiv := localizationEquiv S
+  continuous_toFun := (continuous_comap (PointedMonoidLocalization.of S)).subtype_mk _
+  continuous_invFun := by
+    apply continuous_generateFrom_iff.mpr
+    rintro _ ⟨z, rfl⟩
+    obtain ⟨a, s, rfl⟩ := (Localization.monoidOf S).mk'_surjective z
+    convert (isOpen_basicOpen a).preimage continuous_subtype_val using 1
+    ext p
+    exact not_congr (mk_mem_extend S p.val p.property a s)
+
+/-- Single-element localization has exactly the principal-open underlying space. -/
+def principalHomeomorph (a : A) : Prime (Localization (Submonoid.powers a)) ≃ₜ basicOpen a :=
+  (localizationHomeomorph (Submonoid.powers a)).trans
+    (Homeomorph.setCongr (by
+      ext p
+      exact Submonoid.powers_le))
+
+/-- The prime lying under the closed point of a nontrivial localization. -/
+def localizationClosedPoint [Nontrivial (_root_.Localization S)] : Prime A :=
+  comap (PointedMonoidLocalization.of S) closedPoint
+
+/-- Localizing at that prime recovers the original localization: avoiding the
+pulled-back nonunit ideal means precisely becoming a unit. -/
+def localizationClosedEquiv [Nontrivial (_root_.Localization S)] :
+    (localizationClosedPoint S).Localization ≃* _root_.Localization S := by
+  let p := localizationClosedPoint S
+  let f : p.Localization →*₀ _root_.Localization S :=
+    PointedMonoidLocalization.lift p.complement (PointedMonoidLocalization.of S)
+      (fun s => not_not.mp s.property)
+  let g : _root_.Localization S →*₀ p.Localization :=
+    PointedMonoidLocalization.lift S (PointedMonoidLocalization.of p.complement)
+      (fun s => (Localization.monoidOf p.complement).map_units
+        ⟨s, comap_localization_avoids S closedPoint s.property⟩)
+  have hfg : f.comp g = MonoidWithZeroHom.id _ := by
+    apply PointedMonoidLocalization.hom_ext
+    intro a
+    dsimp only [MonoidWithZeroHom.comp_apply, MonoidWithZeroHom.id_apply, f, g]
+    erw [PointedMonoidLocalization.lift_of, PointedMonoidLocalization.lift_of]
+    rfl
+  have hgf : g.comp f = MonoidWithZeroHom.id _ := by
+    apply PointedMonoidLocalization.hom_ext
+    intro a
+    dsimp only [MonoidWithZeroHom.comp_apply, MonoidWithZeroHom.id_apply, f, g]
+    erw [PointedMonoidLocalization.lift_of, PointedMonoidLocalization.lift_of]
+    rfl
+  exact
+    { toFun := f
+      invFun := g
+      left_inv := fun x => congrArg (fun h => h x) hgf
+      right_inv := fun x => congrArg (fun h => h x) hfg
+      map_mul' := f.map_mul }
+
+@[simp] theorem localizationClosedEquiv_of [Nontrivial (_root_.Localization S)] (a : A) :
+    localizationClosedEquiv S (PointedMonoidLocalization.of
+      (localizationClosedPoint S).complement a) = PointedMonoidLocalization.of S a :=
+  by
+    unfold localizationClosedEquiv
+    dsimp only [MulEquiv.coe_mk]
+    exact PointedMonoidLocalization.lift_of (B := _root_.Localization S)
+      (localizationClosedPoint S).complement (PointedMonoidLocalization.of S) _ a
+
+/-- The closed point of a principal localization lies in the corresponding open. -/
+theorem localizationClosedPoint_mem_principal (a : A)
+    [Nontrivial (_root_.Localization (Submonoid.powers a))] :
+    localizationClosedPoint (Submonoid.powers a) ∈ basicOpen a :=
+  (principalHomeomorph a closedPoint).property
+
+/-- Inside a principal open, its localized closed point has no smaller open
+neighborhood. This transports the affine closed-point property. -/
+theorem principal_subset_of_localizationClosedPoint_mem (a : A)
+    [Nontrivial (_root_.Localization (Submonoid.powers a))]
+    {W : Set (Prime A)} (hW : IsOpen W)
+    (hp : localizationClosedPoint (Submonoid.powers a) ∈ W) : basicOpen a ⊆ W := by
+  let e := principalHomeomorph a
+  have hpre : IsOpen ((fun q => (e q).val) ⁻¹' W) :=
+    hW.preimage (continuous_subtype_val.comp e.continuous_toFun)
+  have hall : (fun q => (e q).val) ⁻¹' W = Set.univ :=
+    open_eq_univ_of_closedPoint_mem hpre hp
+  intro q hq
+  have hmem : e (e.symm ⟨q, hq⟩) ∈ Subtype.val ⁻¹' W :=
+    Set.eq_univ_iff_forall.mp hall (e.symm ⟨q, hq⟩)
+  simpa using hmem
+
+/-- An element becomes a unit at a prime exactly when it avoids that prime. -/
+theorem isUnit_of_iff (p : Prime A) (a : A) :
+    IsUnit (PointedMonoidLocalization.of p.complement a) ↔ a ∉ p := by
+  constructor
+  · intro h ha
+    obtain ⟨s, hs, b, hb⟩ := (Localization.monoidOf p.complement).map_isUnit_iff.mp h
+    apply hs
+    rw [hb]
+    simpa [mul_comm] using p.mul_mem' b a ha
+  · intro ha
+    exact (Localization.monoidOf p.complement).map_units ⟨a, ha⟩
+
+/-- A fraction is a unit precisely when its numerator avoids the prime. -/
+theorem isUnit_mk_iff (p : Prime A) (a : A) (s : p.complement) :
+    IsUnit ((Localization.monoidOf p.complement).mk' a s) ↔ a ∉ p := by
+  have hs := (Localization.monoidOf p.complement).map_units s
+  have heq := (Localization.monoidOf p.complement).mk'_spec a s
+  rw [← isUnit_of_iff p a]
+  change IsUnit ((Localization.monoidOf p.complement).mk' a s) ↔
+    IsUnit ((Localization.monoidOf p.complement) a)
+  rw [← heq]
+  exact ⟨fun h => h.mul hs, fun h => isUnit_of_mul_isUnit_left h⟩
+
+/-- The map on prime localizations induced by any pointed map. -/
+def primeMap {B : Type v} [CommMonoidWithZero B] (f : A →*₀ B) (q : Prime B) :
+    (comap f q).Localization →*₀ q.Localization :=
+  PointedMonoidLocalization.map (comap f q).complement f (fun _ h => h)
+
+@[simp] theorem primeMap_of {B : Type v} [CommMonoidWithZero B]
+    (f : A →*₀ B) (q : Prime B) (a : A) :
+    primeMap f q (PointedMonoidLocalization.of (comap f q).complement a) =
+      PointedMonoidLocalization.of q.complement (f a) :=
+  PointedMonoidLocalization.map_of _ _ _ _
+
+/-- Prime-localization maps reflect units, even for pointed maps killing elements. -/
+instance primeMap_isLocalHom {B : Type v} [CommMonoidWithZero B]
+    (f : A →*₀ B) (q : Prime B) : IsLocalHom (primeMap f q) where
+  map_nonunit x hx := by
+    obtain ⟨a, s, rfl⟩ := (Localization.monoidOf (comap f q).complement).mk'_surjective x
+    apply (isUnit_mk_iff (comap f q) a s).mpr
+    apply (isUnit_of_iff q (f a)).mp
+    have heq := congrArg (primeMap f q)
+      ((Localization.monoidOf (comap f q).complement).mk'_spec a s)
+    change primeMap f q (_ * PointedMonoidLocalization.of (comap f q).complement s) =
+      primeMap f q (PointedMonoidLocalization.of (comap f q).complement a) at heq
+    rw [map_mul, primeMap_of f q a] at heq
+    rw [← heq]
+    exact hx.mul (((Localization.monoidOf (comap f q).complement).map_units s).map
+      (primeMap f q))
+
+@[simp] theorem primeMap_mk {B : Type v} [CommMonoidWithZero B]
+    (f : A →*₀ B) (q : Prime B) (a : A) (s : (comap f q).complement) :
+    primeMap f q ((Localization.monoidOf (comap f q).complement).mk' a s) =
+      (Localization.monoidOf q.complement).mk' (f a) ⟨f s, s.property⟩ := by
+  apply (Localization.monoidOf q.complement).eq_mk'_iff_mul_eq.mpr
+  change primeMap f q _ * PointedMonoidLocalization.of q.complement (f s) =
+    PointedMonoidLocalization.of q.complement (f a)
+  rw [← primeMap_of f q s, ← map_mul]
+  exact (congrArg (primeMap f q)
+    ((Localization.monoidOf (comap f q).complement).mk'_spec a s)).trans (primeMap_of f q a)
 
 end PointedMonoidSpectrum
