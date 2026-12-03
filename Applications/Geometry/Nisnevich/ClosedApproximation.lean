@@ -1,5 +1,4 @@
-import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+import Applications.Geometry.IdealSheafApproximation
 import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 import Mathlib.CategoryTheory.Limits.Preorder
 import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
@@ -9,7 +8,7 @@ import Mathlib.CategoryTheory.Adjunction.Limits
 The limit is the subscheme of the supremum ideal, with its native inclusions. -/
 set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry Preorder
-universe u v
+universe u
 namespace AlgebraicGeometry.Scheme.IdealSheafData.ClosedApproximation
 variable {X : Scheme.{u}} {J : Type u} [Category.{u} J]
   (F : J ⥤ X.IdealSheafData)
@@ -99,42 +98,6 @@ lemma exists_empty_stage [CompactSpace X] [IsEmpty (⨆ j, F.obj j).subscheme] :
   exact not_nonempty_iff.mpr (inferInstance : IsEmpty (⨆ j, F.obj j).subscheme) hn
 end AlgebraicGeometry.Scheme.IdealSheafData.ClosedApproximation
 
-namespace AlgebraicGeometry.Scheme.IdealSheafData
-set_option backward.isDefEq.respectTransparency false in
-/-- A finitely generated ideal on an affine scheme defines a finitely presented
-closed immersion. Quasi-compactness and separation are inherited from closedness. -/
-lemma locallyOfFinitePresentation_subschemeι_of_fg
-    {X : Scheme.{u}} [IsAffine X] (I : X.IdealSheafData)
-    (hI : (I.ideal ⟨⊤, isAffineOpen_top X⟩).FG) :
-    LocallyOfFinitePresentation I.subschemeι := by
-  let : IsAffine I.subscheme := isAffine_of_isAffineHom I.subschemeι
-  rw [HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFinitePresentation)]
-  apply RingHom.FinitePresentation.of_surjective
-  · exact I.subschemeι_app_surjective ⟨⊤, isAffineOpen_top X⟩
-  · change (RingHom.ker (I.subschemeι.app (⟨⊤, isAffineOpen_top X⟩ : X.affineOpens)).hom).FG
-    rw [I.ker_subschemeι_app]
-    exact hI
-end AlgebraicGeometry.Scheme.IdealSheafData
-
-namespace AlgebraicGeometry.Scheme.IdealSheafData
-set_option backward.isDefEq.respectTransparency false in
-/-- A compact open in an affine scheme has a finitely presented closed complement.
-The ideal is not replaced by its radical. -/
-lemma exists_finitelyPresented_complement_of_affine
-    {X : Scheme.{u}} [IsAffine X] (U : X.Opens) (hU : IsCompact (U : Set X)) :
-    ∃ I : X.IdealSheafData, LocallyOfFinitePresentation I.subschemeι ∧
-      (I.support : Set X) = (U : Set X)ᶜ := by
-  obtain ⟨J, hJ, hzero⟩ := PrimeSpectrum.isCompact_isOpen_iff_ideal.mp
-    ⟨hU.image X.isoSpec.hom.continuous,
-      X.isoSpec.hom.isOpenEmbedding.isOpenMap _ U.isOpen⟩
-  refine ⟨ofIdealTop J, locallyOfFinitePresentation_subschemeι_of_fg _ ?_, ?_⟩
-  · simpa using hJ
-  · apply compl_injective
-    simp only [coe_support_ofIdealTop, compl_compl]
-    rw [← X.toSpecΓ_preimage_zeroLocus, ← Set.preimage_compl, hzero]
-    exact Set.preimage_image_eq _ X.isoSpec.hom.isOpenEmbedding.injective
-end AlgebraicGeometry.Scheme.IdealSheafData
-
 open CategoryTheory.Functor
 namespace AlgebraicGeometry.Scheme.IdealSheafData.ClosedApproximation
 variable {X Y : Scheme.{u}} {J : Type u} [Category.{u} J] [IsFiltered J]
@@ -188,46 +151,6 @@ lemma open_section_descends [QuasiSeparatedSpace X]
     (isLimitOpensCone D (closedCone F) (closedConeIsLimit F) j₀ U) a hc
 end AlgebraicGeometry.Scheme.IdealSheafData.ClosedApproximation
 
-namespace AlgebraicGeometry.Scheme.IdealSheafData
-set_option backward.isDefEq.respectTransparency false in
-/-- Summing ideal sheaves gives the actual pullback of their closed subschemes. -/
-lemma sup_isPullback {X : Scheme.{u}} (I J : X.IdealSheafData) :
-    IsPullback (inclusion (show I ≤ I ⊔ J from le_sup_left))
-      (inclusion (show J ≤ I ⊔ J from le_sup_right)) I.subschemeι J.subschemeι := by
-  apply IsPullback.of_isLimit (c := PullbackCone.mk
-    (inclusion (show I ≤ I ⊔ J from le_sup_left))
-    (inclusion (show J ≤ I ⊔ J from le_sup_right)) (by simp))
-  refine PullbackCone.IsLimit.mk _ (fun s ↦ IsClosedImmersion.lift (I ⊔ J).subschemeι
-    (s.fst ≫ I.subschemeι) ?_) ?_ ?_ ?_
-  · rw [ker_subschemeι]
-    apply sup_le
-    · simpa using s.fst.le_ker_comp I.subschemeι
-    · rw [s.condition]
-      simpa using s.snd.le_ker_comp J.subschemeι
-  · intro s
-    apply (cancel_mono I.subschemeι).mp
-    simp
-  · intro s
-    apply (cancel_mono J.subschemeι).mp
-    simp [s.condition]
-  · intro s m hm₁ hm₂
-    apply (cancel_mono (I ⊔ J).subschemeι).mp
-    simp only [IsClosedImmersion.lift_fac]
-    calc
-      m ≫ (I ⊔ J).subschemeι =
-          m ≫ inclusion (show I ≤ I ⊔ J from le_sup_left) ≫ I.subschemeι := by simp
-      _ = s.fst ≫ I.subschemeι := by rw [← Category.assoc, hm₁]
-end AlgebraicGeometry.Scheme.IdealSheafData
-
-namespace AlgebraicGeometry.Scheme.IdealSheafData
-/-- Intersecting with a finitely presented closed subscheme remains finitely presented. -/
-lemma locallyOfFinitePresentation_sup_inclusion {X : Scheme.{u}} (I J : X.IdealSheafData)
-    [LocallyOfFinitePresentation J.subschemeι] :
-    LocallyOfFinitePresentation (inclusion (show I ≤ I ⊔ J from le_sup_left)) :=
-  MorphismProperty.of_isPullback (P := @LocallyOfFinitePresentation) (sup_isPullback I J).flip
-    (inferInstance : LocallyOfFinitePresentation J.subschemeι)
-end AlgebraicGeometry.Scheme.IdealSheafData
-
 namespace AlgebraicGeometry.Scheme.IdealSheafData.ClosedApproximation
 variable {X Y : Scheme.{u}} {J : Type u} [Category.{u} J] [IsFiltered J]
   (F : J ⥤ X.IdealSheafData)
@@ -274,109 +197,3 @@ lemma simultaneous_sections_descend [CompactSpace X] [QuasiSeparatedSpace X]
   · rw [Category.assoc, hbf]
     exact inclusion_subschemeι _
 end AlgebraicGeometry.Scheme.IdealSheafData.ClosedApproximation
-
-namespace AlgebraicGeometry.Scheme.IdealSheafData
-set_option backward.isDefEq.respectTransparency false in
-/-- On affine schemes, pulling back an ideal sheaf extends its global-sections ideal. -/
-lemma ideal_comap_top {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y]
-    (K : Y.IdealSheafData) (f : X ⟶ Y) :
-    (K.comap f).ideal ⟨⊤, isAffineOpen_top X⟩ =
-      (K.ideal ⟨⊤, isAffineOpen_top Y⟩).map f.appTop.hom := by
-  apply eq_of_forall_ge_iff
-  intro L
-  have hL : (K.comap f).ideal ⟨⊤, isAffineOpen_top X⟩ ≤ L ↔ K.comap f ≤ ofIdealTop L := by
-    constructor
-    · intro h
-      apply le_of_isAffine
-      simpa using h
-    · intro h
-      simpa using h ⟨⊤, isAffineOpen_top X⟩
-  rw [hL, ← le_map_iff_comap_le, Ideal.map_le_iff_le_comap]
-  have he : ((ofIdealTop L).map f).ideal ⟨⊤, isAffineOpen_top Y⟩ = L.comap f.appTop.hom := by
-    rw [ideal_map_of_isAffineHom]
-    simp
-  constructor
-  · intro h
-    simpa [he] using h ⟨⊤, isAffineOpen_top Y⟩
-  · intro h
-    apply le_of_isAffine
-    simpa [he] using h
-
-end AlgebraicGeometry.Scheme.IdealSheafData
-
-namespace Ideal
-/-- A finitely generated ideal in a quotient lifts to a finitely generated ideal. -/
-lemma exists_fg_map_eq_of_surjective {R : Type u} {S : Type v} [CommRing R] [CommRing S]
-    (f : R →+* S) (hf : Function.Surjective f) (K : Ideal S) (hK : K.FG) :
-    ∃ J : Ideal R, J.FG ∧ J.map f = K := by
-  classical
-  obtain ⟨s, hs⟩ := hK
-  choose a ha using fun x : s ↦ hf x.1
-  refine ⟨span (Set.range a), Submodule.fg_span (Set.finite_range a), ?_⟩
-  rw [map_span]
-  have he : f '' Set.range a = (s : Set S) := by
-    ext y
-    constructor
-    · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
-      simp [ha]
-    · intro hy
-      exact ⟨a ⟨y, hy⟩, ⟨⟨y, hy⟩, rfl⟩, ha ⟨y, hy⟩⟩
-  rw [he]
-  exact hs
-end Ideal
-
-namespace AlgebraicGeometry.Scheme.IdealSheafData
-local instance {X : Scheme.{u}} [IsAffine X] (I : X.IdealSheafData) : IsAffine I.subscheme :=
-  isAffine_of_isAffineHom I.subschemeι
-set_option backward.isDefEq.respectTransparency false in
-/-- Finite generators of an ideal on an affine closed subscheme extend to the ambient scheme. -/
-lemma exists_fg_comap_eq_of_affine {X : Scheme.{u}} [IsAffine X]
-    (I : X.IdealSheafData) (K : I.subscheme.IdealSheafData)
-    (hK : (K.ideal ⟨⊤, isAffineOpen_top I.subscheme⟩).FG) :
-    ∃ L : X.IdealSheafData, LocallyOfFinitePresentation L.subschemeι ∧
-      L.comap I.subschemeι = K := by
-  obtain ⟨L, hL, he⟩ := Ideal.exists_fg_map_eq_of_surjective I.subschemeι.appTop.hom
-    (I.subschemeι_app_surjective ⟨⊤, isAffineOpen_top X⟩) _ hK
-  refine ⟨ofIdealTop L, locallyOfFinitePresentation_subschemeι_of_fg _ ?_, ?_⟩
-  · simpa using hL
-  · apply ext_of_isAffine
-    rw [ideal_comap_top]
-    simpa using he
-end AlgebraicGeometry.Scheme.IdealSheafData
-
-namespace RingHom
-/-- A surjective finitely presented ring map has finitely generated kernel. -/
-lemma FinitePresentation.ker_fg_of_surjective {R : Type u} {S : Type v} [CommRing R] [CommRing S]
-    (f : R →+* S) (hf : Function.Surjective f) (hfp : f.FinitePresentation) :
-    (RingHom.ker f).FG := by
-  algebraize [f]
-  exact Algebra.FinitePresentation.ker_fG_of_surjective (IsScalarTower.toAlgHom R R S) hf
-end RingHom
-namespace AlgebraicGeometry.Scheme.IdealSheafData
-set_option backward.isDefEq.respectTransparency false in
-/-- An affine finitely presented closed immersion has a finitely generated defining ideal. -/
-lemma fg_of_locallyOfFinitePresentation {X : Scheme.{u}} [IsAffine X]
-    (I : X.IdealSheafData) [LocallyOfFinitePresentation I.subschemeι] :
-    (I.ideal ⟨⊤, isAffineOpen_top X⟩).FG := by
-  let : IsAffine I.subscheme := isAffine_of_isAffineHom I.subschemeι
-  have hf := (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFinitePresentation)
-    (f := I.subschemeι)).mp inferInstance
-  have hk := RingHom.FinitePresentation.ker_fg_of_surjective I.subschemeι.appTop.hom
-    (I.subschemeι_app_surjective ⟨⊤, isAffineOpen_top X⟩) hf
-  change (RingHom.ker (I.subschemeι.app (⟨⊤, isAffineOpen_top X⟩ : X.affineOpens)).hom).FG at hk
-  rwa [I.ker_subschemeι_app] at hk
-end AlgebraicGeometry.Scheme.IdealSheafData
-
-namespace AlgebraicGeometry.Scheme.IdealSheafData
-set_option backward.isDefEq.respectTransparency false in
-/-- A finitely presented closed subscheme of an arbitrary affine closed subscheme
-extends to a finitely presented closed subscheme of the ambient affine scheme.
-The equality is of ideal sheaves, retaining the scheme structure. -/
-lemma exists_finitelyPresented_comap_eq_of_affine {X : Scheme.{u}} [IsAffine X]
-    (I : X.IdealSheafData) (K : I.subscheme.IdealSheafData)
-    [LocallyOfFinitePresentation K.subschemeι] :
-    ∃ L : X.IdealSheafData, LocallyOfFinitePresentation L.subschemeι ∧
-      L.comap I.subschemeι = K := by
-  let : IsAffine I.subscheme := isAffine_of_isAffineHom I.subschemeι
-  exact exists_fg_comap_eq_of_affine I K (fg_of_locallyOfFinitePresentation K)
-end AlgebraicGeometry.Scheme.IdealSheafData

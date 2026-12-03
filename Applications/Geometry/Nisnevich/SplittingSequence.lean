@@ -1,7 +1,6 @@
 import Applications.Geometry.Nisnevich.ClosedApproximation
 /-! Finite splitting sequences of actual finitely presented closed immersions.
-The descent theorem handles arbitrary finite length over affine bases.
-Descent over general qcqs bases remains a separate construction. -/
+The descent theorem constructs a stage sequence of equal finite length over qcqs bases. -/
 set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 universe u
@@ -134,6 +133,34 @@ lemma isCompact_complement_of_locallyOfFinitePresentation {X : Scheme.{u}} [IsAf
   have he : I = ofIdealTop J := (equivOfIsAffine.symm_apply_apply I).symm
   rw [he, coe_support_ofIdealTop, ← X.toSpecΓ_preimage_zeroLocus, ← Set.preimage_compl]
   exact X.isoSpec.hom.isClosedEmbedding.isCompact_preimage hc
+end AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace AlgebraicGeometry.Scheme.IdealSheafData
+set_option backward.isDefEq.respectTransparency false in
+/-- A finitely presented closed immersion in a quasi-compact scheme has compact open complement. -/
+lemma isCompact_complement_of_locallyOfFinitePresentation_qc {X : Scheme.{u}}
+    [CompactSpace X] (I : X.IdealSheafData) [LocallyOfFinitePresentation I.subschemeι] :
+    IsCompact ((I.support : Set X)ᶜ) := by
+  let C := X.affineCover.finiteSubcover
+  have (i : C.I₀) : IsAffine (C.X i) := by
+    dsimp [C, Scheme.OpenCover.finiteSubcover]
+    infer_instance
+  have hfp (i : C.I₀) : LocallyOfFinitePresentation (I.comap (C.f i)).subschemeι := by
+    rw [← I.comapIso_hom_fst (C.f i)]
+    infer_instance
+  have hc (i : C.I₀) : IsCompact ((C.f i) '' ((I.comap (C.f i)).support : Set (C.X i))ᶜ) :=
+    (isCompact_complement_of_locallyOfFinitePresentation (I.comap (C.f i))).image (C.f i).continuous
+  have he : (I.support : Set X)ᶜ =
+      ⋃ i, (C.f i) '' ((I.comap (C.f i)).support : Set (C.X i))ᶜ := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨i, y, rfl⟩ := C.exists_eq x
+      exact Set.mem_iUnion.mpr ⟨i, y, by simpa [support_comap] using hx, rfl⟩
+    · rintro ⟨_, ⟨i, rfl⟩, y, hy, rfl⟩
+      simpa [support_comap] using hy
+  rw [he]
+  exact isCompact_iUnion hc
 end AlgebraicGeometry.Scheme.IdealSheafData
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
@@ -322,7 +349,7 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData.ClosedApproximation
 open AlgebraicGeometry.Nisnevich Opposite
 variable {X Y : Scheme.{u}} {J : Type u} [Category.{u} J] [IsFiltered J]
 set_option backward.isDefEq.respectTransparency false in
-private lemma finite_sequence_descends_of_affine_aux [IsAffine X]
+private lemma finite_sequence_descends_of_qcqs_aux [CompactSpace X] [QuasiSeparatedSpace X]
     (f : Y ⟶ X) [LocallyOfFinitePresentation f] (n : ℕ) :
     ∀ (F : J ⥤ X.IdealSheafData)
       (t : SplittingSequence (pullback.fst (⨆ j, F.obj j).subschemeι f)),
@@ -338,7 +365,7 @@ private lemma finite_sequence_descends_of_affine_aux [IsAffine X]
       exact ⟨j, .empty _ hj, rfl⟩
     | step _ K hK s hs tail =>
       let := hK
-      obtain ⟨L, hL, hLK⟩ := exists_finitelyPresented_comap_eq_of_affine (⨆ j, F.obj j) K
+      obtain ⟨L, hL, hLK⟩ := exists_finitelyPresented_comap_eq_of_qcqs (⨆ j, F.obj j) K
       subst K
       let := hL
       have : Nonempty J := IsFiltered.nonempty
@@ -365,7 +392,7 @@ private lemma finite_sequence_descends_of_affine_aux [IsAffine X]
       let U := (F.obj j).subschemeι ⁻¹ᵁ L.support.compl
       have hU : IsCompact (U : Set (F.obj j).subscheme) :=
         QuasiCompact.isCompact_preimage (f := (F.obj j).subschemeι)
-          L.support.compl L.support.compl.isOpen (isCompact_complement_of_locallyOfFinitePresentation L)
+          L.support.compl L.support.compl.isOpen (isCompact_complement_of_locallyOfFinitePresentation_qc L)
       let a := s ≫ pullback.snd T.subschemeι f
       have ha : a ≫ f = Scheme.Opens.ι K.support.compl ≫ T.subschemeι := by
         dsimp [a]
@@ -406,14 +433,141 @@ end AlgebraicGeometry.Scheme.IdealSheafData.ClosedApproximation
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData.ClosedApproximation
 open AlgebraicGeometry.Nisnevich
-/-- Every finite splitting sequence over a closed intersection in an affine scheme
+/-- Every finite splitting sequence over a closed intersection in a qcqs scheme
  descends as a whole to a stage, with the same length. Closed ideals, open strata,
  section equations, and the empty end are constructed during the induction. -/
-lemma finite_sequence_descends_of_affine {X Y : Scheme.{u}} [IsAffine X]
+lemma finite_sequence_descends_of_qcqs {X Y : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X]
     {J : Type u} [Category.{u} J] [IsFiltered J]
     (F : J ⥤ X.IdealSheafData) (f : Y ⟶ X) [LocallyOfFinitePresentation f]
     (t : SplittingSequence (pullback.fst (⨆ j, F.obj j).subschemeι f)) :
     ∃ (j : J) (t' : SplittingSequence (pullback.fst (F.obj j).subschemeι f)),
       t'.length = t.length :=
-  finite_sequence_descends_of_affine_aux f t.length F t le_rfl
+  finite_sequence_descends_of_qcqs_aux f t.length F t le_rfl
 end AlgebraicGeometry.Scheme.IdealSheafData.ClosedApproximation
+
+namespace AlgebraicGeometry.Scheme.IdealSheafData.ClosedApproximation
+open AlgebraicGeometry.Nisnevich
+/-- Affine specialization of equal-length finite splitting-sequence descent. -/
+lemma finite_sequence_descends_of_affine {X Y : Scheme.{u}} [IsAffine X]
+    {J : Type u} [Category.{u} J] [IsFiltered J]
+    (F : J ⥤ X.IdealSheafData) (f : Y ⟶ X) [LocallyOfFinitePresentation f]
+    (t : SplittingSequence (pullback.fst (⨆ j, F.obj j).subschemeι f)) :
+    ∃ (j : J) (t' : SplittingSequence (pullback.fst (F.obj j).subschemeι f)),
+      t'.length = t.length := finite_sequence_descends_of_qcqs F f t
+end AlgebraicGeometry.Scheme.IdealSheafData.ClosedApproximation
+
+namespace AlgebraicGeometry.Nisnevich
+open Scheme.IdealSheafData
+set_option backward.isDefEq.respectTransparency false in
+/-- Restrict the first stratum and attach a chosen splitting sequence on its closed part. -/
+noncomputable def SplittingSequence.stepAfterBaseChange {X Y X' : Scheme.{u}} (f : Y ⟶ X)
+    (I : X.IdealSheafData) (hI : LocallyOfFinitePresentation I.subschemeι)
+    (s : Scheme.Opens.toScheme I.support.compl ⟶ Y)
+    (hs : s ≫ f = Scheme.Opens.ι I.support.compl) (g : X' ⟶ X)
+    (tail : SplittingSequence (pullback.fst (I.comap g).subschemeι (pullback.fst g f))) :
+    SplittingSequence (pullback.fst g f) := by
+  let L := I.comap g
+  let := hI
+  have hL : LocallyOfFinitePresentation L.subschemeι := by
+    rw [← I.comapIso_hom_fst g]
+    infer_instance
+  have hU : L.support.compl = g ⁻¹ᵁ I.support.compl := by
+    rw [support_comap]
+    rfl
+  let s₀ := X'.homOfLE (le_of_eq hU) ≫ g ∣_ I.support.compl ≫ s
+  have hs₀ : Scheme.Opens.ι L.support.compl ≫ g = s₀ ≫ f := by
+    dsimp [s₀]
+    rw [Category.assoc, Category.assoc, hs, morphismRestrict_ι,
+      ← Category.assoc, Scheme.homOfLE_ι]
+  exact .step _ L hL (pullback.lift (Scheme.Opens.ι L.support.compl) s₀ hs₀) (by simp) tail
+
+@[simp] lemma SplittingSequence.length_stepAfterBaseChange {X Y X' : Scheme.{u}} (f : Y ⟶ X)
+    (I : X.IdealSheafData) (hI : LocallyOfFinitePresentation I.subschemeι)
+    (s : Scheme.Opens.toScheme I.support.compl ⟶ Y)
+    (hs : s ≫ f = Scheme.Opens.ι I.support.compl) (g : X' ⟶ X)
+    (tail : SplittingSequence (pullback.fst (I.comap g).subschemeι (pullback.fst g f))) :
+    (SplittingSequence.stepAfterBaseChange f I hI s hs g tail).length = tail.length + 1 := rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A nonempty qcqs base has a finitely presented final closed stratum with a section;
+its complement carries a strictly shorter sequence. -/
+lemma SplittingSequence.exists_last_closed_section {X Y : Scheme.{u}} {f : Y ⟶ X}
+    (t : SplittingSequence f) [CompactSpace X] [QuasiSeparatedSpace X] :
+    IsEmpty X ∨ ∃ (I : X.IdealSheafData), LocallyOfFinitePresentation I.subschemeι ∧
+      ∃ (s : I.subscheme ⟶ Y), s ≫ f = I.subschemeι ∧
+      ∃ t' : SplittingSequence (pullback.fst (Scheme.Opens.ι I.support.compl) f),
+        t'.length < t.length := by
+  revert ‹CompactSpace X› ‹QuasiSeparatedSpace X›
+  induction t with
+  | empty f hX => intro _ _; exact Or.inl hX
+  | @step X Y f K hK s hs tail ih =>
+    intro hX hXqs
+    let := hX
+    let := hXqs
+    let := hK
+    let : CompactSpace K.subscheme := QuasiCompact.compactSpace_of_compactSpace K.subschemeι
+    let : QuasiSeparatedSpace K.subscheme := quasiSeparatedSpace_of_quasiSeparated K.subschemeι
+    rcases ih with he | ⟨L, hL, a, ha, tt, hlen⟩
+    · let := he
+      have hKtop : K = ⊤ := by
+        rw [← ker_subschemeι K]
+        exact (K.subschemeι.ker_eq_top_iff_isEmpty).mpr he
+      have hU : K.support.compl = ⊤ := by rw [hKtop, support_top]; ext x; simp
+      let e := X.homOfLE (le_of_eq hU.symm)
+      let b : X ⟶ Y := X.topIso.inv ≫ e ≫ s
+      have hb : b ≫ f = 𝟙 X := by
+        dsimp [b, e]
+        rw [Category.assoc, Category.assoc, hs, Scheme.homOfLE_ι]
+        exact X.topIso.inv_hom_id
+      let I : X.IdealSheafData := ⊥
+      have hempty : IsEmpty (Scheme.Opens.toScheme I.support.compl) := by
+        dsimp [I]
+        exact ⟨fun x ↦ x.property (by trivial)⟩
+      refine Or.inr ⟨I, inferInstance, I.subschemeι ≫ b, by simp [Category.assoc, hb],
+        .empty _ hempty, ?_⟩
+      change 0 < tail.length + 1
+      omega
+    · let := hL
+      obtain ⟨M, hM, hML⟩ := exists_finitelyPresented_comap_eq_of_qcqs K L
+      subst L
+      let := hM
+      let I := K ⊔ M
+      let U := I.support.compl
+      let g := Scheme.Opens.ι U
+      let R := K.comap g
+      let h : R.subscheme ⟶ K.subscheme := (K.comapIso g).hom ≫ pullback.snd g K.subschemeι
+      have hh : h ≫ K.subschemeι = R.subschemeι ≫ g := by
+        dsimp [h]
+        rw [Category.assoc, ← pullback.condition, ← Category.assoc, comapIso_hom_fst]
+      have hr : Set.range h ⊆ Set.range (Scheme.Opens.ι (M.comap K.subschemeι).support.compl) := by
+        rintro _ ⟨z, rfl⟩
+        rw [Scheme.Opens.range_ι]
+        change h z ∈ (M.comap K.subschemeι).support.compl
+        rw [support_comap]
+        intro hm
+        have hk : K.subschemeι (h z) ∈ K.support := (range_subschemeι K).le ⟨h z, rfl⟩
+        have hz : K.subschemeι (h z) = g (R.subschemeι z) :=
+          congrArg (fun m : R.subscheme ⟶ X ↦ m z) hh
+        have hx : g (R.subschemeι z) ∉ I.support := (R.subschemeι z).property
+        apply hx
+        rw [← hz]
+        change K.subschemeι (h z) ∈ (K ⊔ M).support
+        rw [support_sup]
+        exact ⟨hk, hm⟩
+      let h' := IsOpenImmersion.lift (Scheme.Opens.ι (M.comap K.subschemeι).support.compl) h hr
+      have hh' : h' ≫ Scheme.Opens.ι (M.comap K.subschemeι).support.compl = h :=
+        IsOpenImmersion.lift_fac _ _ _
+      let t₀ := tt.flatten f K.subschemeι (Scheme.Opens.ι (M.comap K.subschemeι).support.compl)
+        (Scheme.Opens.ι (M.comap K.subschemeι).support.compl ≫ K.subschemeι) rfl
+      let t₁ := t₀.pullbackAlong f _ h' (R.subschemeι ≫ g)
+        (by rw [← Category.assoc, hh', hh])
+      let t₂ := t₁.unflatten f g R.subschemeι (R.subschemeι ≫ g) rfl
+      let t' := SplittingSequence.stepAfterBaseChange f K hK s hs g t₂
+      let b := (comapSupIso K M).inv ≫ a ≫ pullback.snd K.subschemeι f
+      have hb : b ≫ f = I.subschemeι := by
+        dsimp [b]
+        rw [Category.assoc, Category.assoc, ← pullback.condition, ← Category.assoc a, ha,
+          ← Category.assoc, comapSupIso_inv_subschemeι, inclusion_subschemeι]
+      refine Or.inr ⟨I, locallyOfFinitePresentation_sup K M, b, hb, t', ?_⟩
+      simpa [t', t₂, t₁, t₀, SplittingSequence.length] using Nat.add_lt_add_right hlen 1
+end AlgebraicGeometry.Nisnevich

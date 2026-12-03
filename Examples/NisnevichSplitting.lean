@@ -1,6 +1,10 @@
-import Applications.Geometry.Nisnevich.SplittingSequence
+import Applications.Geometry.Nisnevich.SmoothSquareTopology
+import Mathlib.CategoryTheory.Sites.Finite
 import Applications.Geometry.Nisnevich.Quadratic
 import Mathlib.Algebra.TrivSqZeroExt.Basic
+import Examples.EtaleNilLift
+import Examples.NisnevichSquares
+import Applications.Geometry.Nisnevich.Separators
 
 /-! A non-monomorphic quadratic family with an actual two-step splitting sequence. -/
 set_option autoImplicit false
@@ -122,5 +126,161 @@ lemma quadratic_sequence_descends {J : Type} [Category.{0} J] [IsFiltered J]
   obtain ⟨j, t, ht⟩ := Scheme.IdealSheafData.ClosedApproximation.finite_sequence_descends_of_affine
     F coverMap (quadraticSequence.baseChange (⨆ j, F.obj j).subschemeι)
   exact ⟨j, t, by simpa using ht⟩
+end
+end Examples.NisnevichSplitting
+
+namespace Examples.NisnevichSplitting
+open AlgebraicGeometry.Nisnevich AlgebraicGeometry.Nisnevich.Quadratic
+noncomputable section
+
+/-- The existence theorem constructs a filtration from the quadratic cover itself. -/
+lemma quadratic_sequence_exists : Nonempty (SplittingSequence coverMap) := by
+  have hc := (family_iff members arrows).mp covering
+  let (i : Bool) : Etale (arrows i) := hc.2 i
+  exact hc.1.exists_splitting_coproduct_of_qcqs
+
+/-- Infinitely many original labels do not impose a compactness premise on the coproduct source. -/
+lemma repeated_quadratic_finite_subfamily :
+    ∃ S : Finset (ℕ × Bool),
+      CompletelyDecomposed (fun i : S ↦ members i.1.2) (fun i ↦ arrows i.1.2) := by
+  have hc := (family_iff members arrows).mp covering
+  let (i : ℕ × Bool) : Etale (arrows i.2) := hc.2 i.2
+  have hr : CompletelyDecomposed (fun i : ℕ × Bool ↦ members i.2) (fun i ↦ arrows i.2) := by
+    intro x
+    obtain ⟨i, y, hy, hi⟩ := hc.1 x
+    exact ⟨(0, i), y, hy, hi⟩
+  exact hr.exists_finite_subfamily_of_qcqs
+
+/-- The quadratic cover has actual affine refinement maps with their original Bool labels. -/
+lemma quadratic_finite_affine_refinement :
+    ∃ (n : ℕ) (label : Fin n → Bool) (W : Fin n → Scheme) (g : ∀ j, W j ⟶ members (label j)),
+      (∀ j, IsAffine (W j) ∧ IsOpenImmersion (g j) ∧ Etale (g j ≫ arrows (label j)) ∧
+        QuasiCompact (g j ≫ arrows (label j)) ∧ QuasiSeparated (g j ≫ arrows (label j))) ∧
+      CompletelyDecomposed W (fun j ↦ g j ≫ arrows (label j)) := by
+  have hc := (family_iff members arrows).mp covering
+  let (i : Bool) : Etale (arrows i) := hc.2 i
+  exact hc.1.exists_finite_affine_refinement_of_qcqs
+
+/-- The construction applies to the non-Noetherian, nonnilpotent-nilradical ring
+used by the arbitrary nil-ideal lifting control. -/
+lemma nonnoetherian_splitting :
+    ¬ IsNoetherianRing EtaleNilControl.B ∧
+      Nonempty (SplittingSequence (Sigma.desc (fun _ : Bool ↦ 𝟙 (Spec (.of EtaleNilControl.B))))) := by
+  refine ⟨EtaleNilControl.not_noetherian, ?_⟩
+  apply CompletelyDecomposed.exists_splitting_coproduct_of_qcqs
+  intro x
+  exact ⟨false, x, rfl, inferInstance⟩
+
+/-- Empty bases are included in the general existence theorem. -/
+example {X Y : Scheme} [CompactSpace X] [QuasiSeparatedSpace X] [IsEmpty X]
+    (f : Y ⟶ X) [Etale f] : Nonempty (SplittingSequence f) :=
+  exists_splitting_of_qcqs f (fun x ↦ isEmptyElim x)
+end
+end Examples.NisnevichSplitting
+
+namespace Examples.NisnevichInfiniteComponents
+open AlgebraicGeometry.Nisnevich
+noncomputable abbrev points : ℕ → Scheme := fun _ ↦ Spec (.of ℚ)
+noncomputable abbrev space : Scheme := ∐ points
+noncomputable abbrev components : ∀ n, points n ⟶ space := Sigma.ι points
+lemma component_cover : IsCover points components :=
+  zariski_precoverage_le _ (sigmaOpenCover points).mem₀
+
+noncomputable def finiteNis : Pretopology Scheme := precoverage.toPretopology ⊓ Pretopology.finite Scheme
+lemma square_le_finiteNis : schemeSquarePrecoverage.{0} ≤ finiteNis.toPrecoverage := by
+  intro X R hR
+  refine ⟨openSquarePrecoverage_le X (Or.inr hR), ?_⟩
+  cases hR with
+  | empty _ => simp [Pretopology.finite, Precoverage.finite, Presieve.uncurry]
+  | distinguished i p _ => exact Precoverage.ofArrows_mem_finite _ _
+
+lemma no_finite_cover_refinement (R : Presieve space) (hR : R ∈ finiteNis space)
+    (hle : R ≤ Sieve.ofArrows points components) : False := by
+  classical
+  let J := R.uncurry
+  have hfin : R.uncurry.Finite := hR.2
+  let : Fintype J := hfin.fintype
+  let V : J → Scheme := fun j ↦ j.1.1
+  let f : ∀ j, V j ⟶ space := fun j ↦ j.1.2
+  have he : Presieve.ofArrows V f = R := by
+    funext Y g
+    apply propext
+    constructor
+    · rintro ⟨j⟩
+      exact j.2
+    · intro h
+      change Presieve.ofArrows V f (f ⟨⟨Y,g⟩,h⟩)
+      constructor
+  have hc : CompletelyDecomposed V f := (family_iff _ _).mp (he.symm ▸ hR.1) |>.1
+  have hl (j : J) : ∃ (n : ℕ) (a : V j ⟶ points n), f j = a ≫ components n :=
+    (Sieve.mem_ofArrows_iff _ _ _).mp (hle _ _ j.2)
+  choose label a ha using hl
+  obtain ⟨n, hn⟩ := (Set.finite_range label).exists_notMem
+  let x : Spec (.of ℚ) := (⊥ : PrimeSpectrum ℚ)
+  obtain ⟨j, y, hy, _⟩ := hc (components n x)
+  have hy' : components (label j) (a j y) = components n x := by
+    rw [ha j] at hy
+    exact hy
+  have heq : label j = n := congrArg Sigma.fst ((sigmaι_eq_iff points _ _ _ _).mp hy')
+  exact hn ⟨j, heq⟩
+
+/-- Infinitely many components require arbitrary opens; square-only generation cannot cover them. -/
+lemma component_cover_not_square_generated :
+    Sieve.ofArrows points components ∉ schemeSquarePrecoverage.toGrothendieck space := by
+  intro h
+  have hle : schemeSquarePrecoverage.toGrothendieck ≤ finiteNis.toGrothendieck := by
+    rw [Precoverage.toGrothendieck_le_iff_le_toPrecoverage]
+    intro X R hR
+    exact (finiteNis.mem_toGrothendieck _ _).mpr ⟨R, square_le_finiteNis X hR, Sieve.le_generate R⟩
+  obtain ⟨R, hR, hle⟩ := (finiteNis.mem_toGrothendieck _ _).mp (hle space h)
+  exact no_finite_cover_refinement R hR hle
+end Examples.NisnevichInfiniteComponents
+
+namespace Examples.NisnevichSplitting
+open AlgebraicGeometry.Nisnevich AlgebraicGeometry.Nisnevich.Quadratic
+open Opposite
+noncomputable section
+universe w uA vA
+
+def qcqsTarget : QcqsScheme := QcqsScheme.mk line
+def qcqsMembers (i : Bool) : QcqsScheme := QcqsScheme.mk (members i)
+def qcqsArrows (i : Bool) : qcqsMembers i ⟶ qcqsTarget := ObjectProperty.homMk (arrows i)
+
+/-- The actual nonmono quadratic family covers in the square-generated qcqs topology. -/
+lemma quadratic_qcqs_square_cover :
+    Sieve.ofArrows qcqsMembers qcqsArrows ∈ QcqsScheme.squareTopology qcqsTarget ∧ ¬ Mono leg := by
+  refine ⟨QcqsScheme.family_cover_in_squareTopology qcqsMembers qcqsArrows ?_,
+    Examples.NisnevichSquares.quadratic_not_mono⟩
+  apply (QcqsScheme.family_iff _ _).mpr
+  exact (family_iff members arrows).mp covering
+
+/-- Original smoothFP objects and their over-base arrows survive the comparison. -/
+lemma quadratic_smooth_square_cover : Sieve.ofArrows siteMembers siteArrows ∈
+    Motivic.SmoothSite.Nisnevich.squareTopology (Spec (.of ℚ)) target :=
+  Motivic.SmoothSite.Nisnevich.family_cover_in_squareTopology siteMembers siteArrows siteCover
+
+/-- The same quadratic cover is covered by the all-schemes open-and-square comparison. -/
+lemma quadratic_open_square_cover : Sieve.ofArrows members arrows ∈ openSquareTopology line :=
+  family_cover_in_openSquareTopology members arrows covering
+
+/-- Arbitrary categorical coefficients use ordinary excision on the actual quadratic square. -/
+example {A : Type uA} [Category.{vA} A] (F : Schemeᵒᵖ ⥤ A)
+    (hF : Presheaf.IsSheaf openSquareTopology F) :
+    (Examples.NisnevichSquares.quadraticSquare.op.map F).IsPullback :=
+  openSquareTopology_excision _ F hF
+
+/-- The full smooth-site comparison also supplies degreewise simplicial excision. -/
+example (P : (Motivic.SmoothSite (Spec (.of ℚ)))ᵒᵖ ⥤ SSet.{w})
+    (hP : ∀ n : SimplexCategoryᵒᵖ, Presheaf.IsSheaf
+      (Motivic.SmoothSite.Nisnevich.squareTopology (Spec (.of ℚ))) (P ⋙ (evaluation _ _).obj n))
+    (n : SimplexCategoryᵒᵖ) :
+    (Examples.NisnevichSquares.siteSquare.op.map (P ⋙ (evaluation _ _).obj n)).IsPullback :=
+  Motivic.SmoothSite.Nisnevich.squareTopology_degreewise_excision _ P hP n
+
+/-- A finite topological subcover may fail residue lifting, even for an étale map. -/
+lemma finite_topological_cover_is_insufficient : Surjective Separators.leg ∧
+    ¬ CompletelyDecomposed (fun _ : Unit ↦ Spec (.of Separators.imaginaryPair.Ring))
+      (fun _ ↦ Separators.leg) :=
+  ⟨inferInstance, Separators.not_completelyDecomposed⟩
 end
 end Examples.NisnevichSplitting
