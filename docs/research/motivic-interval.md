@@ -117,11 +117,13 @@ parent implementation loop; focused builds alone are not acceptance evidence.
 
 The [ordinary transport milestone](ordinary-exceptional-hom-transport.md) remains
 published under its native K/H and module assumptions. This construction changes
-none of those assumptions. The following scope stays owned by #555:
+none of those assumptions. The ordinary M0K successor is implemented in
+[motivic Kan extension](motivic-kan-extension.md), including actual pointwise
+colimits, coherent geometric recovery and a nonrepresentable consumer. The
+following scope stays owned by #555:
 
 | Next boundary | Required construction |
 |---|---|
-| M0K, immediate successor | Actual pointwise left Kan extension along `b_f.op`, at the checked levels, its adjunction to restriction, natural representable recovery, unit/composition/triple coherence, and a nonrepresentable coproduct consumer. A caller-supplied `HasLeftKanExtension` is insufficient. |
 | M1 | Native Nisnevich covers or distinguished squares, closure and presentation comparison, with positive and residue-condition rejection cases. |
 | H0 and M2 | Concrete full higher mapping semantics, higher colimits/accessibility, actual homotopical Nisnevich/A¹ localization and its universal property on mapping spaces. Raw simplicial enrichment is only a precursor. |
 | M3 | Pointed stabilization, sphere inversion/spectra, stable mapping spectra, and symmetric monoidal closed structure with universe recovery. |

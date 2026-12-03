@@ -1408,5 +1408,7 @@ import Examples.OriginalSiteStackificationRepresented
 
 import Examples.MotivicInterval
 import Examples.SimplicialPresheaf
+import Examples.SimplicialPresheafKan
+import Examples.MotivicKan
 
 /-! Complete public entrypoint. The separate ProofAudit module checks every local proof root. -/
