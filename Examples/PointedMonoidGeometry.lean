@@ -1,5 +1,5 @@
 import Applications.Geometry.PointedMonoidCategory
-import Applications.Geometry.PointedMonoidProducts
+import Applications.Geometry.PointedMonoidTorus
 import Mathlib.Geometry.RingedSpace.PresheafedSpace.Gluing
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.Nat.Units
@@ -431,5 +431,83 @@ theorem nonaffine_product_over_integers :
   PointedMonoidAtlasExtension.product_over_integers _ _
 
 end Products
+
+namespace AffineTorus
+
+open PointedMonoidScheme
+
+/-- A plane map can kill one coordinate while preserving the other. -/
+def killFirst : PointedMonoidAffineSpace.Coordinates Bool →*₀
+    PointedMonoidAffineSpace.Coordinates Bool :=
+  (PointedMonoidAffineSpace.homEquiv Bool _).symm
+    (fun b => if b then PointedMonoidAffineSpace.coordinate true else 0)
+
+theorem killFirst_coordinates :
+    killFirst (PointedMonoidAffineSpace.coordinate false) = 0 ∧
+    killFirst (PointedMonoidAffineSpace.coordinate true) = PointedMonoidAffineSpace.coordinate true := by
+  simp [killFirst]
+
+/-- A free affine coordinate is not invertible, so torus points impose a real restriction. -/
+theorem affine_coordinate_not_unit (i : Bool) :
+    ¬ IsUnit (PointedMonoidAffineSpace.coordinate i) := by
+  rw [PointedMonoidAffineSpace.isUnit_iff_eq_one]
+  intro h
+  have h' : (Finsupp.single i 1 : Bool →₀ ℕ) = 0 :=
+    congrArg Multiplicative.toAdd (WithZero.coe_injective h)
+  have := congrArg (fun f : Bool →₀ ℕ => f i) h'
+  simp at this
+
+/-- The actual two-dimensional torus carries the native group structure. -/
+example : GrpObj (PointedMonoidTorus.space (Fin 2)) := inferInstance
+
+/-- The native action includes the origin and the coordinate axes. -/
+example : ModObj (PointedMonoidTorus.space (Fin 2))
+    (PointedMonoidAffineSpace.space (Fin 2)) := inferInstance
+
+/-- The scaling equation applies to every affine test monoid, including the trivial one. -/
+theorem scaling_coordinates (A : PointedCommMonCat) (i : Fin 2)
+    (q : Scheme.affine A ⟶ PointedMonoidTorus.space (Fin 2) ⨯
+      PointedMonoidAffineSpace.space (Fin 2)) :
+    PointedMonoidAffineSpace.affinePoints (Fin 2) A (q ≫ PointedMonoidTorus.scaling (Fin 2)) i =
+      (PointedMonoidTorus.affinePoints (Fin 2) A (q ≫ prod.fst) i : A) *
+        PointedMonoidAffineSpace.affinePoints (Fin 2) A (q ≫ prod.snd) i :=
+  PointedMonoidTorus.affinePoints_scaling q i
+
+/-- No coordinates gives the actual terminal scheme in both families. -/
+def affineZeroTerminal : IsTerminal (PointedMonoidAffineSpace.space (Fin 0)) :=
+  PointedMonoidAffineSpace.zeroIsTerminal _
+
+def torusZeroTerminal : IsTerminal (PointedMonoidTorus.space (Fin 0)) :=
+  PointedMonoidTorus.zeroIsTerminal _
+
+/-- One coordinate recovers the existing named affine and Laurent lines. -/
+def affineOne : PointedMonoidAffineSpace.space (Fin 1) ≅ Scheme.affine (.of Free) :=
+  PointedMonoidAffineSpace.rankOneIso 0
+
+def torusOne : PointedMonoidTorus.space (Fin 1) ≅ Scheme.affine (.of Laurent) :=
+  PointedMonoidTorus.rankOneIso 0
+
+/-- Killing a plane coordinate agrees with ordinary polynomial evaluation. -/
+theorem polynomial_zero_control :
+    (MvPolynomial.eval₂Hom (Int.castRingHom ℤ) (fun _ : Fin 2 => (0 : ℤ)))
+      (PointedMonoidAffineSpace.polynomialEquiv (Fin 2)
+        (unit _ (PointedMonoidAffineSpace.coordinate (0 : Fin 2)))) = 0 := by
+  rw [PointedMonoidAffineSpace.polynomialEquiv_coordinate, MvPolynomial.eval₂Hom_X']
+
+/-- The zero monoid remains an admissible affine test object for torus points. -/
+def trivialTorusPoints :
+    (Scheme.affine (.of PUnit) ⟶ PointedMonoidTorus.space (Fin 2)) ≃ (Fin 2 → PUnitˣ) :=
+  PointedMonoidTorus.affinePoints _ _
+
+/-- Nilpotent coefficients remain admissible in the coordinate classification. -/
+def nilpotentAffinePoints :
+    (Scheme.affine (.of (ZMod 4)) ⟶ PointedMonoidAffineSpace.space (Fin 2)) ≃
+      (Fin 2 → ZMod 4) := PointedMonoidAffineSpace.affinePoints _ _
+
+/-- The ordinary image retains an actual native group-object structure. -/
+example : GrpObj (PointedMonoidAtlasExtension.extension (PointedMonoidTorus.space (Fin 2))) :=
+  PointedMonoidTorus.extendedGroupObject _
+
+end AffineTorus
 
 end Examples.PointedMonoidGeometry
