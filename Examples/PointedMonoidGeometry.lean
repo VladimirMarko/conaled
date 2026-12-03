@@ -1,5 +1,5 @@
 import Applications.Geometry.PointedMonoidCategory
-import Applications.Geometry.PointedMonoidAtlasExtension
+import Applications.Geometry.PointedMonoidGeometricGluing
 import Mathlib.Geometry.RingedSpace.PresheafedSpace.Gluing
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.Nat.Units
@@ -264,6 +264,45 @@ def leftAtlasChart : PointedMonoidAtlasExtension.Chart doubled := by
 theorem extended_left_chart_isOpenImmersion : AlgebraicGeometry.IsOpenImmersion
     (PointedMonoidAtlasExtension.chartι doubled leftAtlasChart) :=
   PointedMonoidAtlasExtension.chartι_isOpenImmersion _ _
+
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
+/-- Two contracted-ring affine planes glued along the ordinary punctured open.
+The overlap is the contraction preimage of `D(x) ∪ D(y)`, not a chosen affine. -/
+def ordinaryDouble := CategoryTheory.Limits.colimit
+  (PointedMonoidAtlasExtension.Double.ringDiagram.{0} (PointedCommMonCat.of M) puncturedOpen)
+
+/-- Ring extension commutes with this actual gluing along a nonaffine overlap. -/
+def ordinaryDoubleComparison : ordinaryDouble ≅ globalExtension :=
+  PointedMonoidAtlasExtension.Double.ringComparisonIso (PointedCommMonCat.of M) puncturedOpen
+
+/-- Each affine plane inclusion is preserved by the nonaffine gluing comparison. -/
+theorem ordinaryDoubleComparison_chart (b : Bool) :
+    CategoryTheory.Limits.colimit.ι
+      (PointedMonoidAtlasExtension.Double.ringDiagram.{0} (PointedCommMonCat.of M) puncturedOpen)
+      (some ⟨b⟩) ≫ ordinaryDoubleComparison.hom =
+    (PointedMonoidAtlasExtension.affineComparison (PointedCommMonCat.of M)).inv ≫
+      PointedMonoidAtlasExtension.map (plane.doubleι puncturedOpen b) :=
+  PointedMonoidAtlasExtension.Double.ringComparisonIso_chart _ _ b
+
+/-- The actual two-principal-open cover of the punctured plane is retained as
+primitive cover data, so the general alternate-cover comparison applies. -/
+def principalCoverExtension : AlgebraicGeometry.Scheme.OpenCover
+    (PointedMonoidAtlasExtension.extension punctured) :=
+  PointedMonoidAtlasExtension.mapOpenCover (fun b => punctured.restrict (chart b)) punctured
+    (fun b => punctured.ofRestrict (chart b)) (fun p => by
+      obtain ⟨b, hb⟩ := chart_cover p
+      exact ⟨b, ⟨p, hb⟩, rfl⟩)
+
+/-- Ordinary descent through this genuine principal refinement recovers the
+direct contraction-defined punctured open. -/
+def principalCoverComparison : principalCoverExtension.gluedCover.glued ≅ presentation.ordinary :=
+  PointedMonoidAtlasExtension.coverComparison
+    (fun b => punctured.restrict (chart b)) punctured
+    (fun b => punctured.ofRestrict (chart b)) (fun p => by
+      obtain ⟨b, hb⟩ := chart_cover p
+      exact ⟨b, ⟨p, hb⟩, rfl⟩) ≪≫ PointedMonoidAtlasExtension.presentationIso presentation
 
 end PuncturedPlane
 
