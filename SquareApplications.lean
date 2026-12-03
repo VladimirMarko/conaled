@@ -1,4 +1,5 @@
 import Examples.StackRealization
+import Examples.ExecutableHigherOrder
 import Examples.ExecutableRealization
 import Examples.SmoothEtaleGluing
 import Examples.PointedMonoidGeometry
