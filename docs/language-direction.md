@@ -172,6 +172,15 @@ returned functions, captured environments, dependent values and edges whose
 roles change across a composition. The bounded Lean adapters below are evidence
 about implementation mechanisms, not the limit of this ambition.
 
+This objective extends the existing
+[construction/observation direction](#construction-observation-and-verified-presentations).
+Reuse its local compatibility laws, observation-extension contracts and
+representation/query transport where their hypotheses fit. Those semantic
+contracts do not by themselves supply executable realizations or lowering.
+Changing to a stronger observer can require information absent from the retained
+representation; realization evidence for the old observation cannot recover
+that information automatically.
+
 An execution request identifies both its observation and its computational
 setting. Required primitives, admissible reasoning, representations and
 realization evidence should compose with the program. A setting can supply a
@@ -489,6 +498,14 @@ evaluation order and their equality laws explicit. These are questions to test
 against existing indexed and witness-sensitive examples, not commitments to a
 Chu model, a distributive-law framework, a sequent calculus, or a fixed execution
 strategy for every setting.
+
+The [observation-relative execution objective](#computation-follows-the-observation-and-setting)
+adds computation-model capabilities and executable evidence to these semantic
+obligations. It should reuse the existing compatibility and transport results,
+with precise diagnostics when a changed observer needs unavailable information.
+Preserving a weaker observation does not justify a stronger one or manufacture
+its executable realization. The [connected trials](research/setting-relative-computability.md#reuse-of-construction-and-observation-contracts)
+assign this work to the existing successors.
 
 The [duality findings and agenda](research/duality-language-directions.md)
 distinguish checked results, source theorems, design inferences and conjectures.

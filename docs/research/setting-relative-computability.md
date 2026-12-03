@@ -241,6 +241,41 @@ the requirement to eliminate avoidable caller ceremony or to study stronger
 settings.
 [Turing, *On Computable Numbers*, §8](https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf)
 
+## Reuse of construction and observation contracts
+
+The executable objective continues the existing
+[construction/observation direction](../language-direction.md#construction-observation-and-verified-presentations).
+[#267's observation-extension contracts](observation-extension-contracts.md)
+prove compatibility, restriction and quotient descent, including a parser
+counterexample: equal Boolean recognition does not determine the selected
+parse witness. Its `selected_no_factor` rules out even a noncomputable function
+recovering that exact observation from the old quotient. A stronger execution
+setting alone cannot restore information the representation forgot.
+[#268's local compatibility laws](compositional-constructor-observer-laws.md)
+yield semantics for arbitrary finite composites in their supported rule format.
+[#269's transport assessment](pairing-observation-transport.md) recommends
+forward representation and backward query transport with explicit comparisons;
+it remains research, not a checked general transport adapter.
+
+Reuse these contracts where their hypotheses apply. They do not establish
+executable realizations, totality or lowering for the new observation fragment.
+Changing observers may require a refined representation and new realization
+evidence; logical full-model recovery is not recovery from erased runtime data.
+The existing successor map makes that boundary testable; the
+[durable handoff](https://github.com/VladimirMarko/conaled/issues/235#issuecomment-7390874893)
+records the combined scope and coordination:
+
+- [#792](https://github.com/VladimirMarko/conaled/issues/792) owns the
+  setting-relative contract, connecting observation compatibility and transport
+  to separately supplied computational capabilities and realization evidence.
+- [#793](https://github.com/VladimirMarko/conaled/issues/793) owns a changed-observer
+  test: preserve ordinary execution for the weaker observation, diagnose the
+  stronger observer's missing information, and test a repair with an adequate
+  representation and executable evidence.
+- [#794](https://github.com/VladimirMarko/conaled/issues/794) owns the parser-witness
+  compatibility and independent-author trial, retaining the exact selected
+  witness and the Boolean-recognition control under their distinct contracts.
+
 ## Trials required before a wider migration
 
 These are proposed experiments, not reported passing probes. Freeze each
