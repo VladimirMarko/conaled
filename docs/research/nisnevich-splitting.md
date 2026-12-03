@@ -1,8 +1,10 @@
 # Finite Nisnevich splitting: construction status
 
-The first part of #785 constructs nil-ideal lifting and sections near generic
-points of irreducible components. Finite splitting filtrations and the topology
-comparison remain under construction; the results here do not assert either.
+The first two parts of #785 construct nil-ideal lifting, sections near generic
+component points, actual finite closed filtrations, arbitrary base change of
+those filtrations, and whole-filtration descent over affine closed intersections.
+Existence of finite splitting for every qcqs Nisnevich cover and the topology
+comparisons remain under construction.
 
 `SquareKit/EtaleNilLift.lean` proves existence of lifts through arbitrary nil
 ideals for finitely presented formally smooth algebras. A finite polynomial
@@ -39,18 +41,48 @@ uses both factors according to coordinate parity, and the new lifting theorem
 supplies its unique lift through that nilradical. This tests a genuinely
 nonnilpotent nil ideal rather than only dual numbers.
 
+`Applications/Geometry/Nisnevich/ClosedApproximation.lean` constructs the actual
+scheme limit of a filtered diagram of ideal sheaves: its ideal is their supremum,
+and its maps are the native closed inclusions. The adjunction between ideal
+sheaves and closed subschemes proves the universal property. Native affine-limit
+results then descend sections with their base equations and detect terminal
+emptiness at a stage. Summed ideals give actual pullback squares. Over affine
+schemes, finite generation constructs finitely presented closed complements and
+extends any finitely presented closed ideal from a closed subscheme, preserving
+the ideal sheaf rather than only its support.
+
+`Applications/Geometry/Nisnevich/SplittingSequence.lean` records each actual
+closed ideal, its relative finite presentation, a section on its open complement,
+and the remaining sequence on the closed subscheme. Its end is explicitly empty.
+Arbitrary scheme base change constructs this data at every step and preserves
+length. Whole-filtration descent over affine closed intersections extends the
+first ideal, recursively descends the tail, and descends the open section to a
+common stage. The resulting sequence has the same length. This theorem assumes
+only local finite presentation of the covered morphism; it does not require its
+source to be quasi-compact, reduced or Noetherian.
+
+`Examples/NisnevichSplitting.lean` constructs a two-step sequence for the accepted
+quadratic family. Its open and closed stratum sections use the respective original
+family members. The example also checks arbitrary base change, two disjoint
+field components, a nonreduced
+infinitesimal point with a nonzero square-zero element, and application of whole
+finite-filtration descent along arbitrary filtered closed diagrams of the affine
+line. The existing nonmono and no-nonempty-open-section controls remain in the
+quadratic and local-splitting examples.
+
 ## Remaining construction
 
-The next steps are actual finitely presented closed complements, cofiltered
-closed-subscheme limits, and descent of a whole finite filtration, including
-nesting, open strata, section equations and terminal emptiness. The resulting
-existence theorem must retain qcqs targets without Noetherian, dimension,
-reducedness or source-quasi-compactness restrictions. Labelled family refinement,
-general distinguished-square induction, explicit qcqs and full smoothFP site
-membership, both topology inclusions, and ordinary sheaf consequences remain
-required. On all schemes, the comparison must retain arbitrary open covers.
-The full smoothFP-site comparison over arbitrary non-qcqs bases remains a
-separate #555 obligation.
+The finite-length descent theorem currently has an affine ambient base. Extending
+finitely presented ideals and gluing filtrations over general qcqs schemes remain
+required; neither is assumed as an input to a purported qcqs theorem. The
+minimal-bad-closed-subscheme argument, finite splitting existence and labelled
+family refinement are also unfinished. The final existence theorem must retain
+qcqs targets without Noetherian, dimension, reducedness or source-quasi-compactness
+restrictions. General distinguished-square induction, explicit qcqs and full
+smoothFP site membership, both topology inclusions, and ordinary sheaf consequences
+remain required. On all schemes, the comparison must retain arbitrary open covers.
+The full smoothFP-site comparison over arbitrary non-qcqs bases remains a separate
+#555 obligation.
 
 [Hoyois's finite splitting argument](https://hoyois.app.uni-regensburg.de/papers/allagree.pdf)
 supports this qcqs destination and the all-schemes open-cover comparison.
