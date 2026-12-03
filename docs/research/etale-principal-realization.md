@@ -1,4 +1,4 @@
-# Global realization of principal bundles for étale groupoids
+# Étale principal realization and native comparison
 
 This milestone constructs a manifold representing every principal sheaf bundle
 over a realized manifold when the groupoid object and arrow sheaves are realized
@@ -6,8 +6,14 @@ and its target is a local diffeomorphism. The construction uses the original
 smooth presentation site, including its nonreduced stages. It does not ask for a
 representative of the bundle total space.
 
-This is part of #722. Geometric tensor products, full bibundle mapping categories, the anafunctor comparison,
-properness transport, and the global C4 clutching application remain unfinished.
+The native interface now compares intrinsic smooth right-principal bundles with
+all principal sheaf bundles for a fixed native étale groupoid and realized base.
+It includes every smooth anchored equivariant map, recovery in both directions,
+natural structured unit and counit, and both triangle identities.
+
+This is part of #722. Both commuting bibundle actions, full bibundle mapping
+categories, geometric tensor products, the anafunctor comparison, properness
+transport, and the global C4 clutching application remain unfinished.
 
 ## Mathematical contract
 
@@ -109,6 +115,97 @@ quarter-turn control checks this conclusion. This checks a consequence of smooth
 principality through the new diffeomorphism, beyond the earlier distinction of
 points obtained from the independent regular model.
 
+## Native operations and geometric principality
+
+[SmoothNativeGroupoid](../../SquareKit/SmoothNativeGroupoid.lean) takes actual
+object and arrow carriers, source, target, unit, inverse and composition on the
+subtype of composable pairs. Endpoint, unit, inverse and associativity laws are
+separate from this operation data. Smoothness is stated on the actual pullback
+manifold. A target local diffeomorphism and smooth inversion derive source
+étaleness. The interface derives the endpoint-indexed categorical groupoid; it
+does not give the total arrow space the sigma topology of its hom sets.
+
+[SmoothNativeGroupoidRealization](../../SquareKit/SmoothNativeGroupoidRealization.lean)
+constructs the represented sheaf operations and their laws. Actual pair and
+triple manifolds, their smooth maps and their cartesian realization squares give
+the factorization equations for arbitrary sheaf parameters. Thus native
+operation laws extend to the original site's nonreduced stages.
+
+The native
+[Principal interface](../../SquareKit/SmoothNativePrincipalBundle.lean) takes a
+smooth right action, its ordinary laws, a surjective étale bundle projection and
+unique actual anchored arrows between points over the same base. The anchor may
+be nonsurjective, and the base and groupoid dimensions are independent. Neither
+a represented total sheaf nor a mapping equivalence is an input field.
+
+[SmoothEtaleMaps.diffeomorphOver](../../SquareKit/SmoothEtaleMaps.lean) proves
+that a continuous bijection over étale projections has a smooth inverse. Its
+argument combines topological cancellation with smoothness through an étale
+projection. The projections need not be surjective, and their dimensions may
+differ. Continuity of the map remains an explicit premise. The
+[pullback model](../../SquareKit/SmoothEtalePullbackModel.lean) and
+[swap comparison](../../SquareKit/SmoothEtalePullbackSymmetry.lean) retain the
+actual subtype topology while comparing the required atlases. These results
+derive the native action-pairing diffeomorphism and smooth right division from
+the unique-arrow condition. The cover requirement is retained separately.
+`Principal.ofPairing` accepts an existing geometric proof of the actual pairing;
+`ofPairing_recover` proves agreement with the unique-arrow presentation, and
+`ofPairing_actionPairing` identifies the reconstructed pairing with the supplied
+diffeomorphism.
+
+## Native and split right-principal comparison
+
+[SmoothNativePrincipalRealization](../../SquareKit/SmoothNativePrincipalRealization.lean)
+realizes native actions over arbitrary sheaf parameters. The mixed action domain
+is an actual iterated étale pullback. Its smooth after-first and composed-arrow
+maps establish the generalized action law through pullback uniqueness. The
+native pairing diffeomorphism gives the all-stage principal square, and smooth
+local inverses of the surjective étale projection establish local surjectivity
+on the site. These are the hypotheses used to construct the split principal
+bundle.
+
+[SheafGroupoidBundleFromTotal](../../SquareKit/SheafGroupoidBundleFromTotal.lean)
+provides the intermediate conversion from generalized actions on a total sheaf
+to split families. Its display is the pair of projection and anchor. The native
+client proves this adapter's generalized laws; they are not additional fields of
+the native input. The adapter evaluates and reflects actions at every site stage
+using sheafified representables and naturality. In particular, it does not infer
+equality of arbitrary sheaf morphisms from real-point evaluations.
+
+[SmoothNativePrincipalMaps](../../SquareKit/SmoothNativePrincipalMaps.lean)
+constructs `homEquiv` between every smooth native equivariant map and every
+split-bundle map, proves both inverse laws, and preserves identities and
+composition. A split map determines a total sheaf map with both indices retained.
+Manifold full faithfulness reconstructs the smooth map. Reflection of the action
+on the actual represented action domain establishes native equivariance. Native
+maps have derived smooth equivariant inverses by principality and étaleness.
+
+[SmoothNativePrincipalRecovery](../../SquareKit/SmoothNativePrincipalRecovery.lean)
+starts with an arbitrary split principal bundle. The earlier varying-model global
+realization constructs its native total. Its projection, anchor and action are
+then used to build `Recovery.principal`. The actual action-domain arrow
+coordinate, unit pair and mixed composition equations identify the reconstructed
+operations with their native formulas. Unique anchored arrows follow from the
+proved smooth division theorem. This converse does not restrict the bundle to a
+regular example or require a supplied representative.
+
+`counitTotalIso` is the original all-stage total realization comparison after the
+split-display isomorphism. Its projection and anchor equations give
+`counitFamily`; the total-action square proves equivariance at every site stage.
+This yields `counitIso`, an isomorphism of the original structured principal
+bundles. `recoverMap` transports every split map through that comparison and the
+proved full Hom equivalence. Its identity, composition and counit-naturality
+laws are proved.
+
+[SmoothNativePrincipalComparison](../../SquareKit/SmoothNativePrincipalComparison.lean)
+derives the native unit from the full Hom comparison, including its smooth
+inverse. `unit_natural` and `Recovery.counit_natural` state naturality for all
+bundle maps. `unit_counit` and `counit_unit` prove the two triangle identities as
+equalities of structured maps. The native API is parameterized by its carrier; comparison maps and naturality
+equations range across carrier types. This comparison fixes the groupoid and base;
+commuting left actions and the full geometric bibundle comparison remain the next
+obligation.
+
 ## Checked uses and statement assessment
 
 [The regular-bundle consumer](../../Examples/SmoothEtaleBundleRealization.lean)
@@ -126,6 +223,24 @@ and the smooth doubled-origin manifold. The latter is proved non-Hausdorff in
 not yet identify its represented sheaf with `SmoothClutching.base` or transfer
 the nontrivial C4 clutching torsor's no-section theorem. That application remains
 required by #722.
+
+[Native controls](../../Examples/SmoothNativeGroupoid.lean) check the S3
+composition convention with noncommuting permutations. The native right action
+uses the inverse of the discrete label, matching composition `comp(g,h) = h*g`.
+The represented S3 groupoid satisfies its laws over arbitrary sheaf parameters.
+This is not yet a full S3 principal bibundle consumer.
+
+The constant-anchor unit bundle has base `Space 2` and object space `Space 1`,
+with a proved nonsurjective anchor. A second pair of unit bundles has projections
+related by translation by one. `recovered_shiftMap` passes that nonidentity map
+through native recovery and both global comparison maps, then recovers the
+formula `x - 1`; `recovered_shiftMap_nonidentity` distinguishes it from the
+identity at zero. `recoveredEmpty_isEmpty` proves that global recovery creates no
+points for the empty native total, with a nonempty object manifold and different
+base/groupoid dimensions. This exercises the structured comparison and its naturality,
+beyond a separately computed map. The
+[étale-map controls](../../Examples/SmoothEtaleMaps.lean) include empty carriers
+with independent dimensions and a doubled-origin non-Hausdorff comparison.
 
 The universal theorem permits arbitrary principal bundles; the regular example
 does not restrict that quantifier. Conversely, these examples do not establish
@@ -161,12 +276,12 @@ that issue or claim an equivalence of the full geometric mapping categories.
 
 | Obligation | Required next result |
 |---|---|
-| Intrinsic geometric category | Incorporate the derived smooth-cover/division properties into the full geometric bibundle interface and prove its converse realization comparison. |
+| Intrinsic geometric bibundles | Extend the proved right-principal object/all-map comparison to both commuting actions and prove left-principality reflection, retaining its smooth-cover hypothesis. |
 | Bibundle closure | Realize both commuting actions and all biequivariant maps, preserving their anchors. |
 | Balanced tensor | Construct the ordinary balanced quotient topology and prove its smooth realization and agreement with the sheaf tensor. |
 | Anafunctors | Cover spans, all maps on common refinements, vertical composition via triple-refinement descent, actual composites/units, compositors and bicategorical coherence. |
 | Properness | Prove transport with explicit separation and cover hypotheses for the geometric anchor map; no unrestricted Morita étaleness claim. |
-| Global consumers | Actual nontrivial C4 clutching total over its global non-Hausdorff base and no section; BC4 ineffective map; S3 composition order; refinement and nonreduced controls. |
+| Global consumers | Actual nontrivial C4 clutching total over its global non-Hausdorff base and no section; BC4 ineffective map; full S3 bundle/bibundle application beyond the checked operation convention; refinement and nonreduced consumer controls. |
 | Broader geometric classes | General Lie/submersion and other site choices require separate closure results beyond the selected étale theorem. |
 
 Focused builds check the changed Lean claims and consumers. Immutable-candidate
