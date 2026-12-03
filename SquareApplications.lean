@@ -1422,6 +1422,8 @@ import Examples.MotivicKan
 import Examples.Nisnevich
 import Examples.NisnevichQuadratic
 import Examples.NisnevichSquares
+import Examples.EtaleNilLift
+import Examples.NisnevichLocalSplitting
 import Examples.SheafExcisionControl
 
 /-! Complete public entrypoint. The separate ProofAudit module checks every local proof root. -/
