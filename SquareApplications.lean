@@ -1,3 +1,4 @@
+import Examples.BandNullLocality
 import Examples.BandGeometry
 import Examples.SmoothNativeBibundle
 import Examples.StackRealization

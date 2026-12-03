@@ -1,4 +1,4 @@
-import Applications.Geometry.BandStalk
+import Applications.Geometry.BandMorphisms
 
 /-! # Affine recovery for band geometry
 
@@ -150,5 +150,104 @@ def principalPresentationIso (a b : B) (h : principalOpen B a = principalOpen B 
     BandCat.of (BandLocalization.Carrier (Submonoid.powers a)) ≅
       BandCat.of (BandLocalization.Carrier (Submonoid.powers b)) :=
   (principalIso B a).symm ≪≫ sectionsCongrIso B h ≪≫ principalIso B b
+
+/-- The affine locally banded space uses the existing native monoid spectrum. -/
+def affine : BandSpace.Space.{u} :=
+  ⟨sheafedSpace B, BandSpace.affineEnrichment B⟩
+
+section Maps
+variable {B} {C : Type v} [CommMonoidWithZero C] [NullRelation C] [Band C]
+
+/-- Prime localization maps preserve nullity for independently sized coefficients. -/
+def primeMapHom (f : Hom B C) (q : Prime C) :
+    Hom (BandLocalization.Carrier (comap f.toMonoidWithZeroHom q).complement)
+      (BandLocalization.Carrier q.complement) where
+  __ := primeMap f.toMonoidWithZeroHom q
+  map_null h := BandLocalization.lift_preserves_null _ (C := BandLocalization.Carrier q.complement)
+    (primeMap f.toMonoidWithZeroHom q) ((BandLocalization.unit q.complement).comp f)
+    (primeMap_of f.toMonoidWithZeroHom q) h
+end Maps
+
+section GeometricMaps
+variable {B} {C D : Type u} [CommMonoidWithZero C] [NullRelation C] [Band C]
+    [CommMonoidWithZero D] [NullRelation D] [Band D]
+
+/-- Pullback of locally fractional sections is a band Hom, with no coordinate
+nonvanishing hypothesis beyond the prime-localization denominators. -/
+def sectionMapHom (f : Hom B C) (U : Opens (space B)) :
+    Hom (Sections B U) (Sections C ((Opens.map (spectrumMap f.toMonoidWithZeroHom)).obj U)) where
+  __ := sectionMap f.toMonoidWithZeroHom U
+  map_null := by
+    intro s hs q
+    have h := (primeMapHom f q.val).map_null (hs ⟨comap f.toMonoidWithZeroHom q.val,q.property⟩)
+    erw [Multiset.map_map] at h ⊢
+    exact h
+
+/-- Contravariant Spec acts by actual sheaf morphisms and their native local stalk maps. -/
+def specMap (f : Hom B C) : affine C ⟶ affine B where
+  hom := PointedMonoidSheaf.affineMap f.toMonoidWithZeroHom
+  map_null U {_s} h := (sectionMapHom f U).map_null h
+  isLocal q := affineMap_stalk_isLocalHom f.toMonoidWithZeroHom q
+
+/-- Recover coefficients from the intrinsic map on global sections. -/
+def globalHom (F : affine C ⟶ affine B) : Hom B C :=
+  (globalIso C).hom.comp ((F.toMap.app ⊤).comp (BandSheaf.constant ⊤))
+
+theorem globalHom_toMonoid (F : affine C ⟶ affine B) :
+    (globalHom F).toMonoidWithZeroHom = PointedMonoidSheaf.globalMap F.hom := by
+  apply MonoidWithZeroHom.ext
+  intro a
+  exact globalIso_apply C _
+
+/-- Global recovery and intrinsic Spec maps are mutually inverse on coefficients. -/
+@[simp] theorem globalHom_specMap (f : Hom B C) : globalHom (specMap f) = f := by
+  apply Hom.ext
+  intro a
+  have h := congrArg (fun g => g a) (globalHom_toMonoid (specMap f))
+  exact h.trans (congrArg (fun g => g a) (globalMap_affineMap f.toMonoidWithZeroHom))
+
+/-- Every intrinsic affine local map is induced by its recovered band Hom. -/
+@[simp] theorem specMap_globalHom (F : affine C ⟶ affine B) : specMap (globalHom F) = F := by
+  apply BandSpace.Hom.ext
+  change PointedMonoidSheaf.affineMap (globalHom F).toMonoidWithZeroHom = F.hom
+  rw [globalHom_toMonoid]
+  exact affineMap_globalMap F.hom F.isLocal
+
+/-- Intrinsic affine maps are naturally the contravariant band Homs. -/
+def affineHomEquiv : Hom B C ≃ (affine C ⟶ affine B) where
+  toFun := specMap
+  invFun := globalHom
+  left_inv := globalHom_specMap
+  right_inv := specMap_globalHom
+
+@[simp] theorem specMap_id : specMap (Hom.id B) = 𝟙 (affine B) :=
+  BandSpace.Hom.ext PointedMonoidSheaf.affineMap_id
+
+@[simp] theorem specMap_comp (f : Hom B C) (g : Hom C D) :
+    specMap (g.comp f) = specMap g ≫ specMap f :=
+  BandSpace.Hom.ext (PointedMonoidSheaf.affineMap_comp f.toMonoidWithZeroHom g.toMonoidWithZeroHom)
+
+/-- Affine recovery commutes with composition of intrinsic geometric maps. -/
+@[simp] theorem globalHom_comp (f : affine C ⟶ affine B) (g : affine D ⟶ affine C) :
+    globalHom (g ≫ f) = (globalHom g).comp (globalHom f) := by
+  apply affineHomEquiv.injective
+  change specMap _ = specMap _
+  rw [specMap_comp, specMap_globalHom, specMap_globalHom, specMap_globalHom]
+
+/-- Native stalk maps agree with the null-preserving prime localization maps. -/
+theorem specMap_stalk (f : Hom B C) (q : Prime C)
+    (x : BandSpace.Stalk (BandSpace.affineEnrichment B) (comap f.toMonoidWithZeroHom q)) :
+    stalkEquiv C q ((specMap f).toMap.stalkMap q x) =
+      primeMapHom f q (stalkEquiv B (comap f.toMonoidWithZeroHom q) x) :=
+  PointedMonoidSheaf.affineMap_stalk f.toMonoidWithZeroHom q x
+
+end GeometricMaps
+
+/-- Spec as a contravariant functor, with the intrinsic Hom equivalence above. -/
+def spec : BandCat.{u}ᵒᵖ ⥤ BandSpace.Space.{u} where
+  obj B := affine B.unop
+  map f := specMap f.unop
+  map_id _ := specMap_id
+  map_comp f g := specMap_comp g.unop f.unop
 
 end BandScheme

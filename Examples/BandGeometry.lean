@@ -1,9 +1,11 @@
-import Applications.Geometry.BandScheme
+import Applications.Geometry.PluckerBandGeometry
+import Examples.MatroidCharts
 import Applications.Matroid.Krasner
 import Applications.Matroid.FusionClosure
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Mathlib.RingTheory.Spectrum.Prime.Topology
 
 /-! # Band sheaf and recovery controls
 
@@ -166,5 +168,101 @@ theorem closed_stalk_nonfusion :
     change IsNull (((positive ::ₘ positive ::ₘ positive ::ₘ negative ::ₘ 0).map
       (toClosedStalk Carrier)).map (fromClosedStalk Carrier)) at hn
     exact four_not_null (by simpa only [Multiset.map_cons, Multiset.map_zero, from_to_closedStalk] using hn)
+
+/-- The local monoid affine squaring map has no null-preserving geometric lift. -/
+theorem square_has_no_band_space_map :
+    ¬ ∃ f : BandScheme.affine ℚ ⟶ BandScheme.affine ℚ,
+      f.hom = PointedMonoidSheaf.affineMap square := by
+  rintro ⟨f, hf⟩
+  have he : (BandScheme.globalHom f).toMonoidWithZeroHom = square := by
+    rw [BandScheme.globalHom_toMonoid, hf, PointedMonoidSheaf.globalMap_affineMap]
+  apply square_not_null_preserving
+  intro s hs
+  have hn := (BandScheme.globalHom f).map_null hs
+  change IsNull (s.map (BandScheme.globalHom f).toMonoidWithZeroHom) at hn
+  rw [he] at hn
+  exact hn
+
+open Applications.Matroid.PluckerCharts MatroidCharts
+
+/-- The accepted integral family passes through intrinsic affine recovery. -/
+theorem integral_geometry_recovery (n : ℤ) (i : Coordinate) :
+    BandScheme.globalHom (BandScheme.specMap (integralMap n)) (coordinate .p12 i) =
+      integralTuple n i := by simp
+
+/-- Killing the coordinate after reduction mod two remains a valid geometric map. -/
+theorem modTwo_geometry_kills :
+    BandScheme.globalHom (BandScheme.specMap modTwo ≫ BandScheme.specMap (integralMap 2))
+      (coordinate .p12 .p13) = 0 := by
+  rw [BandScheme.globalHom_comp, BandScheme.globalHom_specMap, BandScheme.globalHom_specMap]
+  exact modTwo_changes_support.2.1
+
+/-- The nonunit integral coordinate prevents precisely the corresponding overlap lift. -/
+theorem integral_two_no_overlap :
+    ¬ ∃ g : BandScheme.affine ℤ ⟶ overlapSpace .p12 .p13,
+      g ≫ overlapι .p12 .p13 = BandScheme.specMap (integralMap 2) := by
+  rw [factors_overlap_iff]
+  change ¬ IsUnit (BandScheme.globalHom (BandScheme.specMap _) (coordinate .p12 .p13))
+  rw [BandScheme.globalHom_specMap]
+  exact integral_two_nonunit.2
+
+/-- After the denominator is killed, it still cannot be inverted in a nontrivial target. -/
+theorem modTwo_no_overlap :
+    ¬ ∃ g : BandScheme.affine (ZMod 2) ⟶ overlapSpace .p12 .p13,
+      g ≫ overlapι .p12 .p13 = BandScheme.specMap (modTwo.comp (integralMap 2)) := by
+  rw [factors_overlap_iff]
+  change ¬ IsUnit (BandScheme.globalHom (BandScheme.specMap _) (coordinate .p12 .p13))
+  rw [BandScheme.globalHom_specMap, modTwo_changes_support.2.1]
+  exact not_isUnit_zero
+
+/-- Loop coordinates are retained by geometric recovery. -/
+theorem loop_geometry_recovery :
+    geometricPointEquiv .p12 ℤ (BandScheme.specMap (integralMap 0)) = integralPoint 0 := by
+  change homEquiv .p12 (BandScheme.globalHom (BandScheme.specMap _)) = _
+  rw [BandScheme.globalHom_specMap]
+  exact (homEquiv .p12).apply_symm_apply _
+
+/-- Every rational parameter value is recovered, including degenerate minors. -/
+theorem rational_geometry_recovery (a : ℚ) :
+    geometricPointEquiv .p12 ℚ (BandScheme.specMap ((homEquiv .p12).symm (rationalPoint a))) =
+      rationalPoint a := by
+  change homEquiv .p12 (BandScheme.globalHom (BandScheme.specMap _)) = _
+  rw [BandScheme.globalHom_specMap]
+  exact (homEquiv .p12).apply_symm_apply _
+
+/-- The trivial coefficient band is retained, including the overlap factorization. -/
+theorem trivial_geometry_overlap :
+    ∃ g : BandScheme.affine (ZMod 1) ⟶ overlapSpace .p12 .p13,
+      g ≫ overlapι .p12 .p13 = BandScheme.specMap ((homEquiv .p12).symm trivialPoint) := by
+  rw [factors_overlap_iff]
+  exact isUnit_of_subsingleton _
+
+/-- Two and three miss the closed nonunit point of the band m-spectrum. -/
+theorem integer_m_spectrum_not_covered :
+    (closedPoint (A := ℤ)) ∉ basicOpen (2 : ℤ) ∪ basicOpen (3 : ℤ) := by
+  change ¬ (¬ ¬ IsUnit (2 : ℤ) ∨ ¬ ¬ IsUnit (3 : ℤ))
+  norm_num [Int.isUnit_iff]
+
+/-- On ordinary ring Spec the same principal opens do cover, by the additive equation. -/
+theorem integer_ring_spectrum_covered (p : PrimeSpectrum ℤ) :
+    p ∈ PrimeSpectrum.basicOpen (2 : ℤ) ∨ p ∈ PrimeSpectrum.basicOpen (3 : ℤ) := by
+  simp only [PrimeSpectrum.mem_basicOpen]
+  by_contra h
+  have h₂ : (2 : ℤ) ∈ p.asIdeal := not_not.mp (fun hn => h (Or.inl hn))
+  have h₃ : (3 : ℤ) ∈ p.asIdeal := not_not.mp (fun hn => h (Or.inr hn))
+  have h₁ : (1 : ℤ) ∈ p.asIdeal := by
+    convert p.asIdeal.sub_mem h₃ h₂ using 1
+    norm_num
+  exact p.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem p.asIdeal h₁ isUnit_one)
+
+/-- A concrete larger-universe coefficient band exercises the common-universe comparison. -/
+abbrev HigherIntegers := BandUniverse.Lift.{0,1} ℤ
+
+theorem higher_universe_integral_recovery :
+    BandUniverse.down (BandScheme.globalHom
+      ((liftedGeometricPointEquiv .p12 HigherIntegers).symm
+        ((integralPoint 2).map BandUniverse.up))
+      (BandUniverse.up (coordinate .p12 .p13))) = (BandUniverse.up (2 : ℤ) : HigherIntegers) :=
+  lifted_coordinate_recovery .p12 ((integralPoint 2).map BandUniverse.up) .p13
 
 end Examples.BandGeometry
