@@ -1144,6 +1144,7 @@ import Examples.SharedRepresentableClassification
 import Examples.MatroidPresentations
 import Examples.MatroidCoefficients
 import Examples.MatroidCharts
+import Examples.MatroidChartOverlap
 import Examples.SubmodularRank
 import Examples.CircuitElimination
 import Examples.GeometricMatroids
