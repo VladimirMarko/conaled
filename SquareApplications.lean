@@ -1150,6 +1150,7 @@ import Examples.MatroidCharts
 import Examples.MatroidChartOverlap
 import Examples.MatroidChartRing
 import Examples.MatroidChartField
+import Examples.MatroidHomogeneous
 import Examples.SubmodularRank
 import Examples.CircuitElimination
 import Examples.GeometricMatroids
