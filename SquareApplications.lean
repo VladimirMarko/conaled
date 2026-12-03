@@ -1405,4 +1405,7 @@ import Examples.OriginalSiteStackificationComposite
 import Examples.SheafGroupoidOriginalSite
 import Examples.OriginalSiteStackificationRepresented
 
+import Examples.MotivicInterval
+import Examples.SimplicialPresheaf
+
 /-! Complete public entrypoint. The separate ProofAudit module checks every local proof root. -/
