@@ -1,5 +1,5 @@
 import Applications.Geometry.PointedMonoidCategory
-import Applications.Geometry.PointedMonoidGeometricGluing
+import Applications.Geometry.PointedMonoidProducts
 import Mathlib.Geometry.RingedSpace.PresheafedSpace.Gluing
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.Nat.Units
@@ -355,5 +355,81 @@ theorem global_trivial_empty : IsEmpty (PointedMonoidAtlasExtension.extension
   exact ⟨fun x => isEmptyElim ((PointedMonoidAtlasExtension.presentationIso P).hom x)⟩
 
 end RingExtension
+
+namespace Products
+open CategoryTheory CategoryTheory.Limits PointedMonoidScheme
+
+/-- The actual nonaffine punctured plane admits the product pairing of its two
+maps to the ambient plane, with both projections recovered. -/
+def puncturedDiagonal : PuncturedPlane.punctured ⟶
+    Scheme.affine ((PointedCommMonCat.of PuncturedPlane.M) ⨿ (PointedCommMonCat.of PuncturedPlane.M)) :=
+  Scheme.pairToAffine (PuncturedPlane.plane.ofRestrict PuncturedPlane.puncturedOpen)
+    (PuncturedPlane.plane.ofRestrict PuncturedPlane.puncturedOpen)
+
+theorem puncturedDiagonal_fst : puncturedDiagonal ≫ Scheme.affineProductFst _ _ =
+    PuncturedPlane.plane.ofRestrict PuncturedPlane.puncturedOpen := Scheme.pairToAffine_fst _ _
+
+theorem puncturedDiagonal_snd : puncturedDiagonal ≫ Scheme.affineProductSnd _ _ =
+    PuncturedPlane.plane.ofRestrict PuncturedPlane.puncturedOpen := Scheme.pairToAffine_snd _ _
+
+/-- The product universal property quantifies over every intrinsic source. -/
+def affineProductUniversal (A B : PointedCommMonCat) := Scheme.affineProductIsLimit A B
+
+/-- The nonaffine double has a unique structural map to the intrinsic base. -/
+theorem double_toBase_unique (f : PuncturedPlane.doubled ⟶ Scheme.baseScheme) :
+    f = Scheme.toBase PuncturedPlane.doubled := Scheme.baseScheme_hom_ext _ _
+
+/-- The pointed coproduct comparison uses the ordinary tensor product over integers. -/
+def ringTensorComparison (A B : PointedCommMonCat) := coproductTensorIso A B
+
+open scoped TensorProduct
+
+/-- The coordinate product has the expected two independent pure tensors. -/
+theorem coordinate_left_tensor :
+    (coproductTensorIso (PointedCommMonCat.of Free) (PointedCommMonCat.of Free)).hom.hom
+      (unit _ ((coprod.inl : PointedCommMonCat.of Free ⟶ _ ⨿ PointedCommMonCat.of Free) generator)) =
+        unit Free generator ⊗ₜ[ℤ] (1 : Extension Free) := coproductTensorIso_inl_unit _ _ _
+
+theorem coordinate_right_tensor :
+    (coproductTensorIso (PointedCommMonCat.of Free) (PointedCommMonCat.of Free)).hom.hom
+      (unit _ ((coprod.inr : PointedCommMonCat.of Free ⟶ PointedCommMonCat.of Free ⨿ _) generator)) =
+        (1 : Extension Free) ⊗ₜ[ℤ] unit Free generator := coproductTensorIso_inr_unit _ _ _
+
+/-- A coordinate can be killed after forming the product, while the other remains unchanged. -/
+theorem kill_left_tensor :
+    (tensorMap (A := PointedCommMonCat.of Free) (B := PointedCommMonCat.of Free)
+      (A' := PointedCommMonCat.of Free) (B' := PointedCommMonCat.of Free) killGenerator (𝟙 _)).hom (unit Free generator ⊗ₜ[ℤ] (1 : Extension Free)) = 0 := by
+  simp [tensorMap, Algebra.TensorProduct.map_tmul, map_unit, killGenerator_value]
+
+/-- Products with the trivial pointed affine are empty, including a nonaffine other factor. -/
+theorem empty_factor (X : PointedMonoidScheme.Scheme.{0}) : IsEmpty ((Scheme.affine (PointedCommMonCat.of PUnit)) ⨯ X : PointedMonoidScheme.Scheme) :=
+  ⟨fun p => isEmptyElim (show Prime PUnit from
+    (prod.fst : Scheme.affine (PointedCommMonCat.of PUnit) ⨯ X ⟶ _).toHom.hom.base p)⟩
+
+/-- A product with two genuinely nonaffine factors is supplied by the global construction. -/
+def nonaffineProduct := PuncturedPlane.punctured ⨯ PuncturedPlane.punctured
+
+def nonaffineProductComparison : PointedMonoidAtlasExtension.extension nonaffineProduct ≅
+    PointedMonoidAtlasExtension.extension PuncturedPlane.punctured ⨯
+      PointedMonoidAtlasExtension.extension PuncturedPlane.punctured :=
+  PointedMonoidAtlasExtension.productComparisonIso _ _
+
+/-- The nonaffine diagonal is preserved with its actual product pairing. -/
+theorem nonaffine_diagonal_extension :
+    PointedMonoidAtlasExtension.map (prod.lift (𝟙 PuncturedPlane.punctured) (𝟙 PuncturedPlane.punctured)) ≫
+      nonaffineProductComparison.hom = prod.lift (𝟙 _) (𝟙 _) := by
+  unfold nonaffineProductComparison
+  rw [PointedMonoidAtlasExtension.map_pairing, PointedMonoidAtlasExtension.map_id]
+
+/-- The extended nonaffine product is a fiber product over the recovered integer base. -/
+theorem nonaffine_product_over_integers :
+    IsPullback
+      (PointedMonoidAtlasExtension.map (Scheme.ProductAtlas.fst PuncturedPlane.punctured PuncturedPlane.punctured))
+      (PointedMonoidAtlasExtension.map (Scheme.ProductAtlas.snd PuncturedPlane.punctured PuncturedPlane.punctured))
+      (PointedMonoidAtlasExtension.toIntegerBase PuncturedPlane.punctured)
+      (PointedMonoidAtlasExtension.toIntegerBase PuncturedPlane.punctured) :=
+  PointedMonoidAtlasExtension.product_over_integers _ _
+
+end Products
 
 end Examples.PointedMonoidGeometry
