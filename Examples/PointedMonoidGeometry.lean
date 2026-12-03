@@ -1,5 +1,6 @@
+import Applications.AlgebraicGeometry.ProjectiveSpaceMonoidComparison
 import Applications.Geometry.PointedMonoidCategory
-import Applications.Geometry.PointedMonoidProjectiveLine
+import Applications.Geometry.PointedMonoidProjectiveSpace
 import Mathlib.Geometry.RingedSpace.PresheafedSpace.Gluing
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.Nat.Units
@@ -565,5 +566,92 @@ theorem not_affine (A : PointedCommMonCat) :
   PointedMonoidProjectiveLine.not_affine A
 
 end ProjectiveLine
+
+namespace ProjectiveFan
+open PointedMonoidProjectiveFan PointedMonoidProjectiveSpace
+
+/-- The triple overlap has two independent integral coordinates. -/
+def planeTripleCoordinates : exponentMonoid (Fin 3) Finset.univ ≃+
+    Mixed (Fin 3) Finset.univ 0 := mixedEquiv (Fin 3) Finset.univ 0 (by simp)
+
+/-- All dimensions use the same denominator-clearing localization theorem. -/
+def coordinateIntersection (n : ℕ) (I J : Finset (Fin (n + 1))) (h : I ⊆ J)
+    (i : Fin (n + 1)) (hi : i ∈ I) := localizationIso (Fin (n + 1)) h i hi
+
+/-- The three homogeneous ratios satisfy the actual nontrivial cocycle equation. -/
+example : ratio (Fin 3) 0 1 + ratio (Fin 3) 1 2 = ratio (Fin 3) 0 2 :=
+  ratio_add (Fin 3) 0 1 2
+
+/-- A singleton overlap index gives a genuine open immersion in every dimension. -/
+example (n : ℕ) (i : Fin (n + 1)) (J : Finset (Fin (n + 1))) (hi : i ∈ J) :
+    AlgebraicGeometry.SheafedSpace.IsOpenImmersion
+      (restriction (Fin (n + 1)) (Finset.singleton_subset_iff.mpr hi)).toHom :=
+  restriction_isOpenImmersion (Fin (n + 1)) _ (Finset.singleton_nonempty i)
+
+/-- P⁰ is the genuine terminal scheme, not a separately supplied affine model. -/
+def projectiveZero : projectiveSpace 0 ≅ PointedMonoidScheme.Scheme.baseScheme := zeroDimensionalIso
+
+/-- The plane's actual triple overlap is the pullback of its two double overlaps. -/
+def planeTriplePullback :
+    (intersection (Fin 3) ({0, 1} ∪ {0, 2})).toSheafedSpace ≅
+      pullback (Gluing.arrow (Fin 3) 0 1) (Gluing.arrow (Fin 3) 0 2) :=
+  Gluing.tripleIso (Fin 3) 0 1 2
+
+/-- Native graded-polynomial Proj is recovered uniformly for every dimension. -/
+def nativeProjectiveComparison (n : ℕ) :
+    PointedMonoidAtlasExtension.extension (projectiveSpace n) ≅
+      ProjectiveSpaceMonoidComparison.ordinaryProjective (Fin (n + 1)) :=
+  ProjectiveSpaceMonoidComparison.comparisonIso (Fin (n + 1))
+
+/-- All actual chart maps, including the plane's three charts, are preserved. -/
+example (n : ℕ) (i : Fin (n + 1)) :
+    PointedMonoidAtlasExtension.map (chart (Fin (n + 1)) i) ≫
+        (nativeProjectiveComparison n).hom =
+      (ProjectiveSpaceMonoidComparison.chartComparison (Fin (n + 1)) i).hom ≫
+        ProjectiveSpaceMonoidComparison.nativeChart (Fin (n + 1)) i :=
+  ProjectiveSpaceMonoidComparison.comparisonIso_chart _ _
+
+/-- P¹ recovers the published named inversion-glued line. -/
+def projectiveOne : projectiveSpace 1 ≅ PointedMonoidProjectiveLine.projectiveLine := lineComparisonIso
+
+/-- The independent native Proj and named ordinary line agree through checked gluing. -/
+def nativeProjectiveOne : ProjectiveSpaceMonoidComparison.ordinaryProjective (Fin 2) ≅
+    OrdinaryProjectiveLine.projectiveLine ℤ := ProjectiveSpaceMonoidComparison.nativeLineIso
+
+/-- The sole standard cone in dimension zero is the zero cone. -/
+example : cone (Fin 1) {0} = ⊥ := by
+  have h : ({0} : Finset (Fin 1)) = Finset.univ := by decide
+  rw [h]
+  exact cone_univ (Fin 1)
+
+/-- The same rational fan covers every projective dimension. -/
+example (n : ℕ) (f : Cocharacter (Fin (n + 1))) : ∃ i, f ∈ cone (Fin (n + 1)) {i} :=
+  cones_complete _ f
+
+/-- Distinct plane charts impose genuinely different regularity conditions. -/
+example : ratio (Fin 3) 0 1 ∉ exponentMonoid (Fin 3) {1} := by
+  intro h
+  have hn := h 0 (by decide)
+  norm_num [ratio_apply] at hn
+
+/-- The plane triple-overlap cyclic maps satisfy the genuine gluing cocycle. -/
+theorem planeTripleCocycle :
+    Gluing.triple (Fin 3) 0 1 2 ≫ Gluing.triple (Fin 3) 1 2 0 ≫ Gluing.triple (Fin 3) 2 0 1 = 𝟙 _ :=
+  (Gluing.data (Fin 3)).cocycle (0 : Fin 3) (1 : Fin 3) (2 : Fin 3)
+
+/-- Every finite-dimensional member carries the actual effective torus action. -/
+example (n : ℕ) : ModObj (TorusAction.torus (Fin (n + 1)) 0) (projectiveSpace n) := inferInstance
+
+/-- Coordinate permutations are genuine automorphisms in every dimension. -/
+def projectivePermutation (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) : projectiveSpace n ≅ projectiveSpace n :=
+  permutationIso _ σ
+
+/-- The all-dimensional construction retains the nonaffine projective-line control. -/
+theorem projectiveOne_not_affine (A : PointedCommMonCat) :
+    ¬ Nonempty (projectiveSpace 1 ≅ PointedMonoidScheme.Scheme.affine A) := by
+  rintro ⟨e⟩
+  exact PointedMonoidProjectiveLine.not_affine A ⟨lineComparisonIso.symm ≪≫ e⟩
+
+end ProjectiveFan
 
 end Examples.PointedMonoidGeometry
