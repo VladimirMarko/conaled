@@ -11,9 +11,12 @@ all principal sheaf bundles for a fixed native étale groupoid and realized base
 It includes every smooth anchored equivariant map, recovery in both directions,
 natural structured unit and counit, and both triangle identities.
 
-This is part of #722. Both commuting bibundle actions, full bibundle mapping
-categories, geometric tensor products, the anafunctor comparison, properness
-transport, and the global C4 clutching application remain unfinished.
+The comparison now extends to native bibundles: both commuting actions, every
+smooth biequivariant map, structured natural unit and counit, both triangles,
+and equivalence of native and sheaf left principality. This is a fixed-pair
+object-and-map comparison. Geometric tensor products, their coherence, the
+anafunctor comparison, properness transport, and the global C4 clutching
+application remain assigned under #722.
 
 ## Mathematical contract
 
@@ -228,7 +231,8 @@ required by #722.
 composition convention with noncommuting permutations. The native right action
 uses the inverse of the discrete label, matching composition `comp(g,h) = h*g`.
 The represented S3 groupoid satisfies its laws over arbitrary sheaf parameters.
-This is not yet a full S3 principal bibundle consumer.
+The native bibundle controls below additionally recover its identity bibundle
+and check the recovered action on these noncommuting arrows.
 
 The constant-anchor unit bundle has base `Space 2` and object space `Space 1`,
 with a proved nonsurjective anchor. A second pair of unit bundles has projections
@@ -247,6 +251,64 @@ does not restrict that quantifier. Conversely, these examples do not establish
 balanced quotient topology, full geometric mapping categories, or anafunctor coherence.
 The already delivered sheaf bibundle calculus and original-site completion are
 reused as dependencies, not counted as new geometric results.
+
+## Native commuting bibundle comparison
+
+[SmoothNativeBibundle](../../SquareKit/SmoothNativeBibundle.lean) adds a smooth
+left action on the actual projection–source pullback to a native right-principal
+bundle. Its primitive laws preserve both anchors and make the two actions
+commute. No represented sheaf, recovered carrier, or comparison is a field of
+the native record. Maps are all smooth biequivariant maps; their inverses follow
+from right principality. Left principality requires a surjective local
+diffeomorphism of the right anchor and unique pointwise left transport. It
+provides a derived action-pairing diffeomorphism and smooth division.
+
+[Realization](../../SquareKit/SmoothNativeBibundleRealization.lean) proves the
+left unit, composition, and mixed commutation equations using actual smooth
+iterated pullbacks. The generalized action equations hold for arbitrary sheaf
+test objects. [Maps](../../SquareKit/SmoothNativeBibundleMaps.lean) gives both
+map translations, their inverse laws, and identity/composition preservation.
+[Recovery](../../SquareKit/SmoothNativeBibundleRecovery.lean) reconstructs the
+smooth left action of an arbitrary split sheaf bibundle on the already recovered
+right-principal total. `counit_left` proves that the original family comparison
+preserves that action at every presentation stage. `counitIso`, `recoverMap`,
+`unit`, their naturality equations, and `unit_counit`/`counit_unit` retain the full
+biequivariant structure. This establishes essential surjectivity and full
+faithfulness at a fixed pair of native étale groupoids, before constructing a
+geometric tensor or bicategory.
+
+[Principality](../../SquareKit/SmoothNativeBibundlePrincipality.lean) proves
+`leftPrincipal_iff`. Forward, the native action-pairing diffeomorphism realizes
+a pullback, yielding unique left transport for arbitrary test sheaves; the
+surjective étale anchor yields local surjectivity. Backward, the opposite sheaf
+bibundle is globally realized as a right-principal bundle. Its étale projection
+transports through a reconstructed cross-dimensional diffeomorphism of totals
+to the original right anchor. Real-stage evaluation is used only for the
+pointwise uniqueness clause, after the smooth-cover clause is established.
+Consequently the proof does not mistake bare set-surjectivity for a smooth cover.
+
+[Connected controls](../../Examples/SmoothNativeBibundle.lean) retain the
+nonsurjective anchor from dimension 2 to dimension 1 and carry translation by
+one through full biequivariant recovery. The identity and empty bibundles use
+`leftPrincipal_iff`; the empty case has different model dimensions and recovery
+creates no points. Cubing on the real line is smooth and bijective, with unique
+pointwise left arrows. Its equal-anchor pairs are smoothly parametrized by the
+diagonal and division in that parameter is smooth. Its derivative at zero is
+zero, so it is not a local diffeomorphism: both native and realized sheaf left
+principality fail. This separates the smooth-cover clause from pointwise
+principality and smooth diagonal division. A dual-number parameter and the
+nonidentity epsilon-killing map specialize native action naturality at a
+nonreduced stage. The S3 identity sheaf bibundle is recovered as a native
+commuting bibundle, with structured counit and both left and right action composition
+equations instantiated at the same noncommuting arrows. Full geometric tensor
+composition of these examples remains in the parent assignment.
+
+The native comparison inherits the earlier theorem's Type-sized, real,
+finite-dimensional boundaryless assumptions. It adds no Hausdorffness,
+second-countability, nonemptiness, anchor-surjectivity, or equal-dimension
+assumption to right-principal bibundles. Left principality adds exactly the
+specified cover and unique-transport conditions. The empty and cubing consumers
+check these boundaries independently of the reconstruction formulas.
 
 ## Sources and library inventory
 
@@ -272,16 +334,16 @@ open-chart descent, and sheaf effective-epimorphism descent from this repository
 ## Remaining parent obligations
 
 All following work remains assigned under #722. This milestone does not close
-that issue or claim an equivalence of the full geometric mapping categories.
+that issue or supply geometric tensor composition and its bicategorical comparison.
 
 | Obligation | Required next result |
 |---|---|
-| Intrinsic geometric bibundles | Extend the proved right-principal object/all-map comparison to both commuting actions and prove left-principality reflection, retaining its smooth-cover hypothesis. |
-| Bibundle closure | Realize both commuting actions and all biequivariant maps, preserving their anchors. |
+| Intrinsic geometric bibundles | Fixed-pair object/all-map comparison and left-principality equivalence are now proved above; retain their assumptions when constructing tensor composition. |
+| Bibundle closure | Both actions and all maps are realized; closure of the actual geometric balanced quotient remains. |
 | Balanced tensor | Construct the ordinary balanced quotient topology and prove its smooth realization and agreement with the sheaf tensor. |
 | Anafunctors | Cover spans, all maps on common refinements, vertical composition via triple-refinement descent, actual composites/units, compositors and bicategorical coherence. |
 | Properness | Prove transport with explicit separation and cover hypotheses for the geometric anchor map; no unrestricted Morita étaleness claim. |
-| Global consumers | Actual nontrivial C4 clutching total over its global non-Hausdorff base and no section; BC4 ineffective map; full S3 bundle/bibundle application beyond the checked operation convention; refinement and nonreduced consumer controls. |
+| Global consumers | Actual nontrivial C4 clutching total over its global non-Hausdorff base and no section; BC4 ineffective map; S3 geometric tensor application beyond the checked recovered actions; full common/triple-refinement and nonreduced tensor consumers. |
 | Broader geometric classes | General Lie/submersion and other site choices require separate closure results beyond the selected étale theorem. |
 
 Focused builds check the changed Lean claims and consumers. Immutable-candidate
