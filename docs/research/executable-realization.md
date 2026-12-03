@@ -4,9 +4,13 @@ Investigation for [#781](https://github.com/VladimirMarko/conaled/issues/781),
 against Lean `v4.35.0` and repository baseline `c1338894`. The
 [isolated experiment](../../experiments/executable-realization/Realization.lean)
 keeps a complete mathematical square in `Erased` and retains an executable
-value for a selected observation. The proposed adoption is bounded reuse for
-first-order square execution, with explicit primitive realization evidence. This
-does not replace the existing categorical compiler or its higher-order carriers.
+value for a selected observation. The original experiment established bounded first-order reuse with explicit
+primitive realization evidence. Its generic interface and stack adapter were
+subsequently integrated in [#782](stack-realization.md);
+[#783](executable-higher-order.md) added recursive executable function carriers
+for the existing simply typed source language. The experiment below retains its
+original scope and validation; the existing enriched mathematical carrier remains
+available.
 
 ## Mathematical contract and recovery
 
@@ -180,7 +184,7 @@ representations coincide.
 | Irrelevant noncomputable data | `runTwice`, `runPasted`, native output and retained C. |
 | Relevant erased data | `badMiddle` rejection; `middleEvidence.value 40 = 42` with separately supplied evidence. |
 | Indexed and staged comparison | `indexedIncrement`, `badIndexed`, `stagedHorizontal_eq`, `indexedPasted` and matching native output. |
-| Higher-order boundary | `badHigher` rejects retained `FunctionRep` data; `runHigher` applies a selected certified function. Full lambda/closure translation remains open. |
+| Higher-order boundary | `badHigher` rejects retained `FunctionRep` data; `runHigher` applies a selected certified function. Full lambda/closure translation was outside this experiment; see the subsequent [#783 result](executable-higher-order.md). |
 | Trust and reproducibility | Fresh isolated source compilation, exhaustive transitive-axiom audit, exact diagnostics, native/interpreted checks, hashes and generated C. |
 
 A `Classical.choose` definition equal to successor denotes a computable function.
@@ -227,23 +231,38 @@ erased. [ADR 0006](../adr/0006-stack-machine.md) restricts that backend to the
 implemented first-order fragment and makes arbitrary-tail preservation part of
 its contract. Any adapter should retain that stronger contract.
 
-Retain this isolated interface as the basis for a bounded library adoption trial.
-Keep the full mathematical squares as the source of their established laws and
-use explicit executable evidence for requested observations. Defer a broad
-client migration until a second client shows reduced repeated obligations under
-its original hypotheses. The supported result is exact horizontal and vertical
-composition with full logical recovery and direct execution of selected edges
-on the checked clients. The staged indexed route is also viable; there is no
-evidence here for replacing it everywhere with erased models. Nested
-higher-order carriers and arbitrary compiler-target adapters remain separate
-work. No existing square, compiler, or client was rewritten.
+The bounded adoption is complete. [#782](stack-realization.md) promoted the
+generic interface and reused the existing first-order stack compiler with
+arbitrary-tail correctness. [#783](executable-higher-order.md) reused the existing
+simply typed compiler with recursively represented executable functions, lambda
+capture, application and complete logical function recovery. Both retained
+independent caller trials, negative controls and native execution evidence.
+These results extend the original experiment without changing its claims.
 
-## Bounded follow-ups
+## Continuing work
 
-These are proposed follow-ups, not completed capabilities or new tracker items.
+The supported library routes require supplied primitive realizations. They do
+not yet meet the [language requirement](../language-direction.md#computation-follows-the-observation-and-setting)
+that ordinary projection and composition avoid irrelevant noncomputable data
+without author-managed packaging. Nor do they establish a universal relevance
+analysis or a replacement for arbitrary dependent function carriers.
 
-| Existing owner | Scope and acceptance | Dependencies and recommendation |
-| --- | --- | --- |
-| [#235](https://github.com/VladimirMarko/conaled/issues/235) | Compare this realization interface with another existing mathematical client. Preserve full-model recovery, its native observations and composition; measure primitive/setup/composite obligations separately. Include a separating observation that cannot be recovered from the retained value alone. | Use #781's checked evidence. Adopt a shared abstraction only where laws and caller work are reused; keep continuing reassessment with #235. |
-| [#8](https://github.com/VladimirMarko/conaled/issues/8) | Add an execution adapter for one existing compiler target. Execute a composed source term with irrelevant noncomputable semantics, inspect generated output, and reuse existing preservation. For a higher-order target, include captured environment, lambda, application, and a negative enriched-carrier control; for StackMachine preserve arbitrary tails. | Depends on selecting the supported fragment and #781's relevance boundary. Reuse `compile_sound`/`compile_commutes` or `compile_correct`; do not duplicate a source compiler. Treat a full closure-conversion result as a separate scope if needed. |
-| [#36](https://github.com/VladimirMarko/conaled/issues/36) | Compare an explicit observation request with indexed/staged author syntax on the same existing and held-out examples. Preserve mathematical definitions and checked equalities, report setup separately, and retain compiler-failure diagnostics. | Depends on a demonstrated recurring obligation from #781 or its compiler client. Prefer a small frontend specialization over exposing Lean relevance details to every author. No claim that the frontend decides mathematical computability. |
+The [setting-relative research report](setting-relative-computability.md) records
+primary-source comparisons and discriminating trials. Continuing library
+assessment belongs to [#235](https://github.com/VladimirMarko/conaled/issues/235),
+author language to [#36](https://github.com/VladimirMarko/conaled/issues/36), and
+capability/admission contracts to
+[#481](https://github.com/VladimirMarko/conaled/issues/481). The original
+first-order adapter and simply typed closure follow-ups are completed results,
+not outstanding work assigned to the historical #8 parent. Wider migration
+requires new clients preserving their full contracts and evidence of reduced
+recurring author obligations.
+
+| Successor | Concrete outcome |
+|---|---|
+| [Measured stack #789](https://github.com/VladimirMarko/conaled/issues/789) | Connect selected code to measured execution and compositional budgets. |
+| [Relational client #790](https://github.com/VladimirMarko/conaled/issues/790) | Preserve a real relational/enclosure contract without demanding irrelevant semantic data. |
+| [Sorting and head #791](https://github.com/VladimirMarko/conaled/issues/791) | Execute the motivating composition using proved sorting machinery and an independent specification. |
+| [Setting-relative contract #792](https://github.com/VladimirMarko/conaled/issues/792) and [observation prototype #793](https://github.com/VladimirMarko/conaled/issues/793) | Establish compositional capability evidence, then ordinary projection/composition with checked lowering and diagnostics. |
+| [Compatibility/author trial #794](https://github.com/VladimirMarko/conaled/issues/794) and [runtime/maintenance trial #795](https://github.com/VladimirMarko/conaled/issues/795) | Compare preserved contracts and recurring costs before wider migration. |
+| [Recursive carrier adapters #796](https://github.com/VladimirMarko/conaled/issues/796) and [explicit closure code #797](https://github.com/VladimirMarko/conaled/issues/797) | Extend the higher-order result along separately stated logical and execution contracts. |

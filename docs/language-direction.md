@@ -161,6 +161,50 @@ inputs, not architecture adoption. #489's production bridge still requires the
 owner's selected evidence contract and source fragment. The tracker owns current
 readiness and completion status.
 
+## Computation follows the observation and setting
+
+The language must let authors project a computable first value from a pair whose
+second value is noncomputable in the selected execution setting, and compose
+such constructions using ordinary projection and composition. Irrelevant
+mathematical data must not force runtime evaluation or repeated author-written
+wrappers, staging macros, or extraction proofs. This requirement includes
+returned functions, captured environments, dependent values and edges whose
+roles change across a composition. The bounded Lean adapters below are evidence
+about implementation mechanisms, not the limit of this ambition.
+
+An execution request identifies both its observation and its computational
+setting. Required primitives, admissible reasoning, representations and
+realization evidence should compose with the program. A setting can supply a
+capability absent from another, including an explicitly named oracle. Merely
+postulating that capability or emitting its name does not implement it in an
+ordinary target. Changing settings needs the preservation contract for the
+observations and witnesses actually used.
+
+For a supported fragment, establish useful totality and lowering guarantees
+from those compositional obligations. Infer and discharge routine obligations
+where possible; expose precise missing capabilities or unsupported dependencies
+otherwise. Keep richer fragments and stronger settings in scope. No complete
+algorithm for arbitrary computability or minimal dependency inference is
+assumed. This limit does not excuse requiring manual extraction for ordinary
+supported projections and compositions.
+
+The [primary-source comparison and trial plan](research/setting-relative-computability.md)
+distinguishes transparent construction from an opaque arbitrary package, kernel
+reduction from compiled execution, and pure total semantics from effects or
+partiality. It compares pinned Felix, Agda relevance and Lean realization
+mechanisms without selecting a replacement language. The completed
+[stack adapter](research/stack-realization.md) and
+[higher-order realization](research/executable-higher-order.md) retain their
+mathematical contracts and primitive evidence; ordinary source authoring,
+dependent realization and wider migration require further evidence under
+[#36](https://github.com/VladimirMarko/conaled/issues/36),
+[#235](https://github.com/VladimirMarko/conaled/issues/235) and
+[#481](https://github.com/VladimirMarko/conaled/issues/481).
+[Setting-relative computability #792](https://github.com/VladimirMarko/conaled/issues/792) owns the bounded semantic contract;
+[the observation prototype #793](https://github.com/VladimirMarko/conaled/issues/793) owns ordinary author syntax and checked
+lowering. [Compatibility and author trials #794](https://github.com/VladimirMarko/conaled/issues/794) and
+[runtime and maintenance trials #795](https://github.com/VladimirMarko/conaled/issues/795) must justify wider migration.
+
 ## What remains open, and what guides the design
 
 Lean can remain the host and trusted checker. Explicit syntax and derivations

@@ -1,7 +1,7 @@
 # Selected code from the existing StackMachine compiler
 
-[#782](https://github.com/VladimirMarko/conaled/issues/782) tests bounded adoption
-of [#781's selected-observation contract](executable-realization.md). The
+The completed [#782](https://github.com/VladimirMarko/conaled/issues/782) establishes
+bounded adoption of [#781's selected-observation contract](executable-realization.md). The
 [adapter](../../Applications/Stack/Realization.lean) generates typed stack code
 through the existing first-order compiler. It needs no primitive interpreter to
 construct that artifact. Execution remains a separate call to `StackMachine.run`
@@ -166,17 +166,25 @@ corrections were retained. There was no per-composite extraction proof. These
 observations distinguish setup and recurring obligations; one successful caller
 and source line counts do not establish general author productivity.
 
-[#235](https://github.com/VladimirMarko/conaled/issues/235) retains assessment of
-further library clients and full-contract comparisons;
-[#8](https://github.com/VladimirMarko/conaled/issues/8) retains categorical
-compiler development. Higher-order carriers are the separate
-[#783](https://github.com/VladimirMarko/conaled/issues/783) scope. If the held-out
-caller shows repeated author-facing staging remains a material burden, the
-failing/passing evidence should define a scoped frontend follow-up under
-[#36](https://github.com/VladimirMarko/conaled/issues/36), rather than inferring
-that the frontend can decide arbitrary computability.
+The separate [#783 result](executable-higher-order.md) now supplies recursive
+executable function carriers for the existing simply typed compiler, with
+captured environments, lambda and application. It does not extend this typed
+stack backend to closure-converted code.
 
 The held-out caller chose named staged operations but wrote no local staging
-macro or repeated extraction proof. This trial does not establish a material
-per-program staging burden requiring a new frontend issue. The retained ordinary
-application failures remain concrete evidence for later #36 comparisons.
+macro or repeated extraction proof. That bounded success does not settle the
+stronger [ordinary-projection and composition requirement](../language-direction.md#computation-follows-the-observation-and-setting).
+The retained application failures are concrete inputs to the
+[setting-relative comparison and trials](setting-relative-computability.md).
+[#235](https://github.com/VladimirMarko/conaled/issues/235) retains library and
+full-contract assessment; [#36](https://github.com/VladimirMarko/conaled/issues/36)
+owns author-language development and
+[#481](https://github.com/VladimirMarko/conaled/issues/481) capability/admission.
+Future explicit closure-code targets must retain arbitrary-tail preservation
+where applicable and distinguish artifact construction from primitive execution.
+
+[Measured-stack integration #789](https://github.com/VladimirMarko/conaled/issues/789) owns budget/cost composition;
+[explicit closure code #797](https://github.com/VladimirMarko/conaled/issues/797) owns the separate higher-order code target.
+[The observation prototype #793](https://github.com/VladimirMarko/conaled/issues/793) tests ordinary author syntax.
+[Compatibility/author trials #794](https://github.com/VladimirMarko/conaled/issues/794) and
+[runtime/maintenance trials #795](https://github.com/VladimirMarko/conaled/issues/795) own evidence for wider adoption.
