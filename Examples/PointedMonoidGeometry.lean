@@ -1,5 +1,5 @@
 import Applications.Geometry.PointedMonoidCategory
-import Applications.Geometry.PointedMonoidTorus
+import Applications.Geometry.PointedMonoidProjectiveLine
 import Mathlib.Geometry.RingedSpace.PresheafedSpace.Gluing
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.Nat.Units
@@ -509,5 +509,61 @@ example : GrpObj (PointedMonoidAtlasExtension.extension (PointedMonoidTorus.spac
   PointedMonoidTorus.extendedGroupObject _
 
 end AffineTorus
+
+namespace ProjectiveLine
+
+open PointedMonoidScheme PointedMonoidCoordinateLocalization
+
+/-- Zero-dimensional coordinate localization is the whole chart. -/
+theorem zero_coordinate_chart :
+    PointedMonoidSheaf.principalOpen (PointedMonoidAffineSpace.Coordinates (Fin 0))
+      (coordinateProduct (Fin 0)) = ⊤ := principalOpen_empty _
+
+/-- The plane torus is the principal open D(xy), with its actual sheaf. -/
+def planeTorusChart : PointedMonoidTorus.space (Fin 2) ≅
+    (PointedMonoidAffineSpace.space (Fin 2)).restrict
+      (PointedMonoidSheaf.principalOpen (PointedMonoidAffineSpace.Coordinates (Fin 2))
+        (PointedMonoidAffineSpace.coordinate 0 * PointedMonoidAffineSpace.coordinate 1)) := by
+  simpa only [coordinateProduct, Fin.prod_univ_two] using principalOpenIso (Fin 2)
+
+/-- The Laurent overlap is nonempty; its point lies in both genuine charts. -/
+def overlapPoint : PointedMonoidProjectiveLine.torus := PointedMonoidSpectrum.closedPoint
+
+theorem overlap_point_agrees :
+    (PointedMonoidProjectiveLine.chart false).toHom.hom.base
+      (PointedMonoidProjectiveLine.overlap₀.toHom.hom.base overlapPoint) =
+    (PointedMonoidProjectiveLine.chart true).toHom.hom.base
+      (PointedMonoidProjectiveLine.overlapInf.toHom.hom.base overlapPoint) :=
+  congrArg (fun f : PointedMonoidProjectiveLine.torus ⟶ PointedMonoidProjectiveLine.projectiveLine =>
+    f.toHom.hom.base overlapPoint) PointedMonoidProjectiveLine.overlap_condition
+
+/-- The actual overlap transition is not the identity coordinate map. -/
+theorem inversionMap_ne_id : PointedMonoidProjectiveLine.inversionMap ≠ MonoidWithZeroHom.id Laurent := by
+  intro h
+  have he := congrArg (fun f : Laurent →*₀ Laurent => f laurentGenerator) h
+  change (↑(Multiplicative.ofAdd (-1) : Multiplicative ℤ) : Laurent) =
+    ↑(Multiplicative.ofAdd 1 : Multiplicative ℤ) at he
+  have hn := congrArg Multiplicative.toAdd (WithZero.coe_injective he)
+  norm_num at hn
+
+/-- Ring extension recovers the previously constructed ordinary integral P¹. -/
+def integralComparison : PointedMonoidAtlasExtension.extension PointedMonoidProjectiveLine.projectiveLine ≅
+    OrdinaryProjectiveLine.projectiveLine ℤ := PointedMonoidProjectiveLine.comparisonIso
+
+theorem integral_zero :
+    PointedMonoidAtlasExtension.map PointedMonoidProjectiveLine.zero ≫ integralComparison.hom =
+      PointedMonoidProjectiveLine.baseComparison.hom ≫ OrdinaryProjectiveLine.zero ℤ :=
+  PointedMonoidProjectiveLine.zero_comparison
+
+/-- The two zero-coordinate sections remain distinct after actual gluing. -/
+theorem zero_ne_infinity : PointedMonoidProjectiveLine.zero ≠ PointedMonoidProjectiveLine.infinity :=
+  PointedMonoidProjectiveLine.zero_ne_infinity
+
+/-- The glued line is not merely another affine presentation. -/
+theorem not_affine (A : PointedCommMonCat) :
+    ¬ Nonempty (PointedMonoidProjectiveLine.projectiveLine ≅ Scheme.affine A) :=
+  PointedMonoidProjectiveLine.not_affine A
+
+end ProjectiveLine
 
 end Examples.PointedMonoidGeometry
