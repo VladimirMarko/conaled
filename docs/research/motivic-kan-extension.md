@@ -129,7 +129,7 @@ by #555:
 
 | Boundary | Required construction |
 |---|---|
-| M1 | Native Nisnevich covers or distinguished squares, closure and presentation comparison, with positive and residue-condition rejection cases. |
+| M1 | [Native Nisnevich covers and smooth-site base change](nisnevich-covers.md) are constructed with quadratic and residue-condition controls. General distinguished squares, reduced-complement base change, ordinary sheaf excision, splitting sequences and qcqs square-topology comparison remain. |
 | H0 and M2 | Concrete full higher mapping semantics, higher colimits/accessibility, actual homotopical Nisnevich/A¹ localization and its mapping-space universal property. |
 | M3 | Pointed stabilization, sphere inversion/spectra, stable mapping spectra, symmetric monoidal closed structure and universe recovery. |
 | M4–M5 | Constructed indexed adjoints and monoidal/module coherence, smooth and proper BC/PF; exceptional operations from compactification with independence/coherence, purity/Thom twists and gluing/localization over the original separated finite-type maps. |

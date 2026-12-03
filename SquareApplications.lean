@@ -1414,4 +1414,7 @@ import Examples.SimplicialPresheaf
 import Examples.SimplicialPresheafKan
 import Examples.MotivicKan
 
+import Examples.Nisnevich
+import Examples.NisnevichQuadratic
+
 /-! Complete public entrypoint. The separate ProofAudit module checks every local proof root. -/
