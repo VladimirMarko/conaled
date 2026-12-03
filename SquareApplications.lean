@@ -1,3 +1,4 @@
+import Examples.BandGeometry
 import Examples.SmoothNativeBibundle
 import Examples.StackRealization
 import Examples.ExecutableHigherOrder
