@@ -1145,6 +1145,7 @@ import Examples.MatroidPresentations
 import Examples.MatroidCoefficients
 import Examples.MatroidCharts
 import Examples.MatroidChartOverlap
+import Examples.MatroidChartRing
 import Examples.SubmodularRank
 import Examples.CircuitElimination
 import Examples.GeometricMatroids
