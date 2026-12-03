@@ -1,3 +1,4 @@
+import Applications.Matroid.FusionClosure
 import Applications.Matroid.Krasner
 import Applications.Matroid.CoefficientRing
 import Applications.Geometry.PointedMonoidSemiring
@@ -589,4 +590,62 @@ example (f : Hom ℤ ℚ) :
       (OrderedBlueprint.RingExtension.map (OrderedBlueprint.positiveMap f)) =
       (UniversalRing.map f).comp (OrderedBlueprint.RingExtension.positiveRingEquiv ℤ).toRingHom :=
   OrderedBlueprint.RingExtension.positiveRingEquiv_natural f
+end Examples.MatroidCoefficients
+
+namespace Examples.MatroidCoefficients
+open Applications.Matroid.Coefficients
+
+/-- The initial tract's two signs collapse in characteristic two. -/
+example : InitialTract.hom (F := ZMod 2) InitialTract.epsilon = 1 := by
+  rw [InitialTract.hom_epsilon, field_epsilon]
+  decide
+
+example : InitialTract.epsilon ≠ (1 : InitialTract.Carrier) := by
+  intro h
+  have := congrArg InitialTract.evaluation h
+  norm_num at this
+
+example (f : Hom InitialTract.Carrier ℚ) : f = InitialTract.hom :=
+  InitialTract.hom_unique f
+
+example (f : Hom ℚ ℚ) :
+    f.comp (InitialTract.hom (F := ℚ)) = InitialTract.hom (F := ℚ) :=
+  InitialTract.hom_natural f
+
+/-- Band initiality includes rings with zero divisors and the trivial ring. -/
+example (f : Hom InitialBand.Carrier (ZMod 6)) : f = InitialBand.hom :=
+  InitialBand.hom_unique f
+example (f : Hom InitialBand.Carrier (ZMod 1)) : f = InitialBand.hom :=
+  InitialBand.hom_unique f
+
+example (f : Hom ℤ (ZMod 2)) :
+    f.comp (InitialBand.hom (B := ℤ)) = InitialBand.hom (B := ZMod 2) :=
+  InitialBand.hom_natural f
+
+example (s : Multiset InitialTract.Carrier) :
+    IsNull (s.map InitialBand.fromTractMonoid) ↔
+      SignedNull.Closure InitialTract.epsilon s := InitialBand.null_map_iff s
+
+/-- The pair-only tract does not inherit the additive completion's null sums. -/
+example : ¬ IsNull ((1 : InitialTract.Carrier) ::ₘ InitialTract.epsilon ::ₘ
+    1 ::ₘ InitialTract.epsilon ::ₘ 0) := by
+  intro h
+  have := SignedPairNull.nonzeroCount_le_two h
+  simp [nonzeroCount_cons] at this
+
+example : IsNull ((1 : InitialBand.Carrier) ::ₘ InitialBand.epsilon ::ₘ
+    1 ::ₘ InitialBand.epsilon ::ₘ 0) := by
+  have h := Band.add (Band.null_pair (1 : InitialBand.Carrier)) (Band.null_pair 1)
+  simpa only [FreeBand.negative_one, Multiset.cons_add, Multiset.zero_add,
+    Multiset.cons_swap] using h
+
+open FusionCounterexample in
+example : FusionClosure (positive ::ₘ positive ::ₘ positive ::ₘ negative ::ₘ 0) ∧
+    ¬ IsNull (positive ::ₘ positive ::ₘ positive ::ₘ negative ::ₘ 0) :=
+  ⟨four_fusion, four_not_null⟩
+
+open FusionCounterexample in
+example : positive ≠ negative := by
+  intro h
+  exact epsilon_ne_one (coefficient_injective h).symm
 end Examples.MatroidCoefficients
