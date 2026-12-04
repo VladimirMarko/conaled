@@ -1,3 +1,4 @@
+import Applications.Geometry.UnpointedMonoidScheme
 import Applications.AlgebraicGeometry.ProjectiveSpaceMonoidComparison
 import Applications.Geometry.PointedMonoidCategory
 import Applications.Geometry.PointedMonoidProjectiveSpace
@@ -653,5 +654,133 @@ theorem projectiveOne_not_affine (A : PointedCommMonCat) :
   exact PointedMonoidProjectiveLine.not_affine A ⟨lineComparisonIso.symm ≪≫ e⟩
 
 end ProjectiveFan
+
+namespace UnpointedComparison
+open UnpointedMonoidComparison MonoidSheafZeroAdjoining TopologicalSpace
+
+/-- The derived ordinary colimit interface handles the empty diagram. -/
+example (F : Discrete PEmpty ⥤ CommMonCat) : Subsingleton (colimit F : CommMonCat) := inferInstance
+
+/-- Affine recovery identifies actual pointed sheafed spaces, not only spectra. -/
+def ordinaryAffineRecovery (M : Type) [CommMonoid M] :
+    PointedMonoidSheaf.sheafedSpace (WithZero M) ≅ UnpointedMonoidSheaf.zeroAdjoinedSpace M :=
+  UnpointedMonoidSheaf.affineSpaceIso M
+
+/-- An old absorbing element stays distinct from the newly adjoined zero. -/
+example : WithZero.coeMonoidHom (0 : ℕ) ≠ (0 : WithZero ℕ) := old_zero_ne_new_zero ℕ
+
+/-- The independent empty prime survives adjoining zero. -/
+example : (emptyPrime : UnpointedMonoidComparison.Prime ℕ).adjoin = PointedMonoidSpectrum.zeroPrime (A := WithZero ℕ) :=
+  emptyPrime_adjoin
+
+local instance : TopologicalSpace Bool := ⊥
+local instance : DiscreteTopology Bool := ⟨rfl⟩
+
+abbrev twoPoints : TopCat := TopCat.of Bool
+
+
+/-- The ordinary trivial monoid sheaf on two discrete points. -/
+def trivialPredicate : TopCat.LocalPredicate (fun _ : twoPoints => PUnit) where
+  pred _ := True
+  res _ _ _ := trivial
+  locality _ _ := trivial
+
+instance : IsMultiplicative trivialPredicate where
+  one_mem _ := trivial
+  mul_mem _ _ := trivial
+
+/-- The section which is zero on one component and one on the other. -/
+def mixedSection : ZeroSections trivialPredicate ⊤ := by
+  refine ⟨fun x => if x.val then 1 else 0, ?_⟩
+  intro x
+  let V : Opens twoPoints := ⟨{x.val}, isOpen_discrete _⟩
+  refine ⟨V, rfl, homOfLE le_top, ?_⟩
+  cases hx : x.val with
+  | false =>
+    left
+    intro y
+    have hy : y.val = x.val := y.property
+    change (if y.val then 1 else 0) = _
+    simp [hy, hx]
+  | true =>
+    right
+    refine ⟨1, ?_⟩
+    intro y
+    have hy : y.val = x.val := y.property
+    change (if y.val then 1 else 0) = _
+    simp [hy, hx]
+    rfl
+
+/-- Pointwise adjoining one global zero cannot produce the mixed section. -/
+theorem mixedSection_not_raw : mixedSection ∉ Set.range (rawToSection trivialPredicate ⊤) := by
+  rintro ⟨a, h⟩
+  induction a using WithZero.recZeroCoe with
+  | zero =>
+    have e := congrArg (fun s => s.val ⟨true, trivial⟩) h
+    exact zero_ne_one (by change (0 : WithZero PUnit) = 1 at e; exact e)
+  | coe a =>
+    have e := congrArg (fun s => s.val ⟨false, trivial⟩) h
+    exact WithZero.coe_ne_zero (show (a.val ⟨false, trivial⟩ : WithZero PUnit) = 0 from e)
+
+/-- Sheafification also identifies the two pointwise empty sections. -/
+example : rawToSection trivialPredicate ⊥ 0 = rawToSection trivialPredicate ⊥ 1 :=
+  raw_empty_same_image _
+
+/-- The full restricted comparison uses actual locally affine schemes and maps. -/
+example : UnpointedMonoidScheme.Scheme ≌ UnpointedMonoidScheme.ZeroAdjoinedScheme :=
+  UnpointedMonoidScheme.equivalence
+
+/-- An ordinary monoid with an absorbing element participates in scheme recovery. -/
+def absorbingAffineRecovery := UnpointedMonoidScheme.ordinaryRecoveryIso.app
+  (UnpointedMonoidScheme.Scheme.affine (CommMonCat.of ℕ))
+
+/-- Inverting an old absorbing element still has a point: it is not the new zero. -/
+example : PointedMonoidSpectrum.zeroPrime (A := WithZero ℕ) ∈
+    PointedMonoidSpectrum.basicOpen (WithZero.coeMonoidHom (0 : ℕ)) := old_zero_ne_new_zero ℕ
+
+/-- The empty scheme is locally zero-adjoined vacuously; it is not an ordinary
+monoid affine, since every ordinary affine has the empty prime. -/
+def emptyRestricted : UnpointedMonoidScheme.ZeroAdjoinedScheme.{0} where
+  toScheme := PointedMonoidScheme.Scheme.affine (PointedCommMonCat.of PUnit)
+  locallyZeroAdjoined x := isEmptyElim (show PointedMonoidSpectrum.Prime PUnit from x)
+
+def emptyOrdinary : UnpointedMonoidScheme.Scheme :=
+  UnpointedMonoidScheme.ZeroAdjoinedScheme.recover.obj emptyRestricted
+
+instance : IsEmpty emptyOrdinary := ⟨fun x => isEmptyElim (show PointedMonoidSpectrum.Prime PUnit from x)⟩
+
+/-- No ordinary monoid affine is empty, including the trivial ordinary monoid. -/
+theorem emptyOrdinary_not_affine (M : CommMonCat) :
+    ¬ Nonempty (emptyOrdinary ≅ UnpointedMonoidScheme.Scheme.affine M) := by
+  rintro ⟨e⟩
+  exact isEmptyElim (e.inv.toHom.hom.base (UnpointedMonoidComparison.emptyPrime (M := M)))
+
+/-- The derived comparison includes the empty object and its actual sheaf. -/
+def emptyRecovery := UnpointedMonoidScheme.pointedRecoveryInverseIso.app emptyRestricted
+
+/-- The mixed disconnected section exists in the native sheafification. -/
+def mixedNativeSection := ((comparisonIso trivialPredicate).inv.hom.app (Opposite.op ⊤)) mixedSection
+
+example : (comparisonIso trivialPredicate).hom.hom.app (Opposite.op ⊤) mixedNativeSection = mixedSection := by
+  exact congrArg (fun h => h.hom.app (Opposite.op ⊤) mixedSection) (comparisonIso trivialPredicate).inv_hom_id
+
+/-- The unrestricted pointed geometry still contains generator-to-zero maps,
+but their actual stalk maps exclude them from the unpointed comparison. -/
+theorem killGenerator_not_unpointed :
+    ¬ ∀ q, ReflectsZero ((PointedMonoidSheaf.affineMap killGenerator).hom.stalkMap q) := by
+  intro h
+  have hr := (UnpointedMonoidScheme.affineMap_reflectsZero_iff
+    (CommMonCat.of (Multiplicative ℕ)) (CommMonCat.of (Multiplicative ℕ)) killGenerator).mp h
+  exact generator_ne_zero (hr generator killGenerator_value)
+
+/-- Even the excluded map has genuine affine refinements; zero reflection is
+an extra arrow condition, not an assumption needed to construct charts. -/
+example : Nonempty (UnpointedMonoidScheme.ZeroAdjoinedScheme.AffineRefinement
+    (X := UnpointedMonoidScheme.ZeroAdjoinedScheme.affine (CommMonCat.of (Multiplicative ℕ)))
+    (Y := UnpointedMonoidScheme.ZeroAdjoinedScheme.affine (CommMonCat.of (Multiplicative ℕ)))
+    (PointedMonoidScheme.Scheme.affineMap killGenerator) (PointedMonoidSpectrum.zeroPrime (A := Free))) :=
+  UnpointedMonoidScheme.ZeroAdjoinedScheme.nonempty_affineRefinement _ _
+
+end UnpointedComparison
 
 end Examples.PointedMonoidGeometry
