@@ -2,6 +2,7 @@ import Examples.BandNullLocality
 import Examples.BandGeometry
 import Examples.SmoothNativeBibundle
 import Examples.StackRealization
+import Examples.MeasuredStackRealization
 import Examples.ExecutableHigherOrder
 import Examples.ExecutableRealization
 import Examples.SmoothEtaleGluing
