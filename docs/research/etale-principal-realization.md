@@ -1,6 +1,6 @@
 # Étale principal realization and native comparison
 
-This milestone constructs a manifold representing every principal sheaf bundle
+The construction gives a manifold representing every principal sheaf bundle
 over a realized manifold when the groupoid object and arrow sheaves are realized
 and its target is a local diffeomorphism. The construction uses the original
 smooth presentation site, including its nonreduced stages. It does not ask for a
@@ -13,10 +13,14 @@ natural structured unit and counit, and both triangle identities.
 
 The comparison now extends to native bibundles: both commuting actions, every
 smooth biequivariant map, structured natural unit and counit, both triangles,
-and equivalence of native and sheaf left principality. This is a fixed-pair
-object-and-map comparison. Geometric tensor products, their coherence, the
-anafunctor comparison, properness transport, and the global C4 clutching
-application remain assigned under #722.
+and equivalence of native and sheaf left principality. Actual balanced quotients
+have the quotient topology and a derived smooth atlas. Native tensor maps,
+unitors, associators, pentagon and triangle agree with the sheaf tensor and its
+stack maps. Actual smooth cover spans form a bicategory with full mapping-category
+equivalences to bibundles and stack maps. Biprincipal bibundles transport Bourbaki
+properness within this selected étale class. Global C4 clutching, BC4 isotropy,
+S3 composition, independent-dimensional empty cases and nonreduced tensor
+parameters are checked consumers.
 
 ## Mathematical contract
 
@@ -106,8 +110,8 @@ and `division_spec` identify its initial point, target, and action result.
 `division_unique` proves uniqueness for any arrow with those endpoints and action
 result. Together with the already proved surjective étale projection, these give
 the smooth-cover and smooth-division properties for every reconstructed `P`.
-They do not yet define or compare the full intrinsic category of geometric
-bibundles with both commuting actions.
+The commuting-action and full-map comparison below extends these right-principal
+results to intrinsic geometric bibundles.
 
 The [division consumer](../../Examples/SmoothEtalePrincipality.lean) exercises
 these results on the discrete-group regular example over `Space 2`. It recovers
@@ -205,9 +209,8 @@ derives the native unit from the full Hom comparison, including its smooth
 inverse. `unit_natural` and `Recovery.counit_natural` state naturality for all
 bundle maps. `unit_counit` and `counit_unit` prove the two triangle identities as
 equalities of structured maps. The native API is parameterized by its carrier; comparison maps and naturality
-equations range across carrier types. This comparison fixes the groupoid and base;
-commuting left actions and the full geometric bibundle comparison remain the next
-obligation.
+equations range across carrier types. This comparison fixes the groupoid and base.
+The bibundle comparison and tensor constructions below retain that full-map contract.
 
 ## Checked uses and statement assessment
 
@@ -222,10 +225,12 @@ new global realization theorem.
 
 [The gluing consumer](../../Examples/SmoothEtaleGluing.lean) checks an empty gluing
 and the smooth doubled-origin manifold. The latter is proved non-Hausdorff in
-[SmoothDoubledOrigin](../../SquareKit/SmoothDoubledOrigin.lean). These controls do
-not yet identify its represented sheaf with `SmoothClutching.base` or transfer
-the nontrivial C4 clutching torsor's no-section theorem. That application remains
-required by #722.
+[SmoothDoubledOrigin](../../SquareKit/SmoothDoubledOrigin.lean). These initial controls did not
+identify its represented sheaf with `SmoothClutching.base`.
+[SmoothClutchingRealization](../../SquareKit/SmoothClutchingRealization.lean) now
+proves that identification from the actual open charts and punctured overlap,
+including both inverse and chart equations. The global native consumer below
+uses it to transfer the C4 torsor and its no-section obstruction.
 
 [Native controls](../../Examples/SmoothNativeGroupoid.lean) check the S3
 composition convention with noncommuting permutations. The native right action
@@ -300,8 +305,9 @@ principality and smooth diagonal division. A dual-number parameter and the
 nonidentity epsilon-killing map specialize native action naturality at a
 nonreduced stage. The S3 identity sheaf bibundle is recovered as a native
 commuting bibundle, with structured counit and both left and right action composition
-equations instantiated at the same noncommuting arrows. Full geometric tensor
-composition of these examples remains in the parent assignment.
+equations instantiated at the same noncommuting arrows. The tensor consumers
+now distinguish those orders through the actual balanced quotient, tensor maps,
+chosen coherence maps and anafunctor whiskering.
 
 The native comparison inherits the earlier theorem's Type-sized, real,
 finite-dimensional boundaryless assumptions. It adds no Hausdorffness,
@@ -331,22 +337,137 @@ varying groupoid principal-bundle realization used here. The present proof reuse
 `ProjectionSheets`, existing transverse realization, manifold full faithfulness,
 open-chart descent, and sheaf effective-epimorphism descent from this repository.
 
-## Remaining parent obligations
+## Geometric tensor, anafunctors and stack maps
 
-All following work remains assigned under #722. This milestone does not close
-that issue or supply geometric tensor composition and its bicategorical comparison.
+For native `P : G → H` and `Q : H → K`, the raw composable-pair manifold is
+`{(e,f) // P.anchor e = Q.projection f}`. Its smooth structure is the proved
+étale pullback model, with independent source and target dimensions.
+[SmoothNativeBibundleTensorQuotient](../../SquareKit/SmoothNativeBibundleTensorQuotient.lean)
+proves that the actual balancing relation is exactly the kernel of the smooth
+surjective map to the recovered sheaf tensor. That map is open and a local
+diffeomorphism. Consequently `quotientHomeomorph` identifies the literal quotient
+topology with the recovered carrier. The quotient projection supplies local
+sheets; `quotientDiffeomorph` compares the resulting atlas with the recovered
+manifold. No quotient representation or inverse is supplied as input.
 
-| Obligation | Required next result |
+The canonical native tensor uses that recovered carrier. Its comparison with the
+literal balanced quotient, both outer actions and every induced map is explicit.
+The smooth universal property in
+[SmoothNativeBibundleTensorDescent](../../SquareKit/SmoothNativeBibundleTensorDescent.lean)
+factors every smooth balancing-invariant map uniquely, with arbitrary smooth
+manifold codomain. Unit and associator representative equations connect the
+chosen native maps to actual pairs and triples. Their full naturality, pentagon
+and triangle are equalities of structured maps, proved in the `TensorNaturality`,
+`TensorPentagon` and `TensorUnits` modules. `TensorInvertibility` characterizes
+left principality by an actual smooth two-sided tensor inverse and by equivalence
+of the associated stack map.
+
+A native anafunctor is a surjective étale object cover and a smooth functor out of
+its actual pullback groupoid. Pullback arrows, common and triple refinements,
+cover realization, smooth natural transformations and descent are constructed
+from the primitive maps. The mapping category uses transformations on common
+covers; composition descends through the triple cover. All maps are retained.
+Cover descent requires the stated surjectivity; an empty nonsurjective refinement
+is not used to infer global faithfulness.
+
+[SmoothNativeAnafunctorObjectComparison](../../SquareKit/SmoothNativeAnafunctorObjectComparison.lean)
+recovers a span from a bibundle using its actual total-space cover. The tautological
+regular-bundle trivialization is natural on all objects and arrows. Cover tensor
+comparison and cancellation derive object recovery, natural unit and counit,
+triangles, and full mapping equivalences. The composition module constructs the
+actual smooth pullback span and compares it with the balanced tensor. The
+`Presentation` record in
+[SmoothNativeAnafunctorBicategory](../../SquareKit/SmoothNativeAnafunctorBicategory.lean)
+contains only manifold/groupoid/geometry data. Its actual span identity and
+composition are the bicategory operations; horizontal maps and coherence are
+derived using the full-faithful comparison and chosen unit/compositor maps.
+
+The stack comparison uses the actual tensor action on arbitrary principal bundles
+at every sheaf parameter. `SheafGroupoidPrincipalBibundle` identifies principal
+bundles with bibundles from the discrete represented groupoid on their base,
+including all maps and parameter change. The stack tensor coherence module
+identifies the chosen compositor and unit components before transferring
+associativity and unit laws. `SheafGroupoidBibundlePseudofunctor` packages the
+proved choices as Mathlib pseudofunctors. Native `Presentation.toBibundle` and
+`Presentation.toStack` use those choices, and the full hom equivalence has the
+actual mapping functor as its forward functor.
+
+## Properness and global controls
+
+Here properness means Mathlib's Bourbaki `IsProperMap` for the full
+`arrow ↦ (source arrow, target arrow)` map. It includes the isotropy arrows.
+[TopologicalProperBaseChange](../../SquareKit/TopologicalProperBaseChange.lean)
+proves proper base change without separation assumptions and reflection along a
+quotient map. `SmoothNativeGroupoidProperness` identifies the actual pullback
+arrow manifold with the topological source-target pullback. It gives preservation
+along any étale object map and reflection along a surjective étale cover.
+[SmoothNativeBibundleProperness](../../SquareKit/SmoothNativeBibundleProperness.lean)
+constructs the division diffeomorphism between the two anchor-cover arrow
+manifolds, preserving endpoints, and proves properness equivalence for a
+biprincipal native bibundle. Both anchor-cover hypotheses come from principality.
+These statements do not claim that étaleness is invariant under arbitrary Morita
+presentations. The existing finite-action properness theorem still requires a
+Hausdorff object manifold; the new cover and bibundle transport theorems do not.
+
+[The global consumers](../../Examples/SmoothNativeBibundleGlobal.lean) connect the
+following constructions rather than testing only isolated fibers:
+
+- `NativeClutching` uses the derived doubled-origin base isomorphism and existing
+  all-stage torsor reconstruction to obtain an actual global C4 total manifold.
+  Its primitive right action uses inverse arrow labels. Local sheets prove native
+  principality. The original no-section theorem excludes every continuous global
+  section, since a continuous section of the étale projection is smooth.
+- The actual tensors through `C4 → C4 × C4 → C4` have a projection-preserving
+  diffeomorphism back to that original total. It is built from the native
+  associator, the actual diagonal/projection comparison and the unitor. The two
+  tensors therefore retain the global no-section obstruction. The chosen triple
+  associator also acts on the globally glued sheaf bundle, and the actual
+  total-space anafunctor/composite comparisons are instantiated.
+- `Ineffective` uses native zero-dimensional BC4 and trivial-group presentations.
+  The collapse induces an equivalence of chart orbit classes at every sheaf
+  parameter but identifies the quarter-turn and identity loops. Its recovered
+  native bibundle has no tensor inverse, left principality or stack equivalence.
+  The orbit statement does not concern all global torsor classes.
+- `Nonreduced` sends the dual-number value `1 + ε` through the actual balanced
+  quotient map. The projection still reads `1 + ε`, with `ε ≠ 0` and `ε² = 0`.
+  Restriction along arbitrary stage endomorphisms is proved; doubling and then
+  killing ε give the stated different observations.
+- `NonHausdorff` pulls the proper S3 action groupoid back along an actual
+  doubled-origin smooth cover. The resulting groupoid is proper and its object
+  manifold is not Hausdorff.
+
+[The tensor consumers](../../Examples/SmoothNativeBibundleTensor.lean) additionally
+retain noncommuting S3 quotient actions and transformations, chosen pentagon and
+triangle, nonidentity translation covers, full-map naturality, cubing as the
+bare-surjectivity counterexample, nonsurjective anchors, and empty covers with
+independent model dimensions. The original native controls remain imported.
+
+## Requirement and boundary map
+
+| Contract | Checked construction |
 |---|---|
-| Intrinsic geometric bibundles | Fixed-pair object/all-map comparison and left-principality equivalence are now proved above; retain their assumptions when constructing tensor composition. |
-| Bibundle closure | Both actions and all maps are realized; closure of the actual geometric balanced quotient remains. |
-| Balanced tensor | Construct the ordinary balanced quotient topology and prove its smooth realization and agreement with the sheaf tensor. |
-| Anafunctors | Cover spans, all maps on common refinements, vertical composition via triple-refinement descent, actual composites/units, compositors and bicategorical coherence. |
-| Properness | Prove transport with explicit separation and cover hypotheses for the geometric anchor map; no unrestricted Morita étaleness claim. |
-| Global consumers | Actual nontrivial C4 clutching total over its global non-Hausdorff base and no section; BC4 ineffective map; S3 geometric tensor application beyond the checked recovered actions; full common/triple-refinement and nonreduced tensor consumers. |
-| Broader geometric classes | General Lie/submersion and other site choices require separate closure results beyond the selected étale theorem. |
+| Primitive native actions and all maps | `SmoothNativeBibundle`, realization/recovery/maps/principality; retained structured unit, counit and triangles. |
+| Actual balanced topology and smooth closure | `SmoothNativeBibundleTensor`, `TensorQuotient`, `TensorDescent`; kernel, quotient homeomorphism, derived atlas and smooth universal property. |
+| Tensor operations and coherence | `TensorMaps`, `TensorActions`, `TensorCoherence`, `TensorUnits`, `TensorPentagon`, `TensorNaturality`; representative equations and full map laws. |
+| Invertibility | `TensorInvertibility`; primitive left principality iff smooth tensor inverse iff stack-map equivalence. |
+| Native functors and refinements | `SmoothNativeFunctor`, `SmoothNativeNaturalTransformation`, groupoid pullback/realization and anafunctor refinement/descent modules. |
+| Full anafunctor comparison | `SmoothNativeAnafunctorMapping`, comparison/coherence/object comparison/composition/bicategory modules; actual common-cover maps, global recovery and chosen bicategorical operations. |
+| Stack tensor and functor-induced recovery | `SheafGroupoidBibundleFunctorCoherence`, refinement coherence, principal-bibundle bridge, stack tensor maps/coherence and pseudofunctor modules. |
+| Qualified properness | Topological base-change/reflection and native groupoid/biprincipal division comparisons, retaining full source-target arrows. |
+| Global and separating consumers | Native tensor/global example modules, native action comparison and derived clutching base realization; C4, BC4, S3, nonreduced, non-Hausdorff, empty and cubing controls above. |
 
-Focused builds check the changed Lean claims and consumers. Immutable-candidate
-validation, axiom audit, and independent Standards/Spec review are recorded by the
-coordinating implementation workflow; this source report does not assert that a
-review has already passed.
+The selected class remains Type-sized, finite-dimensional, boundaryless real
+étale groupoids and their right-principal bibundles on the original smooth
+presentation site. Arbitrary sheaf parameters and all biequivariant maps are
+included. The independent model dimensions, empty cases and arbitrary smooth
+right anchors remain part of the contract.
+
+Broader geometric existence is an explicit boundary checklist: general
+Lie/submersion groupoids need their own quotient and smooth-descent closure;
+boundaries/corners and other sites need corresponding realization and cover
+results; larger universes need separate size management. None follows merely
+from the selected étale theorem or an orbit-class calculation.
+
+Focused builds check the new Lean claims and connected consumers. Exact-candidate
+integrated validation, axiom audit and independent Standards/Spec review are
+coordinated separately; the implementation report does not replace those checks.

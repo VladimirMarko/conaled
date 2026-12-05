@@ -2,6 +2,7 @@ import Examples.SelectedObservation
 import Examples.BandNullLocality
 import Examples.BandGeometry
 import Examples.SmoothNativeBibundle
+import Examples.SmoothNativeBibundleGlobal
 import Examples.StackRealization
 import Examples.MeasuredStackRealization
 import Examples.ExecutableHigherOrder
