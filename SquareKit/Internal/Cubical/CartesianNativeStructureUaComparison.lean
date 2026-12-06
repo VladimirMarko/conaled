@@ -11,6 +11,17 @@ namespace SquareKit.Cubical.Cartesian.StructuredIdentity.UaComparison
 open CategoryTheory
 universe u
 
+private def castPathTarget {Ξ : Context.{u}} {C : Family Ξ} {x y y' : Term C}
+    (h : y = y') (q : Term (homogeneousPath C x y')) : Term (homogeneousPath C x y) := by
+  rw [h]
+  exact q
+
+private theorem castPathTarget_body {Ξ : Context.{u}} {C : Family Ξ} {x y y' : Term C}
+    (h : y = y') (q : Term (homogeneousPath C x y')) :
+    pathApp (castPathTarget h q) = pathApp q := by
+  cases h
+  rfl
+
 private def pathIsoOfEq {Γ : Context.{u}} {F G : Family (total (interval Γ))}
     {a : Term (reindex F (endpointSub Γ false))} {b : Term (reindex F (endpointSub Γ true))}
     {a' : Term (reindex G (endpointSub Γ false))} {b' : Term (reindex G (endpointSub Γ true))}
@@ -289,20 +300,40 @@ noncomputable def identityTarget : Term (sigma
   Term.reindex (SIP.targetObject D a) (SIP.identityFieldBase D a)
 noncomputable def identityFieldPath :=
   homogeneousPath _ (sigmaSnd (identitySource D a s)) (sigmaSnd (identityTarget D a))
+/-- The selected carrier loop used by the identity field comparison. -/
+noncomputable def identityFieldLoop :
+    Term (homogeneousPath
+      (homogeneousPath _ (sigmaFst (identitySource D a s)) (sigmaFst (identitySource D a s)))
+      (homogeneousRefl (sigmaFst (identitySource D a s)))
+      (homogeneousReindex (SIP.uaPath D a s) (SIP.identityFieldBase D a))) := by
+  let π := projection (reindex (SIP.targetData D a) (pair (𝟙 Γ) (SIP.carrierPoint a)))
+  exact castPathTarget (C := paths (π ≫ a) (π ≫ a))
+    (x := homogeneousRefl (term (π ≫ a))) (SIP.uaPath_at D a s) (identityLoopReindex a π)
+
+/-- Endpoint relabelling retains the body of the chosen carrier loop. -/
+theorem identityFieldLoop_body :
+    let π := projection (reindex (SIP.targetData D a) (pair (𝟙 Γ) (SIP.carrierPoint a)))
+    pathApp
+      (B := reindex (paths (π ≫ a) (π ≫ a))
+        (projection (interval (total (reindex (SIP.targetData D a) (pair (𝟙 Γ) (SIP.carrierPoint a)))))))
+      (a₀ := homogeneousRefl (term (π ≫ a)))
+      (a₁ := reindexPath (SIP.uaPath D a s) (SIP.identityFieldBase D a))
+      (identityFieldLoop D a s) = pathApp (identityLoopReindex a π) := by
+  exact castPathTarget_body (C := paths
+    (projection (reindex (SIP.targetData D a) (pair (𝟙 Γ) (SIP.carrierPoint a))) ≫ a)
+    (projection (reindex (SIP.targetData D a) (pair (𝟙 Γ) (SIP.carrierPoint a))) ≫ a))
+    (x := homogeneousRefl (term (projection (reindex (SIP.targetData D a) (pair (𝟙 Γ) (SIP.carrierPoint a))) ≫ a)))
+    (SIP.uaPath_at D a s)
+    (identityLoopReindex a (projection (reindex (SIP.targetData D a) (pair (𝟙 Γ) (SIP.carrierPoint a)))))
+
 noncomputable def identityFieldEquivalence :
   Σ f : identityFieldPath D a s ⟶ reindex (SIP.uaFields D a s) (SIP.identityFieldBase D a),
     HomotopyEquivalence f := by
   let ρ := SIP.identityFieldBase D a
-  let π := projection (reindex (SIP.targetData D a) (pair (𝟙 Γ) (SIP.carrierPoint a)))
   let z₀ := identitySource D a s
   let z₁ := identityTarget D a
   let p := homogeneousReindex (SIP.uaPath D a s) ρ
-  have h : Term (homogeneousPath (homogeneousPath _ (sigmaFst z₀) (sigmaFst z₀))
-      (homogeneousRefl (sigmaFst z₀)) p) := by
-    change Term (homogeneousPath (paths (π ≫ a) (π ≫ a))
-      (homogeneousRefl (term (π ≫ a))) (reindexPath (SIP.uaPath D a s) ρ))
-    rw [SIP.uaPath_at]
-    exact identityLoopReindex a π
+  let h := identityFieldLoop D a s
   let c := movingTarget (Γ := total (SIP.targetData D a))
   let F := StructureIdentity.Native.filling D (NativeDecode.filling c) (NativeDecode.filling_lawful c)
   let E := fieldsFromLoop (sigmaFst z₀) (sigmaSnd z₀) (sigmaSnd z₁) p h
