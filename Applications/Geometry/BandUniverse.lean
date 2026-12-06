@@ -1,3 +1,4 @@
+import Applications.Geometry.BandOpenImmersion
 import Applications.Geometry.BandScheme
 import Mathlib.Algebra.GroupWithZero.ULift
 
@@ -151,4 +152,129 @@ theorem affine_comp (f : Hom B C) (g : Hom C D) :
       𝟙 (BandScheme.affine (Lift.{u,w} B)) := by
   rw [map_id, BandScheme.specMap_id]
 
+end BandUniverse
+
+namespace BandUniverse
+variable {B : Type u} [CommMonoidWithZero B] [NullRelation B] [Band B] (a : B)
+abbrev Principal := BandLocalization.Carrier (Submonoid.powers a)
+abbrev LiftedPrincipal := BandLocalization.Carrier (Submonoid.powers (up.{u,v} a))
+
+def principalUp : Hom (Principal a) (LiftedPrincipal.{u,v} a) :=
+  BandLocalization.lift (Submonoid.powers a)
+    ((BandLocalization.unit (Submonoid.powers (up.{u,v} a))).comp up) (by
+      intro s
+      obtain ⟨n, hn⟩ := s.property
+      change IsUnit ((BandLocalization.unit _).toMonoidWithZeroHom (up (s : B)))
+      rw [← hn, map_pow, map_pow]
+      exact ((Localization.monoidOf (Submonoid.powers (up.{u,v} a))).map_units
+        ⟨up a, Submonoid.mem_powers _⟩).pow n)
+
+def principalDown : Hom (LiftedPrincipal.{u,v} a) (Principal a) :=
+  BandLocalization.lift (Submonoid.powers (up.{u,v} a))
+    ((BandLocalization.unit (Submonoid.powers a)).comp down) (by
+      intro s
+      obtain ⟨n, hn⟩ := s.property
+      change IsUnit ((BandLocalization.unit _).toMonoidWithZeroHom (down (s : Lift.{u,v} B)))
+      rw [← hn, map_pow, map_pow]
+      exact ((Localization.monoidOf (Submonoid.powers a)).map_units
+        ⟨a, Submonoid.mem_powers _⟩).pow n)
+
+theorem principalUp_unit (b : B) : principalUp.{u,v} a (BandLocalization.unit _ b) =
+    BandLocalization.unit _ (up b) := BandLocalization.lift_of _ _ _ b
+
+theorem principalDown_unit (b : Lift.{u,v} B) : principalDown a (BandLocalization.unit _ b) =
+    BandLocalization.unit _ (down b) := BandLocalization.lift_of _ _ _ b
+
+theorem principalDown_up : (principalDown.{u,v} a).comp (principalUp a) = Hom.id _ := by
+  apply Hom.ext
+  have h : ((principalDown.{u,v} a).comp (principalUp a)).toMonoidWithZeroHom =
+      (Hom.id (Principal a)).toMonoidWithZeroHom := by
+    apply PointedMonoidLocalization.hom_ext
+    intro b
+    change principalDown a (principalUp a (BandLocalization.unit _ b)) = BandLocalization.unit _ b
+    rw [principalUp_unit, principalDown_unit, down_up]
+  exact DFunLike.congr_fun h
+
+theorem principalUp_down : (principalUp.{u,v} a).comp (principalDown a) = Hom.id _ := by
+  apply Hom.ext
+  have h : ((principalUp.{u,v} a).comp (principalDown a)).toMonoidWithZeroHom =
+      (Hom.id (LiftedPrincipal.{u,v} a)).toMonoidWithZeroHom := by
+    apply PointedMonoidLocalization.hom_ext
+    intro b
+    change principalUp a (principalDown a (BandLocalization.unit _ b)) = BandLocalization.unit _ b
+    rw [principalDown_unit, principalUp_unit, up_down]
+  exact DFunLike.congr_fun h
+
+def principalLiftIso : BandCat.of (Lift.{u,v} (Principal a)) ≅ BandCat.of (LiftedPrincipal.{u,v} a) where
+  hom := (principalUp a).comp down
+  inv := up.comp (principalDown a)
+  hom_inv_id := by
+    apply Hom.ext
+    intro b
+    change up (principalDown a (principalUp a (down b))) = b
+    have h := congrArg (fun f : Hom (Principal a) (Principal a) => f (down b)) (principalDown_up.{u,v} a)
+    exact (congrArg up h).trans (up_down b)
+  inv_hom_id := by
+    apply Hom.ext
+    intro b
+    change principalUp a (down (up (principalDown a b))) = b
+    exact congrArg (fun f : Hom (LiftedPrincipal.{u,v} a) (LiftedPrincipal.{u,v} a) => f b) (principalUp_down a)
+theorem principalLiftIso_unit (b : Lift.{u,v} B) :
+    (principalLiftIso a).inv (BandLocalization.unit _ b) =
+      (map (BandLocalization.unit (Submonoid.powers a)) :
+        Hom (Lift.{u,v} B) (Lift.{u,v} (Principal a))) b := by
+  change up (principalDown a (BandLocalization.unit _ b)) = _
+  rw [principalDown_unit]
+  rfl
+
+theorem liftedPrincipal_factor :
+    (map (BandLocalization.unit (Submonoid.powers a)) :
+      Hom (Lift.{u,v} B) (Lift.{u,v} (Principal a))) =
+      (principalLiftIso a).inv.comp (BandLocalization.unit (Submonoid.powers (up a))) := by
+  apply Hom.ext
+  intro b
+  exact (principalLiftIso_unit a b).symm
+
+instance liftedPrincipal_open : BandSpace.IsOpenImmersion
+    (BandScheme.specMap (map (BandLocalization.unit (Submonoid.powers a)) :
+      Hom (Lift.{u,v} B) (Lift.{u,v} (Principal a)))) := by
+  rw [liftedPrincipal_factor, BandScheme.specMap_comp]
+  let e := BandScheme.spec.mapIso (principalLiftIso.{u,v} a).op
+  have hi : BandSpace.IsOpenImmersion (BandScheme.specMap (principalLiftIso.{u,v} a).inv) := by
+    change AlgebraicGeometry.SheafedSpace.IsOpenImmersion (BandSpace.toBand.map e.inv)
+    infer_instance
+  have hj := BandScheme.principal_isOpenImmersion (Lift.{u,v} B) (up a)
+  exact BandSpace.comp_open _ _
+theorem liftedPrincipal_range :
+    Set.range (BandScheme.specMap (map (BandLocalization.unit (Submonoid.powers a)) :
+      Hom (Lift.{u,v} B) (Lift.{u,v} (Principal a)))).hom.hom.base =
+      PointedMonoidSpectrum.basicOpen (up.{u,v} a) := by
+  rw [liftedPrincipal_factor, BandScheme.specMap_comp]
+  let e := BandScheme.spec.mapIso (principalLiftIso.{u,v} a).op
+  have hs : Function.Surjective e.inv.hom.hom.base := by
+    intro y
+    refine ⟨e.hom.hom.hom.base y, ?_⟩
+    exact congrArg (fun f => f.hom.hom.base y) e.hom_inv_id
+  change Set.range (fun x =>
+    (PointedMonoidSheaf.affineMap (PointedMonoidLocalization.of
+      (Submonoid.powers (up.{u,v} a)))).hom.base (e.inv.hom.hom.base x)) = _
+  refine Eq.trans ?_ (PointedMonoidScheme.principal_range (up.{u,v} a))
+  apply Set.ext
+  intro q
+  constructor
+  · rintro ⟨x, hx⟩
+    exact ⟨e.inv.hom.hom.base x, hx⟩
+  · rintro ⟨y, hy⟩
+    obtain ⟨x, rfl⟩ := hs y
+    exact ⟨x, hy⟩
+end BandUniverse
+
+namespace BandUniverse
+variable {A : Type v} {B : Type u} [CommMonoidWithZero A] [NullRelation A] [Band A]
+  [CommMonoidWithZero B] [NullRelation B] [Band B]
+def homFromLiftEquiv : Hom (Lift.{v,w} A) B ≃ Hom A B where
+  toFun f := f.comp up
+  invFun f := f.comp down
+  left_inv _f := Hom.ext fun _ => rfl
+  right_inv _f := Hom.ext fun _ => rfl
 end BandUniverse

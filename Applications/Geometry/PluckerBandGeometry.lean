@@ -489,3 +489,294 @@ theorem positive_ring_restriction_diagram (j k : Coordinate) :
   exact congrArg (UniversalRing.unit _) (congrArg (fun f => f a) (positive_restriction_comparison j k))
 
 end Applications.Matroid.PluckerCharts
+
+namespace Applications.Matroid.PluckerCharts.Lifted
+
+def chartSpace (j : Coordinate) : BandSpace.Space.{u} := BandScheme.affine (BandUniverse.Lift.{0,u} (Algebra j))
+def overlapSpace (j k : Coordinate) : BandSpace.Space.{u} := BandScheme.affine (BandUniverse.Lift.{0,u} (OverlapAlgebra j k))
+def overlapι (j k : Coordinate) : overlapSpace.{u} j k ⟶ chartSpace.{u} j :=
+  BandScheme.specMap (BandUniverse.map (BandLocalization.unit _))
+instance overlapι_open (j k : Coordinate) : BandSpace.IsOpenImmersion (overlapι.{u} j k) :=
+  BandUniverse.liftedPrincipal_open (coordinate j k)
+def transitionMap (j k : Coordinate) : overlapSpace.{u} j k ⟶ overlapSpace.{u} k j :=
+  BandScheme.specMap (BandUniverse.map (transition j k))
+def transitionIso (j k : Coordinate) : overlapSpace.{u} j k ≅ overlapSpace.{u} k j where
+  hom := transitionMap j k
+  inv := transitionMap k j
+  hom_inv_id := by
+    change BandScheme.specMap _ ≫ BandScheme.specMap _ = _
+    rw [← BandScheme.specMap_comp, ← BandUniverse.map_comp, transition_inverse,
+      BandUniverse.map_id, BandScheme.specMap_id]
+    rfl
+  inv_hom_id := by
+    change BandScheme.specMap _ ≫ BandScheme.specMap _ = _
+    rw [← BandScheme.specMap_comp, ← BandUniverse.map_comp, transition_inverse,
+      BandUniverse.map_id, BandScheme.specMap_id]
+    rfl
+
+def tripleSpace (j k l : Coordinate) : BandSpace.Space.{u} :=
+  BandScheme.affine (BandUniverse.Lift.{0,u} (TripleAlgebra j k l))
+def tripleLeft (j k l : Coordinate) : tripleSpace.{u} j k l ⟶ overlapSpace.{u} j k :=
+  BandScheme.specMap (BandUniverse.map (pairToTriple j k l))
+def tripleRight (j k l : Coordinate) : tripleSpace.{u} j k l ⟶ overlapSpace.{u} j l :=
+  BandScheme.specMap (BandUniverse.map (otherPairToTriple j k l))
+instance tripleLeft_open (j k l : Coordinate) : BandSpace.IsOpenImmersion (tripleLeft.{u} j k l) :=
+  BandUniverse.liftedPrincipal_open (overlapCoordinate j k l)
+def tripleTransitionMap (j k l : Coordinate) : tripleSpace.{u} j k l ⟶ tripleSpace.{u} k l j :=
+  BandScheme.specMap (BandUniverse.map (tripleTransition j k l))
+
+theorem geometric_transition_restriction (j k l : Coordinate) :
+    tripleTransitionMap.{u} j k l ≫ tripleRight k l j = tripleLeft j k l ≫ transitionMap j k := by
+  change BandScheme.specMap _ ≫ BandScheme.specMap _ = BandScheme.specMap _ ≫ BandScheme.specMap _
+  rw [← BandScheme.specMap_comp, ← BandScheme.specMap_comp, ← BandUniverse.map_comp,
+    ← BandUniverse.map_comp, transition_restriction]
+
+theorem geometric_triple_cocycle (j k l : Coordinate) :
+    tripleTransitionMap.{u} j k l ≫ tripleTransitionMap k l j ≫ tripleTransitionMap l j k = 𝟙 _ := by
+  change BandScheme.specMap _ ≫ BandScheme.specMap _ ≫ BandScheme.specMap _ = _
+  rw [← BandScheme.specMap_comp, ← BandScheme.specMap_comp,
+    ← BandUniverse.map_comp, ← BandUniverse.map_comp,
+    ← Hom.comp_assoc, tripleTransition_cocycle, BandUniverse.map_id, BandScheme.specMap_id]
+  rfl
+
+theorem triple_square (j k l : Coordinate) :
+    tripleLeft.{u} j k l ≫ overlapι j k = tripleRight j k l ≫ overlapι j l := by
+  have he : (pairToTriple j k l).comp (BandLocalization.unit (Submonoid.powers (coordinate j k))) =
+      (otherPairToTriple j k l).comp (BandLocalization.unit (Submonoid.powers (coordinate j l))) := by
+    apply BandScheme.affineHomEquiv.injective
+    change BandScheme.specMap _ = BandScheme.specMap _
+    rw [BandScheme.specMap_comp, BandScheme.specMap_comp]
+    exact PluckerCharts.triple_square j k l
+  change BandScheme.specMap _ ≫ BandScheme.specMap _ = BandScheme.specMap _ ≫ BandScheme.specMap _
+  rw [← BandScheme.specMap_comp, ← BandScheme.specMap_comp,
+    ← BandUniverse.map_comp, ← BandUniverse.map_comp, he]
+
+theorem triple_range (j k l : Coordinate) :
+    Set.range (tripleLeft.{u} j k l).hom.hom.base =
+      (overlapι j k).hom.hom.base ⁻¹' Set.range (overlapι j l).hom.hom.base := by
+  change Set.range (BandScheme.specMap (BandUniverse.map (BandLocalization.unit
+      (Submonoid.powers (overlapCoordinate j k l))) :
+      Hom (BandUniverse.Lift.{0,u} (OverlapAlgebra j k)) (BandUniverse.Lift.{0,u} (TripleAlgebra j k l)))).hom.hom.base =
+    (overlapι j k).hom.hom.base ⁻¹' Set.range (BandScheme.specMap (BandUniverse.map
+      (BandLocalization.unit (Submonoid.powers (coordinate j l))) :
+      Hom (BandUniverse.Lift.{0,u} (Algebra j)) (BandUniverse.Lift.{0,u} (OverlapAlgebra j l)))).hom.hom.base
+  rw [BandUniverse.liftedPrincipal_range, BandUniverse.liftedPrincipal_range]
+  rfl
+
+def triplePullbackIsLimit (j k l : Coordinate) :
+    IsLimit (PullbackCone.mk (tripleLeft.{u} j k l) (tripleRight.{u} j k l) (triple_square.{u} j k l)) :=
+  BandSpace.openPullbackIsLimit _ _ _ _ (triple_square.{u} j k l) (triple_range.{u} j k l)
+
+/-- The equivalent native band-sheaf chart. -/
+def nativeChart (j : Coordinate) := BandSpace.toBand.obj (chartSpace.{u} j)
+def nativeOverlap (j k : Coordinate) := BandSpace.toBand.obj (overlapSpace.{u} j k)
+def nativeι (j k : Coordinate) : nativeOverlap.{u} j k ⟶ nativeChart.{u} j :=
+  BandSpace.toBand.map (overlapι.{u} j k)
+
+instance nativeι_open (j k : Coordinate) : SheafedSpace.IsOpenImmersion (nativeι.{u} j k) :=
+  overlapι_open.{u} j k
+
+/-- Triple localization also represents the pullback in native band sheaves. -/
+def nativeTripleIsLimit (j k l : Coordinate) :
+    IsLimit (PullbackCone.mk (BandSpace.toBand.map (tripleLeft.{u} j k l))
+      (BandSpace.toBand.map (tripleRight.{u} j k l))
+      (congrArg (fun f => BandSpace.toBand.map f) (triple_square.{u} j k l))) := by
+  letI : SheafedSpace.IsOpenImmersion (tripleLeft.{u} j k l).toMap.toBand := tripleLeft_open.{u} j k l
+  letI : SheafedSpace.IsOpenImmersion (overlapι.{u} j l).toMap.toBand := overlapι_open.{u} j l
+  exact BandSpace.nativeOpenPullbackIsLimit _ _ _ _
+    (congrArg (fun f => BandSpace.toBand.map f) (triple_square.{u} j k l)) (triple_range.{u} j k l)
+
+/-- Comparison with the canonical native pullback used by gluing. -/
+def nativeTripleIso (j k l : Coordinate) :
+    BandSpace.toBand.obj (tripleSpace.{u} j k l) ≅ pullback (nativeι.{u} j k) (nativeι.{u} j l) :=
+  (nativeTripleIsLimit.{u} j k l).conePointUniqueUpToIso (pullback.isLimit _ _)
+
+@[reassoc (attr := simp)] theorem nativeTripleIso_fst (j k l : Coordinate) :
+    (nativeTripleIso.{u} j k l).hom ≫ pullback.fst _ _ = BandSpace.toBand.map (tripleLeft.{u} j k l) :=
+  IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingCospan.left
+
+@[reassoc (attr := simp)] theorem nativeTripleIso_snd (j k l : Coordinate) :
+    (nativeTripleIso.{u} j k l).hom ≫ pullback.snd _ _ = BandSpace.toBand.map (tripleRight.{u} j k l) :=
+  IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingCospan.right
+
+/-- Rotation transported to the canonical pullbacks; it is still the checked
+localized ratio map between the specified triple bands. -/
+def nativeRotation (j k l : Coordinate) :
+    pullback (nativeι.{u} j k) (nativeι.{u} j l) ⟶ pullback (nativeι.{u} k l) (nativeι.{u} k j) :=
+  (nativeTripleIso.{u} j k l).inv ≫ BandSpace.toBand.map (tripleTransitionMap.{u} j k l) ≫
+    (nativeTripleIso.{u} k l j).hom
+
+theorem nativeRotation_fac (j k l : Coordinate) :
+    nativeRotation.{u} j k l ≫ pullback.snd _ _ =
+      pullback.fst _ _ ≫ BandSpace.toBand.map (transitionMap.{u} j k) := by
+  apply (cancel_epi (nativeTripleIso.{u} j k l).hom).mp
+  simp only [nativeRotation, Iso.hom_inv_id_assoc, Category.assoc, nativeTripleIso_snd,
+    nativeTripleIso_fst_assoc]
+  exact congrArg (fun f => BandSpace.toBand.map f) (geometric_transition_restriction.{u} j k l)
+
+theorem nativeRotation_cocycle (j k l : Coordinate) :
+    nativeRotation.{u} j k l ≫ nativeRotation.{u} k l j ≫ nativeRotation.{u} l j k = 𝟙 _ := by
+  apply (cancel_epi (nativeTripleIso.{u} j k l).hom).mp
+  simp only [nativeRotation, Iso.hom_inv_id_assoc, Category.assoc, Category.comp_id]
+  have h := congrArg (fun f => BandSpace.toBand.map f) (geometric_triple_cocycle.{u} j k l)
+  change BandSpace.toBand.map (tripleTransitionMap.{u} j k l) ≫
+    BandSpace.toBand.map (tripleTransitionMap.{u} k l j) ≫
+    BandSpace.toBand.map (tripleTransitionMap.{u} l j k) = 𝟙 _ at h
+  rw [← Category.assoc, ← Category.assoc, Category.assoc _
+    (BandSpace.toBand.map (tripleTransitionMap.{u} k l j)), h, Category.id_comp]
+
+
+instance nativeι_self_iso (j : Coordinate) : IsIso (nativeι.{u} j j) := by
+  have hr : Set.range (nativeι.{u} j j).hom.base = Set.univ := by
+    change Set.range (BandScheme.specMap (BandUniverse.map
+      (BandLocalization.unit (Submonoid.powers (coordinate j j))) :
+      Hom (BandUniverse.Lift.{0,u} (Algebra j)) (BandUniverse.Lift.{0,u} (OverlapAlgebra j j)))).hom.hom.base = _
+    rw [BandUniverse.liftedPrincipal_range, coordinate_self, map_one, basicOpen_one]
+  let : Epi (nativeι.{u} j j).hom.base := (TopCat.epi_iff_surjective _).mpr (Set.range_eq_univ.mp hr)
+  exact SheafedSpace.IsOpenImmersion.to_iso _
+
+def geometryGlueData : SheafedSpace.GlueData BandCat.{u} where
+  J := ULift.{u} Coordinate
+  U j := nativeChart j.down
+  V ij := nativeOverlap ij.1.down ij.2.down
+  f j k := nativeι j.down k.down
+  t j k := BandSpace.toBand.map (transitionMap j.down k.down)
+  t_id j := by
+    change BandSpace.toBand.map (BandScheme.specMap (BandUniverse.map (transition j.down j.down))) = _
+    rw [transition_self, BandUniverse.map_id, BandScheme.specMap_id, BandSpace.toBand.map_id]
+    rfl
+  t' j k l := nativeRotation j.down k.down l.down
+  t_fac j k l := nativeRotation_fac j.down k.down l.down
+  cocycle j k l := nativeRotation_cocycle j.down k.down l.down
+  f_open j k := nativeι_open j.down k.down
+
+def geometry : BandSpace.Space.{u} := BandSpace.glue geometryGlueData
+def geometryChart (j : Coordinate) : chartSpace.{u} j ⟶ geometry.{u} :=
+  BandSpace.glueι geometryGlueData (ULift.up j)
+instance geometryChart_open (j : Coordinate) : BandSpace.IsOpenImmersion (geometryChart.{u} j) :=
+  BandSpace.glueι_open geometryGlueData (ULift.up j)
+def geometryScheme : BandSpace.Scheme.{u} := BandSpace.Scheme.glued geometryGlueData
+  (fun j => BandSpace.locallyAffine_affine (BandCat.of (BandUniverse.Lift.{0,u} (Algebra j.down))))
+theorem geometryChart_covers (x : geometry.{u}.toMonoid) :
+    ∃ j p, (geometryChart j).hom.hom.base p = x := by
+  obtain ⟨j, p, h⟩ := BandSpace.glueι_jointly_surjective geometryGlueData x
+  exact ⟨j.down, p, h⟩
+def geometryOverlapIsLimit (j k : Coordinate) :=
+  BandSpace.gluePullbackIsLimit geometryGlueData.{u} (ULift.up j) (ULift.up k)
+end Applications.Matroid.PluckerCharts.Lifted
+
+
+namespace Applications.Matroid.PluckerCharts
+class GeometryPresentation where
+  chartBand : Coordinate → BandCat.{u}
+  overlapBand : Coordinate → Coordinate → BandCat.{u}
+  coordinate (j i : Coordinate) : chartBand j
+  chartEquiv (j : Coordinate) {B : BandCat.{u}} : (chartBand j ⟶ B) ≃ Chart j B
+  chartEquiv_coordinate (j : Coordinate) {B : BandCat.{u}} (f : chartBand j ⟶ B) (i : Coordinate) :
+    (chartEquiv j f).val i = f (coordinate j i)
+  overlapUnit (j k : Coordinate) : chartBand j ⟶ overlapBand j k
+  transition (j k : Coordinate) : overlapBand k j ⟶ overlapBand j k
+  overlapEquiv (j k : Coordinate) {B : BandCat.{u}} : (overlapBand j k ⟶ B) ≃ OverlapPoint j k B
+  overlapEquiv_chart (j k : Coordinate) {B : BandCat.{u}} (f : overlapBand j k ⟶ B) :
+    chartEquiv j (overlapUnit j k ≫ f) = (overlapEquiv j k f).val
+  overlapEquiv_transition (j k : Coordinate) {B : BandCat.{u}} (f : overlapBand j k ⟶ B) :
+    overlapEquiv k j (transition j k ≫ f) = overlapPointEquiv j k (overlapEquiv j k f)
+  scheme : BandSpace.Scheme.{u}
+  chart (j : Coordinate) : BandScheme.affine (chartBand j) ⟶ scheme.space
+  chart_open (j : Coordinate) : BandSpace.IsOpenImmersion (chart j)
+  chart_covers (x : scheme.space.toMonoid) : ∃ j p, (chart j).hom.hom.base p = x
+  overlap_comm (j k : Coordinate) : BandScheme.specMap (overlapUnit j k) ≫ chart j =
+    (BandScheme.specMap (transition j k) ≫ BandScheme.specMap (overlapUnit k j)) ≫ chart k
+  overlap_limit (j k : Coordinate) : IsLimit (PullbackCone.mk
+    (BandScheme.specMap (overlapUnit j k))
+    (BandScheme.specMap (transition j k) ≫ BandScheme.specMap (overlapUnit k j)) (overlap_comm j k))
+
+instance (priority := 1100) originalPresentation : GeometryPresentation.{0} where
+  chartBand j := BandCat.of (Algebra j)
+  overlapBand j k := BandCat.of (OverlapAlgebra j k)
+  coordinate := coordinate
+  chartEquiv j := homEquiv j
+  chartEquiv_coordinate _ {_} _ _ := rfl
+  overlapUnit j k := BandLocalization.unit _
+  transition := transition
+  overlapEquiv j k := overlapHomEquiv j k
+  overlapEquiv_chart _ _ {_} _ := rfl
+  overlapEquiv_transition j k {_} f := transition_evaluation j k f
+  scheme := geometryScheme
+  chart := geometryChart
+  chart_open := geometryChart_open
+  chart_covers := geometryChart_covers
+  overlap_comm j k := by
+    apply BandSpace.toBand.map_injective
+    exact (geometryGlueData.toGlueData.glue_condition j k).symm
+  overlap_limit j k := geometryOverlapIsLimit j k
+
+instance (priority := 100) liftedPresentation : GeometryPresentation.{u} where
+  chartBand j := BandCat.of (BandUniverse.Lift.{0,u} (Algebra j))
+  overlapBand j k := BandCat.of (BandUniverse.Lift.{0,u} (OverlapAlgebra j k))
+  coordinate j i := BandUniverse.up (coordinate j i)
+  chartEquiv j := BandUniverse.homFromLiftEquiv.trans (homEquiv j)
+  chartEquiv_coordinate _ {_} _ _ := rfl
+  overlapUnit j k := BandUniverse.map (BandLocalization.unit _)
+  transition j k := BandUniverse.map (transition j k)
+  overlapEquiv j k := BandUniverse.homFromLiftEquiv.trans (overlapHomEquiv j k)
+  overlapEquiv_chart _ _ {_} _ := rfl
+  overlapEquiv_transition j k {_} f := transition_evaluation j k (f.comp BandUniverse.up)
+  scheme := Lifted.geometryScheme
+  chart := Lifted.geometryChart
+  chart_open := Lifted.geometryChart_open
+  chart_covers := Lifted.geometryChart_covers
+  overlap_comm j k := by
+    apply BandSpace.toBand.map_injective
+    exact (Lifted.geometryGlueData.{u}.toGlueData.glue_condition (ULift.up j) (ULift.up k)).symm
+  overlap_limit j k := Lifted.geometryOverlapIsLimit j k
+end Applications.Matroid.PluckerCharts
+
+namespace Applications.Matroid.PluckerCharts.GeometryPresentation
+variable (G : GeometryPresentation.{u})
+def chartPoint (j : Coordinate) {B : BandCat.{u}} (f : G.chartBand j ⟶ B) : Chart j B :=
+  ⟨fun i => f (G.coordinate j i), by
+    have he : (fun i => f (G.coordinate j i)) = (G.chartEquiv j f).val := by
+      funext i
+      exact (G.chartEquiv_coordinate j f i).symm
+    rw [he]
+    exact (G.chartEquiv j f).property⟩
+theorem chartPoint_eq (j : Coordinate) {B : BandCat.{u}} (f : G.chartBand j ⟶ B) :
+    G.chartPoint j f = G.chartEquiv j f := by
+  apply Subtype.ext
+  funext i
+  exact (G.chartEquiv_coordinate j f i).symm
+
+def homEquiv (j : Coordinate) {B : BandCat.{u}} : (G.chartBand j ⟶ B) ≃ Chart j B where
+  toFun := G.chartPoint j
+  invFun := (G.chartEquiv j).symm
+  left_inv f := by rw [G.chartPoint_eq, Equiv.symm_apply_apply]
+  right_inv q := by rw [G.chartPoint_eq, Equiv.apply_symm_apply]
+
+theorem homEquiv_symm_coordinate (j : Coordinate) {B : BandCat.{u}} (q : Chart j B) (i : Coordinate) :
+    (G.homEquiv j).symm q (G.coordinate j i) = q.val i :=
+  congrArg (fun p : Chart j B => p.val i) ((G.homEquiv j).apply_symm_apply q)
+
+def overlapPoint (j k : Coordinate) {B : BandCat.{u}} (f : G.overlapBand j k ⟶ B) : OverlapPoint j k B :=
+  ⟨G.homEquiv j (G.overlapUnit j k ≫ f), by
+    have he : G.homEquiv j (G.overlapUnit j k ≫ f) = (G.overlapEquiv j k f).val :=
+      (G.chartPoint_eq j _).trans (G.overlapEquiv_chart j k f)
+    rw [he]
+    exact (G.overlapEquiv j k f).property⟩
+theorem overlapPoint_eq (j k : Coordinate) {B : BandCat.{u}} (f : G.overlapBand j k ⟶ B) :
+    G.overlapPoint j k f = G.overlapEquiv j k f := by
+  apply Subtype.ext
+  exact (G.chartPoint_eq j _).trans (G.overlapEquiv_chart j k f)
+def overlapHomEquiv (j k : Coordinate) {B : BandCat.{u}} :
+    (G.overlapBand j k ⟶ B) ≃ OverlapPoint j k B where
+  toFun := G.overlapPoint j k
+  invFun := (G.overlapEquiv j k).symm
+  left_inv f := by rw [G.overlapPoint_eq, Equiv.symm_apply_apply]
+  right_inv q := by rw [G.overlapPoint_eq, Equiv.apply_symm_apply]
+theorem transition_evaluation (j k : Coordinate) {B : BandCat.{u}} (f : G.overlapBand j k ⟶ B) :
+    G.overlapHomEquiv k j (G.transition j k ≫ f) = overlapPointEquiv j k (G.overlapHomEquiv j k f) := by
+  change G.overlapPoint k j _ = overlapPointEquiv j k (G.overlapPoint j k f)
+  rw [G.overlapPoint_eq, G.overlapPoint_eq]
+  exact G.overlapEquiv_transition j k f
+end Applications.Matroid.PluckerCharts.GeometryPresentation
+attribute [instance] Applications.Matroid.PluckerCharts.GeometryPresentation.chart_open

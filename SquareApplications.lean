@@ -1432,4 +1432,10 @@ import Examples.NisnevichLocalSplitting
 import Examples.NisnevichSplitting
 import Examples.SheafExcisionControl
 
+import Applications.Geometry.BandProjectiveLine
+import Applications.Geometry.BandAffineMaps
+import Applications.Geometry.BandLineDisplay
+import Examples.BandLine
+import Examples.PluckerBandFamilies
+
 /-! Complete public entrypoint. The separate ProofAudit module checks every local proof root. -/
