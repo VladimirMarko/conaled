@@ -14,7 +14,7 @@ several efforts; none is a super-issue owning the entire textbook development.
 ## Preview received after this inventory
 
 The owner subsequently supplied the uncleaned checkpoint 233 preview at
-`/home/vlad/Downloads/adwh-lean-233-transposition-accepted-and-strong-csp-producer.zip`
+`adwh-lean-233-transposition-accepted-and-strong-csp-producer.zip`
 (SHA-256 `8a5e2b2d5535a149a67111c6adf9ba9e173cbbd2a986d63dc702d75178252e63`).
 The owner reports the rest of the textbook complete, with the stock Lean
 `cqueens 16 = 14772512` proof still unfinished. Initial archive inspection

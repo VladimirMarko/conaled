@@ -14,7 +14,7 @@ The archive is 3,331,049 bytes, SHA-256
 The reports' ChatGPT links and archive-relative references are historical
 source text. The local archive above is the durable replacement for the download
 links; links to files inside it require extraction. Nothing depends on the
-owner's Downloads directory.
+original receipt location.
 
 The consumer inspected conaled at
 `5867d02ecfc290b7a3b7505cc94acbb98f4f49ff`. Its goal is an end-to-end Agda proof.

@@ -16,14 +16,14 @@ library.
 ## Artifact and assessment scope
 
 The owner supplied the uncleaned archive
-`/home/vlad/Downloads/adwh-lean-233-transposition-accepted-and-strong-csp-producer.zip`.
+`adwh-lean-233-transposition-accepted-and-strong-csp-producer.zip`.
 It is 67,920,919 bytes, SHA-256
 `8a5e2b2d5535a149a67111c6adf9ba9e173cbbd2a986d63dc702d75178252e63`.
 Its 10,463 entries contain 368,926,304 uncompressed bytes. The original archive
 was not changed. Inspection used `/tmp/conaled-adwh-preview-233/`. The complete
 artifact is now [preserved in the repository](../history/algorithm-design-haskell/README.md)
 as `adwh-checkpoint-233`, with a per-file checksum manifest and successor-snapshot
-procedure. Downloads and the temporary extraction are not restoration dependencies.
+procedure. The original receipt location and temporary extraction are not restoration dependencies.
 
 Source references below are **archive-relative**, bound to that digest.
 `L/` abbreviates `project/adwh-lean/`; `E/` abbreviates `next-iteration/`.

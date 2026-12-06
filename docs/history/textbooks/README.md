@@ -104,3 +104,11 @@ Follow-up owners:
 - [#562](https://github.com/VladimirMarko/conaled/issues/562): Connect FDSA occurrence-index selection to executable tape sampling.
 - [#563](https://github.com/VladimirMarko/conaled/issues/563): Integrate preserved VFA positive-key and cost counterexample developments.
 - [#564](https://github.com/VladimirMarko/conaled/issues/564): Connect PFDS persistence and suspension costs to library representation choices.
+
+## Editorial portability correction
+
+On 6 December 2026, at the owner's request, the retained
+[issue-149 reference](checkpoint-012/reference/issue-149.md) replaced a
+host-specific receipt path with the archive filename and adjusted its restoration
+note. Its source metadata records both original and edited byte identities.
+This correction does not change the recorded mathematical or delivery claims.

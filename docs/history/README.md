@@ -29,7 +29,7 @@ During repository initialization, all 76 non-bundle files in the ZIP were compar
 [Preserved textbook snapshots](algorithm-design-haskell/README.md) retain the
 complete checkpoint 233 preview, its archive checksum and a per-file manifest.
 The mathematical library, source correspondence and kernel experiments remain
-available independently of the original Downloads location. The collection
+available independently of the original receipt location. The collection
 records how to add a later snapshot and connect changed source declarations to
 the reconstruction without replacing earlier evidence. See the
 [assessment and reconstruction plan](../research/adwh-preview-233-assessment.md)
@@ -129,3 +129,15 @@ The source register records the research available at its stated date. Follow it
 The recovered Tabula white paper, WP003, is now [preserved locally with its provenance](../references/tabula/README.md). The source register's statement that PDFs were not bundled describes the original research package.
 
 Keep these documents as historical records. Record later corrections, decisions, and verified results in current project documentation, with the relevant source revision or evidence, rather than rewriting the original discussions to describe today's state.
+
+## Myers reference request
+
+[The 5 December 2026 request](myers/README.md) preserves the supplied reference
+requirements and their original conaled pin. Its wrapper links the current
+request tracker and explains the historical issue-state boundary.
+
+On 6 December 2026, at the owner's request, intake documentation and the retained
+textbook issue-149 reference replaced host-specific receipt locations with
+portable artifact names. Archive bytes, mathematical sources and proof receipts
+were unchanged. The textbook reference metadata retains the original received
+identity alongside the edited copy's identity.

@@ -17,7 +17,7 @@ flock /tmp/conaled-369-orchestration/build.lock \
 ```
 
 The lock path above is this workstream's shared lock; independent installations
-should use their own shared build lock. No previous worktree, Downloads file,
+should use their own shared build lock. No previous worktree, original receipt file,
 prepared ADWH objects, Mathlib cache or network download is needed once the pinned
 Lean toolchain is installed. Compiler libraries are trusted toolchain inputs.
 `--prepare-only` checks extraction, import order and inverse correspondence

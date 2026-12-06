@@ -24,8 +24,8 @@ It contains 10,463 files and occupies 67,920,919 bytes. Its SHA-256 is:
 8a5e2b2d5535a149a67111c6adf9ba9e173cbbd2a986d63dc702d75178252e63
 ```
 
-The original Downloads path in the metadata records provenance only. Restoring
-this snapshot requires the repository copy, not Downloads or a previous
+The metadata records the original archive filename. Restoring this snapshot
+requires the repository copy, not the original receipt location or a previous
 checkpoint. Keeping the whole compressed artifact preserves proofs, coverage
 ledgers, source corrections, accepted and failed experiments, review records
 and recovery mappings without selecting away evidence needed later.

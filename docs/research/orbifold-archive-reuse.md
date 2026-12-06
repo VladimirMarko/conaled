@@ -1,7 +1,7 @@
 # Reuse assessment of the standalone orbifold development
 
 Assessment against repository commit `10a2d6b55364cae66d87d293726b6ea79288dd7f`,
-2026-10-19. Source: `/home/vlad/Downloads/orbifolds/`, checkpoint 078 archive,
+2026-10-19. Source: the supplied checkpoint 078 archive,
 SHA-256 `788934695d97bd71e34271f29bed615c4106c9acc4b8736804f196e39cad2c9b`.
 The archive's `docs/COVERAGE.md` and actual Lean declarations are the scope
 evidence; `orbifolds-response.md` is a summary, not the verification authority.

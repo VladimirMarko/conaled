@@ -102,8 +102,11 @@
       "url": "https://github.com/VladimirMarko/conaled/issues/149",
       "updated_at": "2026-11-11T20:29:07Z",
       "comments": 26,
-      "bytes": 56904,
-      "sha256": "afab6db7de888b210b309fca7bf7d6b252d4a841d913a68d1081f9ed40963905"
+      "bytes": 56886,
+      "sha256": "beabee1552cbd1a6c7be22b180e3c69dba2171c0667ae20a14535b81163aec5d",
+      "received_bytes": 56904,
+      "received_sha256": "afab6db7de888b210b309fca7bf7d6b252d4a841d913a68d1081f9ed40963905",
+      "editorial_change": "2026-12-06: owner-requested replacement of host-specific receipt path with archive filename and portable restoration wording; original received identity retained."
     },
     {
       "path": "issue-458.md",

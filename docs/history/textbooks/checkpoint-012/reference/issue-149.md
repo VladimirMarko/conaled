@@ -92,7 +92,7 @@ Integrate the accepted development with documented imports/public entrypoints, b
 
 The owner supplied an almost-complete, uncleaned preview and clarified that the rest of the textbook formalization is complete while `cqueens 16 = 14772512` remains unfinished.
 
-- Local archive: `/home/vlad/Downloads/adwh-lean-233-transposition-accepted-and-strong-csp-producer.zip`
+- Local archive: `adwh-lean-233-transposition-accepted-and-strong-csp-producer.zip`
 - Size: 67,920,919 bytes.
 - SHA-256: `8a5e2b2d5535a149a67111c6adf9ba9e173cbbd2a986d63dc702d75178252e63`.
 - Main library: `project/adwh-lean/`; coverage: `project/BOOK-COVERAGE.md`, `project/adwh-lean/CURRENT-STATUS.md`, and `project/docs/`.
@@ -148,7 +148,7 @@ The complete original preview is now preserved in local Git commit `69430f359c36
 - `checkpoint-233.files.sha256`: sorted checksums for all 10,463 archive members.
 - `docs/history/algorithm-design-haskell/README.md`: restoration, source navigation and successor-snapshot comparison procedure.
 
-The assessment and full main-library inventory are committed alongside the snapshot. The original Downloads path is provenance only; repository restoration does not depend on it. The commit has not been pushed.
+The assessment and full main-library inventory are committed alongside the snapshot. The original archive filename records provenance; repository restoration uses the retained copy. The commit has not been pushed.
 
 Validation: the committed Git blob matches the original archive digest; a fresh extraction verified all 10,463 files; all 1,240 main-library inventory hashes match preserved members; the documented successor-manifest recipe reproduces the current manifest exactly. These are preservation checks, not new Lean acceptance.
 

@@ -15,7 +15,7 @@ already completed graph-proof slice #38.
 ## What is preserved
 
 [checkpoint-078.tar.gz](checkpoint-078.tar.gz) is the original user-supplied
-checkpoint, imported from `/home/vlad/Downloads/orbifolds/` on 2026-10-19.
+checkpoint, received on 2026-10-19.
 Its SHA-256 is
 `788934695d97bd71e34271f29bed615c4106c9acc4b8736804f196e39cad2c9b`.
 It contains the complete standalone sources, paper inventory, coverage maps,

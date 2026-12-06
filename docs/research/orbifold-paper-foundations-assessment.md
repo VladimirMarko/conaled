@@ -2,7 +2,7 @@
 
 Assessment on 2026-10-19 of the user-supplied
 `orbifolds-checkpoint-078-clean-rebuild-and-current-source-handoff.tar.gz`
-in `/home/vlad/Downloads/orbifolds/`. Source paths below are archive members
+received for review. Source paths below are archive members
 relative to `orbifolds-lean/`. This note reviews mathematical meaning; the
 companion reuse assessment covers current repository capabilities and builds.
 The [curated archive guide](../history/orbifold/standalone-formalization/README.md)

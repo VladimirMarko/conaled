@@ -1,6 +1,6 @@
 # Historical FRP artifacts
 
-Imported on 2026-10-17 from `/home/vlad/Downloads/frp/`. The five supplied
+Imported on 2026-10-17 from `frp/`. The five supplied
 files in this directory retain their original contents. The original `README.md`
 is named `event-denotations.md` here; this README describes the directory. Their verification
 warnings describe the producing conversation. They are historical evidence,

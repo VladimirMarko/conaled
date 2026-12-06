@@ -6,7 +6,7 @@ original checkpoint, reuse review and interpretation cautions; it is outside
 the production library. The files described below are the earlier simulator
 conversation and numerical probe.
 
-Imported on 2026-10-18 from `/home/vlad/Downloads/orbifold/`. Both supplied
+Imported on 2026-10-18 from `orbifold/`. Both supplied
 files are preserved byte for byte. This README supplies later annotations;
 the chat's proposals and numerical results are not checked Lean claims.
 
