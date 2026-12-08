@@ -209,10 +209,20 @@ dependent realization and wider migration require further evidence under
 [#36](https://github.com/VladimirMarko/conaled/issues/36),
 [#235](https://github.com/VladimirMarko/conaled/issues/235) and
 [#481](https://github.com/VladimirMarko/conaled/issues/481).
-[Setting-relative computability #792](https://github.com/VladimirMarko/conaled/issues/792) owns the bounded semantic contract;
-[the observation prototype #793](https://github.com/VladimirMarko/conaled/issues/793) owns ordinary author syntax and checked
-lowering. [Compatibility and author trials #794](https://github.com/VladimirMarko/conaled/issues/794) and
-[runtime and maintenance trials #795](https://github.com/VladimirMarko/conaled/issues/795) must justify wider migration.
+[Setting-relative computability #792](https://github.com/VladimirMarko/conaled/issues/792)
+supplies the bounded semantic contract. The accepted
+[observation frontend #793](research/observation-frontend.md) is opt-in for its
+supported pure-total fragment. The approved
+[caller guidance](realization-callers.md) applies #794's bounded author/capability
+findings: prefer generic executable compilation and exact recursive-carrier
+bridges for eligible nested closures with supplied primitives; offer selected
+composition and complete-budget adapters where they remove repeated work; retain
+the other tested interfaces. Head-only selection and reuse of a full sorted
+sequence have different requirements. These choices preserve full mathematical
+models, arbitrary decoders and exact selected observations.
+[#795](https://github.com/VladimirMarko/conaled/issues/795) retains the unfinished
+targeted cost assessment. Accepted author/capability guidance does not establish
+general speed or productivity gains, or justify repository-wide migration.
 
 ## What remains open, and what guides the design
 

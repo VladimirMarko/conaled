@@ -1,8 +1,12 @@
 # Cached first-maximum selection
 
-For a standalone first maximum, use
+For a standalone first maximum, choose direct `Head.select` or
 `Applications.Sorting.Head.cachedSelect key decode xs`, from
-`Applications.Sorting.CachedHead`. If a client needs the entire descending
+`Applications.Sorting.CachedHead`, according to the workload. Both preserve the
+same complete record. Cached selection evaluates each key once, but direct
+selection skips scoring a singleton; the count comparison below and
+[caller guidance](../realization-callers.md#head-only-selection-and-full-sort-reuse)
+retain that distinction. If a client needs the entire descending
 stable sort, use `Head.sorting` or `Head.insertion` and reuse the head of that
 result. Computing a selector as well would repeat work.
 
@@ -136,6 +140,13 @@ objects, input construction, and reference-count operations contribute further
 work and possible allocation. The slot theorem does not imply constant total
 allocation or constant physical memory.
 
+[#810](https://github.com/VladimirMarko/conaled/issues/810) owns removing that
+per-element score-composition closure while preserving exact records and the
+existing tariffs. The [caller guide](../realization-callers.md#head-only-selection-and-full-sort-reuse)
+keeps this head-only choice separate from sorting once for full-result reuse.
+
 Timings are machine observations, separate from the formal tariffs. This
 focused stack/behavior check supplies no matched performance comparison;
-broader benchmarking belongs to #795.
+[#795](https://github.com/VladimirMarko/conaled/issues/795) retains the unfinished
+targeted cost assessment, including full-sort reuse. Its measurement restart
+remains held; the accepted caller guidance makes no general speed claim.

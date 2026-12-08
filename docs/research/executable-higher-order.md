@@ -6,7 +6,8 @@ term can return a function capturing runtime data, including another represented
 function, while its semantic function and decoded environment remain erased.
 The original [SquareCompiler](../../SquareCompiler.lean), its enriched
 `Squares.FunctionRep`, and its arbitrary-decoder correctness theorems remain
-unchanged.
+unchanged. For current adoption choices, see the
+[caller guide](../realization-callers.md#nested-closures-with-supplied-primitives).
 
 The supported fragment is the whole existing simply typed language: base,
 unit, product, sum and recursively nested function types; variables, lambda,
@@ -75,13 +76,13 @@ The recovery contracts are deliberately distinct:
 `recover` uses `Erased.out` and is noncomputable. These logical round trips do
 not reconstruct a semantic function from machine data. They also do not provide
 an executable conversion of arbitrary old higher-order primitive operations to
-the new recursive carriers. The whole-source adapter currently compares decoded
-observations; recursive equivalences between all old/new encoding carriers are
-not supplied. A consumer needing those full typed conversions should extend the
-adapter through [recursive carrier comparison #796](https://github.com/VladimirMarko/conaled/issues/796),
-under [#235](https://github.com/VladimirMarko/conaled/issues/235), retaining executable
-primitive evidence separately. This omission does not weaken the original
-compiler interface or its existing clients.
+the new recursive carriers. This module's whole-source adapter compares decoded
+observations. The completed
+[recursive carrier comparison #796](recursive-carrier-comparison.md) separately
+supplies typed logical equivalences at every supported type and exact compiler
+transport through supplied primitive bridges. Those bridges preserve selected
+runtime tags as well as full off-image semantics; the logical backward map is
+still noncomputable. The original compiler and its hypotheses remain available.
 
 ## Alternatives and caller work
 
@@ -208,9 +209,10 @@ pinned Lean compiler, not a general compiler correctness or allocation theorem.
 
 Adopt this route for the named full-source closure consumers with supplied
 primitive realizations. Retain the enriched mathematical exponential and
-logical-relation alternatives. Broader migration, explicit closure-code targets,
-recursive full-carrier conversion adapters and operational cost analysis remain
-separate consumer-driven work. [#235](https://github.com/VladimirMarko/conaled/issues/235)
+logical-relation alternatives. Recursive full-carrier comparison is available
+through #796, and [#797's explicit closure-code target](closure-code.md) serves
+inspectable code/environment consumers. Broader migration and operational cost
+analysis remain separate consumer-driven work. [#235](https://github.com/VladimirMarko/conaled/issues/235)
 owns continuing library assessment; [#36](https://github.com/VladimirMarko/conaled/issues/36)
 and [#481](https://github.com/VladimirMarko/conaled/issues/481) own the language
 and capability contracts. The [setting-relative research report](setting-relative-computability.md)
@@ -220,10 +222,9 @@ asks for ordinary projection and composition without recurring extraction
 ceremony. This successful library route is evidence toward that goal, not a
 reason to narrow it to the present simply typed representation.
 
-[Explicit closure code #797](https://github.com/VladimirMarko/conaled/issues/797) owns inspectable closure lowering;
-[setting-relative computability #792](https://github.com/VladimirMarko/conaled/issues/792) and
-[the observation prototype #793](https://github.com/VladimirMarko/conaled/issues/793) extend semantic and author-interface evidence.
-[Compatibility/author trials #794](https://github.com/VladimirMarko/conaled/issues/794) and
-[runtime/maintenance trials #795](https://github.com/VladimirMarko/conaled/issues/795) decide wider migration from preserved
-contracts and measured costs. These successors do not reopen the completed
-simply typed Lean-closure realization.
+[#809](https://github.com/VladimirMarko/conaled/issues/809) owns the saved typed
+closure consumer of #797. The completed #792/#793 results extend semantic and
+author-interface evidence. [#794's accepted trial](realization-author-trials.md)
+supports the eligible nested-closure preference above; #795's targeted cost
+assessment remains unfinished. These results supply no general speed claim and
+do not reopen the completed simply typed Lean-closure realization.

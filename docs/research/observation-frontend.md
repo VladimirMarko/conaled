@@ -1,5 +1,10 @@
 # Ordinary executable observations
 
+The accepted #793 frontend is opt-in for the supported pure-total fragment
+below. The [caller guide](../realization-callers.md#ordinary-observation-declarations)
+connects it to #794's approved interface choices and #795's pending cost
+assessment.
+
 Issue #793 adds a bounded, opt-in declaration frontend:
 
 ```lean
@@ -308,13 +313,17 @@ does not rewrite the author's solutions or attempt history.
 This is a small baseline-first trial, with no reported implementer assistance.
 It does not measure general productivity, and its partial wall-clock intervals
 are not complete active-author time. It supplies author evidence, not independent
-acceptance. Standards/Spec review and the serial integrated exact-candidate
-audit remain root-scheduled.
+acceptance. Publication at `f55480a3` subsequently passed both independent review
+axes and the exact integrated audit of 4,842 modules; the
+[acceptance receipt](https://github.com/VladimirMarko/conaled/issues/793#issuecomment-7518597809)
+records the opaque-wrapper correction and final comparisons.
 
 The bounded implementation supports retaining Lean as host and checker while
 moving routine observation normalization into a declaration frontend. It does
 not justify repository-wide migration, replacing the kernel, or a general
 productivity ranking. Provider proof/setup cost, repeated caller work,
 compilation, runtime and modeled algorithm costs remain separate. Wider
-compatibility and maintenance adoption remain with #794/#795; preservation and
-admission remain with #235/#36/#481.
+compatibility findings from #794 now support the
+[bounded caller choices](../realization-callers.md); #795's targeted cost and
+maintenance acceptance remains pending. Preservation and admission remain with
+#235/#36/#481.

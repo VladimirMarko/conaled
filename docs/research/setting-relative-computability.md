@@ -13,6 +13,13 @@ does not settle this language requirement. See the retained
 [square](executable-realization.md), [stack](stack-realization.md) and
 [higher-order](executable-higher-order.md) evidence.
 
+The completed [#793 frontend](observation-frontend.md) now supplies an opt-in
+route for its supported pure-total observation fragment. The
+[approved caller guide](../realization-callers.md) records #794's accepted
+author/capability choices separately from #795's unfinished targeted cost
+assessment. The source comparison and original trial plan below retain their
+historical scope.
+
 This report distinguishes source-backed findings from proposed trials. It
 inspects Felix at the exact [SOURCES pin](../SOURCES.md),
 `6f36d28097db7ea5f5df3263db3e8be08f74e490`, Lean's installed official
@@ -278,7 +285,11 @@ records the combined scope and coordination:
 
 ## Trials required before a wider migration
 
-These are proposed experiments, not reported passing probes. Freeze each
+The table retains the original proposed experiments, rather than asserting that
+every cell passed. Completed evidence is in the
+[#793 frontend report](observation-frontend.md) and
+[#794 author report](realization-author-trials.md), with their failures and
+limitations. For further comparisons, freeze each
 interface, mathematical contract, source/toolchain revisions and allowed
 assistance before comparing held-out callers. Retain rejected cases and
 generated artifacts as well as successful output.
@@ -312,13 +323,15 @@ and [#793's ordinary-observation prototype](https://github.com/VladimirMarko/con
 The former reuses the capability/evaluator studies above; the latter tests
 supported author syntax and checked lowering rather than taking over their
 entire research scope. [#794](https://github.com/VladimirMarko/conaled/issues/794)
-owns cross-family compatibility and independent author comparisons, while
-[#795](https://github.com/VladimirMarko/conaled/issues/795) measures runtime and
-maintenance costs before wider migration. Their clients include
+has completed the cross-family compatibility and independent author comparisons.
+[#795](https://github.com/VladimirMarko/conaled/issues/795) retains targeted runtime
+and maintenance cost acceptance, including full-sort reuse. Their clients include
 [measured stack execution #789](https://github.com/VladimirMarko/conaled/issues/789),
 [relational realization #790](https://github.com/VladimirMarko/conaled/issues/790)
 and [sorting/head composition #791](https://github.com/VladimirMarko/conaled/issues/791).
 [Recursive old/new carrier adapters #796](https://github.com/VladimirMarko/conaled/issues/796)
 and [explicit closure code #797](https://github.com/VladimirMarko/conaled/issues/797)
 retain separate logical-comparison and operational-lowering acceptance criteria.
-These links record assigned scope, not completed trials or a migration decision.
+The [caller guide](../realization-callers.md) states the approved limited adoption
+decision; the original plan does not require every unfinished benchmark campaign
+to complete or authorize broader migration.

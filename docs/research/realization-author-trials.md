@@ -5,15 +5,20 @@ use of the published realization interfaces. Sixteen independent callers
 completed the frozen tasks. The evidence supports a bounded selected-execution
 recommendation for H, optional adapters for D/M, and retention of the existing
 R/T/P/S/Q presentations. All sixteen cells passed focused native replay and
-selected-path compiler inspection. Final integrated validation and independent
-review remain pending. Public examples are baseline evidence, not held-out successes.
+selected-path compiler inspection. Publication at `8a4db0a8` passed the integrated
+audit of 4,858 modules and both independent reviews; see the
+[acceptance receipt](https://github.com/VladimirMarko/conaled/issues/794#issuecomment-7519538194).
+The [approved caller guide](../realization-callers.md) applies this matrix while
+keeping #795's cost acceptance pending. Public examples are baseline evidence,
+not held-out successes.
 
 ## Frozen comparison
 
 Both arms use commit `cedc0fc729f6b56250d928c937afd247bf05a479`, tree
 `2a85af6ecda5ef4488a3e89cc4e7f68c83bd8565`. The version-1 protocol packet is
-retained with the root's task record at
-`/tmp/conaled-opencode-remainder-20261208/794`.
+retained at `.git/conaled/opencode-evidence-20261208/794/` in the repository's
+common Git directory. The original
+`/tmp/conaled-opencode-remainder-20261208/794` path remains a resolving symlink.
 Its freeze receipt SHA-256 is
 `6a9b193b43cdaa51340baf6398c561fbb1a2c0eab5cb6792da1bc4240ae53778`.
 The packet contains matched API manifests, eight family briefs, caller
@@ -93,7 +98,8 @@ mathematical evidence. Source-line counts do not determine adoption.
 
 ## Decision matrix
 
-These recommendations remain subject to the validation described below.
+The owner accepted this bounded author/capability matrix after the trial's
+validation and review. Machine-cost acceptance remains separate under #795.
 
 | Family | Recommendation | Observed setup and recurring work |
 |---|---|---|
@@ -194,7 +200,7 @@ The trial's positive source set is
 `Examples/RealizationAuthorTrial/{D,M,R,H,T,P,S,Q}{B,C}.lean`, with root-controlled
 public-entrypoint integration. Preserve the original caller bytes; runners,
 expected-error fixtures and failed attempts remain evidence outside that positive
-aggregate. The positive modules and aggregate imports are incorporated locally;
+aggregate. The positive modules and aggregate imports are published at `8a4db0a8`;
 no repository-wide migration occurs.
 
 For comparable new H clients, prefer the existing executable compiler/carrier
@@ -221,15 +227,18 @@ local T/P/Q candidate wrappers may serve specifically scoped callers; this trial
 does not make them defaults. Rollback retains full semantic maps, actual bills,
 exact parser witnesses and raw first-on-ties records.
 
-The all-family handoff to #795 recommends maintenance comparisons around H's
+The original all-family handoff to #795 recommended maintenance comparisons around H's
 per-program runtime correspondence, M's budget bridge, S's structural count
 helper and T's selected projections. Separate code/adapter construction,
 execution and modeled tariffs. Machine time, allocation and maintenance-change
-experiments belong to #795; none is duplicated here. Suspension-spanning timing
-samples are invalid.
+experiments belong to #795; none is duplicated here. Its owner-approved narrowed
+scope now assesses nested closures, full-sort reuse and bounded maintenance
+evidence; the unfinished broad campaigns are not completion gates.
+Suspension-spanning timing samples are invalid.
 
 Root coordinates unresolved preservation work with #235, author-language work
 with #36 and observation/realization admission with #481. New Lean requires the
 integrated build and exhaustive axiom audit; focused checks do not replace them.
-Final candidate capture, integrated validation, independent Standards/Spec review
-and exact-candidate comparison remain pending. The matrix is not issue acceptance.
+The published acceptance receipt above records final candidate comparison,
+integrated validation and both passing review axes. The frozen author inputs and
+their limitations remain unchanged; #795 is still unfinished.
