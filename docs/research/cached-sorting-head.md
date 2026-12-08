@@ -147,6 +147,7 @@ keeps this head-only choice separate from sorting once for full-result reuse.
 
 Timings are machine observations, separate from the formal tariffs. This
 focused stack/behavior check supplies no matched performance comparison;
-[#795](https://github.com/VladimirMarko/conaled/issues/795) retains the unfinished
-targeted cost assessment, including full-sort reuse. Its measurement restart
-remains held; the accepted caller guidance makes no general speed claim.
+[The #795 targeted cost report](../../experiments/realization-costs/Decision.md)
+records matched selection and completed small full-sort reuse blocks, including
+regressions and incomplete cases. Its tracker records publication acceptance;
+the accepted caller guidance makes no general speed claim.

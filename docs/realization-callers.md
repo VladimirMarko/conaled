@@ -5,9 +5,9 @@ scope recorded in [#811](https://github.com/VladimirMarko/conaled/issues/811)
 adopts [#794's bounded author/capability findings](research/realization-author-trials.md#decision-matrix)
 and offers [#793's observation frontend](research/observation-frontend.md) as
 opt-in. These decisions do not depend on accepting a general performance claim.
-[#795](https://github.com/VladimirMarko/conaled/issues/795) remains unfinished:
-its narrowed cost assessment covers nested closures, full-sort reuse and
-maintenance, with measurement restart still held. The accepted interfaces
+[The #795 targeted cost report](../experiments/realization-costs/Decision.md)
+records nested-closure costs, full-sort reuse and checked maintenance findings;
+[the tracker](https://github.com/VladimirMarko/conaled/issues/795) records publication acceptance. The accepted interfaces
 establish neither general speed nor general author-productivity advantages.
 
 ## Nested closures with supplied primitives

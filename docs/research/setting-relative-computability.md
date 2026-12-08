@@ -16,8 +16,9 @@ does not settle this language requirement. See the retained
 The completed [#793 frontend](observation-frontend.md) now supplies an opt-in
 route for its supported pure-total observation fragment. The
 [approved caller guide](../realization-callers.md) records #794's accepted
-author/capability choices separately from #795's unfinished targeted cost
-assessment. The source comparison and original trial plan below retain their
+author/capability choices separately from [#795's targeted cost
+findings](../../experiments/realization-costs/Decision.md), whose publication
+acceptance is recorded in its tracker. The source comparison and original trial plan below retain their
 historical scope.
 
 This report distinguishes source-backed findings from proposed trials. It

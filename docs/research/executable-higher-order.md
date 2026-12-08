@@ -225,6 +225,8 @@ reason to narrow it to the present simply typed representation.
 [#809](https://github.com/VladimirMarko/conaled/issues/809) owns the saved typed
 closure consumer of #797. The completed #792/#793 results extend semantic and
 author-interface evidence. [#794's accepted trial](realization-author-trials.md)
-supports the eligible nested-closure preference above; #795's targeted cost
-assessment remains unfinished. These results supply no general speed claim and
+supports the eligible nested-closure preference above; [#795's targeted cost
+report](../../experiments/realization-costs/Decision.md) records setup/application
+and maintenance evidence, with publication acceptance recorded in its tracker.
+These results supply no general speed claim and
 do not reopen the completed simply typed Lean-closure realization.

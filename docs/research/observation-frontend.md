@@ -2,8 +2,9 @@
 
 The accepted #793 frontend is opt-in for the supported pure-total fragment
 below. The [caller guide](../realization-callers.md#ordinary-observation-declarations)
-connects it to #794's approved interface choices and #795's pending cost
-assessment.
+connects it to #794's approved interface choices and [#795's targeted cost
+findings](../../experiments/realization-costs/Decision.md). The #795 tracker
+records publication acceptance.
 
 Issue #793 adds a bounded, opt-in declaration frontend:
 
@@ -324,6 +325,6 @@ not justify repository-wide migration, replacing the kernel, or a general
 productivity ranking. Provider proof/setup cost, repeated caller work,
 compilation, runtime and modeled algorithm costs remain separate. Wider
 compatibility findings from #794 now support the
-[bounded caller choices](../realization-callers.md); #795's targeted cost and
-maintenance acceptance remains pending. Preservation and admission remain with
+[bounded caller choices](../realization-callers.md); [#795's report](../../experiments/realization-costs/Decision.md)
+records targeted cost and maintenance findings, with acceptance recorded in its tracker. Preservation and admission remain with
 #235/#36/#481.

@@ -9,7 +9,8 @@ selected-path compiler inspection. Publication at `8a4db0a8` passed the integrat
 audit of 4,858 modules and both independent reviews; see the
 [acceptance receipt](https://github.com/VladimirMarko/conaled/issues/794#issuecomment-7519538194).
 The [approved caller guide](../realization-callers.md) applies this matrix while
-keeping #795's cost acceptance pending. Public examples are baseline evidence,
+keeping [#795's cost findings](../../experiments/realization-costs/Decision.md)
+and tracker-recorded acceptance separate. Public examples are baseline evidence,
 not held-out successes.
 
 ## Frozen comparison
@@ -241,4 +242,6 @@ with #36 and observation/realization admission with #481. New Lean requires the
 integrated build and exhaustive axiom audit; focused checks do not replace them.
 The published acceptance receipt above records final candidate comparison,
 integrated validation and both passing review axes. The frozen author inputs and
-their limitations remain unchanged; #795 is still unfinished.
+their limitations remain unchanged. [#795's final targeted report](../../experiments/realization-costs/Decision.md)
+records bounded findings and the remaining unmeasured inventory; its tracker
+records publication acceptance.

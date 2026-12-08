@@ -220,8 +220,9 @@ composition and complete-budget adapters where they remove repeated work; retain
 the other tested interfaces. Head-only selection and reuse of a full sorted
 sequence have different requirements. These choices preserve full mathematical
 models, arbitrary decoders and exact selected observations.
-[#795](https://github.com/VladimirMarko/conaled/issues/795) retains the unfinished
-targeted cost assessment. Accepted author/capability guidance does not establish
+[The #795 targeted cost report](../experiments/realization-costs/Decision.md)
+records bounded findings; its tracker records publication acceptance.
+Accepted author/capability guidance does not establish
 general speed or productivity gains, or justify repository-wide migration.
 
 ## What remains open, and what guides the design
