@@ -960,6 +960,7 @@ import Examples.RandomQuickSort
 import Examples.SortUniqueness
 import Examples.TextbookSorting
 import Examples.SortingHead
+import Examples.CachedSortingHead
 import Examples.NaturalRunOperations
 import Examples.QuickSortTransport
 import Examples.RandomQuickSortMean

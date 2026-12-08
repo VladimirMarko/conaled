@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Exercise cached selection, measured runs, tie rejection and native tail calls."""
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import resource
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+EXPECTED = """empty:none;keys/comparisons:old=0/0;cached=0/0;sort=0/0
+singleton:3:3;keys/comparisons:old=0/0;cached=1/0;sort=0/0
+increasing:2:13;keys/comparisons:old=4/2;cached=3/2;sort=6/3
+decreasing:0:13;keys/comparisons:old=4/2;cached=3/2;sort=4/2
+ties:17:15;keys/comparisons:old=4/2;cached=3/2;sort=4/2
+duplicates:17:15;keys/comparisons:old=8/4;cached=5/4;sort=14/7
+decoded-tie:17:15;keys/comparisons:old=2/1;cached=2/1;sort=2/1
+big-integers:2:1267650600228229401496703205376;keys/comparisons:old=4/2;cached=3/2;sort=6/3
+"""
+STACK_BYTES = 1024 * 1024
+LARGE_N = 1_000_000
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def c_body(text, pattern):
+    match = re.search(r"LEAN_EXPORT lean_object\* (\w*" + pattern + r")\([^;\n]*\)\{", text)
+    if not match:
+        raise AssertionError(f"missing C function: {pattern}")
+    end, depth = match.end(), 1
+    while depth:
+        depth += (text[end] == "{") - (text[end] == "}")
+        end += 1
+    return match.group(1), text[match.start():end]
+
+
+def stack_limit():
+    resource.setrlimit(resource.RLIMIT_STACK, (STACK_BYTES, STACK_BYTES))
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+
+def main():
+    if len(sys.argv) > 2:
+        raise SystemExit("usage: test-cached-sorting-head.py [new-artifact-directory]")
+    if len(sys.argv) == 2:
+        art = Path(sys.argv[1]).resolve()
+        art.mkdir()
+    else:
+        art = Path(tempfile.mkdtemp(prefix="cached-head-", dir="/tmp/opencode"))
+    print(f"Artifacts: {art}", flush=True)
+    results = {}
+
+    def run(name, command, expected=0, limited=False):
+        start = time.monotonic()
+        # Lean normally creates a main thread with its own explicit stack size.
+        # Use the process main thread so RLIMIT_STACK constrains this test.
+        env = {**os.environ, "LEAN_MAIN_USE_THREAD": "0"} if limited else None
+        p = subprocess.run(command, cwd=ROOT, capture_output=True, text=True,
+                           timeout=300, env=env, preexec_fn=stack_limit if limited else None)
+        results[name] = {"command": command, "seconds": time.monotonic() - start,
+                         "returncode": p.returncode,
+                         "stack_bytes": STACK_BYTES if limited else None,
+                         "LEAN_MAIN_USE_THREAD": "0" if limited else "inherited"}
+        (art / f"{name}.txt").write_text(p.stdout + p.stderr)
+        if expected is not None and p.returncode != expected:
+            raise RuntimeError(f"{name}: exit {p.returncode}\n{p.stdout}{p.stderr}")
+        return p.stdout + p.stderr
+
+    paths = subprocess.check_output(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=ROOT
+    ).decode().split("\0")
+    inputs = {p: digest(ROOT / p) for p in sorted(set(paths)) if p and
+              (p.endswith(".lean") or p in ("lean-toolchain", "lakefile.toml",
+               "lake-manifest.json", "flake.lock", "scripts/test-cached-sorting-head.py"))}
+    (art / "source-inputs.json").write_text(json.dumps(inputs, indent=2) + "\n")
+    (art / "platform.json").write_text(json.dumps({
+        "platform": platform.platform(), "machine": platform.machine(),
+        "stack_bytes": STACK_BYTES, "large_n": LARGE_N,
+        "limited_runs": {"LEAN_MAIN_USE_THREAD": "0"},
+    }, indent=2) + "\n")
+    run("revision", ["git", "rev-parse", "HEAD"])
+    run("toolchain", ["lean", "--version"])
+    run("c-compiler", ["leanc", "--version"])
+    run("build", ["lake", "build", "Examples.CachedSortingHead"])
+    shutil.copyfile(ROOT / "scripts/cached-sorting-head.lean", art / "Main.lean")
+    assert run("interpreted", ["lake", "env", "lean", "-EhasSorry", "--run",
+                              str(art / "Main.lean")]) == EXPECTED
+    rejected = run("interpreted-wrong", ["lake", "env", "lean", "-EhasSorry", "--run",
+                   str(art / "Main.lean"), "wrong"], expected=1)
+    assert "ties: expected 17:15, old=17:15, new=99:15, sort=17:15" in rejected
+
+    run("emit", ["lake", "env", "lean", "-EhasSorry", f"--root={art}",
+                 "-c", str(art / "Main.c"), str(art / "Main.lean")])
+    (art / "Modules.lean").write_text("""import Examples.CachedSortingHead
+import Lean
+run_cmd do
+  let e ← Lean.getEnv
+  for m in e.header.moduleNames do
+    Lean.logInfo m.toString
+""")
+    modules = run("modules", ["lake", "env", "lean", str(art / "Modules.lean")])
+    roots = [ROOT / ".lake/build/ir"] + list((ROOT / ".lake/packages").glob("*/.lake/build/ir"))
+    cdir = art / "c"
+    cdir.mkdir()
+    cinputs, sources = {}, []
+    for mod in modules.splitlines():
+        if mod.split(".")[0] in ("Init", "Lean", "Std", "Lake"):
+            continue
+        rel = Path(*mod.split(".")).with_suffix(".c")
+        found = [p / rel for p in roots if (p / rel).is_file()]
+        if len(found) != 1:
+            raise RuntimeError(f"Expected one C source for {mod}: {found}")
+        src = found[0]
+        cinputs[str(src)] = digest(src)
+        dst = cdir / f"{mod}.c"
+        shutil.copyfile(src, dst)
+        sources.append(dst)
+    sources.append(art / "Main.c")
+
+    # Pinned-compiler artifact evidence, separate from mathematical correctness.
+    selected = (cdir / "Applications.Sorting.CachedHead.c").read_text()
+    worker_name, worker = c_body(selected, r"_List_foldl___at___\w*Head_cachedSelect_spec__0___redArg")
+    _, step = c_body(selected, r"_Head_Cached_step___redArg")
+    _, offer = c_body(selected, r"_Head_Cached_offer___redArg")
+    _, closure = c_body(selected, r"_Head_cachedSelection___redArg")
+    assert "goto _start;" in worker
+    assert worker.count(worker_name + "(") == 1, "worker recursively calls itself"
+    assert step.count("lean_apply_1(") == 1, "step must evaluate the score once"
+    assert offer.count("lean_int_dec_lt(") == 1, "offer must compare the cached keys"
+    for forbidden in ("Erased_out", "Classical_choose", "mathematicalSort", "sortingModel"):
+        assert forbidden not in selected, forbidden
+    for forbidden in ("_Head_insertion", "_Head_pipeline", "DecodedInsertion_sort", "argmin"):
+        assert forbidden not in worker + step + offer + closure, forbidden
+    assert "lean_alloc_closure" in worker, "update allocation report if compiler changes"
+    assert "lean_alloc_ctor" in offer, "update allocation report if compiler changes"
+    (art / "inspection.txt").write_text("\n\n".join([worker, step, offer, closure]) + "\n")
+
+    # Copy and compile dependency artifacts; never write shared dependency outputs.
+    def compile_one(pair):
+        i, src = pair
+        obj = art / f"{i}.o"
+        run(f"cc-{i}", ["leanc", "-O2", "-c", str(src), "-o", str(obj)])
+        return obj
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        objects = list(pool.map(compile_one, enumerate(sources)))
+    run("link", ["leanc", "-O2", "-o", str(art / "run"), *map(str, objects)])
+    assert run("native", [str(art / "run")]) == EXPECTED
+    rejected = run("native-wrong", [str(art / "run"), "wrong"], expected=1)
+    assert "ties: expected 17:15, old=17:15, new=99:15, sort=17:15" in rejected
+    large = run("native-large", [str(art / "run"), "large", str(LARGE_N)], limited=True)
+    assert re.fullmatch(
+        r"large:n=1000000;result=999999:1000009;selection-ns=\d+\n", large), large
+    # A bounded diagnostic, not a portable assertion about the old backend's limit.
+    run("native-old-limit-probe", [str(art / "run"), "old-large", str(LARGE_N)],
+        expected=None, limited=True)
+    for src, sha in cinputs.items():
+        assert digest(Path(src)) == sha, src
+    for src, sha in inputs.items():
+        assert digest(ROOT / src) == sha, src
+    (art / "c-inputs.json").write_text(json.dumps(cinputs, indent=2) + "\n")
+    (art / "results.json").write_text(json.dumps(results, indent=2) + "\n")
+    (art / "outputs.json").write_text(json.dumps(
+        {str(p.relative_to(art)): digest(p) for p in [*sources, art / "run",
+                                                   art / "inspection.txt"]},
+        indent=2) + "\n")
+    print(f"PASS: 8 cases, old/cached/composed values and counts; interpreter/native; "
+          f"wrong-tie rejection; C loop inspection; {LARGE_N} records at {STACK_BYTES} stack bytes; "
+          f"{len(sources)} C sources linked")
+
+
+if __name__ == "__main__":
+    main()
