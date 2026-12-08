@@ -8,6 +8,7 @@ import Examples.StackRealization
 import Examples.MeasuredStackRealization
 import Examples.ExecutableHigherOrder
 import Examples.RecursiveCarrierComparison
+import Examples.ClosureCode
 import Examples.ExecutableRealization
 import Examples.RelationalRealization
 import Examples.SmoothEtaleGluing
