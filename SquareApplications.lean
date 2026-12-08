@@ -7,7 +7,9 @@ import Examples.SmoothNativeBibundleGlobal
 import Examples.StackRealization
 import Examples.MeasuredStackRealization
 import Examples.ExecutableHigherOrder
+import Examples.RecursiveCarrierComparison
 import Examples.ExecutableRealization
+import Examples.RelationalRealization
 import Examples.SmoothEtaleGluing
 import Examples.PointedMonoidGeometry
 import Examples.ProjectiveLine

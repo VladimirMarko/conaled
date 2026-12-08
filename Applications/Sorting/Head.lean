@@ -1,4 +1,5 @@
 import Applications.Sorting.DecodedInsertion
+import Applications.Optimization.SelectionTies
 import SquareKit.ExecutableRealization
 
 /-!
@@ -11,6 +12,10 @@ decoded insertion sort. Records need no equality or ordering instance.
 The selected head is a member with maximal key, and the first input record with
 that key. Mapping a representation decoder retains these observations, even
 when the decoder is not injective.
+
+For the standalone observation, `select` reuses the single-pass first-biased
+argmin. Its result agrees with the composed sorting/head runner on the complete
+represented record, not just the key.
 -/
 set_option autoImplicit false
 set_option warningAsError true
@@ -141,5 +146,82 @@ theorem run_eq_some_spec (key : σ → Int) (decode : ρ → σ)
       (xs.filter (fun b => decide (key (decode b) = key (decode a)))).head? = some a := by
   have hs := run_representation_spec key decode xs
   rwa [h] at hs
+
+/-- The independent contract determines the full selected record, including ties. -/
+theorem FirstMaximum.unique {key : α → Int} {xs : List α} {a b : Option α}
+    (ha : FirstMaximum key xs a) (hb : FirstMaximum key xs b) : a = b := by
+  cases a with
+  | none =>
+    change xs = [] at ha
+    subst xs
+    cases b with
+    | none => rfl
+    | some b => simp [FirstMaximum] at hb
+  | some a =>
+    cases b with
+    | none =>
+      change xs = [] at hb
+      subst xs
+      simp [FirstMaximum] at ha
+    | some b =>
+      obtain ⟨ham, hamax, hat⟩ := ha
+      obtain ⟨hbm, hbmax, hbt⟩ := hb
+      have hk : key a = key b := le_antisymm (hbmax a ham) (hamax b hbm)
+      rw [hk] at hat
+      exact hat.symm.trans hbt
+
+/-- One recursive pass; the existing selector favors the earlier input on ties.
+Use this route when the complete sorted list is not needed. -/
+def select (key : σ → Int) (decode : ρ → σ) (xs : List ρ) : Option ρ :=
+  Optimization.Thinning.argmin (fun x => -key (decode x)) xs
+
+theorem select_representation_spec (key : σ → Int) (decode : ρ → σ) (xs : List ρ) :
+    FirstMaximum (key ∘ decode) xs (select key decode xs) := by
+  cases he : select key decode xs with
+  | none => exact (Optimization.Thinning.argmin_eq_none_iff _ xs).mp he
+  | some a =>
+    obtain ⟨before, after, rfl, hb, ha⟩ :=
+      Optimization.argmin_firstMinimum (fun x => -key (decode x)) xs a he
+    refine ⟨by simp, ?_, ?_⟩
+    · intro b hm
+      simp only [List.mem_append, List.mem_cons] at hm
+      rcases hm with hm | rfl | hm
+      · have h := hb b hm
+        dsimp only at h
+        dsimp only [Function.comp_apply]
+        omega
+      · exact le_rfl
+      · have h := ha b hm
+        dsimp only at h
+        dsimp only [Function.comp_apply]
+        omega
+    · have hf : before.filter (fun b => decide (key (decode b) = key (decode a))) = [] := by
+        apply List.filter_eq_nil_iff.mpr
+        intro b hm
+        have h := hb b hm
+        dsimp only at h
+        simp only [decide_eq_true_eq]
+        omega
+      simp only [Function.comp_apply, List.filter_append, hf, List.nil_append,
+        List.filter_cons, decide_true, ↓reduceIte, List.head?_cons]
+
+/-- Agreement is on the original records, even for a noninjective decoder. -/
+theorem select_eq_run (key : σ → Int) (decode : ρ → σ) (xs : List ρ) :
+    select key decode xs = run key decode xs :=
+  (select_representation_spec key decode xs).unique (run_representation_spec key decode xs)
+
+/-- The direct implementation realizes the observation derived by composition. -/
+theorem select_decode (key : σ → Int) (decode : ρ → σ) (xs : List ρ) :
+    (select key decode xs).map decode = (mathematicalSort key (xs.map decode)).head? := by
+  rw [select_eq_run, run_decode]
+
+theorem select_spec (key : σ → Int) (decode : ρ → σ) (xs : List ρ) :
+    FirstMaximum key (xs.map decode) ((select key decode xs).map decode) := by
+  rw [select_eq_run]
+  exact run_spec key decode xs
+
+theorem select_eq_none_iff (key : σ → Int) (decode : ρ → σ) (xs : List ρ) :
+    select key decode xs = none ↔ xs = [] := by
+  rw [select_eq_run, run_eq_none_iff]
 
 end Applications.Sorting.Head

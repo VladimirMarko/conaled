@@ -1,4 +1,5 @@
 import Applications.Sorting.Head
+import Applications.Resources.SortingHead
 
 /-! A public client of sorting/head composition, with full-record tie observations. -/
 set_option autoImplicit false
@@ -98,5 +99,74 @@ theorem sorted_permutation_does_not_fix_ties :
 #guard winner [Record.mk (-7) "only"] == some ⟨-7, "only"⟩
 #guard winner duplicates == some ⟨5, "first"⟩
 #guard representedWinner represented == some (17, ⟨15, "first"⟩)
+
+/-- Standalone selection reuses argmin, preserving the sort-derived observation. -/
+def directWinner {Payload : Type} (xs : List (Record Payload)) : Option (Record Payload) :=
+  select Record.key id xs
+
+theorem directWinner_eq {Payload : Type} (xs : List (Record Payload)) :
+    directWinner xs = winner xs := select_eq_run Record.key id xs
+
+theorem direct_duplicates : directWinner duplicates = some ⟨5, "first"⟩ :=
+  (directWinner_eq duplicates).trans duplicates_expected
+
+def directRepresentedWinner (xs : List (Nat × Record String)) :
+    Option (Nat × Record String) := select Record.key decode xs
+
+theorem direct_represented :
+    directRepresentedWinner represented = some (17, ⟨15, "first"⟩) :=
+  (select_eq_run Record.key decode represented).trans represented_expected
+
+/-- Increasing keys make descending insertion traverse its sorted tails.
+The two final maxima test that a later equal key cannot replace the first. -/
+def adversarial (n : Nat) : List (Record String) :=
+  (List.range n).map (fun i => ⟨(i : Int), "rising"⟩) ++
+    [⟨(n : Int), "first"⟩, ⟨(n : Int), "second"⟩]
+
+theorem direct_adversarial (n : Nat) :
+    directWinner (adversarial n) = some ⟨(n : Int), "first"⟩ := by
+  apply Optimization.argmin_eq_some_of_firstMinimum
+  refine ⟨(List.range n).map (fun i : Nat => Record.mk (i : Int) "rising"),
+    [⟨(n : Int), "second"⟩], rfl, ?_, ?_⟩
+  · intro b hb
+    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hb
+    have hi' := List.mem_range.mp hi
+    change -(n : Int) < -(i : Int)
+    omega
+  · intro b hb
+    simp only [List.mem_singleton] at hb
+    subst b
+    exact le_rfl
+
+theorem sorted_adversarial (n : Nat) :
+    winner (adversarial n) = some ⟨(n : Int), "first"⟩ :=
+  (directWinner_eq _).symm.trans (direct_adversarial n)
+
+theorem adversarial_direct_work (n : Nat) :
+    (Resources.SortingHead.selectMeasured Record.key (adversarial n)).2 = (n + 1, n + 2) := by
+  rw [Resources.SortingHead.selectMeasured_work]
+  simp [adversarial]
+
+/-- The strict comparison advantage theorem has an inhabited concrete instance. -/
+theorem ascending_comparison_advantage :
+    (Resources.SortingHead.selectMeasured Record.key
+      ([⟨1, "a"⟩, ⟨2, "b"⟩, ⟨3, "c"⟩] : List (Record String))).2.1 <
+    Resources.SortingHead.sortingComparisons Record.key id
+      [⟨1, "a"⟩, ⟨2, "b"⟩, ⟨3, "c"⟩] :=
+  Resources.SortingHead.comparisons_lt_sorting_of_ascending Record.key id _
+    (by decide) (by decide)
+
+/-- Equal keys are a counterexample to claiming a strict saving on every input. -/
+theorem tied_comparisons_equal :
+    let xs : List (Record String) := [⟨5, "first"⟩, ⟨5, "second"⟩, ⟨5, "third"⟩]
+    (Resources.SortingHead.selectMeasured Record.key xs).2.1 = 2 ∧
+      Resources.SortingHead.sortingComparisons Record.key id xs = 2 := by decide
+
+#guard directWinner ([] : List (Record String)) == none
+#guard directWinner [Record.mk (-7) "only"] == some ⟨-7, "only"⟩
+#guard directWinner duplicates == some ⟨5, "first"⟩
+#guard directRepresentedWinner represented == some (17, ⟨15, "first"⟩)
+#guard directWinner (adversarial 256) == some ⟨256, "first"⟩
+#guard winner (adversarial 256) == some ⟨256, "first"⟩
 
 end Examples.SortingHead
