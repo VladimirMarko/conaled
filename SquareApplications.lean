@@ -1,3 +1,5 @@
+import Examples.SmoothFiniteSubobject
+import Examples.SheafPredicateInterpretation
 import Examples.RestrictedGroupNerveNaturality
 import Examples.SelectedObservation
 import Examples.ObservationFrontend
