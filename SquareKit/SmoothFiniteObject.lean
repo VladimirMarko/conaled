@@ -1,6 +1,7 @@
 import SquareKit.SmoothRealPointCovers
 import SquareKit.SheafDecidableEquality
 import SquareKit.SheafFamily
+import Mathlib.CategoryTheory.Sites.LeftExact
 import Mathlib.CategoryTheory.Sites.ConstantSheaf
 import Mathlib.CategoryTheory.Sites.ConcreteSheafification
 
@@ -116,4 +117,31 @@ theorem boundedSubtype_decidableOver {Γ : Sheaf topology Type} (n : Γ ⟶ natu
     DecidableOver (SheafPredicate.inclusion P hP ≫ boundedProjection n) :=
   subtype_over _ P hP (boundedFamily_decidableOver n)
 
+
+open Limits
+
+/-- The fixed ordinal is the fiber of the universal finite display at its bound. -/
+def ordinalLabel (n : Nat) : Fin n ⟶ (Σ m : Nat, Fin m) := ↾fun i => ⟨n,i⟩
+def ordinalToUnit (n : Nat) : Fin n ⟶ PUnit := ↾fun _ => PUnit.unit
+def boundLabel (n : Nat) : PUnit ⟶ Nat := ↾fun _ => n
+
+theorem ordinal_label_pullback (n : Nat) :
+    IsPullback (ordinalLabel n) (ordinalToUnit n) (↾Sigma.fst) (boundLabel n) := by
+  apply (Types.isPullback_iff _ _ _ _).mpr
+  refine ⟨rfl,?_,?_⟩
+  · intro i j h
+    exact eq_of_heq (Sigma.mk.inj h.1).2
+  · rintro ⟨m,i⟩ ⟨⟩ h
+    change m = n at h
+    subst n
+    exact ⟨i,rfl,rfl⟩
+
+theorem ordinal_constant_pullback (n : Nat) :
+    IsPullback ((constantSheaf topology Type).map (ordinalLabel n))
+      ((constantSheaf topology Type).map (ordinalToUnit n))
+      ordinalBound ((constantSheaf topology Type).map (boundLabel n)) := by
+  let : PreservesFiniteLimits (constantSheaf topology Type) := by
+    unfold constantSheaf
+    infer_instance
+  exact (ordinal_label_pullback n).map (constantSheaf topology Type)
 end SquareKit.SmoothOpenSite

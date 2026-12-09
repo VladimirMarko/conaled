@@ -1,3 +1,4 @@
+import Examples.SheafComprehensionSource
 import Examples.SmoothFiniteSubobject
 import Examples.SheafPredicateInterpretation
 import Examples.RestrictedGroupNerveNaturality
