@@ -109,12 +109,15 @@ The truncation eliminator's injectivity hypothesis concerns the target display;
 it is not a choice principle for arbitrary targets. Its naturality follows from
 uniqueness over that display, so it needs no chosen agreement of witness branches.
 
-The current source equality decision inhabits a proposition-valued local
-disjunction. The retained Agda `ProperlyFinite` definition instead uses Cubical
-`Discrete`, with an untruncated `Dec` equality decision. Their comparison is
-still a #746 obligation: construct the actual decision object and prove the
-comparison under the required hypotheses and substitutions. A host classical
-decision or a renamed logical predicate does not supply this comparison.
+The source equality decision inhabits a proposition-valued local disjunction.
+[The decision-object comparison](sheaf-decision-comparison.md) constructs its
+actual sheaf coproduct comparison, including both inverse maps, injections,
+uniform dependent functions and contextual stability. This matches the
+equality-or-negation data in the retained Agda `Discrete` definition within the
+selected Type-valued sheaf model. The source operation's evaluated value is the
+logical image of the constructed actual decision. The complete original
+`ProperlyFinite` comparison still needs the source argument and enumerable
+witness comparison; this semantic bridge does not certify Agda integration.
 
 These controls do not establish proper finiteness or DP compactness. The exact
 Myers definitions and Lemma 6.1.5 remain the source target, as documented in the
@@ -175,6 +178,7 @@ Sigma source theory without introducing a second dependent-sum language.
 | Indexed finite families | `IndexedBase.theory`, `model`, `fiberSubDerivation`; `SmoothOpenSite.finiteModel`, `finiteSourceModel`, `finiteType`, `finiteTypeIso`, `finiteNumeralIso`, `finiteType_decidableOver` | `source_finite_substitution` checks the source family rule under arbitrary parameters; `arbitraryBoundSourceIso` compares every natural-bound map with `boundedFamily`. Fixed-n comparison retains the projection. |
 | Finite equality and boundaries | `Finite.Capability`, `theory`, `decisionDerivation`; `SplitSheaf.equalityDecision`, `equalityDecision_natural`; `SmoothOpenSite.finiteZeroFalse`, `finiteOnePoint`, `finiteOne_proposition`, `finiteCapability`, `finiteLogicModel` | `SheafFiniteSource.source_finite_decision` interprets the guarded decision for any natural-bound term and two inhabitants. The target is local disjunction of identity and all-restriction implication to closed falsehood. Membership is unrestricted; identity propositionhood is scoped to finite fibers. |
 | Finite contextual stability | `Finite.Stable`, `decisionType_sub`, `numeralFiber_sub`, `Reindexing.theory`, `retainStableLocalLogic`; `SmoothOpenSite.finiteStable` | `SheafFiniteReindex.source_decision_substitution` and `source_zero_substitution` interpret source substitution under arbitrary parameter maps. Numeral-fiber and decision-family comparisons derive from existing structural laws. |
+| Actual decision-object comparison | `SplitSheaf.sumLocalOrIso`, `sumMap_pullback`, `decisionFamilyIso`, `discreteComparison`, `discreteWitness_natural`; `SplitFunctionDiagram.piMap`, `piIso` | `Examples.SheafDiscrete` checks arbitrary bounds and parameter maps, arbitrary propositions, the empty subtype, disconnected Boolean-permutation labels, and evaluation of the finite source operation. Both directions and identity/composite base changes are retained. See the [checkpoint definition and comparison](sheaf-decision-comparison.md). |
 | Explicit universe lifting | `SheafUniverse.up`, `map`, `predicate`, `predicate_closed`, `predicate_preimage`, `predicate_sheafify`, `predicate_image`, `downPredicate`, `downPredicate_up`, `up_downPredicate`, `downPredicate_closed` | `lifted_finite_image` checks preservation of local existential images. `smoothPredicateCodes` fixes the actual smooth classifier section universe. |
 
 The structural model uses source carrier universe `max u v (w + 1)` for a site
