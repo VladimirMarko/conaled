@@ -6,9 +6,15 @@ canonical FamilyCoherence comparisons. -/
 noncomputable section
 namespace SquareKit.SplitSheaf
 open CategoryTheory Limits
-universe u v w
+universe u v w w'
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 variable {Γ Δ Ξ Ω : Sheaf J (Type w)}
+
+/-- Lifting a transported section preserves its heterogeneous identity. -/
+theorem ulift_transport_heq {A B : Ty Γ} (h : A = B) (t : Tm A) :
+    HEq (ULift.up.{w'} (transport h t)) (ULift.up.{w'} t) := by
+  cases h
+  rfl
 
 theorem transport_sub {A B : Ty Γ} (h : A = B) (t : Tm A) (σ : Δ ⟶ Γ) :
     transport (congrArg (fun A => tySub A σ) h) (tmSub t σ) = tmSub (transport h t) σ := by

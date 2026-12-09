@@ -141,4 +141,19 @@ def sectionsOver {Γ Δ} (A : M.Family Γ) (σ : M.Substitution Δ Γ) :
     apply Subtype.ext
     exact (M.pair_unique A σ _ f.val f.property (cast_heq _ _).symm).symm
 
+/-- Reindexing into an equal chosen family uses the canonical context comparison. -/
+def reindexComparison {Γ Δ : M.Context} (A : M.Family Γ) (B : M.Family Δ)
+    (σ : M.Substitution Δ Γ) (h : M.subTy A σ = B) :
+    M.Substitution (M.extend Δ B) (M.extend Γ A) :=
+  M.compSub (M.lift A σ) (M.familyComparison h.symm)
+theorem reindexComparison_projection {Γ Δ : M.Context} (A : M.Family Γ) (B : M.Family Δ)
+    (σ : M.Substitution Δ Γ) (h : M.subTy A σ = B) :
+    M.compSub (M.weaken Γ A) (M.reindexComparison A B σ h) = M.compSub σ (M.weaken Δ B) := by
+  simp only [reindexComparison,←M.comp_assoc,M.weaken_lift,M.comp_assoc,M.familyComparison_projection]
+theorem reindexComparison_subTy {Γ Δ : M.Context} (A D : M.Family Γ) (B : M.Family Δ)
+    (σ : M.Substitution Δ Γ) (h : M.subTy A σ = B) :
+    M.subTy (M.subTy D (M.weaken Γ A)) (M.reindexComparison A B σ h) =
+      M.subTy (M.subTy D σ) (M.weaken Δ B) := by
+  rw [M.subTy_comp,M.reindexComparison_projection,←M.subTy_comp]
+
 end SquareKit.Internal.PathTransport.Typed.StructuralModel

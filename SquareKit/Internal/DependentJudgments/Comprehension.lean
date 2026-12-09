@@ -104,6 +104,14 @@ noncomputable def telescopeAt (Γ : M.Context) :
 @[simp] theorem substitutionAt_substitution (Δ Γ : M.Context) (σ : M.Substitution Δ Γ) :
     substitutionAt Δ Γ (.substitution Δ Γ σ) = some σ := by simp [substitutionAt]
 
+/-- A change of family presentation preserves the interpreted substitution value. -/
+theorem substitution_familyComparison {Γ Δ : M.Context} {A B : M.Family Γ}
+    (h : A = B) (σ : M.Substitution (M.extend Γ A) Δ) :
+    substitution (M.extend Γ A) Δ σ =
+      substitution (M.extend Γ B) Δ (M.compSub σ (M.familyComparison h.symm)) := by
+  cases h
+  rw [StructuralModel.familyComparison_refl,M.comp_id_right]
+
 end Value
 
 noncomputable def operation (M : StructuralModel.{u}) (op : Operation)

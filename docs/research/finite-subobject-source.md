@@ -3,9 +3,10 @@
 The semantic foundation tracked by [#813](https://github.com/VladimirMarko/conaled/issues/813)
 supports the constructive finite-subobject argument in
 [#746](https://github.com/VladimirMarko/conaled/issues/746). It supplies sheaf
-operations and their laws. The source-constructor checkpoint [#814](https://github.com/VladimirMarko/conaled/issues/814) continues
-#746; local finite-presentation witnesses and the final finiteness derivation
-remain obligations.
+operations and their laws. The source-constructor checkpoint [#814](https://github.com/VladimirMarko/conaled/issues/814)
+is published in `68a9265964902bb69a21330c3a76d5a454594d95`. Work on #746 now
+adds local-logic and finite-object source rules. Local finite-presentation
+witnesses and the final finiteness derivation remain obligations.
 
 The reference request used commit
 `f2ff5bece27786523d97863f225f0100f594c804`. This assessment started at
@@ -108,10 +109,27 @@ The truncation eliminator's injectivity hypothesis concerns the target display;
 it is not a choice principle for arbitrary targets. Its naturality follows from
 uniqueness over that display, so it needs no chosen agreement of witness branches.
 
+The current source equality decision inhabits a proposition-valued local
+disjunction. The retained Agda `ProperlyFinite` definition instead uses Cubical
+`Discrete`, with an untruncated `Dec` equality decision. Their comparison is
+still a #746 obligation: construct the actual decision object and prove the
+comparison under the required hypotheses and substitutions. A host classical
+decision or a renamed logical predicate does not supply this comparison.
+
 These controls do not establish proper finiteness or DP compactness. The exact
 Myers definitions and Lemma 6.1.5 remain the source target, as documented in the
 retained request. The prior real-line diagonal control in
 [the properness comparison](myers-properness-comparison.md) remains applicable.
+
+Local-logic contextual substitution now retains the stable proposition,
+predicate-code, truncation, Pi and Sigma source fragments. The
+`LocalLogic.Reindexing` rules cover falsehood and disjunction formation,
+both injections, and proposition-target elimination. The checked sheaf
+applications `SheafLocalLogicReindex.source_eliminate_substitution` and
+`source_false_eliminate_substitution` use the source derivations under arbitrary
+parameter maps. The structural helper `reindexComparison` and its projection
+and family-substitution laws derive from the existing comprehension laws;
+they add no model assumptions.
 
 ## Remaining work
 
@@ -150,8 +168,13 @@ Sigma source theory without introducing a second dependent-sum language.
 | Typed code semantics | `SplitSheaf.predicateCodes`, `holdsType`, `collectType`, `holdsType_collect`, `holdsType_proposition`, `holdsType_sub`, `collectType_sub` | `collected_family_truth` checks the local-inhabitation meaning; it is not a global witness selector. |
 | Source proposition recognition | `Proposition.isPropType`, `Capability`, `theory`, `Authoring.recognize`, `Authoring.recover`, `recoveryDerivation`; `SplitSheaf.propositionCapability` | `source_proposition_recovery` interprets recovery from truncation using a pairwise identity term. The source proof derives the proposition guard before elimination. |
 | Contextual function stability | `Pi.Reindexing.theory`, `model`, `retain`, `retainStableSigma`, `piSubDerivation`, `lamSubDerivation` | `source_function_substitution` interprets abstraction under arbitrary sheaf maps. The original Pi theory and stable Sigma rules are retained. |
-| Local disjunction and falsehood | `SplitSheaf.localOr`, `localOrEliminate`, `localOr_sub`, `localOrEliminateMap_natural`, `falseType`, `falseEliminate`, `falseMap`, `falseMap_comp`, `falseEliminateMap_natural`, `localOrFalseIso` | `arbitraryPropositionOrFalse` checks recovery of an arbitrary closed proposition; `arbitrary_proposition_false_naturality` checks its falsehood eliminator after any base change. These semantic constructions still need their selected source admission. |
+| Contextual truncation stability | `Truncation.Stable`, `comparison`, `Reindexing.theory`, `retainStablePi`, `eliminateSubDerivation`; `SplitSheaf.truncStable` | `SheafTruncationReindex.source_eliminate_substitution` checks restricted elimination after an arbitrary parameter map. Family comparisons align the actual domains and branch types. The retained Pi fragment includes stable Sigma. |
+| Contextual predicate-code stability | `PredicateCode.Stable`, `Reindexing.theory`, `retainStableTruncation`, `collectSubDerivation`, `holdsSubDerivation`; `SplitSheaf.predicateCodeStable` | `SheafPredicateCodeReindex.source_collect_substitution` and `source_holds_substitution` interpret collection and decoding after arbitrary base change, retaining the code-family transport and stable truncation/Pi/Sigma laws. |
+| Contextual proposition-witness stability | `Proposition.duplicate_sub`, `body_sub`, `isPropType_sub`, `Stable`, `Reindexing.theory`, `retainStablePredicateCode`, `witnessSubDerivation`; `SplitSheaf.propositionStable` | `SheafPropositionReindex.source_witness_substitution` checks the source witness after arbitrary parameter substitution. Pairwise-identity type stability is derived from existing Pi and comprehension laws. |
+| Local disjunction and falsehood | `SplitSheaf.localOr`, `localOrEliminate`, `localOr_sub`, `localOrEliminateMap_natural`, `falseType`, `falseEliminate`, `falseMap`, `falseMap_comp`, `falseEliminateMap_natural`, `localOrFalseIso` | `arbitraryPropositionOrFalse` checks recovery of an arbitrary closed proposition; `arbitrary_proposition_false_naturality` checks its falsehood eliminator after any base change. `LocalLogic.theory` and `model` admit guarded formation and restricted elimination, retaining `IndexedBase` by reduct; `SheafLocalLogic.source_join_beta` checks a source computation law. `LocalLogic.Reindexing` retains the stable proposition fragment and supplies formation, injection and elimination substitution; `SheafLocalLogicReindex.source_eliminate_substitution` and `source_false_eliminate_substitution` check arbitrary parameter maps. |
 | Indexed finite families | `IndexedBase.theory`, `model`, `fiberSubDerivation`; `SmoothOpenSite.finiteModel`, `finiteSourceModel`, `finiteType`, `finiteTypeIso`, `finiteNumeralIso`, `finiteType_decidableOver` | `source_finite_substitution` checks the source family rule under arbitrary parameters; `arbitraryBoundSourceIso` compares every natural-bound map with `boundedFamily`. Fixed-n comparison retains the projection. |
+| Finite equality and boundaries | `Finite.Capability`, `theory`, `decisionDerivation`; `SplitSheaf.equalityDecision`, `equalityDecision_natural`; `SmoothOpenSite.finiteZeroFalse`, `finiteOnePoint`, `finiteOne_proposition`, `finiteCapability`, `finiteLogicModel` | `SheafFiniteSource.source_finite_decision` interprets the guarded decision for any natural-bound term and two inhabitants. The target is local disjunction of identity and all-restriction implication to closed falsehood. Membership is unrestricted; identity propositionhood is scoped to finite fibers. |
+| Finite contextual stability | `Finite.Stable`, `decisionType_sub`, `numeralFiber_sub`, `Reindexing.theory`, `retainStableLocalLogic`; `SmoothOpenSite.finiteStable` | `SheafFiniteReindex.source_decision_substitution` and `source_zero_substitution` interpret source substitution under arbitrary parameter maps. Numeral-fiber and decision-family comparisons derive from existing structural laws. |
 | Explicit universe lifting | `SheafUniverse.up`, `map`, `predicate`, `predicate_closed`, `predicate_preimage`, `predicate_sheafify`, `predicate_image`, `downPredicate`, `downPredicate_up`, `up_downPredicate`, `downPredicate_closed` | `lifted_finite_image` checks preservation of local existential images. `smoothPredicateCodes` fixes the actual smooth classifier section universe. |
 
 The structural model uses source carrier universe `max u v (w + 1)` for a site
@@ -171,19 +194,19 @@ Source substitution in these guarded theories is simultaneous substitution of
 raw schematic expressions. Semantic change of context has its own stated laws;
 the two obligations must remain distinct in the final finite derivation.
 
-The remaining finite-object and logical source rules, the original finiteness definitions,
-normalization of arbitrary-domain subfinite spans, and the final application to
-#724 remain unfinished. These constructor results do not discharge #746, #747,
-#806 R1, or the integrated acceptance gate #807. Exact-candidate integrated
-validation and independent review remain required before publishing this source
-implementation.
+The remaining contextual source stability laws, source embedding-fiber proofs,
+the original finiteness definitions, normalization of arbitrary-domain subfinite
+spans, and the final application to #724 remain unfinished. These constructor
+results do not discharge #746, #747, #806 R1, or the integrated acceptance gate
+#807. The new local-logic and finite rules have focused checks; they still need
+exact-candidate integrated validation and independent review before publication.
 
 The [logical-source synthesis](finite-subobject-design/logical/synthesis.md)
-records the next constructor/proposition boundary assessment, its three retained
-reports, the disclosed exposure limits, and the ordered proof obligations.
-The constructor checkpoint `179678d7d1e0303a510c994ecf39b229f5c40ce1` passed
-all 4,890 modules and the exhaustive permitted-axiom audit. That checkpoint is
-not acceptance of the unfinished finite argument.
+retains the constructor/proposition assessment, its three reports, their disclosed
+exposure limits and the ordered proof obligations. The published #814 checkpoint
+passed all 4,903 modules, the exhaustive permitted-axiom audit, and both independent
+reviews. Its [delivery receipt](https://github.com/VladimirMarko/conaled/issues/814#issuecomment-7564558845)
+records the exact base, candidate, published tree and dependency identities.
 
 The proposition extension adds an explicit requirement that dependent functions
 with proposition-valued fibers form a proposition. Its sheaf instance proves
@@ -191,10 +214,3 @@ this requirement by equality of natural sections. The shared identity/J
 interface gains no setness or function-extensionality requirement. The fixed
 finite ordinal comparison `ordinal_constant_pullback` identifies `Fin n` with
 the fiber of the universal finite display over the constant bound `n`.
-
-The corrected proposition/recovery checkpoint
-`1f9ea882b24dc78af61388ccfd25e01d00c662bd` passed all 4,897 modules and the
-exhaustive permitted-axiom audit. The preceding candidate exposed a duplicate
-`Derivation.cut`; the implementation now reuses `GuardedRuleInterpretation`.
-The later function-stability, local-logic and indexed-finite additions have
-focused checks and await the next integrated snapshot.
