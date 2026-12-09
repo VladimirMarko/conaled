@@ -27,6 +27,8 @@ prefix. `Cached.foldl_invariant` covers an arbitrary valid initial prefix and
 the remaining input. The public theorems are:
 
 - `cachedSelect_representation_spec`: first maximum on complete runtime records.
+- `cachedSelect_eq_fold`: exact equality to the original cached fold expression,
+  for arbitrary keys, decoders and input lists.
 - `cachedSelect_eq_select` and `cachedSelect_eq_run`: equality of the complete
   optional record, using the existing `FirstMaximum.unique`.
 - `cachedSelect_decode` and `cachedSelect_spec`: the decoded observation is the
@@ -133,20 +135,65 @@ and absence of sorting, mathematical choice or erased-model recovery in the
 selected execution path. These checks are pinned-compiler evidence, not a
 verified Lean-to-C compiler theorem.
 
-The current generated worker allocates a score-composition closure per
-iteration. The accumulator's option/pair constructors have allocation and
+### Score-composition allocation
+
+The original generic worker allocated a score-composition closure per
+iteration. #810 places the unchanged fold behind `Cached.select score xs`, a
+non-inlined score-only boundary. `cachedSelect` constructs `key ∘ decode` before
+calling that boundary. `cachedSelect_eq_fold` proves exact equality to the
+previous implementation. `measured_value` rewrites through this equation, so the
+execution-linked score/comparison tariff and intermediate slot bounds still
+apply. The composed `cachedSelection` model is unchanged.
+
+The Lean 4.35 generated C has one `lean_alloc_closure` in
+`cachedSelect___redArg`, before calling `Cached.select`. The latter's fold worker
+passes the retained score to `Cached.step` and jumps back to `_start`; neither
+the worker nor `step` constructs a closure. The composition callback applies
+the decoder and then the key. `step` invokes it once per element.
+
+| Effect in the generic emitted path | Previous cached fold | Score-only fold boundary |
+|---|---|---|
+| Score-composition closure site | In the nonempty loop branch | Once in selector setup |
+| Empty input | No composition closure | One setup composition closure |
+| Singleton | One score, no comparison | One score, no comparison |
+| Combined score evaluations | `n` | `n` |
+| Cached-key comparisons | `n - 1` | `n - 1` |
+| Loop continuation | Back-edge | Back-edge |
+
+These are emitted-code observations and formal tariffs, not a machine-wide
+allocation or speed theorem. The non-inlining boundary adds a call; short
+workloads need not improve. Avoiding singleton scoring remains a separate
+tariff change owned by #812.
+
+The accumulator's option/pair constructors still have allocation and
 conditional reuse paths. Retained records, decoded results, large integer
 objects, input construction, and reference-count operations contribute further
-work and possible allocation. The slot theorem does not imply constant total
-allocation or constant physical memory.
+work and possible allocation. Each loop iteration retains the score reference
+for its call. Result projection can allocate an optional record when reuse is
+unavailable, and `cachedSelection` packaging still constructs a selected-function
+closure and wrapper. The slot theorem does not imply constant total allocation
+or constant physical memory.
 
-[#810](https://github.com/VladimirMarko/conaled/issues/810) owns removing that
-per-element score-composition closure while preserving exact records and the
-existing tariffs. The [caller guide](../realization-callers.md#head-only-selection-and-full-sort-reuse)
+The harness retains the pre-#810 fold as `baselineCached`, separately from the
+older recursive `select`. Its non-inlined `genericCached` calls the public
+selector with runtime-supplied key and decoder arguments. Artifact checks
+require the baseline loop's composition allocation, the public setup closure,
+and its absence from the new loop. This prevents an arithmetic-specialized
+caller from hiding the motivating generic case.
+
+Matched correctness cases use runtime seeds 0 and 17 to capture decoder offsets
+and positive key scales. Both cached routes consume sizes 0, 1, 2, 64 and 4096
+in both key orders and check the expected original record and `(n, n - 1)`
+tariff. A noninjective absolute-value decoder also checks first raw-tag identity.
+The existing literal cases, wrong-last-on-ties rejection, and million-record
+main-thread stack probe remain in the same interpreter/native harness.
+
+The [caller guide](../realization-callers.md#head-only-selection-and-full-sort-reuse)
 keeps this head-only choice separate from sorting once for full-result reuse.
 
 Timings are machine observations, separate from the formal tariffs. This
-focused stack/behavior check supplies no matched performance comparison;
+focused stack/behavior check supplies a matched correctness comparison, not a
+matched performance comparison;
 [The #795 targeted cost report](../../experiments/realization-costs/Decision.md)
 records matched selection and completed small full-sort reuse blocks, including
 regressions and incomplete cases. Its tracker records publication acceptance;

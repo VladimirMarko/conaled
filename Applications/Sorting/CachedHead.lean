@@ -38,6 +38,11 @@ def step (score : α → Int) (acc : Acc α) (x : α) : Acc α :=
 
 def result (acc : Acc α) : Option α := acc.map Prod.fst
 
+/-- Keep the supplied score outside the fold's specialization boundary.
+The generated worker is checked separately for per-element closure allocation. -/
+@[noinline] def select (score : α → Int) (xs : List α) : Option α :=
+  result (xs.foldl (step score) none)
+
 /-- The cache is correct and the retained record is the prefix's first maximum. -/
 def Invariant (score : α → Int) (pre : List α) : Acc α → Prop
   | none => pre = []
@@ -106,7 +111,13 @@ variable {ρ σ : Type}
 /-- Recommended for a standalone first maximum. If sorting is already needed,
 reuse its head instead. No assumptions on the decoder are required. -/
 def cachedSelect (key : σ → Int) (decode : ρ → σ) (xs : List ρ) : Option ρ :=
-  Cached.result (xs.foldl (Cached.step (key ∘ decode)) none)
+  Cached.select (key ∘ decode) xs
+
+/-- Exact equality to the original cached fold, including undecoded record fields.
+There are no restrictions on either callback or on the input list. -/
+theorem cachedSelect_eq_fold (key : σ → Int) (decode : ρ → σ) (xs : List ρ) :
+    cachedSelect key decode xs =
+      Cached.result (xs.foldl (Cached.step (key ∘ decode)) none) := rfl
 
 theorem cachedSelect_representation_spec (key : σ → Int) (decode : ρ → σ)
     (xs : List ρ) : FirstMaximum (key ∘ decode) xs (cachedSelect key decode xs) :=

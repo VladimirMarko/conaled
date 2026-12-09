@@ -114,8 +114,13 @@ sorting repeats work for that observation; a selected record cannot recover the
 full list. Erasure and realization packaging do not discover a new algorithm.
 The [cached-selector report](research/cached-sorting-head.md) separates its
 proved counts and abstract slots from backend allocation and machine timings.
-[#810](https://github.com/VladimirMarko/conaled/issues/810) owns the remaining
-per-element score-composition closure allocation.
+The #810 score-only fold boundary moves the generic score-composition closure
+from the per-element loop to selector setup in the pinned generated C.
+`cachedSelect_eq_fold` preserves the exact previous result, and cached selection
+still scores a singleton once. Setup now constructs the composition even for an
+empty input. This removes one recurring allocation site; it does not establish
+a speed improvement or an allocation-free selector. Continue choosing the direct
+or cached route according to the workload.
 
 ## Existing consumers and remaining work
 

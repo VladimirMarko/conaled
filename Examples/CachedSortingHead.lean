@@ -38,7 +38,9 @@ theorem discarded_tag_retained :
 def magnitude (x : Nat × Int) : Int := Int.ofNat x.2.natAbs
 
 theorem magnitude_expected :
-    cachedSelect id magnitude [(7, -9), (8, 9), (1, 2)] = some (7, -9) := by decide
+    cachedSelect id magnitude [(7, -9), (8, 9), (1, 2)] = some (7, -9) := by
+  rw [cachedSelect_eq_fold]
+  decide
 
 theorem magnitude_spec (xs : List (Nat × Int)) :
     FirstMaximum magnitude xs (cachedSelect id magnitude xs) :=

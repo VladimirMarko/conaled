@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +59,7 @@ def main():
         art = Path(tempfile.mkdtemp(prefix="cached-head-", dir="/tmp/opencode"))
     print(f"Artifacts: {art}", flush=True)
     results = {}
+    results_lock = threading.Lock()
 
     def run(name, command, expected=0, limited=False):
         start = time.monotonic()
@@ -66,11 +68,13 @@ def main():
         env = {**os.environ, "LEAN_MAIN_USE_THREAD": "0"} if limited else None
         p = subprocess.run(command, cwd=ROOT, capture_output=True, text=True,
                            timeout=300, env=env, preexec_fn=stack_limit if limited else None)
-        results[name] = {"command": command, "seconds": time.monotonic() - start,
-                         "returncode": p.returncode,
-                         "stack_bytes": STACK_BYTES if limited else None,
-                         "LEAN_MAIN_USE_THREAD": "0" if limited else "inherited"}
         (art / f"{name}.txt").write_text(p.stdout + p.stderr)
+        with results_lock:
+            results[name] = {"command": command, "seconds": time.monotonic() - start,
+                             "returncode": p.returncode,
+                             "stack_bytes": STACK_BYTES if limited else None,
+                             "LEAN_MAIN_USE_THREAD": "0" if limited else "inherited"}
+            (art / "results.json").write_text(json.dumps(results, indent=2) + "\n")
         if expected is not None and p.returncode != expected:
             raise RuntimeError(f"{name}: exit {p.returncode}\n{p.stdout}{p.stderr}")
         return p.stdout + p.stderr
@@ -97,6 +101,10 @@ def main():
     rejected = run("interpreted-wrong", ["lake", "env", "lean", "-EhasSorry", "--run",
                    str(art / "Main.lean"), "wrong"], expected=1)
     assert "ties: expected 17:15, old=17:15, new=99:15, sort=17:15" in rejected
+    for seed in (0, 17):
+        expected = f"matched:seed={seed};10-size/order-cases;noninjective-tie;counts=ok\n"
+        assert run(f"interpreted-generic-{seed}", ["lake", "env", "lean", "-EhasSorry",
+                   "--run", str(art / "Main.lean"), "generic", str(seed)]) == expected
 
     run("emit", ["lake", "env", "lean", "-EhasSorry", f"--root={art}",
                  "-c", str(art / "Main.c"), str(art / "Main.lean")])
@@ -128,10 +136,15 @@ run_cmd do
 
     # Pinned-compiler artifact evidence, separate from mathematical correctness.
     selected = (cdir / "Applications.Sorting.CachedHead.c").read_text()
-    worker_name, worker = c_body(selected, r"_List_foldl___at___\w*Head_cachedSelect_spec__0___redArg")
+    worker_name, worker = c_body(selected, r"_List_foldl___at___\w*Head_Cached_select_spec__0___redArg")
     _, step = c_body(selected, r"_Head_Cached_step___redArg")
     _, offer = c_body(selected, r"_Head_Cached_offer___redArg")
     _, closure = c_body(selected, r"_Head_cachedSelection___redArg")
+    _, setup = c_body(selected, r"_Head_cachedSelect___redArg")
+    _, score = c_body(selected, r"_Head_cachedSelect___redArg___lam__0")
+    main_c = (art / "Main.c").read_text()
+    _, generic = c_body(main_c, r"_genericCached")
+    baseline_name, baseline = c_body(main_c, r"_List_foldl___at___00baselineCached_spec__0")
     assert "goto _start;" in worker
     assert worker.count(worker_name + "(") == 1, "worker recursively calls itself"
     assert step.count("lean_apply_1(") == 1, "step must evaluate the score once"
@@ -140,9 +153,17 @@ run_cmd do
         assert forbidden not in selected, forbidden
     for forbidden in ("_Head_insertion", "_Head_pipeline", "DecodedInsertion_sort", "argmin"):
         assert forbidden not in worker + step + offer + closure, forbidden
-    assert "lean_alloc_closure" in worker, "update allocation report if compiler changes"
+    assert "lean_alloc_closure" not in worker + step
+    assert setup.count("lean_alloc_closure(") == 1, "compose the score once at setup"
+    assert score.count("lean_apply_1(") == 2, "apply decoder then key"
+    assert "_Head_Cached_select___redArg(" in setup
+    assert "_Head_cachedSelect___redArg(" in generic, "inspect the public generic path"
+    assert "lean_alloc_closure" in baseline, "baseline must reproduce the old allocation"
+    assert "goto _start;" in baseline
+    assert baseline.count(baseline_name + "(") == 1
     assert "lean_alloc_ctor" in offer, "update allocation report if compiler changes"
-    (art / "inspection.txt").write_text("\n\n".join([worker, step, offer, closure]) + "\n")
+    (art / "inspection.txt").write_text(
+        "\n\n".join([generic, setup, score, worker, step, offer, closure, baseline]) + "\n")
 
     # Copy and compile dependency artifacts; never write shared dependency outputs.
     def compile_one(pair):
@@ -157,6 +178,9 @@ run_cmd do
     assert run("native", [str(art / "run")]) == EXPECTED
     rejected = run("native-wrong", [str(art / "run"), "wrong"], expected=1)
     assert "ties: expected 17:15, old=17:15, new=99:15, sort=17:15" in rejected
+    for seed in (0, 17):
+        expected = f"matched:seed={seed};10-size/order-cases;noninjective-tie;counts=ok\n"
+        assert run(f"native-generic-{seed}", [str(art / "run"), "generic", str(seed)]) == expected
     large = run("native-large", [str(art / "run"), "large", str(LARGE_N)], limited=True)
     assert re.fullmatch(
         r"large:n=1000000;result=999999:1000009;selection-ns=\d+\n", large), large

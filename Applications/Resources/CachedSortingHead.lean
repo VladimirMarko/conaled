@@ -72,7 +72,7 @@ def measured (score : α → Int) (xs : List α) : Measured (Option α) Work :=
 
 theorem measured_value (key : σ → Int) (decode : ρ → σ) (xs : List ρ) :
     (measured (key ∘ decode) xs).1 = cachedSelect key decode xs := by
-  simp [measured, execute_scan, cachedSelect]
+  simp [measured, execute_scan, cachedSelect_eq_fold]
 
 /-- Natural subtraction is `max (n - 1) 0`, including the empty case. -/
 theorem measured_work (score : α → Int) (xs : List α) :
