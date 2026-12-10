@@ -1,3 +1,5 @@
+import Examples.SheafFiniteNormalization
+import Examples.SheafPredicateNormalization
 import Examples.SheafFiniteFiber
 import Examples.SheafTruncationProjection
 import Examples.SheafPairwiseSource

@@ -19,6 +19,14 @@ abbrev sigmaUnpackSub (Γ A B z : Expression V) := comp (unpack A B) (sectionSub
 abbrev sigmaFirstSub (Γ A B z : Expression V) := comp (Proposition.Syntax.weaken (Proposition.Syntax.extend Γ A) B) (sigmaUnpackSub Γ A B z)
 abbrev sigmaFirst (Γ A B z : Expression V) := Proposition.Syntax.subTm (Proposition.Syntax.generic Γ A) (sigmaFirstSub Γ A B z)
 
+
+abbrev substitution (Δ Γ σ : Expression V) : Judgment V :=
+  .pred (.inl (.inl (.inl (.inl (.inl (.inl .substitution)))))) ![Δ,Γ,σ]
+abbrev pairwiseMap (Γ A σ x y : Expression V) :=
+  pairSub (Proposition.Syntax.duplicate Γ A) (pairSub A σ x) y
+abbrev pairwiseApply (Γ A σ x y d : Expression V) :=
+  Proposition.Syntax.subTm d (pairwiseMap Γ A σ x y)
+
 end SquareKit.Internal.DependentJudgments.Proposition.Syntax
 
 noncomputable section
@@ -457,5 +465,76 @@ def Tm.propFiberPathProposition {z w p : Expression V}
   Tm.propFiberPathWitness hA
     (Proposition.Authoring.family (Proposition.Syntax.extend Γ A) B hprop) hz hw hp
     (Proposition.Authoring.witness (Proposition.Syntax.extend Γ A) B hprop)
+
+
+@[local simp] private theorem liftSigma_substitution (a b c : Sigma.Expression V) :
+    liftSigmaJudgment (Sigma.substitution a b c) =
+      Syntax.substitution (liftSigma a) (liftSigma b) (liftSigma c) := by
+  simp only [liftSigmaJudgment, liftPiJudgment, liftSigma, liftPi,
+    Sigma.substitution, Syntax.substitution, Atom.inl, Term.inl]
+  congr 1
+  funext j; fin_cases j <;> rfl
+
+@[local simp] private theorem subst_substitution {W : Type} (a b c : Expression V)
+    (ρ : V → Expression W) :
+    (Syntax.substitution a b c).subst ρ =
+      Syntax.substitution (a.subst ρ) (b.subst ρ) (c.subst ρ) := by
+  simp only [Syntax.substitution, Atom.subst]
+  congr 1
+  funext j; fin_cases j <;> rfl
+
+private abbrev applyPremises : List (Sigma.Judgment (Fin 7)) :=
+  [Sigma.family (.var 0) (.var 2),
+   Sigma.substitution (.var 1) (.var 0) (.var 3),
+   Sigma.term (.var 1) (Sigma.subTy (.var 2) (.var 3)) (.var 4),
+   Sigma.term (.var 1) (Sigma.subTy (.var 2) (.var 3)) (.var 5),
+   Sigma.term (Sigma.pairwiseContext (.var 0) (.var 2))
+     (Sigma.pairwiseBody (.var 0) (.var 2)) (.var 6)]
+private def applyTemplate : Derivation Sigma.theory applyPremises
+    (Sigma.term (.var 1) (Sigma.identity (Sigma.subTy (.var 2) (.var 3)) (.var 4) (.var 5))
+      (Sigma.pairwiseApply (.var 0) (.var 2) (.var 3) (.var 4) (.var 5) (.var 6))) :=
+  Sigma.Tm.pairwiseApply (.hypothesis (by simp [applyPremises]))
+    (.hypothesis (by simp [applyPremises])) (.hypothesis (by simp [applyPremises]))
+    (.hypothesis (by simp [applyPremises])) (.hypothesis (by simp [applyPremises]))
+
+/-- Apply a pairwise identity derivation after an arbitrary contextual substitution. -/
+def Tm.applyOpenWitness {Δ σ x y d : Expression V}
+    (hA : Ty (Ω := Ω) Γ A)
+    (hs : Derivation theory Ω (Syntax.substitution Δ Γ σ))
+    (hx : Tm (Ω := Ω) Δ (Proposition.Syntax.subTy A σ) x)
+    (hy : Tm (Ω := Ω) Δ (Proposition.Syntax.subTy A σ) y)
+    (hd : Tm (Ω := Ω) (Syntax.pairwiseContext Γ A) (Proposition.Syntax.body Γ A) d) :
+    Tm (Ω := Ω) Δ (Proposition.Syntax.identity (Proposition.Syntax.subTy A σ) x y)
+      (Syntax.pairwiseApply Γ A σ x y d) := by
+  have lifted := fromSigma (Ω := Ω) applyTemplate ![Γ,Δ,A,σ,x,y,d]
+  apply (by simpa [Sigma.pairwiseApply, Sigma.pairwiseMap, Sigma.pairwiseDuplicate,
+    Syntax.pairwiseApply, Syntax.pairwiseMap, Proposition.Syntax.duplicate] using lifted)
+  intro e he
+  classical
+  by_cases h0 : e = applyPremises[0]
+  · subst e; simpa [applyPremises] using hA
+  by_cases h1 : e = applyPremises[1]
+  · subst e; simpa [applyPremises] using hs
+  by_cases h2 : e = applyPremises[2]
+  · subst e; simpa [applyPremises] using hx
+  by_cases h3 : e = applyPremises[3]
+  · subst e; simpa [applyPremises] using hy
+  by_cases h4 : e = applyPremises[4]
+  · subst e
+    simpa [applyPremises, Sigma.pairwiseContext, Sigma.pairwiseBody,
+      Sigma.pairwiseDuplicate, Syntax.pairwiseContext, Proposition.Syntax.body,
+      Proposition.Syntax.duplicate] using hd
+  exact False.elim (by simp_all [applyPremises])
+
+/-- Use the exact two-Pi witness on any two terms in a substituted family. -/
+def Tm.applyWitness {Δ σ x y f : Expression V}
+    (hA : Ty (Ω := Ω) Γ A)
+    (hs : Derivation theory Ω (Syntax.substitution Δ Γ σ))
+    (hx : Tm (Ω := Ω) Δ (Proposition.Syntax.subTy A σ) x)
+    (hy : Tm (Ω := Ω) Δ (Proposition.Syntax.subTy A σ) y)
+    (hf : Tm (Ω := Ω) Γ (Proposition.Syntax.isPropType Γ A) f) :
+    Tm (Ω := Ω) Δ (Proposition.Syntax.identity (Proposition.Syntax.subTy A σ) x y)
+      (Syntax.pairwiseApply Γ A σ x y (Proposition.Pairwise.openWitness Γ A f)) :=
+  Tm.applyOpenWitness hA hs hx hy (Tm.openWitness hA hf)
 
 end SquareKit.Internal.DependentJudgments.Proposition.Pairwise

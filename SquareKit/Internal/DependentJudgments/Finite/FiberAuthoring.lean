@@ -1,6 +1,7 @@
-import SquareKit.Internal.DependentJudgments.Sigma.InjectiveFiber
+import SquareKit.Internal.DependentJudgments.Sigma.FiberNormalization
+import SquareKit.Internal.DependentJudgments.Sigma.PathsOver
 import SquareKit.Internal.DependentJudgments.Sigma.ReindexAuthoring
-import SquareKit.Internal.DependentJudgments.Proposition.Pairwise
+import SquareKit.Internal.DependentJudgments.Proposition.Normalization
 import SquareKit.Internal.DependentJudgments.Finite.Reindexing
 import SquareKit.GuardedRuleInterpretation
 
@@ -987,6 +988,946 @@ def fiberPairwise
     subst_fiberPairContext, subst_pairwiseBody, subst_fiber, subst_variable,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons] using out
+
+
+def Ty.substitute (hA : Ty (Ω := Ω) Γ A) (hs : Sub (Ω := Ω) Δ Γ σ) :
+    Ty (Ω := Ω) Δ (subTy A σ) := by
+  let prem : List (Sigma.Judgment (Fin 4)) :=
+    [Sigma.family (.var 0) (.var 2), Sigma.substitution (.var 1) (.var 0) (.var 3)]
+  let result := Sigma.Ty.substitute (Ω := prem) (Γ := .var 0) (Δ := .var 1) (A := .var 2) (σ := .var 3) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem]))
+  have lifted := fromSigma (Ω := Ω) result ![Γ,Δ,A,σ]
+  apply (by simpa using lifted)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hs
+  exact False.elim (by simp_all [prem])
+
+
+def Ty.generic (hA : Ty (Ω := Ω) Γ A) :
+    Tm (Ω := Ω) (extend Γ A) (subTy A (Fiber.weaken Γ A)) (Fiber.generic Γ A) := by
+  let prem : List (Sigma.Judgment (Fin 2)) :=
+    [Sigma.family (.var 0) (.var 1)]
+  let result := Sigma.Ty.generic (Ω := prem) (Γ := .var 0) (A := .var 1) (.hypothesis (by simp [prem]))
+  have lifted := fromSigma (Ω := Ω) result ![Γ,A]
+  apply (by simpa using lifted)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  exact False.elim (by simp_all [prem])
+
+
+def pulledMapType (hA : Ty (Ω := Ω) Γ A) (hC : Ty (Ω := Ω) Γ C)
+    (he : Tm (Ω := Ω) (extend Γ A) (subTy C (weaken Γ A)) e)
+    (hs : Sub (Ω := Ω) Δ Γ σ) :
+    Tm (Ω := Ω) (extend Δ (subTy A σ))
+      (subTy (subTy C σ) (weaken Δ (subTy A σ))) (subTm e (lift Δ A σ)) := by
+  let prem : List (Sigma.Judgment (Fin 6)) :=
+    [Sigma.family (.var 0) (.var 2), Sigma.family (.var 0) (.var 3),
+     Sigma.term (Sigma.extend (.var 0) (.var 2)) (Sigma.subTy (.var 3) (Sigma.weaken (.var 0) (.var 2))) (.var 4), Sigma.substitution (.var 1) (.var 0) (.var 5)]
+  let result := Sigma.FiberNormalization.pulledMapType (Ω := prem) (Γ := .var 0) (Δ := .var 1) (A := .var 2) (C := .var 3) (e := .var 4) (σ := .var 5)
+    (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem]))
+  have lifted := fromSigma (Ω := Ω) result ![Γ,Δ,A,C,e,σ]
+  apply (by simpa using lifted)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hC
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using he
+  by_cases h3 : q = prem[3]
+  · subst q; simpa [prem] using hs
+  exact False.elim (by simp_all [prem])
+
+
+def pulledInjectivity {d : Expression V} (hA : Ty (Ω := Ω) Γ A) (hC : Ty (Ω := Ω) Γ C)
+    (he : Tm (Ω := Ω) (extend Γ A) (subTy C (weaken Γ A)) e)
+    (hinj : Tm (Ω := Ω) (injectivityContext Γ A C e) (injectivityBody Γ A C e) d)
+    (hs : Sub (Ω := Ω) Δ Γ σ) :
+    Σ t, Tm (Ω := Ω) (injectivityContext Δ (subTy A σ) (subTy C σ) (subTm e (lift Δ A σ)))
+      (injectivityBody Δ (subTy A σ) (subTy C σ) (subTm e (lift Δ A σ))) t := by
+  let prem : List (Sigma.Judgment (Fin 7)) :=
+    [Sigma.family (.var 0) (.var 2), Sigma.family (.var 0) (.var 3),
+     Sigma.term (Sigma.extend (.var 0) (.var 2)) (Sigma.subTy (.var 3) (Sigma.weaken (.var 0) (.var 2))) (.var 4),
+     Sigma.term (Sigma.InjectiveFiber.injectivityContext (.var 0) (.var 2) (.var 3) (.var 4))
+       (Sigma.InjectiveFiber.injectivityBody (.var 0) (.var 2) (.var 3) (.var 4)) (.var 5),
+     Sigma.substitution (.var 1) (.var 0) (.var 6)]
+  let result := Sigma.FiberNormalization.pulledInjectivity (Ω := prem) (Γ := .var 0) (Δ := .var 1) (A := .var 2) (C := .var 3) (e := .var 4) (d := .var 5) (σ := .var 6)
+    (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem]))
+  refine ⟨(liftSigma result.1).subst ![Γ,Δ,A,C,e,d,σ], ?_⟩
+  have lifted := fromSigma (Ω := Ω) result.2 ![Γ,Δ,A,C,e,d,σ]
+  apply (by simpa using lifted)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hC
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using he
+  by_cases h3 : q = prem[3]
+  · subst q; simpa [prem] using hinj
+  by_cases h4 : q = prem[4]
+  · subst q; simpa [prem] using hs
+  exact False.elim (by simp_all [prem])
+@[local simp] private theorem liftProposition_eq {W : Type} (a b : Proposition.Expression W) :
+    liftPropositionJudgment (.eq a b) = .eq (liftProposition a) (liftProposition b) := rfl
+
+abbrev codes (a0 : Expression V) : Expression V := .app (.inl (.inl (.inl (.inl (.inr .codes))))) ![a0]
+
+@[local simp] private theorem liftProposition_codes (a0 : Proposition.Expression V) :
+    liftProposition (Proposition.Normalization.codes a0) = codes (liftProposition a0) := by
+  simp only [liftProposition, Proposition.Normalization.codes, codes, Term.inl]
+  congr 1
+  funext j; fin_cases j <;> rfl
+@[local simp] private theorem subst_codes {W : Type} (a0 : Expression V) (ρ : V → Expression W) :
+    (codes a0).subst ρ = codes (a0.subst ρ) := by
+  simp only [codes, Term.subst, FinitaryTerm.bind]
+  congr 1
+  funext j; fin_cases j <;> rfl
+
+abbrev holds (a0 a1 : Expression V) : Expression V := .app (.inl (.inl (.inl (.inl (.inr .holds))))) ![a0,a1]
+
+@[local simp] private theorem liftProposition_holds (a0 a1 : Proposition.Expression V) :
+    liftProposition (Proposition.Normalization.holds a0 a1) = holds (liftProposition a0) (liftProposition a1) := by
+  simp only [liftProposition, Proposition.Normalization.holds, holds, Term.inl]
+  congr 1
+  funext j; fin_cases j <;> rfl
+@[local simp] private theorem subst_holds {W : Type} (a0 a1 : Expression V) (ρ : V → Expression W) :
+    (holds a0 a1).subst ρ = holds (a0.subst ρ) (a1.subst ρ) := by
+  simp only [holds, Term.subst, FinitaryTerm.bind]
+  congr 1
+  funext j; fin_cases j <;> rfl
+
+abbrev collect (a0 a1 : Expression V) : Expression V := .app (.inl (.inl (.inl (.inl (.inr .collect))))) ![a0,a1]
+
+@[local simp] private theorem liftProposition_collect (a0 a1 : Proposition.Expression V) :
+    liftProposition (Proposition.Normalization.collect a0 a1) = collect (liftProposition a0) (liftProposition a1) := by
+  simp only [liftProposition, Proposition.Normalization.collect, collect, Term.inl]
+  congr 1
+  funext j; fin_cases j <;> rfl
+@[local simp] private theorem subst_collect {W : Type} (a0 a1 : Expression V) (ρ : V → Expression W) :
+    (collect a0 a1).subst ρ = collect (a0.subst ρ) (a1.subst ρ) := by
+  simp only [collect, Term.subst, FinitaryTerm.bind]
+  congr 1
+  funext j; fin_cases j <;> rfl
+
+abbrev introMap (a0 : Expression V) : Expression V := .app (.inl (.inl (.inl (.inl (.inl (.inr .intro)))))) ![a0]
+
+@[local simp] private theorem liftProposition_introMap (a0 : Proposition.Expression V) :
+    liftProposition (Proposition.Normalization.introMap a0) = introMap (liftProposition a0) := by
+  simp only [liftProposition, Proposition.Normalization.introMap, introMap, Term.inl]
+  congr 1
+  funext j; fin_cases j <;> rfl
+@[local simp] private theorem subst_introMap {W : Type} (a0 : Expression V) (ρ : V → Expression W) :
+    (introMap a0).subst ρ = introMap (a0.subst ρ) := by
+  simp only [introMap, Term.subst, FinitaryTerm.bind]
+  congr 1
+  funext j; fin_cases j <;> rfl
+
+abbrev decoded (C F : Expression V) := holds C (collect C F)
+
+
+def collectedCode {F : Expression V} (hC : Ty (Ω := Ω) Γ C) (hF : Ty (Ω := Ω) (extend Γ C) F) :
+    Tm (Ω := Ω) Γ (codes C) (collect C F) := by
+  let prem : List (Proposition.Judgment (Fin 3)) :=
+    [Proposition.Normalization.family (.var 0) (.var 1), Proposition.Normalization.family (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)]
+  let hc : Proposition.Normalization.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hf : Proposition.Normalization.Ty (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  have source := Proposition.Normalization.collectTerm hc hf
+  have out := fromProposition (Ω := Ω) source ![Γ,C,F]
+  apply (by simpa [Proposition.Normalization.decoded, Proposition.Normalization.normalCode, decoded] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hC
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hF
+  exact False.elim (by simp_all [prem])
+
+
+def decodedType {F : Expression V} (hC : Ty (Ω := Ω) Γ C) (hF : Ty (Ω := Ω) (extend Γ C) F) :
+    Ty (Ω := Ω) (extend Γ C) (decoded C F) := by
+  let prem : List (Proposition.Judgment (Fin 3)) :=
+    [Proposition.Normalization.family (.var 0) (.var 1), Proposition.Normalization.family (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)]
+  let hc : Proposition.Normalization.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hf : Proposition.Normalization.Ty (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  have source := Proposition.Normalization.holdsType hc (Proposition.Normalization.collectTerm hc hf)
+  have out := fromProposition (Ω := Ω) source ![Γ,C,F]
+  apply (by simpa [Proposition.Normalization.decoded, Proposition.Normalization.normalCode, decoded] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hC
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hF
+  exact False.elim (by simp_all [prem])
+
+
+def collectBeta {F : Expression V} (hC : Ty (Ω := Ω) Γ C) (hF : Ty (Ω := Ω) (extend Γ C) F) :
+    Equal (Ω := Ω) (decoded C F) (trunc F) := by
+  let prem : List (Proposition.Judgment (Fin 3)) :=
+    [Proposition.Normalization.family (.var 0) (.var 1), Proposition.Normalization.family (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)]
+  let hc : Proposition.Normalization.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hf : Proposition.Normalization.Ty (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  have source := Proposition.Normalization.collectBeta hc hf
+  have out := fromProposition (Ω := Ω) source ![Γ,C,F]
+  apply (by simpa [Proposition.Normalization.decoded, Proposition.Normalization.normalCode, decoded] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hC
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hF
+  exact False.elim (by simp_all [prem])
+
+
+def decodedRecovery {F : Expression V} (hC : Ty (Ω := Ω) Γ C) (hF : Ty (Ω := Ω) (extend Γ C) F)
+    (ht : Tm (Ω := Ω) (extend Γ C) (isPropType (extend Γ C) F) t) :
+    Tm (Ω := Ω) (extend (extend Γ C) (decoded C F))
+      (subTy F (weaken (extend Γ C) (decoded C F))) (eliminate F F (generic (extend Γ C) F)) := by
+  let prem : List (Proposition.Judgment (Fin 4)) :=
+    [Proposition.Normalization.family (.var 0) (.var 1), Proposition.Normalization.family (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2),
+     Proposition.Normalization.term (Proposition.Normalization.extend (.var 0) (.var 1)) (Proposition.Normalization.isPropType (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)) (.var 3)]
+  let hc : Proposition.Normalization.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hf : Proposition.Normalization.Ty (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  let hw : Proposition.Normalization.Tm (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1))
+      (Proposition.Normalization.isPropType (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)) (.var 3) := .hypothesis (by simp [prem])
+  have source := Proposition.Normalization.decodedRecovery hc hf hw
+  have out := fromProposition (Ω := Ω) source ![Γ,C,F,t]
+  apply (by simpa [Proposition.Normalization.decoded, Proposition.Normalization.normalCode, decoded] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hC
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hF
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using ht
+  exact False.elim (by simp_all [prem])
+
+
+def decodedRecoveryBeta {F : Expression V} (hC : Ty (Ω := Ω) Γ C) (hF : Ty (Ω := Ω) (extend Γ C) F)
+    (ht : Tm (Ω := Ω) (extend Γ C) (isPropType (extend Γ C) F) t) :
+    Equal (Ω := Ω) (subTm (eliminate F F (generic (extend Γ C) F)) (introMap F)) (generic (extend Γ C) F) := by
+  let prem : List (Proposition.Judgment (Fin 4)) :=
+    [Proposition.Normalization.family (.var 0) (.var 1), Proposition.Normalization.family (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2),
+     Proposition.Normalization.term (Proposition.Normalization.extend (.var 0) (.var 1)) (Proposition.Normalization.isPropType (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)) (.var 3)]
+  let hc : Proposition.Normalization.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hf : Proposition.Normalization.Ty (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  let hw : Proposition.Normalization.Tm (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1))
+      (Proposition.Normalization.isPropType (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)) (.var 3) := .hypothesis (by simp [prem])
+  have source := Proposition.Normalization.decodedRecoveryBeta hc hf hw
+  have out := fromProposition (Ω := Ω) source ![Γ,C,F,t]
+  apply (by simpa [Proposition.Normalization.decoded, Proposition.Normalization.normalCode, decoded] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hC
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hF
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using ht
+  exact False.elim (by simp_all [prem])
+
+def Ty.sigma (hA : Ty (Ω := Ω) Γ A) (hB : Ty (Ω := Ω) (extend Γ A) B) :
+    Ty (Ω := Ω) Γ (Fiber.sigma A B) := by
+  let prem : List (Sigma.Judgment (Fin 3)) :=
+    [Sigma.family (.var 0) (.var 1), Sigma.family (Sigma.extend (.var 0) (.var 1)) (.var 2)]
+  let ha : Sigma.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hb : Sigma.Ty (Ω := prem) (Sigma.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (ha.sigma hb) ![Γ,A,B]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hB
+  exact False.elim (by simp_all [prem])
+
+def Ty.pack (hA : Ty (Ω := Ω) Γ A) (hB : Ty (Ω := Ω) (extend Γ A) B) :
+    Sub (Ω := Ω) (extend (extend Γ A) B) (extend Γ (Fiber.sigma A B)) (Fiber.pack A B) := by
+  let prem : List (Sigma.Judgment (Fin 3)) :=
+    [Sigma.family (.var 0) (.var 1), Sigma.family (Sigma.extend (.var 0) (.var 1)) (.var 2)]
+  let ha : Sigma.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hb : Sigma.Ty (Ω := prem) (Sigma.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (ha.pack hb) ![Γ,A,B]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hB
+  exact False.elim (by simp_all [prem])
+
+def Ty.unpack (hA : Ty (Ω := Ω) Γ A) (hB : Ty (Ω := Ω) (extend Γ A) B) :
+    Sub (Ω := Ω) (extend Γ (Fiber.sigma A B)) (extend (extend Γ A) B) (Fiber.unpack A B) := by
+  let prem : List (Sigma.Judgment (Fin 3)) :=
+    [Sigma.family (.var 0) (.var 1), Sigma.family (Sigma.extend (.var 0) (.var 1)) (.var 2)]
+  let ha : Sigma.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hb : Sigma.Ty (Ω := prem) (Sigma.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (ha.unpack hb) ![Γ,A,B]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hB
+  exact False.elim (by simp_all [prem])
+
+def Sub.comp {Θ τ : Expression V} (hs : Sub (Ω := Ω) Δ Γ σ) (ht : Sub (Ω := Ω) Θ Δ τ) :
+    Sub (Ω := Ω) Θ Γ (Fiber.comp σ τ) := by
+  let prem : List (Sigma.Judgment (Fin 5)) :=
+    [Sigma.substitution (.var 1) (.var 0) (.var 3), Sigma.substitution (.var 2) (.var 1) (.var 4)]
+  let hs' : Sigma.Sub (Ω := prem) (.var 1) (.var 0) (.var 3) := .hypothesis (by simp [prem])
+  let ht' : Sigma.Sub (Ω := prem) (.var 2) (.var 1) (.var 4) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (hs'.comp ht') ![Γ,Δ,Θ,σ,τ]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hs
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using ht
+  exact False.elim (by simp_all [prem])
+
+def Sub.lift (hs : Sub (Ω := Ω) Δ Γ σ) (hA : Ty (Ω := Ω) Γ A) :
+    Sub (Ω := Ω) (extend Δ (subTy A σ)) (extend Γ A) (Fiber.lift Δ A σ) := by
+  let prem : List (Sigma.Judgment (Fin 4)) :=
+    [Sigma.family (.var 0) (.var 2), Sigma.substitution (.var 1) (.var 0) (.var 3)]
+  let ha : Sigma.Ty (Ω := prem) (.var 0) (.var 2) := .hypothesis (by simp [prem])
+  let hs' : Sigma.Sub (Ω := prem) (.var 1) (.var 0) (.var 3) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (Sigma.InjectiveFiber.liftSub ha hs') ![Γ,Δ,A,σ]
+  apply (by simpa [Sigma.InjectiveFiber.lift, Sigma.lift, Fiber.lift] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hs
+  exact False.elim (by simp_all [prem])
+
+@[local simp] private theorem liftProposition_substitution (a b c : Proposition.Expression V) :
+    liftPropositionJudgment (Proposition.Normalization.substitution a b c) =
+      substitution (liftProposition a) (liftProposition b) (liftProposition c) := by
+  simp only [liftPropositionJudgment, liftProposition, Proposition.Normalization.substitution,
+    substitution, Finite.Reindexing.substitution, Atom.inl, Term.inl]
+  congr 1
+  funext j; fin_cases j <;> rfl
+
+@[local simp] private theorem liftProposition_pairSub (a b c : Proposition.Expression V) :
+    liftProposition (Proposition.Normalization.pairSub a b c) =
+      pair (liftProposition a) (liftProposition b) (liftProposition c) := by
+  simp only [liftProposition, Proposition.Normalization.pairSub, pair,
+    Finite.Reindexing.pairSub, Term.inl]
+  congr 1
+  funext j; fin_cases j <;> rfl
+
+def decodedRecoverySub {F : Expression V} (hC : Ty (Ω := Ω) Γ C) (hF : Ty (Ω := Ω) (extend Γ C) F)
+    (ht : Tm (Ω := Ω) (extend Γ C) (isPropType (extend Γ C) F) t) :
+    Sub (Ω := Ω) (extend (extend Γ C) (decoded C F)) (extend (extend Γ C) F)
+      (pair F (weaken (extend Γ C) (decoded C F)) (eliminate F F (generic (extend Γ C) F))) := by
+  let prem : List (Proposition.Judgment (Fin 4)) :=
+    [Proposition.Normalization.family (.var 0) (.var 1), Proposition.Normalization.family (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2),
+     Proposition.Normalization.term (Proposition.Normalization.extend (.var 0) (.var 1)) (Proposition.Normalization.isPropType (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)) (.var 3)]
+  let hc : Proposition.Normalization.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hf : Proposition.Normalization.Ty (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  let hw : Proposition.Normalization.Tm (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1))
+      (Proposition.Normalization.isPropType (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)) (.var 3) := .hypothesis (by simp [prem])
+  have source := Proposition.Normalization.decodedRecoverySub hc hf hw
+  have out := fromProposition (Ω := Ω) source ![Γ,C,F,t]
+  apply (by simpa [Proposition.Normalization.recoverySub, Proposition.Normalization.decoded, Proposition.Normalization.normalCode, decoded] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hC
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hF
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using ht
+  exact False.elim (by simp_all [prem])
+
+abbrev reflexivity (A x : Expression V) : Expression V :=
+  .app (.inl (.inl (.inl (.inl (.inl (.inl (.inl (.inl (.inr .reflexivity))))))))) ![A,x]
+
+@[local simp] private theorem liftSigma_reflexivity (a b : Sigma.Expression V) :
+    liftSigma (Sigma.reflexivity a b) = reflexivity (liftSigma a) (liftSigma b) := by
+  simp only [liftSigma, liftProposition, Inclusion.liftSigma, Inclusion.liftPi, Sigma.reflexivity, reflexivity, Term.inl]
+  congr 1
+  funext j; fin_cases j <;> rfl
+
+@[local simp] private theorem subst_reflexivity {W : Type} (a b : Expression V) (ρ : V → Expression W) :
+    (reflexivity a b).subst ρ = reflexivity (a.subst ρ) (b.subst ρ) := by
+  simp only [reflexivity, Term.subst, FinitaryTerm.bind]
+  congr 1
+  funext j; fin_cases j <;> rfl
+
+abbrev graphBase (Γ A C e : Expression V) := pair C (weaken Γ A) e
+abbrev graphPoint (Γ A C e : Expression V) :=
+  pair (subTy A (weaken Γ C)) (graphBase Γ A C e) (generic Γ A)
+abbrev graphBody (Γ A C e : Expression V) :=
+  fiberBody (extend Γ C) (subTy A (weaken Γ C)) (subTy C (weaken Γ C))
+    (subTm e (lift (extend Γ C) A (weaken Γ C))) (generic Γ C)
+abbrev graphSection (Γ A C e : Expression V) :=
+  pair (graphBody Γ A C e) (graphPoint Γ A C e) (reflexivity (subTy C (weaken Γ A)) e)
+
+def graphSectionSub (hA : Ty (Ω := Ω) Γ A) (hC : Ty (Ω := Ω) Γ C)
+    (he : Tm (Ω := Ω) (extend Γ A) (subTy C (weaken Γ A)) e) :
+    Sub (Ω := Ω) (extend Γ A)
+      (extend (extend (extend Γ C) (subTy A (weaken Γ C))) (graphBody Γ A C e)) (graphSection Γ A C e) := by
+  let prem : List (Sigma.Judgment (Fin 4)) :=
+    [Sigma.family (.var 0) (.var 1), Sigma.family (.var 0) (.var 2),
+     Sigma.term (Sigma.extend (.var 0) (.var 1)) (Sigma.subTy (.var 2) (Sigma.weaken (.var 0) (.var 1))) (.var 3)]
+  let ha : Sigma.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hc : Sigma.Ty (Ω := prem) (.var 0) (.var 2) := .hypothesis (by simp [prem])
+  let he' : Sigma.Tm (Ω := prem) (Sigma.extend (.var 0) (.var 1))
+      (Sigma.subTy (.var 2) (Sigma.weaken (.var 0) (.var 1))) (.var 3) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (Sigma.FiberNormalization.graphSectionSub ha hc he') ![Γ,A,C,e]
+  apply (by simpa [Sigma.FiberNormalization.graphSection, Sigma.FiberNormalization.graphBody,
+    Sigma.FiberNormalization.graphPoint, Sigma.FiberNormalization.graphBase,
+    graphSection, graphBody, graphPoint, graphBase] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hC
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using he
+  exact False.elim (by simp_all [prem])
+
+def encode {F : Expression V} (hC : Ty (Ω := Ω) Γ C) (hF : Ty (Ω := Ω) (extend Γ C) F) :
+    Sub (Ω := Ω) (extend (extend Γ C) F) (extend (extend Γ C) (decoded C F)) (introMap F) := by
+  let prem : List (Proposition.Judgment (Fin 3)) :=
+    [Proposition.Normalization.family (.var 0) (.var 1), Proposition.Normalization.family (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)]
+  let hc : Proposition.Normalization.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hf : Proposition.Normalization.Ty (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  have source := Proposition.Normalization.encode hc hf
+  have out := fromProposition (Ω := Ω) source ![Γ,C,F]
+  apply (by simpa [Proposition.Normalization.decoded, Proposition.Normalization.normalCode, decoded] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hC
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hF
+  exact False.elim (by simp_all [prem])
+
+
+def Equal.comp {a b c d : Expression V} (h : Equal (Ω := Ω) a b) (k : Equal (Ω := Ω) c d) :
+    Equal (Ω := Ω) (Fiber.comp a c) (Fiber.comp b d) :=
+  Derivation.congruence (T := theory) (.inl (.inl (.inl (.inl (.inl (.inl (.inl (.inl (.inl .comp)))))))))
+    (Fin.cases h (Fin.cases k (fun j => Fin.elim0 j)))
+
+def Ty.packOver (hA : Ty (Ω := Ω) Γ A) (hB : Ty (Ω := Ω) (extend Γ A) B) :
+    Equal (Ω := Ω) (comp (Fiber.weaken Γ (Fiber.sigma A B)) (Fiber.pack A B)) (comp (Fiber.weaken Γ A) (Fiber.weaken (extend Γ A) B)) := by
+  let prem : List (Sigma.Judgment (Fin 3)) :=
+    [Sigma.family (.var 0) (.var 1), Sigma.family (Sigma.extend (.var 0) (.var 1)) (.var 2)]
+  let ha : Sigma.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hb : Sigma.Ty (Ω := prem) (Sigma.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (ha.packOver hb) ![Γ,A,B]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hB
+  exact False.elim (by simp_all [prem])
+
+def Ty.unpackOver (hA : Ty (Ω := Ω) Γ A) (hB : Ty (Ω := Ω) (extend Γ A) B) :
+    Equal (Ω := Ω) (comp (comp (Fiber.weaken Γ A) (Fiber.weaken (extend Γ A) B)) (Fiber.unpack A B)) (Fiber.weaken Γ (Fiber.sigma A B)) := by
+  let prem : List (Sigma.Judgment (Fin 3)) :=
+    [Sigma.family (.var 0) (.var 1), Sigma.family (Sigma.extend (.var 0) (.var 1)) (.var 2)]
+  let ha : Sigma.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hb : Sigma.Ty (Ω := prem) (Sigma.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (ha.unpackOver hb) ![Γ,A,B]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hB
+  exact False.elim (by simp_all [prem])
+
+def Sub.assoc {Θ Ξ τ υ : Expression V} (hs : Sub (Ω := Ω) Δ Γ σ)
+    (ht : Sub (Ω := Ω) Θ Δ τ) (hu : Sub (Ω := Ω) Ξ Θ υ) :
+    Equal (Ω := Ω) (Fiber.comp (Fiber.comp σ τ) υ) (Fiber.comp σ (Fiber.comp τ υ)) := by
+  let prem : List (Sigma.Judgment (Fin 7)) :=
+    [Sigma.substitution (.var 1) (.var 0) (.var 4), Sigma.substitution (.var 2) (.var 1) (.var 5),
+      Sigma.substitution (.var 3) (.var 2) (.var 6)]
+  let hs' : Sigma.Sub (Ω := prem) (.var 1) (.var 0) (.var 4) := .hypothesis (by simp [prem])
+  let ht' : Sigma.Sub (Ω := prem) (.var 2) (.var 1) (.var 5) := .hypothesis (by simp [prem])
+  let hu' : Sigma.Sub (Ω := prem) (.var 3) (.var 2) (.var 6) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (hs'.assoc ht' hu') ![Γ,Δ,Θ,Ξ,σ,τ,υ]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hs
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using ht
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using hu
+  exact False.elim (by simp_all [prem])
+
+def Sub.overComp {Θ B p q r τ : Expression V} (hp : Sub (Ω := Ω) Γ B p)
+    (hs : Sub (Ω := Ω) Δ Γ σ) (ht : Sub (Ω := Ω) Θ Δ τ)
+    (hps : Equal (Ω := Ω) (Fiber.comp p σ) q) (hqt : Equal (Ω := Ω) (Fiber.comp q τ) r) :
+    Equal (Ω := Ω) (Fiber.comp p (Fiber.comp σ τ)) r :=
+  (hp.assoc hs ht).symmetric.transitive ((Equal.comp hps (.reflexive _)).transitive hqt)
+
+@[local simp] private theorem liftProposition_comp (a b : Proposition.Expression V) :
+    liftProposition (Proposition.Normalization.comp a b) = comp (liftProposition a) (liftProposition b) := by
+  simp only [liftProposition, Proposition.Normalization.comp, comp, Finite.Reindexing.comp, Term.inl]
+  congr 1
+  funext j; fin_cases j <;> rfl
+
+def decodedRecoveryProjection {F : Expression V} (hC : Ty (Ω := Ω) Γ C) (hF : Ty (Ω := Ω) (extend Γ C) F)
+    (ht : Tm (Ω := Ω) (extend Γ C) (isPropType (extend Γ C) F) t) :
+    Equal (Ω := Ω)
+      (comp (weaken (extend Γ C) F)
+        (pair F (weaken (extend Γ C) (decoded C F)) (eliminate F F (generic (extend Γ C) F))))
+      (weaken (extend Γ C) (decoded C F)) := by
+  let prem : List (Proposition.Judgment (Fin 4)) :=
+    [Proposition.Normalization.family (.var 0) (.var 1), Proposition.Normalization.family (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2),
+     Proposition.Normalization.term (Proposition.Normalization.extend (.var 0) (.var 1)) (Proposition.Normalization.isPropType (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)) (.var 3)]
+  let hc : Proposition.Normalization.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hf : Proposition.Normalization.Ty (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  let hw : Proposition.Normalization.Tm (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1))
+      (Proposition.Normalization.isPropType (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)) (.var 3) := .hypothesis (by simp [prem])
+  have source := Proposition.Normalization.decodedRecoveryProjection hc hf hw
+  have out := fromProposition (Ω := Ω) source ![Γ,C,F,t]
+  apply (by simpa [Proposition.Normalization.recoverySub, Proposition.Normalization.decoded, Proposition.Normalization.normalCode, decoded] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hC
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hF
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using ht
+  exact False.elim (by simp_all [prem])
+
+def encodeOver {F : Expression V} (hC : Ty (Ω := Ω) Γ C) (hF : Ty (Ω := Ω) (extend Γ C) F) :
+    Equal (Ω := Ω) (comp (weaken (extend Γ C) (decoded C F)) (introMap F)) (weaken (extend Γ C) F) := by
+  let prem : List (Proposition.Judgment (Fin 3)) :=
+    [Proposition.Normalization.family (.var 0) (.var 1), Proposition.Normalization.family (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)]
+  let hc : Proposition.Normalization.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hf : Proposition.Normalization.Ty (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  have source := Proposition.Normalization.encodeOver hc hf
+  have out := fromProposition (Ω := Ω) source ![Γ,C,F]
+  apply (by simpa [Proposition.Normalization.decoded, Proposition.Normalization.normalCode, decoded] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hC
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hF
+  exact False.elim (by simp_all [prem])
+
+
+def Sub.liftOver (hs : Sub (Ω := Ω) Δ Γ σ) (hA : Ty (Ω := Ω) Γ A) :
+    Equal (Ω := Ω) (Fiber.comp (weaken Γ A) (Fiber.lift Δ A σ)) (Fiber.comp σ (weaken Δ (subTy A σ))) := by
+  let prem : List (Sigma.Judgment (Fin 4)) :=
+    [Sigma.family (.var 0) (.var 2), Sigma.substitution (.var 1) (.var 0) (.var 3)]
+  let ha : Sigma.Ty (Ω := prem) (.var 0) (.var 2) := .hypothesis (by simp [prem])
+  let hs' : Sigma.Sub (Ω := prem) (.var 1) (.var 0) (.var 3) := .hypothesis (by simp [prem])
+  have law := ha.weakenPair (hs'.comp (ha.substitute hs').weaken)
+    ((ha.substitute hs').generic.convert (ha.subComp hs' (ha.substitute hs').weaken))
+  have out := fromSigma (Ω := Ω) law ![Γ,Δ,A,σ]
+  apply (by simpa [Sigma.InjectiveFiber.lift, Sigma.lift, Fiber.lift] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hs
+  exact False.elim (by simp_all [prem])
+
+def graphSectionOver (hA : Ty (Ω := Ω) Γ A) (hC : Ty (Ω := Ω) Γ C)
+    (he : Tm (Ω := Ω) (extend Γ A) (subTy C (weaken Γ A)) e) :
+    Equal (Ω := Ω)
+      (comp (comp (weaken Γ C)
+        (comp (weaken (extend Γ C) (subTy A (weaken Γ C)))
+          (weaken (extend (extend Γ C) (subTy A (weaken Γ C))) (graphBody Γ A C e))))
+        (graphSection Γ A C e)) (weaken Γ A) := by
+  let prem : List (Sigma.Judgment (Fin 4)) :=
+    [Sigma.family (.var 0) (.var 1), Sigma.family (.var 0) (.var 2),
+     Sigma.term (Sigma.extend (.var 0) (.var 1)) (Sigma.subTy (.var 2) (Sigma.weaken (.var 0) (.var 1))) (.var 3)]
+  let ha : Sigma.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hc : Sigma.Ty (Ω := prem) (.var 0) (.var 2) := .hypothesis (by simp [prem])
+  let he' : Sigma.Tm (Ω := prem) (Sigma.extend (.var 0) (.var 1))
+      (Sigma.subTy (.var 2) (Sigma.weaken (.var 0) (.var 1))) (.var 3) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (Sigma.FiberNormalization.graphSectionOver ha hc he') ![Γ,A,C,e]
+  apply (by simpa [Sigma.FiberNormalization.graphSection, Sigma.FiberNormalization.graphBody,
+    Sigma.FiberNormalization.graphPoint, Sigma.FiberNormalization.graphBase,
+    graphSection, graphBody, graphPoint, graphBase] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hC
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using he
+  exact False.elim (by simp_all [prem])
+
+def coordinateRetraction (hA : Ty (Ω := Ω) Γ A) (hB : Ty (Ω := Ω) Γ B)
+    (hs : Sub (Ω := Ω) (extend Γ A) (extend Γ B) σ)
+    (ht : Tm (Ω := Ω) (extend Γ B) (subTy A (weaken Γ B)) t)
+    (hp : Equal (Ω := Ω) (comp (weaken Γ B) σ) (weaken Γ A))
+    (hbeta : Equal (Ω := Ω) (subTm t σ) (generic Γ A)) :
+    Equal (Ω := Ω) (comp (pair A (weaken Γ B) t) σ) (identitySub (extend Γ A)) := by
+  let prem : List (Sigma.Judgment (Fin 5)) :=
+    [Sigma.family (.var 0) (.var 1), Sigma.family (.var 0) (.var 2),
+     Sigma.substitution (Sigma.extend (.var 0) (.var 1)) (Sigma.extend (.var 0) (.var 2)) (.var 3),
+     Sigma.term (Sigma.extend (.var 0) (.var 2)) (Sigma.subTy (.var 1) (Sigma.weaken (.var 0) (.var 2))) (.var 4),
+     .eq (Sigma.comp (Sigma.weaken (.var 0) (.var 2)) (.var 3)) (Sigma.weaken (.var 0) (.var 1)),
+     .eq (Sigma.subTm (.var 4) (.var 3)) (Sigma.generic (.var 0) (.var 1))]
+  have result := Sigma.FiberNormalization.coordinateRetraction (Ω := prem)
+    (Γ := .var 0) (A := .var 1) (B := .var 2) (σ := .var 3) (t := .var 4)
+    (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem]))
+    (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem]))
+    (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem]))
+  have out := fromSigma (Ω := Ω) result ![Γ,A,B,σ,t]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hB
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using hs
+  by_cases h3 : q = prem[3]
+  · subst q; simpa [prem] using ht
+  by_cases h4 : q = prem[4]
+  · subst q; simpa [prem] using hp
+  by_cases h5 : q = prem[5]
+  · subst q; simpa [prem] using hbeta
+  exact False.elim (by simp_all [prem])
+
+def graphSectionRetraction (hA : Ty (Ω := Ω) Γ A) (hC : Ty (Ω := Ω) Γ C)
+    (he : Tm (Ω := Ω) (extend Γ A) (subTy C (weaken Γ A)) e) :
+    Equal (Ω := Ω)
+      (comp (comp (lift (extend Γ C) A (weaken Γ C))
+        (weaken (extend (extend Γ C) (subTy A (weaken Γ C))) (graphBody Γ A C e)))
+        (graphSection Γ A C e)) (identitySub (extend Γ A)) := by
+  let prem : List (Sigma.Judgment (Fin 4)) :=
+    [Sigma.family (.var 0) (.var 1), Sigma.family (.var 0) (.var 2),
+     Sigma.term (Sigma.extend (.var 0) (.var 1)) (Sigma.subTy (.var 2) (Sigma.weaken (.var 0) (.var 1))) (.var 3)]
+  let ha : Sigma.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hc : Sigma.Ty (Ω := prem) (.var 0) (.var 2) := .hypothesis (by simp [prem])
+  let he' : Sigma.Tm (Ω := prem) (Sigma.extend (.var 0) (.var 1))
+      (Sigma.subTy (.var 2) (Sigma.weaken (.var 0) (.var 1))) (.var 3) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (Sigma.FiberNormalization.graphSectionRetraction ha hc he') ![Γ,A,C,e]
+  apply (by simpa [Sigma.FiberNormalization.graphSection, Sigma.FiberNormalization.graphBody,
+    Sigma.FiberNormalization.graphPoint, Sigma.FiberNormalization.graphBase,
+    graphSection, graphBody, graphPoint, graphBase] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hC
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using he
+  exact False.elim (by simp_all [prem])
+
+def Ty.beta (hA : Ty (Ω := Ω) Γ A) (hB : Ty (Ω := Ω) (extend Γ A) B) :
+    Equal (Ω := Ω) (comp (Fiber.unpack A B) (Fiber.pack A B)) (identitySub (extend (extend Γ A) B)) := by
+  let prem : List (Sigma.Judgment (Fin 3)) :=
+    [Sigma.family (.var 0) (.var 1), Sigma.family (Sigma.extend (.var 0) (.var 1)) (.var 2)]
+  let ha : Sigma.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hb : Sigma.Ty (Ω := prem) (Sigma.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (ha.beta hb) ![Γ,A,B]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hB
+  exact False.elim (by simp_all [prem])
+
+def Sub.idRight (hs : Sub (Ω := Ω) Δ Γ σ) :
+    Equal (Ω := Ω) (Fiber.comp σ (identitySub Δ)) σ := by
+  let prem : List (Sigma.Judgment (Fin 3)) := [Sigma.substitution (.var 0) (.var 1) (.var 2)]
+  let hs' : Sigma.Sub (Ω := prem) (.var 0) (.var 1) (.var 2) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) hs'.idRight ![Δ,Γ,σ]
+  apply (by simpa using out)
+  intro q hq
+  have hq' : q = prem[0] := by simpa [prem] using hq
+  subst q
+  simpa [prem] using hs
+
+/-- Cancel adjacent source substitutions whose composite is a judgmental identity. -/
+def Sub.cancelMiddle {Θ Ξ τ υ κ : Expression V} (ha : Sub (Ω := Ω) Δ Γ σ)
+    (hb : Sub (Ω := Ω) Θ Δ τ) (hc : Sub (Ω := Ω) Δ Θ υ) (hd : Sub (Ω := Ω) Ξ Δ κ)
+    (h : Equal (Ω := Ω) (Fiber.comp τ υ) (identitySub Δ)) :
+    Equal (Ω := Ω) (Fiber.comp (Fiber.comp σ τ) (Fiber.comp υ κ)) (Fiber.comp σ κ) :=
+  ((ha.comp hb).assoc hc hd).symmetric.transitive
+    (Equal.comp ((ha.assoc hb hc).transitive ((Equal.comp (.reflexive _) h).transitive ha.idRight)) (.reflexive _))
+
+private def fromStableSigma {n : Nat} {prem : List (Sigma.Judgment (Fin n))} {out : Sigma.Judgment (Fin n)}
+    (d : Derivation Sigma.Reindexing.theory prem out) (ρ : Fin n → Expression V)
+    (h : ∀ p ∈ prem, Derivation theory Ω ((liftSigmaJudgment p).subst ρ)) :
+    Derivation theory Ω ((liftSigmaJudgment out).subst ρ) := by
+  have p := Pi.Reindexing.retainStableSigma.transport (d.inl Pi.rule)
+  have t := Truncation.Reindexing.retainStablePi.transport (p.inl Truncation.rule)
+  have k := PredicateCode.Reindexing.retainStableTruncation.transport (t.inl PredicateCode.rule)
+  have r := Proposition.Reindexing.retainStablePredicateCode.transport (k.inl Proposition.rule)
+  have l := LocalLogic.Reindexing.retainStableProposition.transport ((r.inl IndexedBase.rule).inl LocalLogic.rule)
+  have f := Finite.Reindexing.retainStableLocalLogic.transport (l.inl Finite.rule)
+  have retained : Derivation theory (prem.map liftSigmaJudgment) (liftSigmaJudgment out) := by
+    convert f using 1
+    all_goals try simp only [List.map_map]
+    all_goals rfl
+  let rule : Rule Finite.signature := {
+    parameterCount := n, hypotheses := prem.length,
+    premise := fun i => liftSigmaJudgment prem[(i : Nat)], conclusion := liftSigmaJudgment out }
+  have cert : Derivation theory (List.ofFn rule.premise) rule.conclusion := by
+    simpa only [rule, List.ofFn_getElem_eq_map] using retained
+  exact Derivation.instantiateRule (r := rule) cert ρ (fun i => h _ (List.getElem_mem i.isLt))
+
+abbrev readValue (Γ A σ : Expression V) := subTm (generic Γ A) σ
+abbrev firstValue (Γ A B σ : Expression V) :=
+  subTm (generic Γ A) (comp (weaken (extend Γ A) B) (comp (unpack A B) σ))
+
+
+/-- Compare Sigma values over a common base using their first coordinates and proposition fibers. -/
+def propFiberPathOver {ρ τ p : Expression V} (hA : Ty (Ω := Ω) Γ A) (hB : Ty (Ω := Ω) (extend Γ A) B)
+    (hρ : Sub (Ω := Ω) Δ Γ ρ)
+    (hs : Sub (Ω := Ω) Δ (extend Γ (sigma A B)) σ) (ht : Sub (Ω := Ω) Δ (extend Γ (sigma A B)) τ)
+    (hsOver : Equal (Ω := Ω) (comp (weaken Γ (sigma A B)) σ) ρ)
+    (htOver : Equal (Ω := Ω) (comp (weaken Γ (sigma A B)) τ) ρ)
+    (hp : Tm (Ω := Ω) Δ (identity (subTy A ρ) (firstValue Γ A B σ) (firstValue Γ A B τ)) p)
+    (hd : Tm (Ω := Ω) (pairwiseContext (extend Δ (subTy A ρ)) (subTy B (lift Δ A ρ)))
+      (pairwiseBody (extend Δ (subTy A ρ)) (subTy B (lift Δ A ρ))) d) :
+    Σ q, Tm (Ω := Ω) Δ (identity (subTy (sigma A B) ρ) (readValue Γ (sigma A B) σ) (readValue Γ (sigma A B) τ)) q := by
+  let prem : List (Sigma.Judgment (Fin 9)) :=
+    [Sigma.family (.var 0) (.var 2),
+     Sigma.family (Sigma.extend (.var 0) (.var 2)) (.var 3),
+     Sigma.substitution (.var 1) (.var 0) (.var 4),
+     Sigma.substitution (.var 1) (Sigma.extend (.var 0) (Sigma.sigma (.var 2) (.var 3))) (.var 5),
+     Sigma.substitution (.var 1) (Sigma.extend (.var 0) (Sigma.sigma (.var 2) (.var 3))) (.var 6),
+     .eq (Sigma.comp (Sigma.weaken (.var 0) (Sigma.sigma (.var 2) (.var 3))) (.var 5)) (.var 4),
+     .eq (Sigma.comp (Sigma.weaken (.var 0) (Sigma.sigma (.var 2) (.var 3))) (.var 6)) (.var 4),
+     Sigma.term (.var 1) (Sigma.identity (Sigma.subTy (.var 2) (.var 4))
+       (Sigma.PathsOver.firstValue (.var 0) (.var 2) (.var 3) (.var 5))
+       (Sigma.PathsOver.firstValue (.var 0) (.var 2) (.var 3) (.var 6))) (.var 7),
+     Sigma.term
+       (Sigma.pairwiseContext (Sigma.extend (.var 1) (Sigma.subTy (.var 2) (.var 4)))
+         (Sigma.subTy (.var 3) (Sigma.lift (.var 1) (.var 2) (.var 4))))
+       (Sigma.pairwiseBody (Sigma.extend (.var 1) (Sigma.subTy (.var 2) (.var 4)))
+         (Sigma.subTy (.var 3) (Sigma.lift (.var 1) (.var 2) (.var 4)))) (.var 8)]
+  have result := Sigma.PathsOver.propFiberPathOver (Ω := prem)
+    (Γ := .var 0) (Δ := .var 1) (A := .var 2) (B := .var 3) (ρ := .var 4)
+    (σ := .var 5) (τ := .var 6) (p := .var 7) (d := .var 8)
+    (.hypothesis (by simp [prem]))
+    (.hypothesis (by simp [prem]))
+    (.hypothesis (by simp [prem]))
+    (.hypothesis (by simp [prem]))
+    (.hypothesis (by simp [prem]))
+    (.hypothesis (by simp [prem]))
+    (.hypothesis (by simp [prem]))
+    (.hypothesis (by simp [prem]))
+    (.hypothesis (by simp [prem]))
+  have supplied : ∀ q ∈ prem, Derivation theory Ω ((liftSigmaJudgment q).subst ![Γ,Δ,A,B,ρ,σ,τ,p,d]) := by
+    intro q hq
+    classical
+    by_cases h0 : q = prem[0]
+    · subst q; simpa [prem, Sigma.PathsOver.firstValue, firstValue] using hA
+    by_cases h1 : q = prem[1]
+    · subst q; simpa [prem, Sigma.PathsOver.firstValue, firstValue] using hB
+    by_cases h2 : q = prem[2]
+    · subst q; simpa [prem, Sigma.PathsOver.firstValue, firstValue] using hρ
+    by_cases h3 : q = prem[3]
+    · subst q; simpa [prem, Sigma.PathsOver.firstValue, firstValue] using hs
+    by_cases h4 : q = prem[4]
+    · subst q; simpa [prem, Sigma.PathsOver.firstValue, firstValue] using ht
+    by_cases h5 : q = prem[5]
+    · subst q; simpa [prem, Sigma.PathsOver.firstValue, firstValue] using hsOver
+    by_cases h6 : q = prem[6]
+    · subst q; simpa [prem, Sigma.PathsOver.firstValue, firstValue] using htOver
+    by_cases h7 : q = prem[7]
+    · subst q; simpa [prem, Sigma.PathsOver.firstValue, firstValue] using hp
+    by_cases h8 : q = prem[8]
+    · subst q; simpa [prem, Sigma.PathsOver.firstValue, firstValue] using hd
+    exact False.elim (by simp_all [prem])
+  have out := fromStableSigma (Ω := Ω) result ![Γ,Δ,A,B,ρ,σ,τ,p,d] supplied
+  simp [Sigma.PathsOver.readValue] at out
+  exact ⟨_, out⟩
+
+
+def graphSectionIndex (hA : Ty (Ω := Ω) Γ A) (hC : Ty (Ω := Ω) Γ C)
+    (he : Tm (Ω := Ω) (extend Γ A) (subTy C (weaken Γ A)) e) :
+    Equal (Ω := Ω)
+      (comp (comp (weaken (extend Γ C) (subTy A (weaken Γ C)))
+        (weaken (extend (extend Γ C) (subTy A (weaken Γ C))) (graphBody Γ A C e)))
+        (graphSection Γ A C e)) (graphBase Γ A C e) := by
+  let prem : List (Sigma.Judgment (Fin 4)) :=
+    [Sigma.family (.var 0) (.var 1), Sigma.family (.var 0) (.var 2),
+     Sigma.term (Sigma.extend (.var 0) (.var 1)) (Sigma.subTy (.var 2) (Sigma.weaken (.var 0) (.var 1))) (.var 3)]
+  let ha : Sigma.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hc : Sigma.Ty (Ω := prem) (.var 0) (.var 2) := .hypothesis (by simp [prem])
+  let he' : Sigma.Tm (Ω := prem) (Sigma.extend (.var 0) (.var 1))
+      (Sigma.subTy (.var 2) (Sigma.weaken (.var 0) (.var 1))) (.var 3) := .hypothesis (by simp [prem])
+  have out := fromSigma (Ω := Ω) (Sigma.FiberNormalization.graphSectionIndex ha hc he') ![Γ,A,C,e]
+  apply (by simpa [Sigma.FiberNormalization.graphSection, Sigma.FiberNormalization.graphBody,
+    Sigma.FiberNormalization.graphPoint, Sigma.FiberNormalization.graphBase,
+    graphSection, graphBody, graphPoint, graphBase] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hC
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using he
+  exact False.elim (by simp_all [prem])
+
+def Equal.subTy {a b σ τ : Expression V} (h : Equal (Ω := Ω) a b) (k : Equal (Ω := Ω) σ τ) :
+    Equal (Ω := Ω) (Fiber.subTy a σ) (Fiber.subTy b τ) :=
+  Derivation.congruence (T := theory) (.inl (.inl (.inl (.inl (.inl (.inl (.inl (.inl (.inl .subTy)))))))))
+    (Fin.cases h (Fin.cases k (fun j => Fin.elim0 j)))
+
+def Equal.subTm {a b σ τ : Expression V} (h : Equal (Ω := Ω) a b) (k : Equal (Ω := Ω) σ τ) :
+    Equal (Ω := Ω) (Fiber.subTm a σ) (Fiber.subTm b τ) :=
+  Derivation.congruence (T := theory) (.inl (.inl (.inl (.inl (.inl (.inl (.inl (.inl (.inl .subTm)))))))))
+    (Fin.cases h (Fin.cases k (fun j => Fin.elim0 j)))
+
+def Ty.variablePair (hA : Ty (Ω := Ω) Γ A) (hs : Sub (Ω := Ω) Δ Γ σ)
+    (ht : Tm (Ω := Ω) Δ (subTy A σ) t) :
+    Equal (Ω := Ω) (subTm (Fiber.generic Γ A) (pair A σ t)) t := by
+  let prem : List (Sigma.Judgment (Fin 5)) :=
+    [Sigma.family (.var 0) (.var 2),
+     Sigma.substitution (.var 1) (.var 0) (.var 3),
+     Sigma.term (.var 1) (Sigma.subTy (.var 2) (.var 3)) (.var 4)]
+  have result := Sigma.Ty.variablePair (Γ := (.var 0)) (Δ := (.var 1)) (A := (.var 2)) (σ := (.var 3)) (t := (.var 4)) (Ω := prem) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem]))
+  have out := fromSigma (Ω := Ω) result ![Γ,Δ,A,σ,t]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hs
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using ht
+  exact False.elim (by simp_all [prem])
+
+def Ty.subComp {Θ τ : Expression V} (hA : Ty (Ω := Ω) Γ A) (hs : Sub (Ω := Ω) Δ Γ σ)
+    (ht : Sub (Ω := Ω) Θ Δ τ) :
+    Equal (Ω := Ω) (subTy (subTy A σ) τ) (subTy A (comp σ τ)) := by
+  let prem : List (Sigma.Judgment (Fin 6)) :=
+    [Sigma.family (.var 0) (.var 3),
+     Sigma.substitution (.var 1) (.var 0) (.var 4),
+     Sigma.substitution (.var 2) (.var 1) (.var 5)]
+  have result := Sigma.Ty.subComp (Γ := (.var 0)) (Δ := (.var 1)) (Θ := (.var 2)) (A := (.var 3)) (σ := (.var 4)) (τ := (.var 5)) (Ω := prem) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem]))
+  have out := fromSigma (Ω := Ω) result ![Γ,Δ,Θ,A,σ,τ]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hs
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using ht
+  exact False.elim (by simp_all [prem])
+
+def Tm.subComp {Θ τ : Expression V} (ht : Tm (Ω := Ω) Γ A t) (hs : Sub (Ω := Ω) Δ Γ σ)
+    (hu : Sub (Ω := Ω) Θ Δ τ) :
+    Equal (Ω := Ω) (subTm (subTm t σ) τ) (subTm t (comp σ τ)) := by
+  let prem : List (Sigma.Judgment (Fin 7)) :=
+    [Sigma.term (.var 0) (.var 3) (.var 4),
+     Sigma.substitution (.var 1) (.var 0) (.var 5),
+     Sigma.substitution (.var 2) (.var 1) (.var 6)]
+  have result := Sigma.Tm.subComp (Γ := (.var 0)) (Δ := (.var 1)) (Θ := (.var 2)) (A := (.var 3)) (t := (.var 4)) (σ := (.var 5)) (τ := (.var 6)) (Ω := prem) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem]))
+  have out := fromSigma (Ω := Ω) result ![Γ,Δ,Θ,A,t,σ,τ]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using ht
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hs
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using hu
+  exact False.elim (by simp_all [prem])
+
+def Tm.identitySub (hx : Tm (Ω := Ω) Γ A x) (hy : Tm (Ω := Ω) Γ A y) (hs : Sub (Ω := Ω) Δ Γ σ) :
+    Equal (Ω := Ω) (subTy (identity A x y) σ) (identity (subTy A σ) (subTm x σ) (subTm y σ)) := by
+  let prem : List (Sigma.Judgment (Fin 6)) :=
+    [Sigma.term (.var 0) (.var 2) (.var 3),
+     Sigma.term (.var 0) (.var 2) (.var 4),
+     Sigma.substitution (.var 1) (.var 0) (.var 5)]
+  have result := Sigma.Tm.identitySub (Γ := (.var 0)) (Δ := (.var 1)) (A := (.var 2)) (x := (.var 3)) (y := (.var 4)) (σ := (.var 5)) (Ω := prem) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem])) (.hypothesis (by simp [prem]))
+  have out := fromSigma (Ω := Ω) result ![Γ,Δ,A,x,y,σ]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hx
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hy
+  by_cases h2 : q = prem[2]
+  · subst q; simpa [prem] using hs
+  exact False.elim (by simp_all [prem])
+
+def Tm.subId (ht : Tm (Ω := Ω) Γ A t) :
+    Equal (Ω := Ω) (subTm t (Fiber.identitySub Γ)) t := by
+  let prem : List (Sigma.Judgment (Fin 3)) :=
+    [Sigma.term (.var 0) (.var 1) (.var 2)]
+  have result := Sigma.Tm.subId (Γ := (.var 0)) (A := (.var 1)) (t := (.var 2)) (Ω := prem) (.hypothesis (by simp [prem]))
+  have out := fromSigma (Ω := Ω) result ![Γ,A,t]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using ht
+  exact False.elim (by simp_all [prem])
+
+def Ty.identitySub (hA : Ty (Ω := Ω) Γ A) :
+    Sub (Ω := Ω) (extend Γ A) (extend Γ A) (Fiber.identitySub (extend Γ A)) := by
+  let prem : List (Sigma.Judgment (Fin 2)) :=
+    [Sigma.family (.var 0) (.var 1)]
+  have result := (Sigma.Ty.extend (Γ := (.var 0)) (A := (.var 1)) (Ω := prem) (.hypothesis (by simp [prem]))).identity
+  have out := fromSigma (Ω := Ω) result ![Γ,A]
+  apply (by simpa using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hA
+  exact False.elim (by simp_all [prem])
+
+def decodedProposition {F : Expression V} (hC : Ty (Ω := Ω) Γ C) (hF : Ty (Ω := Ω) (extend Γ C) F) :
+    PropTy (Ω := Ω) (extend Γ C) (decoded C F) := by
+  let prem : List (Proposition.Judgment (Fin 3)) :=
+    [Proposition.Normalization.family (.var 0) (.var 1), Proposition.Normalization.family (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2)]
+  let hc : Proposition.Normalization.Ty (Ω := prem) (.var 0) (.var 1) := .hypothesis (by simp [prem])
+  let hf : Proposition.Normalization.Ty (Ω := prem) (Proposition.Normalization.extend (.var 0) (.var 1)) (.var 2) := .hypothesis (by simp [prem])
+  have source := Proposition.Normalization.decodedProposition hc hf
+  have out := fromProposition (Ω := Ω) source ![Γ,C,F]
+  apply (by simpa [Proposition.Normalization.decoded, Proposition.Normalization.normalCode, decoded] using out)
+  intro q hq
+  classical
+  by_cases h0 : q = prem[0]
+  · subst q; simpa [prem] using hC
+  by_cases h1 : q = prem[1]
+  · subst q; simpa [prem] using hF
+  exact False.elim (by simp_all [prem])
 
 
 end SquareKit.Internal.DependentJudgments.Finite.Fiber
