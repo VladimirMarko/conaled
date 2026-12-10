@@ -1,4 +1,4 @@
-import Examples.RestrictedGroupNerveSubstitution
+import SquareKit.Internal.Cubical.StructureMapNaturality.Substitution
 
 section EquivalencePathEvaluation
 set_option autoImplicit false

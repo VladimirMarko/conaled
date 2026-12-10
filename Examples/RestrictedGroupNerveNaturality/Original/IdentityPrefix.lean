@@ -1,4 +1,4 @@
-import Examples.RestrictedGroupNerveSubstitution
+import SquareKit.Internal.Cubical.StructureMapNaturality.Substitution
 import SquareKit.Internal.Cubical.NativePathWhiskering
 import Examples.RestrictedGroupNerveNaturality.Original.EquivalencePaths
 import Examples.RestrictedGroupNerveNaturality.Original.Transport

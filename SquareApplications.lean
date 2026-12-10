@@ -1,3 +1,4 @@
+import Examples.NativeStructureNaturality
 import Examples.SheafDiscrete
 import Examples.SheafComprehensionSource
 import Examples.SmoothFiniteSubobject

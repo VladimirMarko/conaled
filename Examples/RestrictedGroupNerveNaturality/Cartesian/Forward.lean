@@ -3,7 +3,7 @@ import SquareKit.Internal.Cubical.CartesianEquivalenceIsoTransport
 import Examples.RestrictedGroupNerveSubstitution
 import Examples.RestrictedGroupNerveNaturality.Cartesian.SuppliedNaturality
 import Examples.RestrictedGroupNerveNaturality.Cartesian.RightInverseComparison
-import Examples.RestrictedGroupNerveNaturality.Cartesian.InputNaturality
+import SquareKit.Internal.Cubical.CartesianNativeStructureMapNaturality
 
 /- EndpointPathBody -/
 section
@@ -347,10 +347,9 @@ namespace Examples.RestrictedGroupNerveComparison.CartesianRecoveryCodeChange
 open CategoryTheory SquareKit.Cubical SquareKit.Cubical.Cartesian
 variable (G : Type) [Group G] {Γ Δ : Presheaf.Context.{0}} (σ : Δ ⟶ Γ)
   (e : G ≃* G) (E : HomotopyEquivalence (targetAut G Γ e).hom) (g : G)
-noncomputable def targetForward := RecoverySuppliedWhole.genericForward
-  (targetCode G Γ) (raisedSub (Functor.whiskerLeft inclusion.op σ))
-  (targetAut G Γ e).hom E (Pointed.targetPoint G Γ) (Pointed.targetPoint G Γ)
-  (Pointed.targetPreservationTerm G Γ e g)
+noncomputable def targetForward := StructureMapNaturality.naturalityOfBodies
+  (targetCode G Γ) (targetAut G Γ e).hom E (Pointed.targetPoint G Γ) (Pointed.targetPoint G Γ)
+  (Pointed.targetPreservationTerm G Γ e g) (raisedSub (Functor.whiskerLeft inclusion.op σ))
   (RebuiltPointSubstitution.targetPath G σ (Pointed.targetStructuredPath G Γ e E g))
   (Pointed.targetStructuredPath G Δ e (RebuiltRepresentation.targetWitness G σ e E) g)
   ((target_reindex_body G σ e E g).trans (congrArg

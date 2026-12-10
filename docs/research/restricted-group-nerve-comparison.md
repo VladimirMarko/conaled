@@ -120,3 +120,8 @@ The results do not compare arbitrary native objects or admit the obstructed
 restricted universal decoder. Whole recovery comparisons and independently
 rebuilt substitution are established separately; no naturality claim for the
 recovery two-cells themselves is needed or asserted.
+
+The [reusable native structure-map interfaces](native-structure-naturality.md)
+extract the complete pointed-endomorphism naturality proofs from the group
+construction dependencies. The selected group substitution and whole recoveries
+remain consumers under the hypotheses recorded here.

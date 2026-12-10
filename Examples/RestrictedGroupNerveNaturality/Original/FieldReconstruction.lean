@@ -1,4 +1,4 @@
-import Examples.RestrictedGroupNerveSubstitution
+import SquareKit.Internal.Cubical.StructureMapNaturality.Substitution
 import Examples.RestrictedGroupNerveNaturality.Original.FieldIdentity
 import Examples.RestrictedGroupNerveNaturality.Original.FieldTransport
 
