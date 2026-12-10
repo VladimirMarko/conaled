@@ -16,14 +16,15 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED = """empty:none;keys/comparisons:old=0/0;cached=0/0;sort=0/0
-singleton:3:3;keys/comparisons:old=0/0;cached=1/0;sort=0/0
-increasing:2:13;keys/comparisons:old=4/2;cached=3/2;sort=6/3
-decreasing:0:13;keys/comparisons:old=4/2;cached=3/2;sort=4/2
-ties:17:15;keys/comparisons:old=4/2;cached=3/2;sort=4/2
-duplicates:17:15;keys/comparisons:old=8/4;cached=5/4;sort=14/7
-decoded-tie:17:15;keys/comparisons:old=2/1;cached=2/1;sort=2/1
-big-integers:2:1267650600228229401496703205376;keys/comparisons:old=4/2;cached=3/2;sort=6/3
+EXPECTED = """empty:none;keys/comparisons:old=0/0;cached=0/0;fast=0/0;sort=0/0
+singleton:3:3;keys/comparisons:old=0/0;cached=1/0;fast=0/0;sort=0/0
+two:1:12;keys/comparisons:old=2/1;cached=2/1;fast=2/1;sort=2/1
+increasing:2:13;keys/comparisons:old=4/2;cached=3/2;fast=3/2;sort=6/3
+decreasing:0:13;keys/comparisons:old=4/2;cached=3/2;fast=3/2;sort=4/2
+ties:17:15;keys/comparisons:old=4/2;cached=3/2;fast=3/2;sort=4/2
+duplicates:17:15;keys/comparisons:old=8/4;cached=5/4;fast=5/4;sort=14/7
+decoded-tie:17:15;keys/comparisons:old=2/1;cached=2/1;fast=2/1;sort=2/1
+big-integers:2:1267650600228229401496703205376;keys/comparisons:old=4/2;cached=3/2;fast=3/2;sort=6/3
 """
 STACK_BYTES = 1024 * 1024
 LARGE_N = 1_000_000
@@ -48,10 +49,38 @@ def stack_limit():
     resource.setrlimit(resource.RLIMIT_STACK, (STACK_BYTES, STACK_BYTES))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
+def check_fast_dispatch(body):
+    """Check the pinned C branch structure, with runtime score/list parameters."""
+    assert "lean_apply_" not in body, "dispatch must never invoke the score"
+    fold = "_Head_Cached_select___redArg("
+    assert body.count(fold) == 1
+    assert body.count("lean_obj_tag(") == 2
+    empty = re.search(r"if \(lean_obj_tag\(\w+\) == 0\)\s*\{([^{}]*)\}", body)
+    assert empty and "lean_box(0)" in empty[1] and "return " in empty[1]
+    assert fold not in empty[1]
+    branches = re.search(
+        r"(\w+) = lean_ctor_get\((\w+), 1\);\s*"
+        r"if \(lean_obj_tag\(\1\) == 0\)\s*\{([^{}]*)\}\s*else\s*\{([^{}]*)\}", body)
+    assert branches, "expected dispatch on the tail of the runtime input"
+    singleton, larger = branches[3], branches[4]
+    assert fold not in singleton and fold in larger
+    head = re.search(r"(\w+) = lean_ctor_get\(" + branches[2] + r", 0\);", singleton)
+    assert head
+    result = re.search(r"(\w+) = lean_alloc_ctor\(1, 1, 0\);", singleton)
+    assert result
+    assert f"lean_ctor_set({result[1]}, 0, {head[1]});" in singleton
+    assert f"return {result[1]};" in singleton
+    assert "lean_dec_ref(" in singleton, "release, rather than invoke, the supplied score"
+
 
 def main():
+    # Direct-Lean private builds can supply the focused closure without asking
+    # Lake to rebuild shared package outputs. Their provenance belongs to the caller.
+    prebuilt = "--prebuilt" in sys.argv
+    if prebuilt:
+        sys.argv.remove("--prebuilt")
     if len(sys.argv) > 2:
-        raise SystemExit("usage: test-cached-sorting-head.py [new-artifact-directory]")
+        raise SystemExit("usage: test-cached-sorting-head.py [--prebuilt] [new-artifact-directory]")
     if len(sys.argv) == 2:
         art = Path(sys.argv[1]).resolve()
         art.mkdir()
@@ -94,7 +123,8 @@ def main():
     run("revision", ["git", "rev-parse", "HEAD"])
     run("toolchain", ["lean", "--version"])
     run("c-compiler", ["leanc", "--version"])
-    run("build", ["lake", "build", "Examples.CachedSortingHead"])
+    if not prebuilt:
+        run("build", ["lake", "build", "Examples.CachedSortingHead"])
     shutil.copyfile(ROOT / "scripts/cached-sorting-head.lean", art / "Main.lean")
     assert run("interpreted", ["lake", "env", "lean", "-EhasSorry", "--run",
                               str(art / "Main.lean")]) == EXPECTED
@@ -144,6 +174,9 @@ run_cmd do
     _, score = c_body(selected, r"_Head_cachedSelect___redArg___lam__0")
     main_c = (art / "Main.c").read_text()
     _, generic = c_body(main_c, r"_genericCached")
+    _, generic_fast = c_body(main_c, r"_genericFast")
+    _, fast_setup = c_body(selected, r"_Head_cachedSelectFast___redArg")
+    _, fast_dispatch = c_body(selected, r"_Head_Cached_selectFast___redArg")
     baseline_name, baseline = c_body(main_c, r"_List_foldl___at___00baselineCached_spec__0")
     assert "goto _start;" in worker
     assert worker.count(worker_name + "(") == 1, "worker recursively calls itself"
@@ -162,8 +195,12 @@ run_cmd do
     assert "goto _start;" in baseline
     assert baseline.count(baseline_name + "(") == 1
     assert "lean_alloc_ctor" in offer, "update allocation report if compiler changes"
+    assert "_Head_cachedSelectFast___redArg(" in generic_fast
+    assert "_Head_Cached_selectFast___redArg(" in fast_setup
+    check_fast_dispatch(fast_dispatch)
     (art / "inspection.txt").write_text(
-        "\n\n".join([generic, setup, score, worker, step, offer, closure, baseline]) + "\n")
+        "\n\n".join([generic_fast, fast_setup, fast_dispatch, generic, setup, score,
+                     worker, step, offer, closure, baseline]) + "\n")
 
     # Copy and compile dependency artifacts; never write shared dependency outputs.
     def compile_one(pair):
@@ -197,7 +234,7 @@ run_cmd do
         {str(p.relative_to(art)): digest(p) for p in [*sources, art / "run",
                                                    art / "inspection.txt"]},
         indent=2) + "\n")
-    print(f"PASS: 8 cases, old/cached/composed values and counts; interpreter/native; "
+    print(f"PASS: 9 cases, old/cached/fast/composed values and counts; interpreter/native; "
           f"wrong-tie rejection; C loop inspection; {LARGE_N} records at {STACK_BYTES} stack bytes; "
           f"{len(sources)} C sources linked")
 

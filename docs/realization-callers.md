@@ -90,18 +90,18 @@ need richer data or new evidence.
 
 For a standalone first maximum, use selection rather than computing a full sort.
 Choose between direct `Head.select` and
-[`Head.cachedSelect`](../Applications/Sorting/CachedHead.lean), delivered by
-[#808](https://github.com/VladimirMarko/conaled/issues/808), for the workload.
-Cached selection's
-`cachedSelect_eq_run` theorem preserves the complete optional original record,
+[`Head.cachedSelectFast`](../Applications/Sorting/CachedHead.lean) for the workload.
+The latter adds empty/singleton dispatch around the #808/#810 cached fold.
+Its `cachedSelectFast_eq_run` theorem preserves the complete optional original record,
 including first-on-ties identity and tags forgotten by arbitrary decoders.
 [Checked cases](../Examples/CachedSortingHead.lean) include empty inputs, ties
 and non-surjective decoding.
 
-Under the recorded tariff, cached selection evaluates the combined key/decoder
-`n` times; the direct selector evaluates it `2 * (n - 1)` times, with natural
-subtraction. Both make `n - 1` comparisons. In particular, direct selection
-skips singleton scoring while cached selection evaluates one key. The cached
+Under `measuredFast_work`, the fast cached route evaluates the combined key/decoder
+zero times for lengths zero/one and `n` times for lengths at least two.
+The original `cachedSelect` remains available with its unchanged `n`-score
+contract. The direct selector evaluates the score `2 * (n - 1)` times, with
+natural subtraction. All three make `n - 1` comparisons. The fast cached
 route's tail-recursive accumulator and abstract slot bound address a different
 cost from scoring. #795's retained descriptive singleton/expensive-key evidence
 includes regressions; neither key caching nor those counts establish a preferred
@@ -116,11 +116,14 @@ The [cached-selector report](research/cached-sorting-head.md) separates its
 proved counts and abstract slots from backend allocation and machine timings.
 The #810 score-only fold boundary moves the generic score-composition closure
 from the per-element loop to selector setup in the pinned generated C.
-`cachedSelect_eq_fold` preserves the exact previous result, and cached selection
-still scores a singleton once. Setup now constructs the composition even for an
+`cachedSelect_eq_fold` preserves the exact previous result; that compatible route
+still scores a singleton once. Setup constructs the composition even for an
 empty input. This removes one recurring allocation site; it does not establish
 a speed improvement or an allocation-free selector. Continue choosing the direct
-or cached route according to the workload.
+or fast cached route according to the workload. #812's `cachedSelectFast` skips
+the singleton score call and cached-accumulator construction, while reusing the
+same fold for larger inputs. Its generic setup still constructs a composition
+closure. No matched timing campaign establishes a speed ranking for this route.
 
 ## Existing consumers and remaining work
 
@@ -134,7 +137,8 @@ justify migration tasks.
 typed closures across process restart, using the
 [explicit code/environment target](research/closure-code.md). It must preserve
 the selected explicit closure, not equate independently implemented functions
-merely because they decode alike. #810 owns the selector change above.
+merely because they decode alike. #810 owns the score-only fold boundary;
+#812 owns the compatible singleton-fast route and its distinct tariff.
 [#235](https://github.com/VladimirMarko/conaled/issues/235),
 [#36](https://github.com/VladimirMarko/conaled/issues/36) and
 [#481](https://github.com/VladimirMarko/conaled/issues/481) retain preservation,

@@ -105,6 +105,55 @@ theorem execute_slots (score : α → Int) (fuel : Nat) (state : Machine α) (wo
       continuationSlots (execute score fuel state work).1 = 0 :=
   slots_bounded _
 
+/-- The fast route's bounded dispatch returns immediately for zero or one input.
+For larger inputs it starts the unchanged scoring/comparison machine. -/
+def fastStart : List α → Machine α
+  | [] => .done none
+  | [x] => .done (some x)
+  | x :: y :: xs => .scan (x :: y :: xs) none
+
+def fastFuel (xs : List α) : Nat :=
+  if xs.length ≤ 1 then 0 else 2 * xs.length + 1
+
+/-- Counters belong to the dispatched execution, not to the old n-score tariff. -/
+def measuredFast (score : α → Int) (xs : List α) : Measured (Option α) Work :=
+  let final := execute score (fastFuel xs) (fastStart xs) (0, 0)
+  (match final.1 with | .done out => out | _ => none, final.2)
+
+theorem measuredFast_value (key : σ → Int) (decode : ρ → σ) (xs : List ρ) :
+    (measuredFast (key ∘ decode) xs).1 = cachedSelectFast key decode xs := by
+  cases xs with
+  | nil => rfl
+  | cons x xs =>
+    cases xs with
+    | nil => rfl
+    | cons y ys =>
+      simp only [measuredFast, fastFuel, fastStart]
+      rw [ite_eq_right (by simp), execute_scan]
+      rfl
+
+/-- Natural subtraction gives `max (n-1, 0)` comparisons. The score tariff changes
+only at length one; the length-at-least-two execution is the original machine. -/
+theorem measuredFast_work (score : α → Int) (xs : List α) :
+    (measuredFast score xs).2 =
+      (if xs.length ≤ 1 then 0 else xs.length, xs.length - 1) := by
+  cases xs with
+  | nil => rfl
+  | cons x xs =>
+    cases xs with
+    | nil => rfl
+    | cons y ys =>
+      simp only [measuredFast, fastFuel, fastStart]
+      rw [ite_eq_right (by simp), execute_scan]
+      simp
+
+/-- Includes the dispatch result and every subsequent intermediate machine state.
+The input cursor and returned record are outside the candidate-slot tariff. -/
+theorem measuredFast_slots (score : α → Int) (xs : List α) (fuel : Nat) :
+    candidateSlots (execute score fuel (fastStart xs) (0, 0)).1 ≤ 4 ∧
+      continuationSlots (execute score fuel (fastStart xs) (0, 0)).1 = 0 :=
+  execute_slots _ _ _ _
+
 theorem comparisons_eq_old (score : α → Int) (xs : List α) :
     (measured score xs).2.2 = (SortingHead.selectMeasured score xs).2.1 := by
   rw [measured_work, SortingHead.selectMeasured_work]

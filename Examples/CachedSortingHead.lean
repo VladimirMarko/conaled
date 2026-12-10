@@ -101,4 +101,45 @@ theorem decreasing :
 #guard cachedSelect Record.key decode represented == some (17, ⟨15, "first"⟩)
 #guard lastOnTies Record.key ties != winner ties
 
+theorem fast_empty (score : Int → Int) :
+    cachedSelectFast score id [] = none := rfl
+
+theorem fast_singleton (score : Int → Int) (x : Int) :
+    cachedSelectFast score id [x] = some x := rfl
+
+theorem fast_two :
+    cachedSelectFast id magnitude [(1, 2), (7, -9)] = some (7, -9) := by
+  rw [cachedSelectFast_eq_cachedSelect]
+  decide
+
+theorem fast_noninjective_tie :
+    cachedSelectFast id magnitude [(7, -9), (8, 9), (1, 2)] = some (7, -9) :=
+  (cachedSelectFast_eq_cachedSelect id magnitude _).trans magnitude_expected
+
+theorem fast_wrong_tie_control :
+    cachedSelectFast Record.key id ties ≠ lastOnTies Record.key ties := by
+  rw [cachedSelectFast_eq_cachedSelect]
+  decide
+
+theorem fast_singleton_machine (score : Int → Int) (x : Int) :
+    Resources.CachedSortingHead.measuredFast score [x] = (some x, (0, 0)) := rfl
+
+/-- The old singleton count cannot be reused for the new execution. -/
+theorem fast_not_old_singleton_tariff :
+    (Resources.CachedSortingHead.measuredFast id [(-7 : Int)]).2 ≠ (1, 0) := by decide
+
+theorem fast_represented_machine :
+    Resources.CachedSortingHead.measuredFast (Record.key ∘ decode) represented =
+      (some (17, ⟨15, "first"⟩), (4, 3)) := by
+  apply Prod.ext
+  · exact (Resources.CachedSortingHead.measuredFast_value Record.key decode _).trans
+      ((cachedSelectFast_eq_cachedSelect Record.key decode _).trans represented_expected)
+  · exact Resources.CachedSortingHead.measuredFast_work _ _
+
+#guard cachedSelectFast id magnitude [] == none
+#guard cachedSelectFast id magnitude [(7, -9)] == some (7, -9)
+#guard cachedSelectFast id magnitude [(1, 2), (7, -9)] == some (7, -9)
+#guard cachedSelectFast id magnitude [(7, -9), (8, 9)] == some (7, -9)
+#guard cachedSelectFast Record.key id ties != lastOnTies Record.key ties
+
 end Examples.CachedSortingHead

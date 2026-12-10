@@ -43,6 +43,19 @@ The generated worker is checked separately for per-element closure allocation. -
 @[noinline] def select (score : α → Int) (xs : List α) : Option α :=
   result (xs.foldl (step score) none)
 
+/-- Bounded dispatch avoids scoring when there is no choice to make.
+The larger branch uses exactly the existing cached fold. -/
+@[noinline] def selectFast (score : α → Int) : List α → Option α
+  | [] => none
+  | [x] => some x
+  | x :: y :: xs => select score (x :: y :: xs)
+
+theorem selectFast_eq_select (score : α → Int) (xs : List α) :
+    selectFast score xs = select score xs := by
+  cases xs with
+  | nil => rfl
+  | cons x xs => cases xs <;> rfl
+
 /-- The cache is correct and the retained record is the prefix's first maximum. -/
 def Invariant (score : α → Int) (pre : List α) : Acc α → Prop
   | none => pre = []
@@ -108,8 +121,8 @@ end Cached
 
 variable {ρ σ : Type}
 
-/-- Recommended for a standalone first maximum. If sorting is already needed,
-reuse its head instead. No assumptions on the decoder are required. -/
+/-- The original n-score route. `cachedSelectFast` also skips singleton scoring.
+If sorting is already needed, reuse its head instead. -/
 def cachedSelect (key : σ → Int) (decode : ρ → σ) (xs : List ρ) : Option ρ :=
   Cached.select (key ∘ decode) xs
 
@@ -154,5 +167,40 @@ def cachedSelection (key : σ → Int) (decode : ρ → σ) :
   model := (pipeline key decode).model
   value := cachedSelect key decode
   correct := (funext (cachedSelect_eq_run key decode)).trans (pipeline key decode).correct
+
+/-- Standalone first maximum with zero score calls on empty and singleton inputs.
+Neither callback needs to be injective or surjective. -/
+def cachedSelectFast (key : σ → Int) (decode : ρ → σ) (xs : List ρ) : Option ρ :=
+  Cached.selectFast (key ∘ decode) xs
+
+theorem cachedSelectFast_eq_cachedSelect (key : σ → Int) (decode : ρ → σ)
+    (xs : List ρ) : cachedSelectFast key decode xs = cachedSelect key decode xs :=
+  Cached.selectFast_eq_select _ _
+
+theorem cachedSelectFast_eq_run (key : σ → Int) (decode : ρ → σ) (xs : List ρ) :
+    cachedSelectFast key decode xs = run key decode xs :=
+  (cachedSelectFast_eq_cachedSelect key decode xs).trans (cachedSelect_eq_run key decode xs)
+
+theorem cachedSelectFast_representation_spec (key : σ → Int) (decode : ρ → σ)
+    (xs : List ρ) : FirstMaximum (key ∘ decode) xs (cachedSelectFast key decode xs) := by
+  rw [cachedSelectFast_eq_cachedSelect]
+  exact cachedSelect_representation_spec key decode xs
+
+theorem cachedSelectFast_decode (key : σ → Int) (decode : ρ → σ) (xs : List ρ) :
+    (cachedSelectFast key decode xs).map decode =
+      (mathematicalSort key (xs.map decode)).head? := by
+  rw [cachedSelectFast_eq_cachedSelect, cachedSelect_decode]
+
+theorem cachedSelectFast_spec (key : σ → Int) (decode : ρ → σ) (xs : List ρ) :
+    FirstMaximum key (xs.map decode) ((cachedSelectFast key decode xs).map decode) := by
+  rw [cachedSelectFast_eq_cachedSelect]
+  exact cachedSelect_spec key decode xs
+
+/-- Recover the same complete pipeline model, including its sorting stage. -/
+def cachedSelectionFast (key : σ → Int) (decode : ρ → σ) :
+    SquareKit.ExecutableRealization.Top (listRep decode) (optionRep decode) where
+  model := (pipeline key decode).model
+  value := cachedSelectFast key decode
+  correct := (funext (cachedSelectFast_eq_run key decode)).trans (pipeline key decode).correct
 
 end Applications.Sorting.Head
