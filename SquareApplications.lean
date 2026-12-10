@@ -1,3 +1,4 @@
+import Examples.SheafTruncationProjection
 import Examples.SheafPairwiseSource
 import Examples.ClosurePersistence
 import Examples.NativeStructureNaturality

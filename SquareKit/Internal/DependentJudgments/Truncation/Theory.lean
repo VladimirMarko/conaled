@@ -9,11 +9,12 @@ universe u
 variable (M : PathTransport.Typed.Model.{u}) (S : Sigma.Capability M.toStructuralModel)
   (P : Pi.Capability M.toStructuralModel) (T : Capability M.toStructuralModel)
 inductive Axiom where
-  | formation | proposition | intro | eliminate | beta
+  | formation | proposition | intro | introOver | eliminate | beta
 abbrev rule : Axiom → Rule signature
   | .formation => formationRule
   | .proposition => propositionRule
   | .intro => introRule
+  | .introOver => introOverRule
   | .eliminate => eliminationRule
   | .beta => betaRule
 abbrev theory := Pi.theory.extend extraSignature Axiom rule
@@ -34,6 +35,7 @@ def model : GuardedTheory.Model theory where
     | .inr .formation => formation_valid M S P T
     | .inr .proposition => proposition_valid M S P T
     | .inr .intro => intro_valid M S P T
+    | .inr .introOver => introOver_valid M S P T
     | .inr .eliminate => elimination_valid M S P T
     | .inr .beta => beta_valid M S P T
 
@@ -51,6 +53,26 @@ theorem eliminate_not_proposition (Γ : M.Context) (A B : M.Family Γ)
   simp [operation, hB]
 
 variable {M S P T}
+def introOverDerivation : Derivation theory (List.ofFn introOverRule.premise) introOverRule.conclusion := by
+  have d := Derivation.rule (T := theory) (.inr .introOver) Term.var
+    (fun i => Derivation.hypothesis (List.mem_ofFn.mpr ⟨i, rfl⟩))
+  simpa only [Atom.subst_id, theory, Theory.extend, rule] using d
+
+def introOver {V : Type} {Ω : List (Judgment V)} {Γ A : Expression V}
+    (hA : Derivation theory Ω (family Γ A)) :
+    Derivation theory Ω (.eq (comp (weaken Γ (trunc A)) (introMap A)) (weaken Γ A)) := by
+  have d := Derivation.rule (T := theory) (Γ := Ω) (.inr .introOver) ![Γ, A]
+    (Fin.cases (by
+      convert hA using 1
+      simp [theory, Theory.extend, rule, introOverRule, familySchema, Atom.subst, family]
+      funext i
+      fin_cases i <;> rfl)
+      (fun i => nomatch i))
+  convert d using 1
+  simp [theory, Theory.extend, rule, introOverRule, familySchema, Atom.subst,
+    Term.subst, comp, weaken, trunc, introMap, FinitaryTerm.bind]
+  all_goals repeat' first | rfl | constructor | (funext i; fin_cases i) | apply congrArg (Term.app (S := signature) _)
+
 def betaDerivation : Derivation theory (List.ofFn betaRule.premise) betaRule.conclusion := by
   have d := Derivation.rule (T := theory) (.inr .beta) Term.var
     (fun i => Derivation.hypothesis (List.mem_ofFn.mpr ⟨i, rfl⟩))

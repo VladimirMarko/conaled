@@ -66,6 +66,13 @@ theorem intro_valid : Satisfies (algebra M S P T) introRule := by
     simp [extend, trunc, Term.eval, algebra, Pi.algebra, Sigma.algebra, Contextual.algebra,
       DependentJudgments.operation, operation]
 
+theorem introOver_valid : Satisfies (algebra M S P T) introOverRule := by
+  apply familySchema_valid
+  intro Γ A
+  change (comp _ _).eval (algebra M S P T) _ = _
+  simp [comp, weaken, trunc, introMap, Term.eval, algebra, Pi.algebra, Sigma.algebra,
+    Contextual.algebra, DependentJudgments.operation, operation, T.intro_over]
+
 theorem elimination_inputs (out : Judgment (Fin 4)) (ρ : Fin 4 → Value M.toStructuralModel)
     (h : ∀ i, ((eliminationSchema out).premise i).Eval (algebra M S P T) ρ) :
     ∃ (Γ : M.Context) (A B : M.Family Γ) (_hB : T.proposition B)

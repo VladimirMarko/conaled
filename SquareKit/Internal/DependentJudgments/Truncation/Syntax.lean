@@ -29,6 +29,7 @@ abbrev extend (Γ A : Expression V) : Expression V := .app (.inl (.inl (.inl (.i
 abbrev weaken (Γ A : Expression V) : Expression V := .app (.inl (.inl (.inl (.inl .weaken)))) ![Γ, A]
 abbrev subTy (A σ : Expression V) : Expression V := .app (.inl (.inl (.inl (.inl .subTy)))) ![A, σ]
 abbrev subTm (t σ : Expression V) : Expression V := .app (.inl (.inl (.inl (.inl .subTm)))) ![t, σ]
+abbrev comp (σ τ : Expression V) : Expression V := .app (.inl (.inl (.inl (.inl .comp)))) ![σ, τ]
 abbrev trunc (A : Expression V) : Expression V := .app (.inr .trunc) ![A]
 abbrev introMap (A : Expression V) : Expression V := .app (.inr .intro) ![A]
 abbrev eliminate (A B t : Expression V) : Expression V := .app (.inr .eliminate) ![A, B, t]
@@ -41,6 +42,9 @@ abbrev formationRule := familySchema (family (.var 0) (trunc (.var 1)))
 abbrev propositionRule := familySchema (proposition (.var 0) (trunc (.var 1)))
 abbrev introRule := familySchema
   (substitution (extend (.var 0) (.var 1)) (extend (.var 0) (trunc (.var 1))) (introMap (.var 1)))
+abbrev introOverRule := familySchema
+  (.eq (comp (weaken (.var 0) (trunc (.var 1))) (introMap (.var 1)))
+    (weaken (.var 0) (.var 1)))
 abbrev eliminationSchema (out : Judgment (Fin 4)) : Rule signature where
   parameterCount := 4
   hypotheses := 4
