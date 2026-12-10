@@ -9,7 +9,7 @@ multiplicity-aware shuffle, with a sum-level associativity contract.** The
 integrated adapters recover native word convolution and finite multiplication
 fibers. A checked natural-number coalgebra interpretation supports later Mathlib
 reuse. Coherent witness composition, a categorical realization, and the full
-shuffle-to-Jets bridge have separate, named follow-up scopes below.
+shuffle-to-Jets bridge were separate follow-up scopes; #820 delivers the latter below.
 
 The earlier [research](generalized-convolution-and-closure.md) and
 [implementation assessment](convolution-foundations-implementation.md) supplied
@@ -355,11 +355,22 @@ the result to `jet_leibniz`, and checks the shuffle length-two formula.
 The central natural scalar counts the subsets; coefficient multiplication
 retains its order.
 
-The remaining all-length shuffle bridge needs
-`Coloring Bool w ≃ Finset (Fin w.length)` and the two subword-length equations,
-then reindexing for length-dependent coefficients. That bridge has not been
-proved here. The resulting product is binomial convolution, not ordinary
-additive-index Cauchy convolution.
+The all-length bridge is now integrated in
+[`ShufflePositions.lean`](../../Applications/Convolution/ShufflePositions.lean)
+under #820. `coloringSubsetEquiv` identifies `Coloring Bool w` with
+`Finset (Fin w.length)`, with true selecting the right factor.
+`subword_true_length` and `subword_false_length` identify the factor lengths;
+`convolution_subsets` reindexes the actual shuffle sum and `convolution_length`
+derives its binomial coefficients over any semiring, retaining factor order.
+The subset aggregation proof was promoted from the preserved experiment.
+
+[`ShuffleJets.lean`](../../Examples/ShuffleJets.lean) connects this result to
+`jet_leibniz`, the existing `towerMulSquare`, and analytic `iteratedDeriv` at
+every polynomial derivative order. It checks the empty word, distinct position
+subsets for repeated letters, the two-versus-one multiplicity control, and
+matrix coefficients whose products change when the factors are reversed.
+The resulting product is binomial convolution, not ordinary additive-index
+Cauchy convolution.
 
 Factorial rescaling is a separate contract. Central invertibility of the
 relevant factorial scalars suffices, for example in a `ℚ`-algebra; a coefficient
@@ -398,9 +409,8 @@ Named follow-up scopes for root to attach to #681 or the appropriate owners:
 3. **Coherent witness convolution and Day realization:** prove universal unit
    triangle and four-factor pentagon maps, then compare with a specified
    categorical convolution preserving repeated-letter witnesses.
-4. **Shuffle-to-Jets length aggregation:** prove the all-length colouring/subset
-   equivalence and binomial product identity. Optional factorial rescaling
-   has its own invertibility contract.
+4. **Shuffle-to-Jets length aggregation:** delivered by #820 as described above.
+   Optional factorial rescaling remains separate with its own invertibility contract.
 
 These are proposed scopes, not claims that new issues have been assigned.
 The required word/fiber recovery, observation maps, selected shuffle client

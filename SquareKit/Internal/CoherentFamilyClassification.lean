@@ -32,6 +32,28 @@ def evaluationArrow (f : Arrow E) : f ⟶ (identityArrow E).obj f.right :=
 @[simp] theorem evaluationArrow_right (f : Arrow E) :
     (evaluationArrow E f).right = 𝟙 f.right := rfl
 
+/-- It suffices to invert the canonical comparisons to identity views. -/
+theorem coherent_iff_evaluationArrow (A : Arrow E ⥤ V) :
+    Coherent E V A ↔ ∀ f, IsIso (A.map (evaluationArrow E f)) := by
+  constructor
+  · intro h f
+    exact h _ (by change IsIso (𝟙 f.right); infer_instance)
+  · intro h x y s hs
+    have := hs
+    have := h x
+    have := h y
+    have he : s ≫ evaluationArrow E y = evaluationArrow E x ≫ (identityArrow E).map s.right := by
+      apply Arrow.hom_ext
+      · change s.left ≫ y.hom = x.hom ≫ s.right
+        exact s.w
+      · change s.right ≫ 𝟙 _ = 𝟙 _ ≫ s.right
+        simp
+    have hh : A.map s ≫ A.map (evaluationArrow E y) =
+        A.map (evaluationArrow E x) ≫ A.map ((identityArrow E).map s.right) := by
+      rw [← A.map_comp, he, A.map_comp]
+    have : IsIso (A.map s ≫ A.map (evaluationArrow E y)) := by rw [hh]; infer_instance
+    exact IsIso.of_isIso_comp_right (A.map s) (A.map (evaluationArrow E y))
+
 /-- Code a family by its values on targets, retaining all its morphisms. -/
 def code : (E ⥤ V) ⥤ Code E V where
   obj A := ⟨Arrow.rightFunc ⋙ A, fun {_ _} f h => by
@@ -61,6 +83,16 @@ noncomputable def recovery (A : Code E V) : A.obj ≅
         exact s.w
       · change s.right ≫ 𝟙 _ = 𝟙 _ ≫ s.right
         simp)
+
+/-- Coherent diagrams are exactly those recovered from their codomain values. -/
+theorem coherent_iff_exists_iso (A : Arrow E ⥤ V) : Coherent E V A ↔
+    ∃ F : E ⥤ V, Nonempty (A ≅ Arrow.rightFunc ⋙ F) := by
+  constructor
+  · intro h
+    exact ⟨(identityArrow E) ⋙ A, ⟨recovery E V ⟨A, h⟩⟩⟩
+  · rintro ⟨F, ⟨e⟩⟩ x y s hs
+    have := hs
+    exact (NatIso.isIso_map_iff e s).mpr (by change IsIso (F.map s.right); infer_instance)
 
 /-- The comparison is natural in code morphisms, not merely an objectwise recovery. -/
 noncomputable def recoveryIso : 𝟭 (Code E V) ≅ decode E V ⋙ code E V :=

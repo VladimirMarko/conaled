@@ -376,6 +376,8 @@ import Applications.Convolution.Decomposition
 import Applications.Convolution.MonoidDecomposition
 import Applications.Convolution.WordDecomposition
 import Applications.Convolution.Shuffle
+import Applications.Convolution.ShufflePositions
+import Examples.ShuffleJets
 import Applications.Convolution.Sparse
 import Applications.Convolution.Proper
 import Applications.Incremental.Arithmetic
