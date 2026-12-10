@@ -1,4 +1,5 @@
 import Applications.Durability.Clients
+import SquareKit.Codec
 
 namespace Durability
 
@@ -8,6 +9,45 @@ structure Codec (C B : Type) where
   encode : C → B
   decode : B → Option C
   roundtrip : ∀ c, decode (encode c) = some c
+
+/-- Keep the original structure and generated API for source compatibility.
+Its contract converts exactly to the application-independent codec. -/
+def Codec.toShared {C B : Type} (codec : Codec C B) : SquareKit.Codec C B :=
+  ⟨codec.encode, codec.decode, codec.roundtrip⟩
+
+def Codec.ofShared {C B : Type} (codec : SquareKit.Codec C B) : Codec C B :=
+  ⟨codec.encode, codec.decode, codec.roundtrip⟩
+
+@[simp] theorem Codec.ofShared_toShared {C B : Type} (codec : Codec C B) :
+    Codec.ofShared codec.toShared = codec := by
+  cases codec
+  rfl
+
+@[simp] theorem Codec.toShared_ofShared {C B : Type} (codec : SquareKit.Codec C B) :
+    (Codec.ofShared codec).toShared = codec := by
+  cases codec
+  rfl
+
+/-! Qualified old-client checks: constructor arguments keep their implicit
+carrier types, and the projections and eliminators retain their public names. -/
+example {C B : Type} (encode : C → B) (decode : B → Option C)
+    (recover : ∀ c, decode (encode c) = some c) (c : C) :
+    Durability.Codec.decode (Durability.Codec.mk encode decode recover)
+      (Durability.Codec.encode (Durability.Codec.mk encode decode recover) c) = some c :=
+  Durability.Codec.roundtrip (Durability.Codec.mk encode decode recover) c
+
+example {C B : Type} (codec : Codec C B) (c : C) :
+    Codec.decode codec (Codec.encode codec c) = some c :=
+  Codec.recOn codec (fun _ _ recover => recover c)
+
+example {C B : Type} (encode : C → B) (decode : B → Option C)
+    (recover : ∀ c, decode (encode c) = some c) :
+    (@Codec.mk C B encode decode recover).toShared =
+      @SquareKit.Codec.mk C B encode decode recover := rfl
+
+example {C B : Type} (codec : Codec C B) (c : C) :
+    Codec.decode codec (Codec.encode codec c) = some c :=
+  Codec.casesOn codec (fun _ _ recover => recover c)
 
 def decodeHeap {C B : Type} (codec : Codec C B) (s : Heap B) : Heap C :=
   fun i => (s i).bind codec.decode
