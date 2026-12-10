@@ -18,6 +18,21 @@ noncomputable def Derivation.cut {S : Signature} {T : Theory S} {V : Type}
   | congruence op _ ih => exact .congruence op ih
   | conversion p _ _ ih hp => exact .conversion p ih hp
 
+/-- Instantiate a derived finite schema and discharge its instantiated premises. -/
+noncomputable def Derivation.instantiateRule {S : Signature} {T : Theory S} {r : Rule S}
+    (d : Derivation T (List.ofFn r.premise) r.conclusion)
+    {V : Type} {Ω : List (Atom S V)} (σ : Fin r.parameterCount → Term S V)
+    (h : ∀ i, Derivation T Ω ((r.premise i).subst σ)) :
+    Derivation T Ω (r.conclusion.subst σ) := by
+  apply (d.substitute σ).cut
+  intro p hp
+  have hi : ∃ i, (r.premise i).subst σ = p := by
+    rcases List.mem_map.mp hp with ⟨q, hq, rfl⟩
+    rcases List.mem_ofFn.mp hq with ⟨i, rfl⟩
+    exact ⟨i, rfl⟩
+  exact Classical.choose_spec hi ▸ h (Classical.choose hi)
+
+
 /-- A source rule can expand to an arbitrary target derivation. Operations,
 predicates, and their equality judgment stay fixed in this bounded interface. -/
 structure RuleInterpretation {S : Signature} (T U : Theory S) where
