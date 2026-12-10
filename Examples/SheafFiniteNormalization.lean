@@ -157,6 +157,11 @@ private theorem premises_valid : ∀ p ∈ List.ofFn premises,
       simp (disch := rfl) [Value.termAt, Value.familyAt,
         ← Category.assoc, pure] <;> first | rfl | exact ⟨rfl, rfl⟩
 
+/-- The original finite-map environment validates its four source assumptions. -/
+theorem environment_valid : ∀ p ∈ List.ofFn premises,
+    p.Eval sourceModel.toAlgebra (environment A n e d) :=
+  premises_valid A n e d
+
 abbrev sourceDomain : Finite.Expression (Fin 5) := Normalization.normalDomain (.var 0) (.var 1) (.var 2) (.var 3)
 abbrev sourceForward : Finite.Expression (Fin 5) := Normalization.forwardMap (.var 0) (.var 1) (.var 2) (.var 3)
 abbrev sourceReverse : Finite.Expression (Fin 5) := Normalization.reverseMap (.var 0) (.var 1) (.var 2) (.var 3)

@@ -41,11 +41,11 @@ def Tm.packed (hA : Ty (Ω := Ω) Γ A) (hB : Ty (Ω := Ω) (Sigma.extend Γ A) 
     (((hA.sigma hB).subComp (hA.sigma hB).weaken ((hA.pack hB).comp (Sub.pair hB hs hb))).transitive
       (Equal.subTy (.reflexive _) (packedOver hA hB hs hb)))
 
-private def packedSub (hA : Ty (Ω := Ω) Γ A) (hB : Ty (Ω := Ω) (Sigma.extend Γ A) B)
+def Tm.packedSub (hA : Ty (Ω := Ω) Γ A) (hB : Ty (Ω := Ω) (Sigma.extend Γ A) B)
     (hs : Sub (Ω := Ω) Δ (Sigma.extend Γ A) σ) (hb : Tm (Ω := Ω) Δ (Sigma.subTy B σ) u)
     (ht : Sub (Ω := Ω) Θ Δ τ) :
-    Equal (Ω := Ω) (Sigma.subTm (packed Γ A B σ u) τ)
-      (packed Γ A B (Sigma.comp σ τ) (Sigma.subTm u τ)) :=
+    Equal (Ω := Ω) (Sigma.subTm (Sigma.packed Γ A B σ u) τ)
+      (Sigma.packed Γ A B (Sigma.comp σ τ) (Sigma.subTm u τ)) :=
   ((hA.sigma hB).generic.subComp ((hA.pack hB).comp (Sub.pair hB hs hb)) ht).transitive
     (Equal.subTm (.reflexive _)
       ((Sub.assoc (hA.pack hB) (Sub.pair hB hs hb) ht).transitive
@@ -86,7 +86,7 @@ private def liftPairLeftRoot : Equal (Ω := Ω) (Sigma.subTm (liftPairLeft Γ A 
 
 private def liftPairRightRoot : Equal (Ω := Ω) (Sigma.subTm (liftPairRight Γ A B a b) (Sigma.root A a))
     (Sigma.pair Γ A B a b) :=
-  (packedSub hA hB ha.pathProjection (Tm.transportGeneric hB ha hb) ha.root).transitive
+  (Tm.packedSub hA hB ha.pathProjection (Tm.transportGeneric hB ha hb) ha.root).transitive
     (Equal.subTm (.reflexive _) (Equal.comp (.reflexive _)
       (Equal.pairSub (.reflexive _) ha.rootProjection (Tm.transportGenericRoot hB ha hb))))
 
@@ -127,7 +127,7 @@ private def liftPairLeftEndpoint : Equal (Ω := Ω) (subTm (liftPairLeft Γ A B 
 
 private def liftPairRightEndpoint : Equal (Ω := Ω) (subTm (liftPairRight Γ A B a b) (endpoint Γ A a a' p))
     (Sigma.pair Γ A B a' (transport Γ A B a a' p b)) :=
-  (packedSub hA hB ha.pathProjection (Tm.transportGeneric hB ha hb) (ha.endpoint ha' hp)).transitive
+  (Tm.packedSub hA hB ha.pathProjection (Tm.transportGeneric hB ha hb) (ha.endpoint ha' hp)).transitive
     (Equal.subTm (.reflexive _) (Equal.comp (.reflexive _)
       (Equal.pairSub (.reflexive _) (ha.endpointProjection ha' hp) (.reflexive _))))
 
@@ -193,7 +193,7 @@ private def fiberPairMapSection : Equal (Ω := Ω)
 
 private def fiberPairApply : Equal (Ω := Ω) (ordinaryApply Γ (fiberTy Γ A B a) b (fiberPairFunction Γ A B a))
     (Sigma.pair Γ A B a b) :=
-  (packedSub hA hB (fiberPairMapDerivation hB ha) (fiberGeneric hB ha) hb.section).transitive
+  (Tm.packedSub hA hB (fiberPairMapDerivation hB ha) (fiberGeneric hB ha) hb.section).transitive
     (Equal.subTm (.reflexive _) (Equal.comp (.reflexive _)
       (Equal.pairSub (.reflexive _) (fiberPairMapSection hB ha hb) hb.sectionGeneric)))
 
@@ -307,6 +307,35 @@ def sigmaReconstruct : Equal (Ω := Ω)
     (Sigma.pair Γ A B (Sigma.sigmaFirst Γ A B z) (Sigma.sigmaSecond Γ A B z)) z :=
   (Equal.subTm (.reflexive _) (sigmaReconstructSub hA hB hz)).transitive hz.sectionGeneric
 end Projections
+
+section PairComputation
+variable {a b : Expression V}
+variable (hA : Ty (Ω := Ω) Γ A) (hB : Ty (Ω := Ω) (extend Γ A) B)
+  (ha : Tm (Ω := Ω) Γ A a) (hb : Tm (Ω := Ω) Γ (fiberTy Γ A B a) b)
+
+private def pairSection : Equal (Ω := Ω) (sectionSub Γ (Sigma.sigma A B) (Sigma.pair Γ A B a b))
+    (comp (Sigma.pack A B) (pairSub B (sectionSub Γ A a) b)) :=
+  (Equal.pairSub (.reflexive _)
+    ((packedOver hA hB ha.section hb).transitive ha.sectionWeaken).symmetric (.reflexive _)).transitive
+    ((hA.sigma hB).pairEta ((hA.pack hB).comp (Sub.pair hB ha.section hb)))
+
+private def unpackPair : Equal (Ω := Ω) (sigmaUnpackSub Γ A B (Sigma.pair Γ A B a b))
+    (pairSub B (sectionSub Γ A a) b) :=
+  (Equal.comp (.reflexive _) (pairSection hA hB ha hb)).transitive
+    ((Sub.assoc (hA.unpack hB) (hA.pack hB) (Sub.pair hB ha.section hb)).symmetric.transitive
+      ((Equal.comp (hA.beta hB) (.reflexive _)).transitive (Sub.pair hB ha.section hb).idLeft))
+
+/-- The first projection of a source pair computes to its supplied first coordinate. -/
+def sigmaFirstPair : Equal (Ω := Ω) (Sigma.sigmaFirst Γ A B (Sigma.pair Γ A B a b)) a :=
+  (Equal.subTm (.reflexive _)
+    ((Equal.comp (.reflexive _) (unpackPair hA hB ha hb)).transitive (hB.weakenPair ha.section hb))).transitive
+    ha.sectionGeneric
+
+/-- The dependent second projection computes without identifying distinct source paths. -/
+def sigmaSecondPair : Equal (Ω := Ω) (Sigma.sigmaSecond Γ A B (Sigma.pair Γ A B a b)) b :=
+  (Equal.subTm (.reflexive _) (unpackPair hA hB ha hb)).transitive (hB.variablePair ha.section hb)
+end PairComputation
+
 
 abbrev propFiberPath (Γ A B z w p d : Expression V) :=
   propFiberPairPath Γ A B (Sigma.sigmaFirst Γ A B z) (Sigma.sigmaSecond Γ A B z)

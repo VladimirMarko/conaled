@@ -1,3 +1,14 @@
+import SquareKit.Internal.DependentJudgments.Finite.FiberPathContractibility
+import SquareKit.Internal.DependentJudgments.Proposition.EmbeddingFibers
+import Examples.SheafFiniteEmbeddingControls
+import SquareKit.Internal.DependentJudgments.Proposition.FiberPathContractibility
+import SquareKit.Internal.DependentJudgments.Finite.FiberPathProposition
+import SquareKit.Internal.DependentJudgments.Sigma.FiberPathRecovery
+import SquareKit.Internal.DependentJudgments.Proposition.Retract
+import Examples.SheafFiniteEmbedding
+import SquareKit.Internal.DependentJudgments.Finite.Embedding
+import SquareKit.Internal.DependentJudgments.Sigma.Contractibility
+import SquareKit.Internal.DependentJudgments.Sigma.PathMapComparison
 import Examples.SheafFiniteNormalization
 import Examples.SheafPredicateNormalization
 import Examples.SheafFiniteFiber

@@ -1092,4 +1092,42 @@ def Ty.pairEta (hA : Ty (Ω := Ω) Γ A) (hs : Sub (Ω := Ω) Δ (Sigma.extend �
   exact False.elim (by simp_all [prem])
 
 
+def Tm.pathDef (hx : Tm (Ω := Ω) Γ A x) :
+    Equal (Ω := Ω) (Sigma.path A x) (extend (extend Γ A) (Sigma.pathFamily Γ A x)) := by
+  let prem : List (Contextual.Judgment (Fin 3)) := [Contextual.term (.var 0) (.var 1) (.var 2)]
+  have d := Contextual.Tm.pathDef (Ω := prem) (Γ := .var 0) (A := .var 1) (x := .var 2)
+    (.hypothesis (by simp [prem]))
+  have h := fromContextual (Ω := Ω) d ![Γ,A,x]
+  apply (by simpa using h)
+  intro e he
+  have he' : e = Contextual.term (.var 0) (.var 1) (.var 2) := by simpa [prem] using he
+  subst e
+  simpa using hx
+
+def Tm.rootDef (hx : Tm (Ω := Ω) Γ A x) :
+    Equal (Ω := Ω) (Sigma.root A x) (pairSub (Sigma.pathFamily Γ A x) (sectionSub Γ A x) (Sigma.reflexivity A x)) := by
+  let prem : List (Contextual.Judgment (Fin 3)) := [Contextual.term (.var 0) (.var 1) (.var 2)]
+  have d := Contextual.Tm.rootDef (Ω := prem) (Γ := .var 0) (A := .var 1) (x := .var 2)
+    (.hypothesis (by simp [prem]))
+  have h := fromContextual (Ω := Ω) d ![Γ,A,x]
+  apply (by simpa using h)
+  intro e he
+  have he' : e = Contextual.term (.var 0) (.var 1) (.var 2) := by simpa [prem] using he
+  subst e
+  simpa using hx
+
+def Tm.recontext {t : Expression V} (ht : Tm (Ω := Ω) Γ A t) (e : Equal (Ω := Ω) Γ Δ) :
+    Tm (Ω := Ω) Δ A t :=
+  Derivation.conversion (T := theory) (.inl (.inl DependentJudgments.Predicate.term))
+    (Fin.cases e (Fin.cases (.reflexive _) (Fin.cases (.reflexive _) (fun i => nomatch i)))) ht
+
+def Tm.pathFamily (hx : Tm (Ω := Ω) Γ A x) : Ty (Ω := Ω) (extend Γ A) (Sigma.pathFamily Γ A x) :=
+  (hx.substitute hx.family.weaken).identity hx.family.generic
+
+def Tm.pathFamilySection (hx : Tm (Ω := Ω) Γ A x) {y : Expression V} (hy : Tm (Ω := Ω) Γ A y) :
+    Equal (Ω := Ω) (subTy (Sigma.pathFamily Γ A x) (sectionSub Γ A y)) (Sigma.identity A x y) :=
+  ((hx.substitute hx.family.weaken).identitySub hx.family.generic hy.section).transitive
+    (Equal.identity (hx.family.weakenSection hy) (hx.weakenSection hy) hy.sectionGeneric)
+
+
 end SquareKit.Internal.DependentJudgments.Sigma
