@@ -11,8 +11,9 @@ production migration or new optimization follows from this trial.**
 This report addresses [#795's owner-approved revised acceptance](https://github.com/VladimirMarko/conaled/issues/795)
 of 2026-12-08. It supersedes the original broad matrix as a completion target,
 not as a record of what was attempted. Protocols and original samples remain
-unchanged. Exact-candidate validation and independent Standards/Spec review are
-still required before acceptance. [Evidence.md](Evidence.md) identifies receipts.
+unchanged. Exact-candidate validation and independent Standards/Spec review
+passed; [the publication receipt](https://github.com/VladimirMarko/conaled/issues/795#issuecomment-7527640944)
+records acceptance at `251b0bab`. [Evidence.md](Evidence.md) identifies receipts.
 
 | Boundary | Recommendation | Eligibility and rollback |
 |---|---|---|
@@ -33,13 +34,14 @@ not by this report.
 
 ### Scoped follow-up disposition
 
-Existing #809 owns persisted typed closures; #810 owns selector score-closure
-optimization. Neither is implemented here. [#812](https://github.com/VladimirMarko/conaled/issues/812)
-owns the expensive-singleton follow-up: avoid scoring at lengths zero and one,
+The separately delivered #809 covers persisted typed closures; #810 covers
+selector score-closure optimization. Neither was implemented by this trial.
+[#812](https://github.com/VladimirMarko/conaled/issues/812)
+completed the expensive-singleton follow-up: avoid scoring at lengths zero and one,
 preserving exact raw-winner/first-on-ties behavior for arbitrary keys and decoders.
 Its revised tariff and compatible API/resource route are distinct from #810's
-unchanged n-score tariff. No implementation is dispatched here; this follow-up
-is not a completion gate or a claimed speedup.
+unchanged n-score tariff. This follow-up was not a completion gate for #795
+and is not a claimed speedup.
 Deep erased composition remains a reason to retain the direct route; without
 a concrete consumer requiring that representation, it does not justify a new
 wrapper-optimization campaign. Full-sort reuse needs no optimization follow-up.
@@ -176,7 +178,8 @@ They remain unmeasured/incomplete. Allocation controls, modeled counts and
 compile-fixture correctness preparation are not substitutes for those measurements.
 Original protocols and abandoned plans remain reproducible historical evidence.
 
-No new measurement is needed for the bounded recommendations above. Remaining
-acceptance work is exact final-source/artifact correspondence, applicable
-validation and independent review against the amended issue. The benchmark
+No new measurement is needed for the bounded recommendations above. Acceptance
+included exact final-source/artifact correspondence, applicable validation and
+independent review against the amended issue, as recorded in the publication
+receipt above. The benchmark
 hold remains; no host changes or automatic restart are authorized.

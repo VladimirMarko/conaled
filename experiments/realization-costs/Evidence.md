@@ -63,7 +63,9 @@ abandoned broad matrix is unnecessary. No timing command is currently authorized
 
 ## Validation boundary
 
-Existing receipts establish the earlier exact isolated formal/execution checks;
-they do not certify an unpublished final candidate. The report and source must
-receive applicable exact-candidate checks and both independent reviews against
-the revised issue before root publishes. No final audit/review pass is claimed here.
+Existing receipts retain the earlier exact isolated formal/execution checks.
+[#795's publication receipt](https://github.com/VladimirMarko/conaled/issues/795#issuecomment-7527640944)
+records final exact-candidate validation, the integrated build/exhaustive axiom
+audit, both passing independent reviews and source/artifact correspondence.
+Publication at `251b0bab` closed the owner-approved narrowed scope; interrupted
+and unstarted measurements remain incomplete.

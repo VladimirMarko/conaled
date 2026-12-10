@@ -6,8 +6,9 @@ adopts [#794's bounded author/capability findings](research/realization-author-t
 and offers [#793's observation frontend](research/observation-frontend.md) as
 opt-in. These decisions do not depend on accepting a general performance claim.
 [The #795 targeted cost report](../experiments/realization-costs/Decision.md)
-records nested-closure costs, full-sort reuse and checked maintenance findings;
-[the tracker](https://github.com/VladimirMarko/conaled/issues/795) records publication acceptance. The accepted interfaces
+records nested-closure costs, full-sort reuse and checked maintenance findings.
+[#795 closed with publication acceptance](https://github.com/VladimirMarko/conaled/issues/795#issuecomment-7527640944)
+under its narrowed scope. The accepted interfaces
 establish neither general speed nor general author-productivity advantages.
 
 ## Nested closures with supplied primitives
@@ -133,14 +134,27 @@ beyond the integrated examples and retained trial baselines. Preserve those
 baselines as comparison evidence. Optional D/M wrappers do not by themselves
 justify migration tasks.
 
-[#809](https://github.com/VladimirMarko/conaled/issues/809) already owns saved
-typed closures across process restart, using the
-[explicit code/environment target](research/closure-code.md). It must preserve
-the selected explicit closure, not equate independently implemented functions
-merely because they decode alike. #810 owns the score-only fold boundary;
-#812 owns the compatible singleton-fast route and its distinct tariff.
+[#809](https://github.com/VladimirMarko/conaled/issues/809) delivered saved typed
+closures across process restart through
+[ClosurePersistence](../SquareKit/ClosurePersistence.lean), using the
+[explicit code/environment target](research/closure-code.md).
+The [persistence report](research/closure-persistence.md#recovery-and-execution)
+describes exact recovery of the selected typed code and captured environment.
+`load_save` recovers that full runtime value under sufficient byte/depth limits;
+`load_save_invoke` preserves its fuel-bounded result, including tags and traces.
+`invocation_sound` states the separate decoded agreement. Independently
+implemented functions are not equated merely because they decode alike.
+The schema and supplied primitive contracts bound admission; the
+[transport boundary](research/closure-persistence.md#process-and-transport-boundary)
+retains external IO assumptions and makes no crash-atomicity or machine-speed claim.
+
+[#810](https://github.com/VladimirMarko/conaled/issues/810) delivered the score-only
+fold boundary; [#812](https://github.com/VladimirMarko/conaled/issues/812) delivered
+the compatible singleton-fast route and its distinct tariff, as described
+[above](#head-only-selection-and-full-sort-reuse).
 [#235](https://github.com/VladimirMarko/conaled/issues/235),
 [#36](https://github.com/VladimirMarko/conaled/issues/36) and
 [#481](https://github.com/VladimirMarko/conaled/issues/481) retain preservation,
-author-language and admission work. #795's pending cost acceptance is separate
-from these approved caller choices.
+author-language and admission work. #795's completed targeted assessment does
+not broaden these caller choices or complete its interrupted and unstarted
+measurement campaigns.
