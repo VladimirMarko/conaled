@@ -21,6 +21,15 @@ dependencies before continuing. A failed proof attempt does not justify
 weakening the intended claim. Seek a user decision when the required outcome
 or scope must change, rather than for routine replanning within it.
 
+When repeated attempts leave the same obligation unresolved, experiments copy
+substantial shared setup, or an interruption leaves check status uncertain,
+use [iteration recovery](../../../docs/agents/implementation-iteration.md)
+within this loop. Finish the bounded recovery and resume the assigned task;
+a process improvement is not completion of the enclosing implementation.
+When supervising long-running checks or delegated work, follow the
+[waiting guidance](../../../docs/agents/implementation-iteration.md#waiting-and-delegation)
+to avoid spending agent attention on unchanged work.
+
 ## Establish scope and baseline
 
 1. Establish the outcome and acceptance criteria from the conversation or
