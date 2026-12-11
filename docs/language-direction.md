@@ -685,6 +685,12 @@ Broader evidence can justify changing a module or repository default; passing at
 512 is not an architectural acceptance criterion. Keep normal production limits
 finite and allow them to grow with legitimate developments.
 
+The [dependent elaboration case record](research/dependent-elaboration-cases.md)
+collects concrete dependent-rewrite and comparison-normalization failures,
+checked repairs and their limits. [#834](https://github.com/VladimirMarko/conaled/issues/834)
+owns reproducible follow-up assessment for library, tooling and future-language
+work; recording a case does not establish a host-language limitation.
+
 The [complete-client measurements](research/representable-elaboration-costs.md#complete-client-diagnosis-under-a-separate-process-bound)
 from #648/#661 support retaining the shallow native specialization and shared
 proof. A direct regression passes at a higher recursion limit, but the full
