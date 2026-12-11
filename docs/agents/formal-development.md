@@ -12,6 +12,14 @@ the formalization expresses the intended mathematics. Reuse existing cases where
 they suffice. Use [tdd](../../.agents/skills/tdd/SKILL.md) when executable behavior
 needs runtime tests.
 
+When elaboration budgets are repeatedly exhausted, or dependent rewrites or
+transport normalization repeatedly fail, consult the
+[dependent elaboration cases](../research/dependent-elaboration-cases.md) and
+[resource policy](../language-direction.md#elaboration-resource-budgets).
+Use applicable remedies while preserving the intended statement. Retain
+materially new cases and repairs in that record, and reconcile unresolved
+follow-ups with [#834](https://github.com/VladimirMarko/conaled/issues/834).
+
 Formal changes require the applicable build and proof audit using the acceptance
 modes in the [build and audit guide](../development.md#build-and-audit).
 
