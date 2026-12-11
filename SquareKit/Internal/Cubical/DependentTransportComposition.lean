@@ -49,6 +49,29 @@ private theorem sectionsInitial_transport {B : Family (total (interval Γ))}
       (projection (interval Γ))) rfl h')
   exact (congrArg pathApp hn).trans (congrArg pathApp ht).symm
 
+private theorem sectionsInitial_map {B : Family (total (interval Γ))}
+    (e : A ⟶ B) (v w : Term A)
+    (h : v.reindex (endpointSub Γ false) = w.reindex (endpointSub Γ false))
+    (h' : (Term.map e v).reindex (endpointSub Γ false) =
+      (Term.map e w).reindex (endpointSub Γ false)) :
+    Term.map (Functor.whiskerLeft (endpointSub Γ false).mapElements
+      (SelectedPathTransport.map
+        (Functor.whiskerLeft (projection (interval (total (interval Γ)))).mapElements e)
+        v w)) (sectionsInitial v w h) =
+    sectionsInitial (Term.map e v) (Term.map e w) h' := by
+  apply Term.map_injective_of_iso (pathReindexIso _ _ _ (endpointSub Γ false))
+  apply pathApp_injective
+  have hn := SelectedPathTransport.reindex_inverse_map
+    (Functor.whiskerLeft (projection (interval (total (interval Γ)))).mapElements e)
+    v w (endpointSub Γ false)
+    (pathLam ((v.reindex (endpointSub Γ false)).reindex (projection (interval Γ))) rfl h)
+  have ht := Term.map_iso_roundtrip
+    (pathReindexIso (reindex B (projection (interval (total (interval Γ)))))
+      (Term.map e v) (Term.map e w) (endpointSub Γ false)).symm
+    (pathLam (((Term.map e v).reindex (endpointSub Γ false)).reindex
+      (projection (interval Γ))) rfl h')
+  exact (congrArg pathApp hn).trans (congrArg pathApp ht).symm
+
 private theorem sectionsFilled_transport {B : Family (total (interval Γ))}
     (e : A ≅ B) (v w : Term A)
     (h : v.reindex (endpointSub Γ false) = w.reindex (endpointSub Γ false))
@@ -71,6 +94,35 @@ private theorem sectionsFilled_transport {B : Family (total (interval Γ))}
     (sectionsInitial_transport e v w h h').symm
   exact hs.trans (hi.trans (SelectedIntervalTransport.forward_map d K (𝟙 Γ)
     (sectionsInitial v w h)))
+
+private theorem sectionsFilled_map {B : Family (total (interval Γ))}
+    (e : A ⟶ B) (G : Filling B) (hG : G.Lawful)
+    (he : ∀ {Ξ : Context.{u}} (q : total (interval Ξ) ⟶ total (interval Γ)) (ψ : Cofibration Ξ)
+      (c : OpenBox (reindex A q) ψ),
+      G.fill q ψ (c.map (Functor.whiskerLeft q.mapElements e)) =
+        Term.map (Functor.whiskerLeft q.mapElements e) (F.fill q ψ c))
+    (v w : Term A)
+    (h : v.reindex (endpointSub Γ false) = w.reindex (endpointSub Γ false))
+    (h' : (Term.map e v).reindex (endpointSub Γ false) =
+      (Term.map e w).reindex (endpointSub Γ false)) :
+    sectionsFilled G hG (Term.map e v) (Term.map e w) h' =
+    Term.map (SelectedPathTransport.map
+      (Functor.whiskerLeft (projection (interval (total (interval Γ)))).mapElements e)
+      v w) (sectionsFilled F hF v w h) := by
+  let d := SelectedPathTransport.map
+    (Functor.whiskerLeft (projection (interval (total (interval Γ)))).mapElements e) v w
+  let K := sectionsFilling G hG (Term.map e v) (Term.map e w)
+  have hi := sectionsInitial_map e v w h h'
+  have hb : (OpenBox.empty _ (sectionsInitial v w h)).map d =
+      OpenBox.empty _ (sectionsInitial (Term.map e v) (Term.map e w) h') :=
+    (OpenBox.map_empty d _).trans (congrArg (OpenBox.empty _) hi)
+  have hf := SelectedPathTransport.filling_map
+    (Functor.whiskerLeft (projection (interval (total (interval Γ)))).mapElements e)
+    (F.reindex (projection (interval (total (interval Γ))))) (hF.reindex _)
+    (G.reindex (projection (interval (total (interval Γ))))) (hG.reindex _)
+    (fun q ψ c => he (q ≫ projection (interval (total (interval Γ)))) ψ c)
+    v w (𝟙 _) (Cofibration.bot Γ) (OpenBox.empty _ (sectionsInitial v w h))
+  exact (congrArg (K.fill (𝟙 _) (Cofibration.bot Γ)) hb.symm).trans hf
 
 private theorem sectionsInitial_reindex {Δ : Context.{u}} (v w : Term A)
     (h : v.reindex (endpointSub Γ false) = w.reindex (endpointSub Γ false)) (σ : Δ ⟶ Γ) :
@@ -182,6 +234,44 @@ theorem sectionComparison_body_transport {B : Family (total (interval Γ))} (e :
       (𝟙 Γ) ((Term.map e.hom z).reindex (endpointSub Γ false))) h'
   exact congrArg (fun t => t.reindex
     (liftSub (interval (total (interval Γ))) (endpointSub Γ true))) (he.trans hn)
+
+private theorem forward_map {B : Family (total (interval Γ))}
+    (e : A ⟶ B) (G : Filling B)
+    (he : ∀ {Ξ : Context.{u}} (q : total (interval Ξ) ⟶ total (interval Γ)) (ψ : Cofibration Ξ)
+      (c : OpenBox (reindex A q) ψ),
+      G.fill q ψ (c.map (Functor.whiskerLeft q.mapElements e)) =
+        Term.map (Functor.whiskerLeft q.mapElements e) (F.fill q ψ c))
+    (a : Term (reindex A (endpointSub Γ false))) :
+    IntervalTransport.forward G (𝟙 Γ)
+      (Term.map (Functor.whiskerLeft (endpointSub Γ false).mapElements e) a) =
+      Term.map e (IntervalTransport.forward F (𝟙 Γ) a) :=
+  (congrArg (G.fill (𝟙 _) (Cofibration.bot Γ)) (OpenBox.map_empty e a).symm).trans
+    (he (𝟙 _) (Cofibration.bot Γ) (OpenBox.empty _ a))
+
+/-- A map preserving the selected fillings preserves the whole section comparison. -/
+theorem sectionComparison_body_map {B : Family (total (interval Γ))}
+    (e : A ⟶ B) (G : Filling B) (hG : G.Lawful)
+    (he : ∀ {Ξ : Context.{u}} (q : total (interval Ξ) ⟶ total (interval Γ)) (ψ : Cofibration Ξ)
+      (c : OpenBox (reindex A q) ψ),
+      G.fill q ψ (c.map (Functor.whiskerLeft q.mapElements e)) =
+        Term.map (Functor.whiskerLeft q.mapElements e) (F.fill q ψ c)) :
+    pathApp (sectionComparison G hG (Term.map e z)) =
+    Term.map (Functor.whiskerLeft (projection (interval Γ)).mapElements
+      (Functor.whiskerLeft (endpointSub Γ true).mapElements e))
+      (pathApp (sectionComparison F hF z)) := by
+  let v := IntervalTransport.forward F (𝟙 Γ) (z.reindex (endpointSub Γ false))
+  let h := IntervalTransport.forward_zero F hF (𝟙 Γ) (z.reindex (endpointSub Γ false))
+  have h' : (Term.map e v).reindex (endpointSub Γ false) =
+      (Term.map e z).reindex (endpointSub Γ false) :=
+    congrArg (Term.map (Functor.whiskerLeft (endpointSub Γ false).mapElements e)) h
+  have hn := congrArg pathApp (sectionsFilled_map F hF e G hG he v z h h')
+  have hv := forward_map F e G he (z.reindex (endpointSub Γ false))
+  have hc := sectionsFilled_body_congr G hG
+    (IntervalTransport.forward G (𝟙 Γ) ((Term.map e z).reindex (endpointSub Γ false)))
+    (Term.map e v) (Term.map e z) hv
+    (IntervalTransport.forward_zero G hG (𝟙 Γ) ((Term.map e z).reindex (endpointSub Γ false))) h'
+  exact congrArg (fun t => t.reindex
+    (liftSub (interval (total (interval Γ))) (endpointSub Γ true))) (hc.trans hn)
 
 /-- Constant-path transport is homotopic to the identity, even for a filler
 which does not satisfy a judgmental regularity rule. -/
@@ -549,7 +639,7 @@ theorem squareTopOfSection_body_reindex {Δ : Context.{u}}
     (squareInitialReindex_pathLam l r z h₀ h₁ σ).symm).trans
     (squareTop_body_reindex F hF l r _ σ)
 
-private theorem squareTopOfSection_body_heq
+theorem squareTopOfSection_body_heq
     (z : Term (reindex B (liftSub (interval (total (interval Γ))) (endpointSub Γ false))))
     (h₀ : z.reindex (endpointSub Γ false) = l.reindex (endpointSub Γ false))
     (h₁ : z.reindex (endpointSub Γ true) = r.reindex (endpointSub Γ false))
@@ -712,7 +802,7 @@ private theorem filling_reindex_heq {Ξ Ω : Context.{u}} {C : Family Ξ}
   cases h
   rfl
 
-private theorem concatLeft_reindex (x : Term (fiber B a)) : HEq
+theorem concatLeft_reindex (x : Term (fiber B a)) : HEq
     (concatLeft (F.reindex σ) (hF.reindex _) (reindex B (liftSub A σ))
       (homogeneousReindex p σ) (homogeneousReindex q σ) (x.reindex σ))
     ((concatLeft F hF B p q x).reindex (liftSub (interval Γ) σ)) :=

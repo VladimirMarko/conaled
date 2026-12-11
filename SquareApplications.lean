@@ -1,3 +1,15 @@
+import SquareKit.Internal.Cubical.DependentPathAssociativity
+import SquareKit.Internal.Cubical.DependentMappedPasting
+import SquareKit.Internal.Cubical.CartesianDependentPathAssociativity
+import SquareKit.Internal.Cubical.CartesianDependentMappedPasting
+import SquareKit.Internal.Cubical.NativeFourCellPasting
+import SquareKit.Internal.Cubical.CartesianNativeFourCellPasting
+import SquareKit.Internal.Cubical.NativePathAssociativity
+import SquareKit.Internal.Cubical.CartesianNativePathAssociativity
+import SquareKit.Internal.Cubical.DependentPasting
+import SquareKit.Internal.Cubical.CartesianDependentPasting
+import SquareKit.Internal.Cubical.DependentPathMapping
+import SquareKit.Internal.Cubical.CartesianDependentPathMapping
 import SquareKit.Internal.DependentJudgments.Finite.FiberPathContractibility
 import SquareKit.Internal.DependentJudgments.Proposition.EmbeddingFibers
 import Examples.SheafFiniteEmbeddingControls
@@ -1484,5 +1496,12 @@ import Applications.Geometry.BandAffineMaps
 import Applications.Geometry.BandLineDisplay
 import Examples.BandLine
 import Examples.PluckerBandFamilies
+
+import SquareKit.Internal.Cubical.RebuiltDependentPasting
+import Examples.NativeDependentPasting
+import Examples.NativeDependentPastingHigher
+import SquareKit.Internal.Cubical.CartesianRebuiltDependentPasting
+import Examples.CartesianNativeDependentPasting
+import Examples.CartesianNativeDependentPastingHigher
 
 /-! Complete public entrypoint. The separate ProofAudit module checks every local proof root. -/

@@ -1,3 +1,4 @@
+import SquareKit.Internal.Cubical.NativeTwoPathBody
 import SquareKit.Internal.Cubical.CartesianDiscreteRecords
 import SquareKit.Internal.Cubical.HomotopyIsoSubstitution
 
@@ -9,43 +10,7 @@ open CategoryTheory
 universe u
 namespace RelativeComparison
 
-section SquareBody
-variable {Γ : Context.{u}} {X : Family Γ} {p q : Term X}
-  {H K : Term (homogeneousPath X p q)}
-  (Ω : Term (homogeneousPath (homogeneousPath X p q) H K))
 
-/-- The entire two-interval body of an arbitrary native path between paths. -/
-noncomputable def squareBody : Term (reindex X
-    (projection (interval (total (interval Γ))) ≫ projection (interval Γ))) :=
-  pathApp (Term.map (EquivalenceFamilies.homogeneousReindexIso X p q
-    (projection (interval Γ))).hom (pathApp Ω))
-
-theorem squareBody_start :
-    (squareBody Ω).reindex (endpointSub (total (interval Γ)) false) =
-      p.reindex (projection (interval Γ)) := pathApp_zero _
-
-theorem squareBody_finish :
-    (squareBody Ω).reindex (endpointSub (total (interval Γ)) true) =
-      q.reindex (projection (interval Γ)) := pathApp_one _
-
-theorem squareBody_zero :
-    (squareBody Ω).reindex (liftSub (interval (total (interval Γ))) (endpointSub Γ false)) =
-      pathApp H := by
-  apply Term.ext
-  intro x
-  let y := (projection (interval Γ)).mapElements.obj x
-  exact congrArg (fun t : Term (homogeneousPath X p q) => (t.val y).val.val (𝟙 y) x.val.2)
-    (pathApp_zero Ω)
-
-theorem squareBody_one :
-    (squareBody Ω).reindex (liftSub (interval (total (interval Γ))) (endpointSub Γ true)) =
-      pathApp K := by
-  apply Term.ext
-  intro x
-  let y := (projection (interval Γ)).mapElements.obj x
-  exact congrArg (fun t : Term (homogeneousPath X p q) => (t.val y).val.val (𝟙 y) x.val.2)
-    (pathApp_one Ω)
-end SquareBody
 
 namespace Contractible
 variable {Γ : Context.{u}} {A : Family Γ}

@@ -1,3 +1,4 @@
+import SquareKit.Internal.Cubical.CartesianTwoPathBody
 import SquareKit.Internal.Cubical.CartesianUnivalenceCompletion
 import SquareKit.Internal.Cubical.CartesianTransportConcatenation
 import SquareKit.Internal.Cubical.CartesianSelectedComparison
@@ -655,43 +656,12 @@ end Selected
 
 namespace RelativeComparison
 
-section SquareBody
-variable {Γ : Context.{u}} {X : Family Γ} {p q : Term X}
-  {H K : Term (homogeneousPath X p q)}
-  (Ω : Term (homogeneousPath (homogeneousPath X p q) H K))
-
-/-- The entire two-interval body of an arbitrary native path between paths. -/
-noncomputable def squareBody : Term (reindex X
-    (projection (interval (total (interval Γ))) ≫ projection (interval Γ))) :=
-  pathApp (Term.map (EquivalenceFamilies.homogeneousReindexIso X p q
-    (projection (interval Γ))).hom (pathApp Ω))
-
-theorem squareBody_start :
-    (Term.reindex (squareBody Ω) (endpointSub (total (interval Γ)) false)) =
-      (Term.reindex p (projection (interval Γ))) := pathApp_zero _
-
-theorem squareBody_finish :
-    (Term.reindex (squareBody Ω) (endpointSub (total (interval Γ)) true)) =
-      (Term.reindex q (projection (interval Γ))) := pathApp_one _
-
-theorem squareBody_zero :
-    (Term.reindex (squareBody Ω) (liftSub (interval (total (interval Γ))) (endpointSub Γ false))) =
-      pathApp H := by
-  apply Term.ext
-  intro x
-  let y := (projection (interval Γ)).mapElements.obj x
-  exact congrArg (fun t : Term (homogeneousPath X p q) => (t.val y).val.val (𝟙 y) x.val.2)
-    (pathApp_zero Ω)
-
-theorem squareBody_one :
-    (Term.reindex (squareBody Ω) (liftSub (interval (total (interval Γ))) (endpointSub Γ true))) =
-      pathApp K := by
-  apply Term.ext
-  intro x
-  let y := (projection (interval Γ)).mapElements.obj x
-  exact congrArg (fun t : Term (homogeneousPath X p q) => (t.val y).val.val (𝟙 y) x.val.2)
-    (pathApp_one Ω)
-end SquareBody
+/-- The classifier interface retains the shared square-body operation. -/
+noncomputable abbrev squareBody := @SquareKit.Cubical.Cartesian.RelativeComparison.squareBody
+abbrev squareBody_start := @SquareKit.Cubical.Cartesian.RelativeComparison.squareBody_start
+abbrev squareBody_finish := @SquareKit.Cubical.Cartesian.RelativeComparison.squareBody_finish
+abbrev squareBody_zero := @SquareKit.Cubical.Cartesian.RelativeComparison.squareBody_zero
+abbrev squareBody_one := @SquareKit.Cubical.Cartesian.RelativeComparison.squareBody_one
 
 namespace Contractible
 variable {Γ : Context.{u}} {A : Family Γ}

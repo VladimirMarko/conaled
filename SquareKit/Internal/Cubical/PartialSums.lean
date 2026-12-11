@@ -15,6 +15,21 @@ theorem Term.sigmaSndOver_val {Γ : Context.{u}} {A : Family Γ} {B : Family (to
   cases h
   rfl
 
+theorem Term.sigmaSndOver_reindex {Ξ Ω : Context.{u}} {X : Family Ξ} {Y : Family (total X)}
+    (s : Term (sigma X Y)) (t : Term X) (h : t = sigmaFst s) (σ : Ω ⟶ Ξ)
+    (v : Term (sigma (Presheaf.reindex X σ) (Presheaf.reindex Y (liftSub X σ))))
+    (hv : Term.reindex s σ = v) :
+    HEq (Term.reindex (Term.sigmaSndOver s t h) σ) (sigmaSnd v) := by
+  cases h
+  cases hv
+  rfl
+
+theorem Term.sigmaIntro_sigmaSndOver {Ξ : Context.{u}} {X : Family Ξ} {Y : Family (total X)}
+    (s : Term (sigma X Y)) (t : Term X) (h : t = sigmaFst s) :
+    sigmaIntro t (Term.sigmaSndOver s t h) = s := by
+  cases h
+  exact sigma_eta s
+
 def PartialSection.sigmaFst {Γ : Context.{u}} {A : Family Γ} {B : Family (total A)}
     {φ : Cofibration Γ} (s : PartialSection (sigma A B) φ) : PartialSection A φ where
   val x h := (s.val x h).1
