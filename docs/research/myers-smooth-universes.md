@@ -655,3 +655,32 @@ the direct inclusion. Both are actual presentations of the same
 twice-raised display. The example includes a 0-small decoder over
 a level-2 context and the level 0 to 1 to 2 comparison. It makes
 no claim that the two code maps coincide.
+
+## Arbitrarily large parameters
+
+`Mixed.Wide.filled` and `Mixed.Wide.localFamily` classify displays
+with u-small fibers over any parameter in ambient max(u+1,v).
+The target is the **raised level-u decoder**. The two maps and
+recovery laws in the resulting `DisplayCode` or `LocalCode` are
+available for further substitution.
+
+1. `OnProbes.assemble` evaluates compatible maps on raised small
+   probes at their origins. `read` checks the resulting map against
+   every probe. `ProbeSquares.square` constructs the cartesian square
+   by comparing points through both given pullbacks.
+2. To detect agreement of composition, restrict a box to an observation
+   of its parameter. The resulting line factors through the raised
+   cylinder of that small probe. For patching it suffices to meet every
+   generalized base point. `Patching.ext_of_pulls` checks the operation
+   and its inverse using such a collection of pullbacks.
+3. Choose representatives once for all fibers. `Wide.family` restricts
+   this choice to a small probe. Lower the operations there and use the
+   original small classifier. The maps commute with further restriction
+   by the split family equations.
+4. `Wide.aligned` flattens the successive lifts. The two recoveries
+   follow from agreement on the small probes and the level-change laws.
+
+`Examples.SmoothWideClassification` checks u=0 in ambient 2, including
+the raised decoder and substitution on both maps of the classification
+square with the recovered operations. The construction uses external
+classical choice of representatives.

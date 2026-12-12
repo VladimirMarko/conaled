@@ -1,4 +1,5 @@
 import SquareKit.Internal.Cubical.SmoothDecoderPatch
+import SquareKit.Internal.Cubical.SmoothPatchDetection
 import SquareKit.Internal.Cubical.SmoothSmallClassification
 
 /-! The operations on a large display are determined by restriction to
@@ -18,57 +19,21 @@ variable (U : FamilyOn Ξ) {F G : Composition (bigDisplay U)}
 theorem comp_ext (hF : F.Lawful) (hG : G.Lawful)
     (p : ∀ {Γ : Base.{u}} (s : raisedContext Γ ⟶ Ξ),
       Composition.pull hF (compare_square U s) = Composition.pull hG (compare_square U s)) : F = G := by
-  apply Composition.ext
-  intro P K φ b
-  apply NatTrans.ext
-  funext X
-  apply NatTrans.ext
-  funext I
-  apply ConcreteCategory.hom_ext
-  intro x
+  apply Composition.ext_of_pulls hF hG
+  intro D K X I x
   let s := point (body K x)
-  have q : inspect x ≫ F.comp K φ b = inspect x ≫ G.comp K φ b := by
-    rw [hF.uniform,hG.uniform]
-    refine (Composition.project_pull (compare_square U s) (b.reindex (inspect x)) (generic X I)
-      (read_body K x) hF).symm.trans ?_
-    rw [p s]
-    exact Composition.project_pull _ _ _ _ hG
-  exact (congrArg (atLabel (F.comp _ _ b)) (inspect_center x)).symm.trans
-    ((congrArg (fun t => atLabel t (center X I)) q).trans
-      (congrArg (atLabel (G.comp _ _ b)) (inspect_center x)))
+  exact ⟨_, _, _, inspect x, center X I, _, _, _, compare_square U s, generic X I,
+    inspect_center x, read_body K x, p s⟩
 
 variable {R T : Patching (Projection.ofMap (bigDisplay U))}
 theorem patch_ext
     (p : ∀ {Γ : Base.{u}} (s : raisedContext Γ ⟶ Ξ),
       R.pull (compare_square U s) = T.pull (compare_square U s)) : R = T := by
-  apply Patching.ext
-  · intro X I S hs w d h
-    let s := point (Ξ := Ξ) (X := X) (I := I) w
-    let e := compare_square U s
-    have t : PatchOver (Projection.ofMap (bigDisplay U))
-        (atLabel (presentation.functor.map s) (center X I)) d := by
-      rw [point_center (Ξ := Ξ) (X := X) (I := I) w]
-      exact h
-    let a := Descent.above e (center X I) d t
-    have ha : PatchOver (Projection.ofMap (raise.{u,u+1}.map (display (restrict U s))))
-        (center X I) a := Descent.above_over e _ _ t
-    refine (Patching.patch_congr R (hd := h) (point_center (Ξ := Ξ) (X := X) (I := I) w).symm
-      (Descent.above_map e _ _ t).symm (hc := Patching.over_map e.w ha)).trans ?_
-    refine (R.pull_patch e hs _ a ha).symm.trans ?_
-    rw [p s]
-    exact (T.pull_patch e hs _ a ha).trans (Patching.patch_congr T (hc := h)
-      (point_center (Ξ := Ξ) (X := X) (I := I) w) (Descent.above_map e _ _ t))
-  · intro X I S hs m r
-    let w := atLabel (bigDisplay U) m
-    let s := point (Ξ := Ξ) (X := X) (I := I) w
-    let e := compare_square U s
-    have h := (point_center (Ξ := Ξ) (X := X) (I := I) w).symm
-    let a := Patching.pair e m (center X I) h
-    have l := Patching.pair_left e m (center X I) h
-    refine (congrArg (fun t => R.inverse S hs t r) l.symm).trans ?_
-    refine (R.pull_inverse e S hs a r).symm.trans ?_
-    rw [p s]
-    exact (T.pull_inverse e S hs a r).trans (congrArg (fun t => T.inverse S hs t r) l)
+  apply Patching.ext_of_pulls
+  intro X I w
+  let s := point (Ξ := Ξ) (X := X) (I := I) w
+  exact ⟨_, _, _, _, _, compare_square U s, center X I,
+    point_center (Ξ := Ξ) (X := X) (I := I) w, p s⟩
 
 theorem inv_heq (x : Ξ.Elements) (a : U.obj x) :
     HEq ((chartRecovery U).inv.app x a) a := by

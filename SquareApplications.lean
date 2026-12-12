@@ -1,3 +1,4 @@
+import Examples.SmoothWideClassification
 import Examples.SmoothLiftTower
 import Examples.SmoothConstructorCode
 import Examples.SmoothExchangeTerm
