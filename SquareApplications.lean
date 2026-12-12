@@ -1,3 +1,4 @@
+import Examples.SmoothInternalEquivalence
 import Examples.SmoothConstantKL
 import Examples.SmoothCrispExchange
 import Examples.SmoothFlatNerve

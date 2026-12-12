@@ -541,3 +541,35 @@ from the mixed transpose of its increment.
 display, reconstruction at arbitrary stages, and scalar patching at
 the empty and proper two-member covers. This comparison retains the
 original hypotheses and is confined to the first-order disk.
+
+## Internal evidence at a fixed function
+
+For a map `e` over `W` between displays `t` and `a` in the same
+ambient level u, `DisplayedFiber.target h` presents the homotopy fiber
+over the codomain. A point consists of an input and a vertical path
+from its image to the specified output. The path uses the same
+`Vertical.Along` as the decoder constructions. This presentation makes
+the closure operations available directly. The earlier
+`SectionSpace.fiber` presents the analogous mapping problem by traces
+in a slice.
+
+`DisplayedFiber.extend` turns a lawful full fiber extension into an
+extension of whole pairs. On the cylinder of the fiber, prescribe the
+chosen center at one end and the variable pair at the other.
+`DisplayedFiber.contract` extends that boundary, so its endpoint
+equations include the path coordinate. `ContractionSpace.relative`
+curries the result into the dependent sum of a center and paths to
+every element. Taking the product over the output gives
+`DisplayedFiber.isEquiv a (DisplayedFiber.target h)`.
+
+| Input | Checked result | Hypotheses |
+|---|---|---|
+| Filled displays and vertical inverse | `VerticalInverse.internal` gives a section of this product | Both compositions lawful, no patch needed |
+| Local displays | `DisplayedFiber.localOps`, `ContractionSpace.localOps`, `DisplayedFiber.proofOps` | Chosen compositions and patches, via `LocalOperations` |
+| Fiber bounds in v | `DisplayedFiber.small`, `ContractionSpace.small`, `DisplayedFiber.proof_small` | Both inputs v-small, independently of u |
+| Flat exchange at crisp endpoints | `Examples.SmoothInternalEquivalence.recovery` | Lawful original composition and both section equations |
+
+Evaluation at the center recovers the given inverse and its right
+homotopy exactly. This step fixes the forward map. The sum over all
+forward maps and the stability of the chosen evidence under parameter
+changes require additional comparisons.
