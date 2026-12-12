@@ -1,4 +1,4 @@
-import SquareKit.Internal.Cubical.SmoothIndexedTree
+import SquareKit.Internal.Cubical.SmoothTreeSize
 import Examples.SmoothGeometricSite
 
 /-! Boundary and separation tests for indexed trees. -/
@@ -66,5 +66,40 @@ theorem raw_composition_fails : ¬ bad.Composes := by
   rw [left, right] at e
   change Raw.leaf (A := flags) (X := zero) (I := vertex) true = .leaf false at e
   cases e
+
+theorem small_over_large_identity (W : Ordinary.{u}) : SmallFibers.{u,0} (baseMap (𝟙 W)) := by
+  apply SmallFibers.trees
+  intro X I w
+  change Small.{0} {a : Value W X I // a = w}
+  apply small_of_injective (f := fun _ => ())
+  exact fun a b _ => Subtype.ext (a.property.trans b.property.symm)
+
+def collapse : flags ⟶ flags :=
+  (Functor.const Siteᵒᵖ).map ((Functor.const Cubeᵒᵖ).map (↾fun _ : Bool => false))
+
+theorem collapse_square : IsPullback collapse (𝟙 flags) (𝟙 flags) collapse :=
+  IsPullback.of_vert_isIso ⟨by simp⟩
+
+/-- The projected empty patches coincide. Their unique lifts are
+distinguished by the base component of the pullback. -/
+theorem collapse_empty :
+    let m := mapTrees collapse_square.w
+    IsPullback m (baseMap (𝟙 flags)) (baseMap (𝟙 flags)) collapse ∧
+      atLabel m (emptyPatch true) = atLabel m (emptyPatch false) ∧
+      emptyPatch true ≠ emptyPatch false := by
+  intro m
+  refine ⟨mapTrees_pullback collapse_square, ?_, Ne.symm parameter_matters.2⟩
+  refine Total.ext rfl ?_
+  exact congrArg (Raw.map collapse) parameter_matters.1.symm
+
+/-- Relabeling on the joint cover commutes with the inverse path
+at its generic coordinate, retaining every zero-weight equation. -/
+theorem collapse_joint (t : Total (𝟙 flags) (op (op line)) one) :
+    let m := mapTrees collapse_square.w
+    let S := principalSieve line lineOpens
+    let hs := SmoothOpenSite.finite_topology_le _ line_cover
+    atLabel m (IndexedTree.inverse S hs t (𝟙 one.unop)) =
+      IndexedTree.inverse S hs (atLabel m t) (𝟙 one.unop) :=
+  mapTrees_inverse collapse_square.w _ _ _
 
 end Examples.SmoothIndexedTree

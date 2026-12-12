@@ -183,16 +183,45 @@ after its face becomes total breaks raw composition. Finally, collapsing
 the generic weight to zero on the proper joint cover gives the indexed
 reassembly at the vertex.
 
-The subtype of good trees lives in the ambient Lean universe. Bounding
-each fiber when A and W are large requires a separate argument. One
-test is to encode a tree over a fixed w using small labels indexed by
-composites out of the root. The tags can witness size but may differ for
-equal labels, so they cannot replace the matching equations. Rebuilding
-trees over a pulled-back map also changes the leaf labels. Prove the
-comparison by lifting each leaf at the retained parameter, including
-for a map that identifies two base points. Neither comparison follows
-from `leaf_over`. Dependent filling and elimination into larger local
-families still require constructions.
+## Changing the base and bounding the fibers
+
+[Relabeling](../../SquareKit/Internal/Cubical/SmoothTreeLabels.lean)
+preserves the shape of every tree, including the face and the weight
+that control boundary reductions. For a map of presheaves, relabeling
+commutes with mixed restriction. A commuting square of displayed maps
+therefore induces [a map of total tree presheaves](../../SquareKit/Internal/Cubical/SmoothTreeChange.lean).
+`mapTrees_id` and `mapTrees_comp` give strict functoriality. The map
+preserves leaves, patch of the descent unit and the inverse path.
+
+`mapTrees_pullback` proves that a pullback square gives another pullback
+square. Given an output tree and a specified lift of its base parameter,
+lift each child over the restriction of that parameter. The lifts satisfy
+matching because projection is injective on each fixed fiber. This gives
+the comparison to trees rebuilt after substitution. In particular,
+`collapse_empty` sends the two empty patches to the same output while
+their distinct base values determine the two different lifts.
+
+The [size proofs](../../SquareKit/Internal/Cubical/SmoothTreeSize.lean)
+allow independent levels u for the ambient presheaves and v for the
+strict fibers. They establish two bounds.
+
+* If π has v-small fibers, `SmallFibers.trees` gives v-small fibers for
+  the tree projection. At a fixed w and target stage, reachable labels
+  form an image of the sum of the small input fibers over all pairs of
+  arrows from the root. Encode them in a small type. Unreachable labels
+  receive a dummy code. Relabeling is injective on good trees over w.
+  This encoding witnesses size only. The example uses v = 0 with an
+  arbitrary ambient level.
+* If the horizontal maps of the input square have v-small fibers,
+  `SmallFibers.mapTrees` bounds the fibers of the induced map. In a
+  fixed output tree, the constructor is already determined. All choices
+  of input branches form a small product by induction, and matching
+  further restricts those choices. Over a fixed base use the identity
+  as the bottom map.
+
+Neither bound selects a decoder or a filling on the relabeled map.
+Dependent filling of the tree projection and elimination into larger
+local families still require constructions.
 
 ## Remaining obligations
 
