@@ -152,6 +152,48 @@ reversal operations to give a single path from the identity to patch
 followed by η. Dependent filling over a specified base and smooth
 naturality of this composite path remain separate obligations.
 
+## Indexed trees before filling
+
+For a map π from A to W of ordinary contexts at level u, the
+[raw trees](../../SquareKit/Internal/Cubical/SmoothRawTree.lean)
+have labels in the total presheaf A. The
+[good trees](../../SquareKit/Internal/Cubical/SmoothIndexedTree.lean)
+over w require those labels to lie over the appropriate restrictions
+of w. This adapts [CRS Appendix B](https://doi.org/10.1017/S0960129521000359)
+from natural numbers to labels in a displayed map. It keeps the matching
+equations in the total space, so the last zero deletion can compare
+the values reached by different composites without transporting every
+branch constructor.
+
+`Good.composes` and `Good.act` prove composition of mixed restrictions
+and closure under restriction. This gives the presheaf `trees π`,
+its map to W and a leaf inclusion over W. For a covering sieve S,
+`patch` takes coherent descent data over the unit of w. Pullback
+precomposes the initial arrow of every branch. The path `inverse`
+runs from patch of the descent unit to the input tree over that same w.
+When an interior weight becomes zero, raw restriction builds a patch
+using the original child along each composite. The child's composition
+law identifies that patch with the unit construction on the restricted
+child. `inverse_restrict` checks every smooth arrow and cube substitution.
+
+The [controls](../../Examples/SmoothIndexedTree.lean) separate three
+requirements. An empty patch lies over either Boolean parameter, so
+the total object must remember w. A tube that reads the dimension
+after its face becomes total breaks raw composition. Finally, collapsing
+the generic weight to zero on the proper joint cover gives the indexed
+reassembly at the vertex.
+
+The subtype of good trees lives in the ambient Lean universe. Bounding
+each fiber when A and W are large requires a separate argument. One
+test is to encode a tree over a fixed w using small labels indexed by
+composites out of the root. The tags can witness size but may differ for
+equal labels, so they cannot replace the matching equations. Rebuilding
+trees over a pulled-back map also changes the leaf labels. Prove the
+comparison by lifting each leaf at the retained parameter, including
+for a map that identifies two base points. Neither comparison follows
+from `leaf_over`. Dependent filling and elimination into larger local
+families still require constructions.
+
 ## Remaining obligations
 
 The comparison for each σ still needs explicit identity and composition
@@ -163,7 +205,7 @@ generic small families, universe lifts, uniform Flat–Path equivalence
 and higher control in the contract remain open. No source interpretation
 or Agda result follows from this step.
 
-Reproduce the focused check with `direnv exec . lake build Examples.SmoothPointPatch Examples.SmoothPointFilling Examples.SmoothModes`
+Reproduce the focused check with `direnv exec . lake build Examples.SmoothIndexedTree Examples.SmoothPointPatch Examples.SmoothPointFilling Examples.SmoothModes`
 using Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`.
 Run `direnv exec . python3 scripts/check-candidate.py SHA` for the
 integrated build and exhaustive audit at the candidate commit.
