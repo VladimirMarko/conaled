@@ -222,3 +222,34 @@ the stationary value uses an actual patch, distinct from the original
 leaf. The lift still needs composition on the map of descent inputs
 induced by a motive. This comparison alone does not derive dependent
 patching, elimination into larger levels or the Flat–Path equivalence.
+
+## Composition on the map of patch inputs
+
+Let q from A to M carry lawful composition and let p from M to W
+be arbitrary, at a common level u. Postcomposition with q induces
+a map from patch inputs over pq to patch inputs over p. The previous
+lift needs composition on this induced map.
+
+1. [Observe a box](../../SquareKit/Internal/Cubical/SmoothPatchObservation.lean)
+   along a covered arrow and weighted chain. The sieve stays fixed
+   along a line by specializing one fresh cube coordinate. At the
+   final smooth stage use the representable probe, so the line, cap
+   and tube extend to every further arrow and cube substitution.
+2. [Compare the entire boxes](../../SquareKit/Internal/Cubical/SmoothPatchUniformity.lean).
+   Under zero deletion the residual arrow on the last stage changes
+   the probe. Uniformity of the supplied composition gives exactly
+   the restriction along this arrow. Pointwise choices alone would
+   give no such equation.
+3. [Assemble the endpoints](../../SquareKit/Internal/Cubical/SmoothPatchComposition.lean)
+   into a descent datum. Keep the sieve and parameter of the far
+   endpoint even when no chain exists. `PatchInput.compose_lawful`
+   proves the projection, full-face and arbitrary substitution laws.
+   With patching on p, `PatchInput.lift` now gives the adjusted lift
+   over the canonical datum. On units it retains the prescribed
+   inverse line all the way to the original input.
+
+[Checks](../../Examples/SmoothPatchComposition.lean) specialize final
+deletion, fullness after a change of stage and cube, and the parameter
+equation for either Boolean at the empty cover. The lifted values
+still live in the presheaf of patch inputs. Applying the motive's
+patch and correcting the endpoint of its inverse remain separate.

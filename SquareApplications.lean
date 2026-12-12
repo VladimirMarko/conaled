@@ -1,3 +1,4 @@
+import Examples.SmoothPatchComposition
 import Examples.SmoothPatchAdjustment
 import Examples.SmoothTreeSeparation
 import Examples.SmoothTreeEvaluation
