@@ -44,6 +44,12 @@ def pathIso : raw.obj (paths p a) ≅ paths (raw.map p) (ends a) where
   hom_inv_id := by rfl
   inv_hom_id := by rfl
 
+theorem path_eval :
+    Vertical.eval (pathIso p a).hom = onLine (Vertical.eval (𝟙 (paths p a))) := by
+  apply Line.ext
+  intro X I z j
+  exact (move_here (P := A) (show Vertical.Path p a here I from z).body (Presheaf.specializeOpp I j)).symm
+
 theorem path_square : IsPullback (pathIso p a).hom (raw.map (proj p a))
     (proj (raw.map p) (ends a)) (𝟙 _) :=
   IsPullback.of_horiz_isIso ⟨(Category.comp_id _).symm⟩

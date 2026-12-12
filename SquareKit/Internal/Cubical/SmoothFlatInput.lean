@@ -10,15 +10,11 @@ universe u
 variable {K : Presheaf.Context.{u}} {A : Ordinary.{u}} {p : A ⟶ δ K} {a : Bool → (δ K ⟶ A)}
     (e : Exchange p a)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem intro (z : δ K ⟶ paths p a) :
     Vertical.eval (introMap (proj p a) z ≫ e.forward) =
       (onLine (Vertical.eval z)).post (box p) := by
-  rw [introMap, Category.assoc, eval_reindex, e.action]
-  apply Line.ext
-  intro X I x j
-  exact congrArg (atLabel (box p) (X := X) (I := I))
-    (move_here (P := A) (atLabel z (X := here) (I := I) x).body (Presheaf.specializeOpp I j)).symm
+  rw [introMap, Category.assoc, eval_reindex, e.action, path_eval]
+  rfl
 
 theorem recover_input (z : δ K ⟶ paths p a) (hz : z ≫ proj p a = 𝟙 _) :
     ∃ L : Line (δ K) (space (proj p a)), L.Above (source p a) (Line.const (𝟙 _)) ∧

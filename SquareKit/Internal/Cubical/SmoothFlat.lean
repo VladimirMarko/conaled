@@ -26,6 +26,13 @@ theorem eval_over : eval A ≫ p = raw.map p := by
   erw [eval_constant, Category.comp_id] at h
   exact h.symm
 
+theorem raw_eval {L : Context.{u}} {D : Ordinary.{u}} (z : δ L ⟶ D) :
+    StageFilling.delta (z.app here) ≫ eval D = z := by
+  have l := constantMode.adjunction.counit.naturality z
+  change raw.map z ≫ eval D = eval (δ L) ≫ z at l
+  erw [eval_constant, Category.id_comp] at l
+  exact l
+
 abbrev introMap {B : Context.{u}} (x : δ B ⟶ A) := raw.map x ≫ box p
 
 theorem intro_over {x : δ K ⟶ A} (hx : x ≫ p = 𝟙 _) :
@@ -48,8 +55,5 @@ theorem counit_over : counit R hF ≫ p = display p := Algebra.foldMap_over _
 theorem counit_box : box p ≫ counit R hF = eval A := rfl
 theorem beta {B : Context.{u}} (x : δ B ⟶ A) : introMap p x ≫ counit R hF = x := by
   erw [introMap, Category.assoc, counit_box]
-  have h := constantMode.adjunction.counit.naturality x
-  change raw.map x ≫ eval A = eval (δ B) ≫ x at h
-  erw [eval_constant, Category.id_comp] at h
-  exact h
+  exact raw_eval x
 end SquareKit.Cubical.SmoothModes.Flat

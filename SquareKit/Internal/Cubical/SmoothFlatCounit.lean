@@ -20,17 +20,15 @@ theorem eval_at {X : Siteᵒᵖ} {I : Cubeᵒᵖ} (z : Value (raw.obj A) X I) :
 
 theorem eval_path (p : A ⟶ δ K) (a : Bool → (δ K ⟶ A)) :
     (Vertical.eval (pathIso p a).hom).post (eval A) = Vertical.eval (eval (paths p a)) := by
+  rw [path_eval]
   apply Line.ext
   intro X I z j
   have h := Vertical.Path.eval_move (q := p) (a := a) (X := here) z j
     (pointTerminal.from X.unop).op (𝟙 I)
   rw [show Cube.comp (𝟙 I).unop j = j from @Category.id_comp Cube _ I.unop ⟨1⟩ j] at h
-  change atLabel (eval A) ((toPath p a (X := X) z).eval j) =
+  change atLabel (eval A) ((show Vertical.Path p a here I from z).eval j) =
     (atLabel (eval (paths p a)) z).eval j
   rw [eval_at, eval_at]
-  have l : (toPath p a (X := X) z).eval j = (show Vertical.Path p a here I from z).eval j :=
-    (move_here _ _).symm
-  rw [l]
   exact h
 
 def ap (R : Patching (Projection.ofMap p)) (hF : F.Lawful) (a : Bool → (δ K ⟶ A)) :=

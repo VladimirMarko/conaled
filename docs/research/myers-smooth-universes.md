@@ -484,3 +484,28 @@ the leaf. The counit followed by reading the identity point retracts this
 map. A native two-path from reflexivity would therefore contradict
 `SmoothTreeSeparation.source_separated`. Both exchange recoveries are
 evaluated on this generator. The source adapter remains in #803.
+
+## Uniform crisp exchange
+
+Take the local decoder of level u at level u+1. At the smooth point
+form the pair of elements with common code by pullback. Extend this
+crisp context by δ, evaluate its common code by the raw counit, and
+pull the decoder back. Both projections give sections. Choose
+`Flat.Pair.localRule` by `exchange_small` on this one family.
+
+A classifying square over δK and two sections give a map from K to the
+pair at the point. The induced display square is cartesian and carries
+both sections. `Flat.Pair.local_instance` applies this to the actual
+classification of any u-small local filled display over δK at u+1.
+The comparison maps and both inverse lines restrict along the squares
+on Flat of paths and on paths of boxes. The prescribed action on leaves
+is retained. `Flat.Pair.substitute` proves that restricting this rule
+along a further change agrees with using the composite classifying
+square. The proof uses composition of both path maps, relabeling of
+trees and uniqueness against the pullback projections.
+`Examples.SmoothCrispExchange` checks all three restrictions together.
+
+This is a rule over a crisp parameter context. Its substitution theorem
+uses reindexed codes. The counit laws above apply to the resulting
+exchange for the chosen operations. There is no strict comparison of
+independent classifiers or of independently chosen homotopies.
