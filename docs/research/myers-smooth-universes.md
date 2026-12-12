@@ -113,3 +113,23 @@ over the local code context, the entire inverse at the empty stage for
 each Boolean parameter, and strict round trips. These results concern
 the decoding maps. Filling and patching the code contexts themselves
 remain separate obligations.
+
+## Relative classification of filled displays
+
+A universe box supplies codes on its walls. Classifying the output
+display from scratch could change those codes, even if its fibers were
+isomorphic to the required ones. There is also a specified map on the
+total space. A symmetry of the fiber can change that map without
+changing the base code.
+
+| Judgment | Input | Construction | Checked comparison |
+| --- | --- | --- | --- |
+| Realign a family | Functor injective on objects and a specified natural isomorphism on its domain | `Realignment.realign` copies objects, transporting arrows | Equality on restriction and recovery of the given isomorphism |
+| Extend a classification | Mono into a context at u+1, display with u-small fibers, lawful composition and two boundary pullbacks with equal induced compositions | `Mixed.Realign.classify` | The code and the total map restrict by equality to the given maps. Pullback of the generic composition gives the chosen operation. |
+
+`Examples.SmoothRealign` exchanges two Boolean labels over the identity.
+It proves that the total map differs from the original classifier,
+even though the code agrees. The result supplies an extension for
+each problem. Uniform use will require applying it to a generic
+problem and then restricting that choice. The result concerns filled
+displays. Local codes carry additional patch and inverse data.
