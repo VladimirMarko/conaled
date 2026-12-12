@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "openai/gpt-6-astra",
+  "model": "openai/gpt-6.3-astra",
   // Omit media generation and scheduling schemas from coding prompts.
   // Restore individual plugins when needed; see docs/agents/opencode.md.
   "plugins": [
@@ -15,20 +15,25 @@
     "compaction_jobs": true
   },
   "agents": {
-    "build": { "model": "openai/gpt-6-astra#medium" },
-    "plan": { "model": "openai/gpt-6-astra#medium" },
+    "build": { "model": "openai/gpt-6.3-astra#medium" },
+    "plan": { "model": "openai/gpt-6.3-astra#medium" },
     "general": {
-      "model": "openai/gpt-6-astra#medium",
+      "model": "openai/gpt-6.3-astra#medium",
       "permissions": [
         { "action": "subagent", "resource": "*", "effect": "allow" }
       ]
     },
-    "explore": { "model": "openai/gpt-6-astra#medium" },
-    "compaction": { "model": "openai/gpt-6-astra#medium" }
+    "explore": { "model": "openai/gpt-6.3-astra#medium" },
+    "compaction": { "model": "openai/gpt-6.3-astra#medium" }
   },
   "providers": {
     "openai": {
       "models": {
+        "gpt-6.3-astra": {
+          // Chosen operating window, not the model's API maximum; see the guide.
+          "limit": { "context": 272000, "input": 272000 },
+          "settings": { "compaction": { "type": "native" } }
+        },
         "gpt-6-astra": {
           // Chosen operating window, not the model's API maximum; see the guide.
           "limit": { "context": 272000, "input": 272000 },

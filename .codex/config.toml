@@ -1,4 +1,6 @@
 # Keep coding prompts focused; scope and restoration: docs/agents/codex.md.
+model = "gpt-6.3-astra"
+
 [features]
 image_generation = false
 

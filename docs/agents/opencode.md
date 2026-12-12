@@ -1,7 +1,7 @@
 # OpenCode in conaled
 
 Use OpenCode 2.4.2 or later with the root [configuration](../../opencode.jsonc).
-The configuration selects GPT-6 Astra at medium effort for the built-in work
+The configuration selects GPT-6.3 Astra at medium effort for the built-in work
 profiles, within the [model policy](../../.agents/model-policy.json).
 The operator remains responsible for model selection and monitoring, including
 explicit overrides and custom agents. Store credentials in the operator's

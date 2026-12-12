@@ -1,6 +1,8 @@
 {
   "version": 1,
+  "default_model": "gpt-6.3-astra",
   "approved": [
+    {"model": "gpt-6.3-astra", "efforts": ["medium", "high", "xhigh", "max", "ultra"]},
     {"model": "gpt-6-astra", "efforts": ["medium", "high", "xhigh", "max", "ultra"]}
   ]
 }

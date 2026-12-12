@@ -12,8 +12,9 @@ inventory reporting enabled. These settings restrict the project's exposed
 capabilities without uninstalling plugins or disconnecting the account.
 
 The configuration preserves image viewing, shell/file tools, web research,
-repository skills and delegation. It sets no model, effort, compaction,
-automation or permission policy. The existing optional model-warning hook
+repository skills and delegation. It uses the [repository default model](../../.agents/model-policy.json)
+and leaves effort, compaction, automation and permissions to the operator.
+The existing optional model-warning hook
 remains independent; see [model warnings](model-warning.md).
 
 To restore a capability, remove its app exclusion, or the

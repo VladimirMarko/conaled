@@ -45,7 +45,9 @@ Configuration selection and monitoring belong to the operator and host, for
 primary and delegated agents including reviewers. Agents concentrate on the task:
 do not poll runtime metadata, self-attest configuration, or stop work to ask about
 unknown model or effort. When delegation controls expose model and effort, select
-an approved configuration or one covered by the scoped approval. Carry that
+the policy's `default_model` with an approved effort unless the operator
+selects another approved configuration or gives scoped approval for an override.
+Keep the Codex and OpenCode project defaults aligned with `default_model`. Carry that
 approval forward without repeated verification questions. Output quality does
 not establish approval. The [optional Codex CLI warning](model-warning.md)
 provides host-side feedback without adding model context or blocking work;
