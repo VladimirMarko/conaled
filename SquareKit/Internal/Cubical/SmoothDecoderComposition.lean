@@ -33,9 +33,7 @@ theorem move_codes (D : Filled.{u} (rep X I)) (f : X ⟶ Y) (k : I ⟶ J) :
 theorem codeAt_move (L : Line P baseCodes) (x : Value P X I) (f : X ⟶ Y) (k : I ⟶ J) :
     codeAt L (move x f k) = (codeAt L x).reindex (arrow f (step k)) := by
   rw [← move_codes]
-  unfold codeAt body
-  rw [L.natural, move_move,move_move,Category.comp_id,Category.id_comp,drop_step]
-  exact congrArg (L.val _) (Cube.extensionMap_fresh k.unop).symm
+  exact (L.freshAt_move x f k).symm
 
 theorem project_line (L : Line P baseCodes) (x : Value P X I) :
     L.reindex (inspect x) = (generic X I).post (nameMap (codeAt L x)) :=
@@ -115,7 +113,7 @@ theorem composition_lawful : composition.{u}.Lawful where
     apply ConcreteCategory.hom_ext
     intro x
     have a : codeAt L (atLabel s x) = codeAt (L.reindex s) x := by
-      unfold codeAt body
+      unfold codeAt body Line.freshAt
       rw [← label_move]
       rfl
     exact congrArg (fun t => atLabel t (center X I))

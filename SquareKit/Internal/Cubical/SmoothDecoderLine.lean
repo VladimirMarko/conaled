@@ -1,5 +1,5 @@
 import SquareKit.Internal.Cubical.SmoothDecoderChange
-import SquareKit.Internal.Cubical.SmoothVerticalPath
+import SquareKit.Internal.Cubical.SmoothFreshCoordinate
 import SquareKit.Internal.Cubical.SmoothMixedCharts
 
 /-! Use a fresh cube coordinate to read a line in any mixed context
@@ -81,7 +81,7 @@ theorem point_center (w : Value (big Ξ) X I) :
   ConcreteCategory.congr_hom (Ξ.map_id (op (X.unop,I.unop))) w
 
 abbrev body (K : Line P (big Ξ)) (x : Value P X I) :=
-  K.val (move x (𝟙 X) (dropOpp I)) (Cube.fresh I.unop)
+  K.freshAt x
 
 theorem read_body (K : Line P (big Ξ)) (x : Value P X I) :
     K.reindex (inspect x) = (generic X I).post (presentation.functor.map (point (body K x))) := by

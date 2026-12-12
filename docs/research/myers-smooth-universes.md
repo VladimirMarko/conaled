@@ -159,3 +159,72 @@ of transport along constant lines is assumed.
 the interval. On the zero face the prescribed path has distinct
 endpoints, a composition node and a leaf. Substitution making the
 face full recovers that path at every coordinate.
+
+## Composition on filled codes
+
+A box of filled codes consists of a cap and a compatible partial
+line starting at its restriction. We need a code extending the far
+end of the line. The construction uses the original compositions
+of the cap and the line, including on nonconstant lines.
+
+### The glued display
+
+Let a be the ambient display over W and t the prescribed display
+over the full part of an extent θ on W. Let e map t into a over
+the face inclusion. A section of the glued family is an ambient
+section b and a section of t wherever θ holds, mapped by e to the
+restriction of b. Use the dependent product along the inclusion
+of this part of the ambient total space. The assumed smallness
+of the two displays bounds every fiber by the product and sum
+bounds. There is no bound at that level on W itself.
+
+`Glue.square` is the actual pullback along the face inclusion.
+The projection `Glue.unglue` forgets the partial section. We
+construct composition separately because the face inclusion can
+fail to lift even a line starting on the face.
+
+### Composition and boundary computation
+
+Assume e admits extension of partial points in its homotopy fibers.
+For the map from backward transport, `EndpointData.lawful`
+supplies this operation through the endpoint pullbacks.
+
+* Extend a partial point in a fiber of unglue by first extending
+  the corresponding point of the fiber of e over θ. Fill backwards
+  in a, prescribing both the given path and this new path. They
+  agree on their overlap by the full path recovery law. The start
+  of the resulting path pairs with the new partial section.
+* To compose a box in Glue, find the face on which the base line
+  stays inside θ throughout. Read the line at a fresh coordinate
+  and use `Face.allFresh`. Fill t there using the original box
+  face. Add this filler as another wall and compose in a.
+* Apply the extension for unglue to the resulting ambient point,
+  using the enlarged far wall with the reflexivity path. This
+  recovers the old wall and the chosen t endpoint exactly. On
+  a line inside θ the latter is the original t composition by
+  `Composition.fill_finish`.
+
+### A single generic choice
+
+`OpenBox.all` records caps, faces and compatible tubes at each
+mixed stage. A solution on this parameter object gives a lawful
+composition by restriction. Use the cap decoder as a and the far
+decoder as t. Transport backwards in the generic decoder, form
+Glue, and apply relative classification. The given far map of
+codes is recovered by equality. This application happens once
+at each level, before any substitution.
+
+| Judgment | Input | Construction | Checked comparison |
+| --- | --- | --- | --- |
+| Composite display | Two small maps or two filled maps | `SmallFibers.comp`, `Composition.total` | Fiber bound and lawful composition, with `total_fst` |
+| Partial line | Two endpoint pullbacks of a filled family | `EndpointData.map`, `extension` | `lawful` preserves the entire path under substitution |
+| Glue | Small a and t, map e over θ | `Glue.glued`, `unglue`, `embed` | `small`, `square`, `intro_unglue`, `intro_face`, `ext_over` |
+| Filled Glue | Compositions on a and t and lawful fiber extension for e | `unglueExtension`, `compose` | `unglueExtension_lawful`, `compose_lawful`, `recover` |
+| Filled universe at u+1 | Codes for u-small filled displays | `Mixed.Decoding.complete_box`, `universeComposition` | `universeComposition_lawful` for all mixed parameters at u+1 |
+
+`Examples.SmoothFilledUniverse` separates the two endpoint tests
+from the throughout face, checks a mixed restriction making a proper
+face full, and recovers the operation on the actual far decoder.
+The construction uses external choice. Local code composition,
+patching of the local universe and the Flat–Path comparison are
+separate obligations.
