@@ -102,3 +102,58 @@ There are (m+1)^d leaves and one fewer allocated key bits than leaves.
 With a one-qubit reference the total width is twice the leaf count.
 A path uses md key bits. These are logical counts. The experiments'
 transpiled gates, fidelity and hardware noise supply no theorem premises.
+
+## Mixed selections and key erasures
+
+[Selection](../../Applications/QuantumSemantics/Selection.lean) and
+[Erasure](../../Applications/QuantumSemantics/Erasure.lean) extend the
+same encoder after A has been discarded. The comparison is with the
+[secret-sharing discussion and supplementary proof of perfect encryption](https://arxiv.org/pdf/2501.02757v3)
+in Yamaguchi and Kempf. Here m > 1. The observer is specified by the
+individual physical registers it holds. The guarantees concern exact
+finite recovery and input dependence. They give no asymptotic capacity bound.
+
+Use zero-based labels. A split is an equivalence from a retained index
+and a hidden index to (S,K). Apply `Channel.discard` to that split.
+`marginal_entry` sums the diagonal over the hidden index. For arbitrary
+subsets, `subsetSplit` orders signals first and noise second, each indexed
+by the corresponding subtype of labels. The following splits use convenient
+orders for particular observers.
+
+* **A complete pair and at least one member of every other pair.**
+  Choose the complete label j. Number the remaining labels in increasing
+  order skipping j. At each of those labels a true choice retains S and a
+  false choice retains N. Put those registers in their original positions
+  in the key word. For an even number of true choices, output Sⱼ first
+  and put Nⱼ in the key. For an odd number reverse those two roles.
+  Each exchange transposes a Pauli factor in the prepared vector.
+  Only XZ is skew, so balancing the exchanges cancels every sign.
+  `selection_run` identifies the resulting channel with the original
+  selected-signal channel. `mixed_recovery` therefore uses its fixed
+  decoder on every joint input. `superset_recovery` first discards any
+  additional halves, indexed by a subset of the remaining positions.
+  These are the paper's authorized sets and their supersets.
+* **A whole pair missing.** Trace out both registers at the absent label.
+  Bell orthogonality removes cross terms. Tracing A leaves only the input
+  trace in the mixture on the other m−1 pairs. `missing_pair` and
+  `missing_subsets` give privacy for that entire observer and any further
+  restriction. Losing an unrelated noise bit from one signal and the key
+  is such a restriction, as formalized by `unrelated_constant`.
+* **Exactly one member of every pair.** Order the retained word by label.
+  With an even number of signals this has the same constant marginal as
+  the all-noise observer, one of the paper's unauthorized sets.
+  With an odd number, one uncancelled transpose changes the XZ coefficient
+  in the encoder expansion. `flipped_gram` and `odd_exchange` calculate the
+  resulting marginal. For even m it is again constant. For odd m and a
+  normalized input ρ it is
+  `2^(-m) (I + (ρ₀₁ − ρ₁₀) ((XZ)^{⊗m})ᵀ)`.
+  Thus the sole input statistic is the Pauli-Y expectation
+  `i(ρ₀₁ − ρ₁₀)`. The effect in `partner_readout` perfectly distinguishes
+  the Y eigenstates after losing the selected signal's partner. Both Z
+  basis inputs still give identical outputs. This collision precludes
+  exact universal recovery even by unrestricted postprocessing.
+
+[QuantumAccess](../../Examples/QuantumAccess.lean) checks the physical
+order N₀, S₀, S₁, N₂ and Bell recovery, both erasure types and the parity
+distinction. The three-pair observer S₀, N₁, N₂ also shows why separate
+secrecy of S₀ and of the key cannot imply joint secrecy.
