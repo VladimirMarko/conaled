@@ -109,7 +109,7 @@ def representableGenericHom {I J : C} (f : J ⟶ I) :
     change (ULift.up (f ≫ 𝟙 I) : ULift.{u} (J ⟶ I)) = ⟨𝟙 J ≫ f⟩
     exact congrArg ULift.up ((Category.comp_id f).trans (Category.id_comp f).symm))
 
-theorem family_map_heq {Γ : Context.{u} C} (A : Family Γ) {x y z : Γ.Elements}
+theorem family_map_heq.{a} {Γ : Context.{u} C} (A : Γ.Elements ⥤ Type a) {x y z : Γ.Elements}
     (f : x ⟶ y) (g : x ⟶ z) (e : y = z) (h : HEq f.hom g.hom) (v : A.obj x) :
     HEq (A.map f v) (A.map g v) := by
   cases e

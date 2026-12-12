@@ -59,3 +59,25 @@ the tree projection recovers its chosen composition and the
 empty-cover inverse at each interval argument. Distinct operations
 remain distinct. Lowering here requires a raised **display**. It
 does not by itself shrink an arbitrary family with small fibers.
+
+## Small fibers over a larger context
+
+For a base in `Type (u+1)`, an element determines a chart from a
+raised representable. Restriction of a chart along a mixed arrow gives
+the chart of the restricted element. `Charts.name_pre` extends this
+calculation to every substitution from a raised small context.
+`Charts.chartRecovery` identifies the decoded family by evaluating at
+generic elements, including its action on arrows.
+
+| Judgment | Admitted inputs | Construction | Checked comparison |
+| --- | --- | --- | --- |
+| Code formation in a larger context | A split family valued in `Type u` with chosen operations on its lifted display | Pull back along the chart, then lower the operations | `FilledOn.code_pre` and `LocalOn.code_pre` give equality of codes, including choices. Their `recovery` maps are family isomorphisms. |
+| Classify a display | A map in `Ordinary.{u+1}` with `SmallFibers` at u and lawful composition, plus patching for local codes | Shrink its fiber functor once, then transfer operations along `shrink_square` | `filled_large` and `local_large` exhibit the given display as a pullback of the respective generic decoder. |
+
+The example classifies the tree display of the identity on the local
+code context at u = 0. Its fibers are small by tree closure. No
+smallness assumption on the whole code context is needed. The choice
+of representatives uses classical shrinking. The strict substitution
+equations apply after that choice. Independently shrinking a pullback
+may choose different representatives. Operations on the generic
+decoders and on the code contexts still require construction.
