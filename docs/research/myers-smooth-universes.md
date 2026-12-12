@@ -573,3 +573,27 @@ Evaluation at the center recovers the given inverse and its right
 homotopy exactly. This step fixes the forward map. The sum over all
 forward maps and the stability of the chosen evidence under parameter
 changes require additional comparisons.
+
+## Equivalences over the function object
+
+`FunctionGraph.universal` evaluates a variable function over the
+function object. `EquivalenceSpace.display` sums the preceding
+internal evidence for that evaluation over all functions. The
+result stays local with chosen operations and v-small at ambient u
+when both inputs do (`localOps`, `small`).
+
+| Input | Semantic operation | Checked comparison |
+|---|---|---|
+| Reindexed map between two displays | `DisplayedFiber.change` | Cartesian change with the path carried along the codomain map |
+| Vertical inverse over this parameter | `VerticalInverse.relative` | Internal term over the parameter, with inverse and right homotopy read through the given maps |
+| Vertical inverse between filled displays | `EquivalenceSpace.introduce` | Section of the sum, recovering the function and both center coordinates |
+| Further cartesian change | `EquivalenceSpace.Represents.pre` | Precompose the section, evaluating to the new function over the changed parameter and through both specified projections |
+| Two crisp endpoints | `Flat.Exchange.term`, `Examples.SmoothExchangeTerm.uniform` | One term at the generic pair and its restrictions at all classified pairs |
+
+The last example specializes to `localRule` at u+1 for the u-small
+decoder. `Flat.exchange_bound` and `exchangeOps` give the bound and
+local operations for the equivalence type. Its elements contain the
+whole contraction. Substitution carries one section by precomposition.
+It does not compare contractions independently generated after each
+change. The external inverse laws continue to substitute by
+`VerticalInverse.Restricts`.
