@@ -92,6 +92,34 @@ count of author effort. Raising limits was not tested in these particular
 checks; the existing policy permits justified local budget experiments.
 Default-limit success does not establish an optimal budget or abstraction.
 
+## Comparing the two-point triangle
+
+In [`IndexedMap.TwoPoint.arrow`](../../SquareKit/FiniteOverlap/TwoPoint.lean)
+the left triangle of an indexed transformation has to agree with the left
+chain of the old four-object presentation. Both use the same pasting
+operations. Substituting the indexed proof directly exhausted the default
+200000 heartbeats at `isDefEq` on Lean 4.35.0 with Mathlib
+`56a005855ea17e0b0958f73ec801ae140b0a1679`.
+
+To reproduce, copy that file as `Unreduced.lean`. In `def arrow`, replace
+the whole `leftCoherence` field up to the start of `rightCoherence` with
+the following two lines, keeping all options and other declarations.
+
+```lean
+  leftCoherence := a.pair (show (∅ : Open) < {false} by decide)
+    (show ({false} : Open) < {false,true} by decide)
+```
+
+Run `direnv exec . lake env lean -EhasSorry -j1 FILE` on each file after
+building the imports. The failing copy had SHA-256
+`90d1b30a0ad92091e2aa862ab61eb9574b2dbff8736f768ec6c990c804b3c30c`.
+The checked file had SHA-256
+`b9e9f2cb066595d3fdc17a4dd6d99a296cd273541c344a1108260e40edb5548a`.
+It specializes the equation at an object, then unfolds the named triangle
+projections and square definitions on both sides with `dsimp only`.
+The resulting proof applies directly. This isolates one conversion cost
+while retaining the old transformation's actual chain equation.
+
 ## Questions for library, tooling and language work
 
 - **Library boundary:** can one typed transport/evaluation interface discharge
