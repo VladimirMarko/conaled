@@ -1,5 +1,5 @@
 import SquareKit.Internal.Cubical.SmoothTransportCorrection
-import SquareKit.Internal.Cubical.SmoothVerticalComposition
+import SquareKit.Internal.Cubical.SmoothSquareTube
 
 /-! A final backward box extends the entire prescribed path. Both the lift
 and its witness commute with arbitrary changes of parameter. -/
@@ -20,34 +20,29 @@ include hF
 
 abbrev wall (hF : F.Lawful) (i : Bool) := if i then d.forward hF else d.down hF
 
-open Classical in
-def tube (hF : F.Lawful) (z : Value (cylinder P) X I) (s : Chain.Weight I) : Value A X I :=
-  if h : Face.Full (φ.val z.x) then
-    (d.correction hF).val (X := X) (I := I) ⟨⟨z.x, h⟩, rfl, s⟩ z.r
-  else (d.wall hF (if z.r = Cube.endpoint _ false then false else true)).val z.x s
-
-theorem tube_full (z : Value (cylinder P) X I) (s : Chain.Weight I) (hx : Face.Full (φ.val z.x)) :
-    d.tube hF z s = (d.correction hF).val (X := X) (I := I) ⟨⟨z.x, hx⟩, rfl, s⟩ z.r := by
-  unfold tube
-  rw [dite_eq_left hx]
-
-theorem tube_end (z : Value (cylinder P) X I) (s : Chain.Weight I) (i : Bool)
-    (e : z.r = Cube.endpoint _ i) : d.tube hF z s = (d.wall hF i).val z.x s := by
-  unfold tube
-  split
-  next h =>
-    rw [e]
+def square (hF : F.Lawful) : SquareTube φ A where
+  wall := d.wall hF
+  inner := d.correction hF
+  agree i := by
+    apply Line.ext
+    intro X I x s
     cases i
-    · let x : Value φ.part X I := ⟨z.x, h⟩
-      let y : Value (cylinder φ.part) X I := ⟨x, rfl, s⟩
+    · let y : Value (cylinder φ.part) X I := ⟨x, rfl, s⟩
       exact (congrArg (fun m => atLabel m y) (F.fill_start
         (box d.back d.p (F.returnLine_over hF d.ht) d.above d.start) hF)).trans
         (congrArg (fun m : Line φ.part A => m.val x s) (d.down_face hF)).symm
-    · exact (F.fill_tube (d.forwardBox hF) hF z.x h s).symm
-  next =>
-    cases i
-    · rw [ite_eq_left e]
-    · rw [ite_eq_right (fun h => Raw.endpoint_ne _ (e.symm.trans h))]
+    · exact (F.fill_tube (d.forwardBox hF) hF x.val x.property s).symm
+
+def tube (hF : F.Lawful) (z : Value (cylinder P) X I) (s : Chain.Weight I) :=
+  (d.square hF).tube z s
+
+theorem tube_full (z : Value (cylinder P) X I) (s : Chain.Weight I) (hx : Face.Full (φ.val z.x)) :
+    d.tube hF z s = (d.correction hF).val (X := X) (I := I) ⟨⟨z.x, hx⟩, rfl, s⟩ z.r :=
+  (d.square hF).tube_full z s hx
+
+theorem tube_end (z : Value (cylinder P) X I) (s : Chain.Weight I) (i : Bool)
+    (e : z.r = Cube.endpoint _ i) : d.tube hF z s = (d.wall hF i).val z.x s :=
+  (d.square hF).tube_end z s i e
 
 theorem wall_over (i : Bool) : (d.wall hF i).Above π L := by
   cases i
@@ -78,20 +73,7 @@ def finalBox (hF : F.Lawful) :
         (congrArg (fun m : φ.part ⟶ A => atLabel m (X := X) (I := I) ⟨z.x, hx⟩) (d.lift_face hF)).symm
     · rw [tube_end _ _ _ _ i e]
       exact congrArg (fun m => atLabel m z.x) (d.wall_finish hF i)
-  natural {X Y I J} z h s f k _ := by
-    rw [Side.move_eq (φ := Extent.top P) z f k]
-    rcases Vertical.on_face z h with hx | ⟨i, e⟩
-    · have hy : Face.Full (φ.val (move z.x f k)) := by
-        rw [← φ.natural]; exact Face.full_substitute _ _ hx
-      rw [tube_full _ _ _ _ hx, tube_full d hF (Side.restrict z f k) _ hy]
-      have l := (d.correction hF).natural (X := X) (I := I) ⟨⟨z.x, hx⟩, rfl, s⟩ z.r f k
-      rw [Side.move_eq, Side.restrict, φ.part_move] at l
-      exact l
-    · have a : (Side.restrict z f k).r = Cube.endpoint _ i := by
-        change Cube.comp k.unop z.r = _
-        rw [e, Cube.comp_endpoint]
-      rw [tube_end _ _ _ _ i e, tube_end _ _ _ _ i a]
-      exact (d.wall hF i).natural z.x s f k
+  natural z h s f k _ := (d.square hF).natural z h s f k
 
 def path (hF : F.Lawful) : Line P A :=
   Line.fromTrace ((F.backwards (d.finalBox hF)).atEnd false)
@@ -168,18 +150,11 @@ theorem path_pre (σ : Q ⟶ P) :
     apply Box.ext
     · exact congrArg (parameter (Extent.top Q) ≫ ·) (d.lift_pre hF σ)
     intro X I z h s
-    change d.tube hF (atLabel m z) (Chain.reverse s) =
-      (d.reindex hF σ).tube hF z (Chain.reverse s)
-    rcases Vertical.on_face (φ := φ.reindex σ) z h with hx | ⟨i, k⟩
-    · rw [tube_full d hF (atLabel m z) _ hx, tube_full (d.reindex hF σ) hF z _ hx]
-      exact congrArg (fun M : Line (cylinder (φ.reindex σ).part) A =>
-        M.val (X := X) (I := I) ⟨⟨z.x, hx⟩, rfl, Chain.reverse s⟩ z.r) (d.correction_pre hF σ)
-    · rw [tube_end d hF (atLabel m z) _ i k, tube_end (d.reindex hF σ) hF z _ i k]
-      have p : (d.wall hF i).reindex σ = (d.reindex hF σ).wall hF i := by
-        cases i
-        · exact d.down_pre hF σ
-        · exact d.forward_pre hF σ
-      exact congrArg (fun K : Line Q A => K.val z.x (Chain.reverse s)) p
+    refine (d.square hF).pre σ ((d.reindex hF σ).square hF) (d.correction_pre hF σ) ?_ z h (Chain.reverse s)
+    intro i
+    cases i
+    · exact d.down_pre hF σ
+    · exact d.forward_pre hF σ
   have q := (F.fill_uniform _ hF m).trans (congrArg F.fill e)
   exact congrArg (fun M => Line.fromTrace (M.reverse.atEnd false)) q
 

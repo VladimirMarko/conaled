@@ -1,3 +1,4 @@
+import Examples.SmoothLocalPatch
 import Examples.SmoothLocalComposition
 import Examples.SmoothFilledUniverse
 import Examples.SmoothTransportFiberExample

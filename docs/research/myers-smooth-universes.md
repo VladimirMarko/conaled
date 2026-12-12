@@ -304,3 +304,100 @@ filled codes, `lift_line` follows the line from one end and
 corrects the other endpoint over the unchanged base line. This
 last theorem gives existence for any parameter, with no claim
 that independent choices of lifts commute with substitution.
+
+## Paths of filled codes
+
+Suppose two codes classify displays T and A over W. Let e go
+from T to A and g go back, both over W. Assume vertical homotopies
+H from g(e y) to y and K from e(g b) to b. We need a path from the
+first code to the second with these given endpoints. We can derive
+the relative extension needed by Glue without adjusting H or K
+to satisfy a triangle law.
+
+### Extending the whole fiber
+
+Fix b in A and, on a face, y in T and a path p from e y to b.
+All objects can vary over a mixed parameter. Fill a square S(i,j)
+on this face, from the bottom edge in direction j.
+
+| Edge | Value |
+| --- | --- |
+| j = 0 | e(H(y,i)) |
+| i = 0 | K(e y,j) |
+| i = 1 | p(j) |
+| j = 1 | The resulting path q(i) from e y to b |
+
+On the whole parameter, fill backwards from b with tube q. Call
+this line V and its start c. It restricts to e y at the start on
+the face. Fill forwards in T from g c with tube H(y,i), giving
+a line U whose endpoint extends y. Finally compose in direction
+i with starting path K(c,j), walls e(U(i)) and V(i), and the
+entire square S on the face. The result extends p, including
+its interior. The construction leaves the start c free to vary
+with the backward filling.
+
+`SquareTube` collects the two walls and the square on their
+common face. Its substitution law also handles a wall becoming
+part of the full face. Both the earlier transport proof and the
+final composition above use this construction.
+
+### Applying Glue
+
+A point on the boundary of the cylinder has a unique endpoint
+tag. `Ends.boundary` identifies this boundary with the two tagged
+copies of W. On the first end use e and on the second use the
+identity of A. Pull the ambient family back to this boundary
+before applying the extension theorem. Projecting its solution
+back to the ambient family needs no composition on the inclusion.
+
+The tagged displays form one pullback of the filled decoder.
+Gluing them to the cylinder on A recovers that pullback's chosen
+composition, so relative classification prescribes both codes
+at once. `Line.fromTrace` reads the resulting code on the cylinder.
+
+| Judgment | Input | Construction | Checked comparison |
+| --- | --- | --- | --- |
+| Relative fiber extension | Filled displays and `VerticalInverse` at level v | `extension`, `FiberExtension.ambient` | `lawful`, `ambient_lawful` recover point and path, commute with substitution |
+| Boundary family | Two given pullbacks | `Ends.square`, `Ends.side_square` | Both cartesian, with `insert_atEnds` computing restrictions |
+| Path between codes | Level-u families over a parameter at u+1, vertical quasi-inverse | `Mixed.Decoding.code_path` | Both specified codes recovered |
+
+`Examples.SmoothCodePath` checks the construction on two independent
+composition choices and on a nonconstant prescribed path when a
+proper face becomes full. Existence of a line for each parameter
+does not assert that independent choices commute with substitution.
+This argument establishes neither a transport computation on the
+line nor full univalence.
+
+### Patching the local universe
+
+Let V be local codes and q the local decoder. For each coherent
+datum of codes on a covering sieve, consider the family B of lifts
+of that entire datum through q. Its fibers are small because, after
+fixing the datum, a lift is determined by one element of a small
+fiber per weighted observation. The sieve and base are already
+fixed. No arrow of the cover has to be selected.
+
+Return the code of the indexed trees on B. The trees have
+composition and a patch on every cover. We still need an inverse
+path on canonical data. On those inputs, `PatchInput.unit_square`
+identifies B with patch inputs for q. Patching gives a map to the
+given family, and the unit gives a map back. The two homotopies
+are the supplied inverse and the splice adjustment followed by the
+entrywise inverse. They retain the sieve and the base value.
+
+Fold the first map over the trees. The inverse in the other direction
+now ends with a leaf. Extend the homotopy on leaves using vertical
+paths, retaining its restriction. The tree pullback law and
+`code_path` give a path between the two filled codes. Finally
+`PatchCode.lift_line` recovers the prescribed local endpoints.
+
+| Judgment | Input | Construction | Checked comparison |
+| --- | --- | --- | --- |
+| Reflect source of equivalence | Filled source and local target at v | `VerticalInverse.reflect` | `fold_leaf`, `fold_left` retain map and homotopy |
+| Coherent lifts | Small decoder at u+1 | `PatchInput.induced` | `SmallFibers.induced`, `unit_square`, `unitInverse` |
+| Patch local codes | All covering sieves at u+1 | `Mixed.PatchCode.patching` | `patch_square`, `patch_line`, both tree operations recovered in `Examples.SmoothLocalPatch` |
+
+The choice of family code and line is made once on the whole
+parameter presheaf. Its restrictions supply the actual patch and
+inverse operations. The example evaluates both ends of the latter
+at the empty and joint covers.
