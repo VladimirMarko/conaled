@@ -69,6 +69,25 @@ def presentLocal (R : Patching (Projection.ofMap π)) (h : SmallFibers.{u+1,u} �
     {F : Composition π} (hF : F.Lawful) : LocalOn (flat.obj W) :=
   ⟨present π h hF, R.pull (shrink_square π h)⟩
 
+section
+variable (U : FamilyOn Ξ)
+variable {S : System.{u} (Site × Cube)}
+    (e : S.dataFunctor ⟶ PresheafFamily.system.dataFunctor)
+    (c : Ξ ⟶ S.codes) (E : c.mapElements ⋙ decoder e ≅ U)
+
+abbrev classifyOn (E : c.mapElements ⋙ decoder e ≅ U) :=
+  (spaceIso (Functor.isoWhiskerRight E.symm uliftFunctor.{u+1,u})).hom ≫ lift (decoding e) c
+
+theorem on_square (E : c.mapElements ⋙ decoder e ≅ U) :
+    IsPullback (presentation.functor.map (classifyOn U e c E)) (bigDisplay U)
+      (universal e) (presentation.functor.map c) := by
+  have q := (space_square (Functor.isoWhiskerRight E.symm uliftFunctor.{u+1,u})).paste_horiz
+    (extension_pullback (decoding e) c)
+  rw [Category.id_comp] at q
+  exact q.map _
+
+end
+
 variable {S : System.{u} (Site × Cube)} (p₀ : S.dataFunctor ⟶ PresheafFamily.system.dataFunctor)
     (c : flat.obj W ⟶ S.codes) (E : c.mapElements ⋙ decoder p₀ ≅ shrink π h)
 
@@ -77,15 +96,12 @@ def decodedTotal (E : c.mapElements ⋙ decoder p₀ ≅ shrink π h) :=
 
 def classifyLarge (E : c.mapElements ⋙ decoder p₀ ≅ shrink π h) :=
   (shrinkTotal π h).inv ≫ presentation.functor.map
-    ((decodedTotal π h p₀ c E).hom ≫ lift (decoding p₀) c)
+    (classifyOn (shrink π h) p₀ c E)
 
 theorem large_pullback :
     IsPullback (classifyLarge π h p₀ c E) π (universal p₀)
-      ((presentation.counitIso.app W).inv ≫ presentation.functor.map c) := by
-  have q := (space_square (Functor.isoWhiskerRight E.symm uliftFunctor.{u+1,u})).paste_horiz
-    (extension_pullback (decoding p₀) c)
-  rw [Category.id_comp] at q
-  exact (unshrink_square π h).paste_horiz (q.map presentation.functor)
+      ((presentation.counitIso.app W).inv ≫ presentation.functor.map c) :=
+  (unshrink_square π h).paste_horiz (on_square (shrink π h) p₀ c E)
 
 theorem filled_large (hF : F.Lawful) :
     let D := present π h hF

@@ -1,3 +1,4 @@
+import Examples.SmoothDecoder
 import Examples.SmoothSmallClassification
 import Examples.SmoothRaiseOperations
 import Examples.SmoothMixedCodes

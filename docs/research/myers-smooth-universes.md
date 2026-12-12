@@ -79,5 +79,37 @@ code context at u = 0. Its fibers are small by tree closure. No
 smallness assumption on the whole code context is needed. The choice
 of representatives uses classical shrinking. The strict substitution
 equations apply after that choice. Independently shrinking a pullback
-may choose different representatives. Operations on the generic
-decoders and on the code contexts still require construction.
+may choose different representatives. The next section constructs
+operations on the generic decoders.
+
+## Operations on the generic decoders
+
+The families over both code contexts now carry the advertised operations.
+`Mixed.Decoding.allFilled` and `allLocal` have fibers in `Type u` over
+contexts in `Type (u+1)`. The operations act on the lifted displays.
+
+A line of codes need not be constant. At each parameter, `body` reads
+the line at a fresh cube coordinate. `read_body` factors the original
+line on a raised representable through this observation. Lift the cap
+and walls to the corresponding display, use the composition stored in
+the code and project the answer back. The projection agrees with pasting
+pullbacks, including when a face becomes full. The local decoder pulls
+composition back along the map forgetting patching.
+
+For a local code, lift the whole descent datum to its chart. The base
+is specified separately, so this also works on an empty cover.
+`patch_read` and `inverse_read` compare with evaluation in any chart,
+which gives naturality and both endpoint laws.
+
+| Judgment | Input | Construction | Checked comparison |
+| --- | --- | --- | --- |
+| Filled decoding | Small split family with lawful composition | `composition_lawful` | `recover` returns the raised choice. `filledEquiv` gives both strict round trips. |
+| Local decoding | Also a patch and inverse | `local_lawful`, `localPatch` | `local_recover`, `local_patch_recover` return the raised choices. `localEquiv` gives both strict round trips. |
+| Recovery over a base at u | Arbitrary display with these operations at u | Raise the display and use the classification square | `recover_small`, `recover_local_small`, `recover_patch_small` return the raised operations. |
+| Recovery over a base at u+1 | Arbitrary display with u-small fibers and these operations | Use the classification square through chosen small representatives | `recover_large`, `recover_local_large`, `recover_patch_large` return the original operations. |
+
+`Examples.SmoothDecoder` checks both operations on the tree display
+over the local code context, the entire inverse at the empty stage for
+each Boolean parameter, and strict round trips. These results concern
+the decoding maps. Filling and patching the code contexts themselves
+remain separate obligations.
