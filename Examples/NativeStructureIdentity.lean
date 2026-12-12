@@ -1,3 +1,5 @@
+import SquareKit.Internal.Cubical.NativePreservationComposition
+import SquareKit.Internal.Cubical.CartesianNativePreservationComposition
 import SquareKit.Internal.Cubical.NativeStructurePreservation
 import SquareKit.Internal.Cubical.CartesianNativeStructurePreservation
 import SquareKit.Internal.Cubical.NativeStructureUaComparison
@@ -54,11 +56,37 @@ def swapPreservesHigher : Term (preserves higher swap.hom swap.inv
   Term.map (preservesActionPathIso higher swap higherSelected _).inv
     (homogeneousRefl (Term.map (actionIso higher swap).hom higherSelected))
 
+/-- The second swap consumes the first result. The composite witness is
+independent of both strict swap presentations. -/
+noncomputable def doubleSwap (F : Filling (boolCarrier (Γ := Γ))) (hF : F.Lawful)
+    (w : HomotopyEquivalence ((swap (Γ := Γ)).hom ≫ swap.hom)) :
+    Term (preserves higher (swap.hom ≫ swap.hom) w.selectedInverse higherSelected
+      (Term.map (actionIso higher swap).hom
+        (Term.map (actionIso higher swap).hom higherSelected))) := by
+  let e := HomotopyEquivalence.ofIso (swap (Γ := Γ))
+  let t := Term.map (actionIso higher swap).hom (higherSelected (Γ := Γ))
+  let q := Term.map (preservesActionPathIso higher swap t _).inv
+    (homogeneousRefl (Term.map (actionIso higher swap).hom t))
+  exact preservesCompWith higher e e w higherSelected t _ swapPreservesHigher q F hF F hF
+
+/-- Substitute along the interval projection, retaining all generalized arguments. -/
+noncomputable def doubleSwapOverInterval (F : Filling (boolCarrier (Γ := Γ))) (hF : F.Lawful)
+    (w : HomotopyEquivalence ((swap (Γ := Γ)).hom ≫ swap.hom)) :=
+  let σ := projection (interval Γ)
+  Term.map (preservesReindexIso higher (swap.hom ≫ swap.hom) w.selectedInverse higherSelected
+    (Term.map (actionIso higher swap).hom (Term.map (actionIso higher swap).hom higherSelected)) σ).hom
+    (Term.reindex (doubleSwap F hF w) σ)
+
 noncomputable def boolAdmission : SmallUniverse.LargeConstructors.Result (boolCarrier (Γ := Γ)) :=
   let q : Term (constantFamily Γ PUnit.{2}) := ⟨fun _ => PUnit.unit, fun _ => rfl⟩
   SmallUniverse.LargeConstructors.construct
     ⟨fun _ => Bool, fun _ => Equiv.ulift.symm⟩
     (discreteFilling q (fun _ => ULift.{1} Bool)) (discreteFilling_lawful q _)
+
+noncomputable def doubleSwapExample (Γ : Context.{1}) :=
+  let q : Term (constantFamily Γ PUnit.{2}) := ⟨fun _ => PUnit.unit, fun _ => rfl⟩
+  doubleSwapOverInterval (discreteFilling q (fun _ => ULift.{1} Bool))
+    (discreteFilling_lawful q _) (HomotopyEquivalence.ofIso (swap ≪≫ swap))
 
 variable (admission : SmallUniverse.LargeConstructors.Result (boolCarrier (Γ := Γ)))
 noncomputable def codedSwap : SmallUniverse.liftedDecode admission.code ≅
@@ -96,7 +124,6 @@ theorem codedSwap_rejects_unchanged (x : Γ.Elements) :
     (admission.decoding.hom.app x ((codedFalse admission).val x)).down at h'
   rw [codedTrue_read, codedFalse_read] at h'
   contradiction
-
 
 example (x : Γ.Elements) :
     ((boolAdmission (Γ := Γ)).decoding.hom.app x
@@ -152,7 +179,6 @@ noncomputable def codedSwapPathRecovery
   UaComparison.explicitRightInverseAt .carrier admission.code (codedFalse admission)
     admission.code (codedTrue admission) p
 
-
 noncomputable def admittedSwapPath := codedSwapPath (boolAdmission (Γ := Γ))
 
 end Presheaf
@@ -193,10 +219,36 @@ def swapPreservesHigher : Term (preserves higher swap.hom swap.inv
   Term.map (preservesActionPathIso higher swap higherSelected _).inv
     (homogeneousRefl (Term.map (actionIso higher swap).hom higherSelected))
 
+/-- The second swap consumes the first result. The composite witness is
+independent of both strict swap presentations. -/
+noncomputable def doubleSwap (F : Filling (boolCarrier (Γ := Γ))) (hF : F.Lawful)
+    (w : HomotopyEquivalence ((swap (Γ := Γ)).hom ≫ swap.hom)) :
+    Term (preserves higher (swap.hom ≫ swap.hom) w.selectedInverse higherSelected
+      (Term.map (actionIso higher swap).hom
+        (Term.map (actionIso higher swap).hom higherSelected))) := by
+  let e := HomotopyEquivalence.ofIso (swap (Γ := Γ)) F hF
+  let t := Term.map (actionIso higher swap).hom (higherSelected (Γ := Γ))
+  let q := Term.map (preservesActionPathIso higher swap t _).inv
+    (homogeneousRefl (Term.map (actionIso higher swap).hom t))
+  exact preservesCompWith higher e e w higherSelected t _ swapPreservesHigher q F hF F hF
+
+/-- Substitute along the interval projection, retaining all generalized arguments. -/
+noncomputable def doubleSwapOverInterval (F : Filling (boolCarrier (Γ := Γ))) (hF : F.Lawful)
+    (w : HomotopyEquivalence ((swap (Γ := Γ)).hom ≫ swap.hom)) :=
+  let σ := projection (interval Γ)
+  Term.map (preservesReindexIso higher (swap.hom ≫ swap.hom) w.selectedInverse higherSelected
+    (Term.map (actionIso higher swap).hom (Term.map (actionIso higher swap).hom higherSelected)) σ).hom
+    (Term.reindex (doubleSwap F hF w) σ)
+
 noncomputable def boolAdmission : SmallUniverse.LargeConstructors.Result (boolCarrier (Γ := Γ)) :=
   SmallUniverse.LargeConstructors.construct
     ⟨fun _ => Bool, fun _ => Equiv.ulift.symm⟩
     (presentedFilling (Iso.refl _)) (presentedFilling_lawful (Iso.refl _))
+
+noncomputable def doubleSwapExample (Γ : Context.{1}) :=
+  let F := presentedFilling (Iso.refl (boolCarrier (Γ := Γ)))
+  let hF := presentedFilling_lawful (Iso.refl (boolCarrier (Γ := Γ)))
+  doubleSwapOverInterval F hF (HomotopyEquivalence.ofIso (swap ≪≫ swap) F hF)
 
 variable (admission : SmallUniverse.LargeConstructors.Result (boolCarrier (Γ := Γ)))
 noncomputable def codedSwap : SmallUniverse.liftedDecode admission.code ≅
@@ -236,7 +288,6 @@ theorem codedSwap_rejects_unchanged (x : Γ.Elements) :
     (admission.decoding.hom.app x ((codedFalse admission).val x)).down at h'
   rw [codedTrue_read, codedFalse_read] at h'
   contradiction
-
 
 example (x : Γ.Elements) :
     ((boolAdmission (Γ := Γ)).decoding.hom.app x
@@ -292,7 +343,6 @@ noncomputable def codedSwapPathRecovery
       (objectOf .carrier admission.code (codedTrue admission)))) :=
   UaComparison.explicitRightInverseAt .carrier admission.code (codedFalse admission)
     admission.code (codedTrue admission) p
-
 
 noncomputable def admittedSwapPath := codedSwapPath (boolAdmission (Γ := Γ))
 
