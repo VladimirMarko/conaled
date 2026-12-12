@@ -1,3 +1,4 @@
+import Examples.SmoothTreeEvaluation
 import Examples.SmoothIndexedTree
 import Examples.SmoothPointPatch
 import Examples.SmoothPointFilling
