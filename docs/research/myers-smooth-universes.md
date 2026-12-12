@@ -509,3 +509,35 @@ This is a rule over a crisp parameter context. Its substitution theorem
 uses reindexed codes. The counit laws above apply to the resulting
 exchange for the chosen operations. There is no strict comparison of
 independent classifiers or of independently chosen homotopies.
+
+## Ordinary scalar recovery
+
+`ConstantCube.embed` makes a smooth presheaf constant in the cube
+dimension. Every resulting closed display admits lawful composition.
+On a full face the tube cannot vary in its interval argument, since
+each value is a specialization of the fresh coordinate. For a sheaf,
+read the last unit-weight entry of a coherent datum at each covering
+arrow. For a further restriction, vary the weights of the two-vertex
+chain through (0,1), (1,1) and (1,0). The same constancy argument
+and deletion of zero weights prove ordinary matching. Sheaf gluing
+then gives the patch, with constant inverse path on canonical data.
+
+For Type 0 sheaves on the open site, `ConstantCube.product_square`
+compares their underlying pair object with the product over the terminal
+context. `ConstantCube.comparison` identifies the actual mixed section
+space with the embedded sheaf exponential. At each mixed parameter
+evaluate at every further smooth arrow and curry against the sheaf
+represented by the smooth stage. The inverse uses sheaf evaluation
+and the section-space adjunction. Generalized arguments separate
+sections, including after cube substitution. `apply_curry` computes
+the embedded transpose on each argument.
+
+Consequently `ConstantCube.affineIso` transports both directions of
+[the open-site KL isomorphism](../../SquareKit/SmoothOpenKL.lean).
+`affine_action` computes its forward map. `derivative` recovers the
+original derivative of every sheaf scalar endomorphism by extraction
+from the mixed transpose of its increment.
+`Examples.SmoothConstantKL` checks both operations on the function
+display, reconstruction at arbitrary stages, and scalar patching at
+the empty and proper two-member covers. This comparison retains the
+original hypotheses and is confined to the first-order disk.
