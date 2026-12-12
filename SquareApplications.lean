@@ -1,3 +1,4 @@
+import Examples.SmoothPathPair
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch
 import Examples.SmoothLocalComposition

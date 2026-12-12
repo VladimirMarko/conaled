@@ -433,3 +433,26 @@ between the lifts. This gives both laws without a regularity assumption
 on composition. `Examples.SmoothReflectedPath` checks the forward action
 with a varying parameter. Restriction to both specified endpoints,
 coherence under changes of base, and the crisp comparison remain separate.
+
+## Two endpoints
+
+For two sections of a filled display p, the trees of paths between
+the sections are equivalent over the base to paths between their leaves
+in the trees of p. At level u+1 with u-small fibers,
+`Vertical.Along.compare_sections` restricts the based comparison first
+along the leaf and then at the other endpoint, using the composite
+pullback square. It retains the entire path on original inputs.
+
+`Vertical.Along.Comparison.restrict_exists` carries one such choice
+through cartesian change of p and both endpoints. `VerticalInverse.Restricts`
+records the equations on both maps and both homotopies. They hold for
+identity and paste, and determine the restricted data by the two
+projections. No equality between independent classifications is used.
+
+At level u itself, `Vertical.reflected_exists` uses the original
+`Vertical.proj` displays. Remove the pullback along identity by the
+path abstraction and evaluation laws. Raise p one level, then restrict
+to the raised source and target via the tree and path isomorphisms.
+Only then lower the maps and recovery lines. `Examples.SmoothPathPair`
+checks two successive substitutions at u+1 and the constant path at u.
+The point adjunction and its counit have yet to enter this comparison.
