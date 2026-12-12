@@ -490,6 +490,7 @@ import Examples.Run
 import Examples.OrderCertificate
 import Examples.NumericalMotion
 import Examples.DiskDescent
+import Examples.DiskIntegral
 import Examples.MeasuredNumericalMotion
 import FirstOrder
 import SquareCompiler
