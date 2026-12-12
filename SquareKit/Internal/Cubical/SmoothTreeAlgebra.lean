@@ -12,15 +12,6 @@ namespace IndexedTree
 variable {X Y Z : Siteᵒᵖ} {I J K : Cubeᵒᵖ}
 variable {A W : Ordinary.{u}} {M : Ordinary.{v}}
 
-structure Projection (M : Ordinary.{v}) (W : Ordinary.{u}) where
-  get : ∀ {X : Siteᵒᵖ} {I : Cubeᵒᵖ}, Value M X I → Value W X I
-  natural : ∀ {X Y : Siteᵒᵖ} {I J : Cubeᵒᵖ} (m : Value M X I) (f : X ⟶ Y) (k : I ⟶ J),
-    get (move m f k) = move (get m) f k
-
-def Projection.ofMap {N : Ordinary.{u}} (p : N ⟶ W) : Projection N W where
-  get m := atLabel p m
-  natural m f k := label_move p m f k
-
 variable {D : Projection M W} {S : Sieve X.unop} {w : Value W X I}
 
 def PatchOver (D : Projection M W) (w : Value W X I) (d : Descent M S I) : Prop :=

@@ -16,33 +16,41 @@ variable {A B W V : Ordinary.{u}} {π : A ⟶ W} {τ : B ⟶ V}
   {σ : W ⟶ V} {α : A ⟶ B} {w : Value W X I} {a : Raw A X I}
 
 namespace IndexedTree
-theorem Good.map (e : α ≫ τ = π ≫ σ) (ha : Good π w a) :
-    Good τ (atLabel σ w) (a.map α) := by
+theorem Good.relabel {A W : Ordinary.{u}} {B V : Ordinary.{v}} {π : A ⟶ W} {τ : B ⟶ V}
+    {w : Value W X I} {a : Raw A X I} (α : Projection A B) (σ : Projection W V)
+    (e : ∀ {X : Siteᵒᵖ} {I : Cubeᵒᵖ} (a : Value A X I),
+      atLabel τ (α.get a) = σ.get (atLabel π a)) (ha : Good π w a) :
+    Good τ (σ.get w) (a.relabel α.get) := by
   induction ha with
   | @leaf X I w a h =>
     apply Good.leaf
     rw [← h]
-    exact ConcreteCategory.congr_hom (NatTrans.congr_app (NatTrans.congr_app e X) I) a
+    exact e a
   | @patch X I w S hs p hp _ ih =>
-    apply Good.patch (p := fun {_} k {_ _} f hf c hc => (p k f hf c hc).map α)
+    apply Good.patch (p := fun {_} k {_ _} f hf c hc => (p k f hf c hc).relabel α.get)
     · constructor
       · intros
-        rw [← Raw.map_act, hp.natural]
+        rw [← Raw.relabel_act α, hp.natural]
       · intro J k Y Z U V f hf c d hc hd g h del
-        rw [← Raw.map_act, hp.omit_zero _ _ _ hc hd del]
+        rw [← Raw.relabel_act α, hp.omit_zero _ _ _ hc hd del]
     · intro J k Y Z f hf c hc
-      rw [← label_move]
+      rw [← σ.natural]
       exact ih _ _ _ _ _
   | linv _ ih => exact .linv ih
   | @hcomp X I w φ h a t ha ht bottom _ ih it =>
-    apply Good.hcomp (t := fun {_} k hk {_} f r => (t k hk f r).map α) ih
+    apply Good.hcomp (t := fun {_} k hk {_} f r => (t k hk f r).relabel α.get) ih
     · intro Y Z J K f k hk r g l hl
-      rw [← Raw.map_act, ht f k hk r g l hl]
+      rw [← Raw.relabel_act α, ht f k hk r g l hl]
     · intros
-      rw [bottom, Raw.map_act]
+      rw [bottom, Raw.relabel_act α]
     · intros
-      rw [← label_move]
+      rw [← σ.natural]
       exact it _ _ _ _
+
+theorem Good.map (e : α ≫ τ = π ≫ σ) (ha : Good π w a) :
+    Good τ (atLabel σ w) (a.map α) :=
+  Good.relabel (Projection.ofMap α) (Projection.ofMap σ)
+    (fun {_ _} x => congrArg (fun g => atLabel g x) e) ha
 
 /-- The map on total tree presheaves induced by a commuting square. -/
 def mapTrees (e : α ≫ τ = π ≫ σ) : trees π ⟶ trees τ where

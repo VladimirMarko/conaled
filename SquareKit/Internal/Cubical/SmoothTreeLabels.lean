@@ -8,7 +8,7 @@ noncomputable section
 set_option autoImplicit false
 namespace SquareKit.Cubical.SmoothModes
 open CategoryTheory Opposite SmoothPresentationSite
-universe u v
+universe u v w
 variable {X Y Z : Siteᵒᵖ} {I J K : Cubeᵒᵖ}
 open IndexedTree
 variable {A W : Ordinary.{u}} {B : Ordinary.{v}}
@@ -81,13 +81,26 @@ theorem label_move (α : A ⟶ B) (x : Value A X I) (f : X ⟶ Y) (k : I ⟶ J) 
   rw [NatTrans.naturality_apply (α.app Y) k]
   exact congrArg ((B.obj Y).map k) (ConcreteCategory.congr_hom (NatTrans.congr_app (α.naturality f) I) x)
 
-theorem Raw.map_act (α : A ⟶ B) (a : Raw A X I) (f : X ⟶ Y) (k : I ⟶ J) :
-    (a.act f k).map α = (a.map α).act f k := by
+namespace IndexedTree
+/-- A smooth natural map whose source and target levels may differ. -/
+structure Projection (M : Ordinary.{v}) (W : Ordinary.{u}) where
+  get : ∀ {X : Siteᵒᵖ} {I : Cubeᵒᵖ}, Value M X I → Value W X I
+  natural : ∀ {X Y : Siteᵒᵖ} {I J : Cubeᵒᵖ} (m : Value M X I) (f : X ⟶ Y) (k : I ⟶ J),
+    get (move m f k) = move (get m) f k
+
+def Projection.ofMap {N : Ordinary.{u}} (p : N ⟶ W) : Projection N W where
+  get m := atLabel p m
+  natural m f k := label_move p m f k
+end IndexedTree
+
+theorem Raw.relabel_act {A : Ordinary.{u}} {B : Ordinary.{v}} (α : Projection A B)
+    (a : Raw A X I) (f : X ⟶ Y) (k : I ⟶ J) :
+    (a.act f k).relabel α.get = (a.relabel α.get).act f k := by
   induction a generalizing Y J with
-  | leaf a => exact congrArg Raw.leaf (label_move α a f k)
+  | leaf a => exact congrArg Raw.leaf (α.natural a f k)
   | patch => rfl
   | @linv X I S hs a r h0 h1 ih =>
-    change _ = (linv S hs (a.map α) r h0 h1).act f k
+    change _ = (linv S hs (a.relabel α.get) r h0 h1).act f k
     by_cases z : Cube.comp k.unop r = Cube.endpoint _ false
     · rw [linv_zero a f k z, linv_zero _ f k z]
       refine patch_ext rfl ?_
@@ -99,13 +112,34 @@ theorem Raw.map_act (α : A ⟶ B) (a : Raw A X I) (f : X ⟶ Y) (k : I ⟶ J) :
     rw [linv_inner a f k z o, linv_inner _ f k z o]
     exact congrArg (fun b => linv _ _ b _ z o) (ih f k)
   | @hcomp X I φ h a t ih _ =>
-    change _ = (hcomp φ h (a.map α) (fun {_} l hl {_} g s => (t l hl g s).map α)).act f k
+    change _ = (hcomp φ h (a.relabel α.get) (fun {_} l hl {_} g s => (t l hl g s).relabel α.get)).act f k
     by_cases e : Face.Full (Face.substitute k.unop φ)
     · rw [comp_full _ _ f k e, comp_full _ _ f k e]
     rw [comp_partial _ _ f k e, comp_partial _ _ f k e]
     refine hcomp_ext rfl (ih f k) ?_
     intros
     rfl
+
+theorem Raw.relabel_comp {A : Ordinary.{u}} {B : Ordinary.{v}} {C : Ordinary.{w}}
+    (a : Raw A X I) (α : ∀ {X : Siteᵒᵖ} {I : Cubeᵒᵖ}, Value A X I → Value B X I)
+    (β : ∀ {X : Siteᵒᵖ} {I : Cubeᵒᵖ}, Value B X I → Value C X I) :
+    a.relabel (fun {_ _} x => β (α x)) = (a.relabel α).relabel β := by
+  induction a with
+  | leaf => rfl
+  | @patch X I S hs p ih =>
+    apply congrArg (patch S hs)
+    funext J k Y Z f hf c hc
+    exact ih _ _ _ _ _
+  | @linv X I S hs a r h0 h1 ih =>
+    exact congrArg (fun b => linv S hs b r h0 h1) ih
+  | @hcomp X I φ h a t ih it =>
+    apply congrArg₂ (hcomp φ h) ih
+    funext J k hk Y f r
+    exact it _ _ _ _
+
+theorem Raw.map_act (α : A ⟶ B) (a : Raw A X I) (f : X ⟶ Y) (k : I ⟶ J) :
+    (a.act f k).map α = (a.map α).act f k :=
+  Raw.relabel_act (Projection.ofMap α) a f k
 
 theorem Raw.map_id (a : Raw A X I) : a.map (𝟙 A) = a := by
   induction a with
@@ -122,18 +156,7 @@ theorem Raw.map_id (a : Raw A X I) : a.map (𝟙 A) = a := by
     exact it _ _ _ _
 
 theorem Raw.map_comp {C : Ordinary.{u}} (a : Raw A X I) (α : A ⟶ B) (β : B ⟶ C) :
-    a.map (α ≫ β) = (a.map α).map β := by
-  induction a with
-  | leaf => rfl
-  | @patch X I S hs p ih =>
-    apply congrArg (patch S hs)
-    funext J k Y Z f hf c hc
-    exact ih _ _ _ _ _
-  | @linv X I S hs a r h0 h1 ih =>
-    exact congrArg (fun b => linv S hs b r h0 h1) ih
-  | @hcomp X I φ h a t ih it =>
-    apply congrArg₂ (hcomp φ h) ih
-    funext J k hk Y f r
-    exact it _ _ _ _
+    a.map (α ≫ β) = (a.map α).map β :=
+  Raw.relabel_comp (B := B) (C := C) a (Projection.ofMap α).get (Projection.ofMap β).get
 
 end SquareKit.Cubical.SmoothModes

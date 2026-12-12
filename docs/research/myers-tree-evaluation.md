@@ -288,3 +288,33 @@ for these motives. External choice selects a dependent patch once
 for the fold. No strict comparison of independent choices under
 pullback is asserted. Larger motives, extension of paths between
 sections, universe closure and uniform E are separate obligations.
+
+## Elimination into a larger motive
+
+For levels u and v, raise presheaves at u to max(u,v) by objectwise
+`ULift`. The [tree comparison](../../SquareKit/Internal/Cubical/SmoothTreeRaise.lean)
+is an isomorphism from the raised original tree object to the trees
+on raised labels. Its inverse lowers the labels. Both actions keep
+the parameter and all constructor shapes, including empty patches,
+and commute with substitution. Both leaf equations hold by
+reflexivity. The proof uses [relabeling](../../SquareKit/Internal/Cubical/SmoothTreeLabels.lean)
+and [matching](../../SquareKit/Internal/Cubical/SmoothTreeChange.lean)
+across the two levels.
+
+[Pull back patching](../../SquareKit/Internal/Cubical/SmoothPullbackPatch.lean)
+along the inverse comparison. In a pullback square, the patch and its
+inverse project to the original operations and the specified parameter.
+Those two projections determine the output. The chosen composition
+pulls back along the same square.
+
+| Semantic operation | Inputs and checked result |
+|---|---|
+| Larger dependent elimination | Given π at u, a patched motive with lawful composition over the raised trees at max(u,v), and a branch over the raised leaf, [`extendRaised`](../../SquareKit/Internal/Cubical/SmoothRaisedExtension.lean) is a section by `extendRaised_section`. The branch equation `extendRaised_leaf` holds by reflexivity. |
+| Lift against an arbitrary patched map with lawful composition | `lift_local` solves each commuting square with the raised leaf on the left. The bottom map need not be the identity. |
+
+[One level higher](../../Examples/SmoothRaisedExtension.lean) the
+second tree family still computes on leaves and recovers the original
+tree on both covers. This comparison changes the ambient Lean level
+explicitly. It supplies neither a universe classifier nor strict
+substitution of arbitrary independent choices. Extending paths
+between sections still needs a local path motive.

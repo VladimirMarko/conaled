@@ -1,3 +1,4 @@
+import Examples.SmoothRaisedExtension
 import Examples.SmoothLocalExtension
 import Examples.SmoothPatchComposition
 import Examples.SmoothPatchAdjustment
