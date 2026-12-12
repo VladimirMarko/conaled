@@ -133,3 +133,29 @@ even though the code agrees. The result supplies an extension for
 each problem. Uniform use will require applying it to a generic
 problem and then restricting that choice. The result concerns filled
 displays. Local codes carry additional patch and inverse data.
+
+## Extending a fiber of backward transport
+
+Fix a line L in the base of a display with lawful composition F,
+a point a above its start, and a face of the parameter object.
+On that face suppose given a point t over the end and a vertical
+path p from the backward transport of t to a. No normalization
+of transport along constant lines is assumed.
+
+1. Take the backward lift of t. Fill a square moving its start
+   along p and keeping t fixed.
+2. Fill forward from a, prescribing the opposite edge of the square
+   on the face. The endpoint gives the total lift.
+3. Fill backwards again. Use the backward lift of the new endpoint
+   and the forward filler as the two walls. Keep the entire square
+   on the original face. Reading the result at the start gives the
+   required path.
+
+| Judgment | Input | Construction | Checked comparison |
+| --- | --- | --- | --- |
+| Relative extension | `Transport.Problem` at any common level u | `lift`, `path` | `lift_over`, `path_over`, `path_start`, `path_finish` specify the fiber. `lift_face` and `path_face` recover both inputs. `lift_pre` and `path_pre` commute with parameter changes. |
+
+`Examples.SmoothTransportFiberExample` takes the tree display over
+the interval. On the zero face the prescribed path has distinct
+endpoints, a composition node and a leaf. Substitution making the
+face full recovers that path at every coordinate.
