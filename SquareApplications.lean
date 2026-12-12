@@ -1,3 +1,4 @@
+import Examples.SmoothModes
 import SquareKit.Internal.Cubical.DependentPathAssociativity
 import SquareKit.Internal.Cubical.DependentMappedPasting
 import SquareKit.Internal.Cubical.CartesianDependentPathAssociativity
