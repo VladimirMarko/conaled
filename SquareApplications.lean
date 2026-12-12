@@ -1,3 +1,6 @@
+import Examples.SmoothModeFaces
+import Examples.SmoothModeWords
+import Examples.SmoothTinyInterval
 import Examples.SmoothExtensionChange
 import Examples.SmoothMappingTypes
 import Examples.SmoothModeCode

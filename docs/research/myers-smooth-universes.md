@@ -797,3 +797,69 @@ comparison for lawful p and q and exhibits both restrictions and
 their paste. All four components are determined on fixed cartesian
 squares by `VerticalInverse.Restricts.unique`. No choice of a new
 extension at the changed parameter enters this comparison.
+
+## Interval adjunctions and quantification
+
+For raw cubical sets at level u, `Presheaf.Tiny.exponential` makes
+precomposition by fresh-coordinate extension right adjoint to forming
+the interval cylinder. Currying evaluates at the fresh coordinate.
+Its inverse restricts along the graph of a variable interval argument.
+`Tiny.tiny` then gives the right adjoint to this exponential by right
+Kan extension. In the mixed mode, `SmoothModes.Interval.comparison`
+identifies the pointwise cylinder with the actual cylinder used for
+filling. Whiskering gives `Interval.exponential` and `Interval.tiny`.
+
+Both right adjoints preserve v-small fibers independently of ambient u.
+For the second, `RepresentableClassification.right_small` tests maps
+out of a representable by adjunction. The shifted representable is
+pointwise small. The lifts therefore inject into a small product of
+fibers. This tininess result concerns the raw cubical interval only.
+
+`Interval.quantify_full` requires truth after every further smooth
+and cube restriction and every interval argument. `quantify_pre`
+commutes with arbitrary substitution. `constant` and `point` recover
+the two generating changes of mode. `Examples.SmoothTinyInterval`
+checks both endpoints of the boundary face and the failure of the
+quantified face at the zero cube.
+
+## The free mode category
+
+Orient each generator by direct image. A path from mixed to native
+followed by the return arrow acts by δΓ on contexts in the inverse
+direction. We retain the path even when the functor simplifies.
+`Mode.action_append` compares the geometric morphisms, including the
+adjunction data. `fixed_action` covers every cubical object and map
+embedded constantly in the smooth direction.
+
+For a display over the inverse image of a context, `direct` pulls its
+direct image back along the unit. Projection to the direct image
+determines maps over the chosen base. This gives `directMap` on squares,
+the comparison with slice substitution and `directComp` by pasting.
+`Mode.rightOps` iterates the generator operations through these
+comparisons. In the native mode admission asks for lawful composition
+after constant extension. In the mixed mode it also asks for patching.
+`right_bound` preserves a specified relative fiber bound and
+`right_paste` compares the transported choices on the same display.
+[The round trip](../../Examples/SmoothModeWords.lean) tests this with
+two noncommuting substitutions on flags. Collapsing to false then
+negating yields true. Reversing the order yields false. These are raw context functors
+with dependent right operations. Localizing the left action still
+requires the mapping type comparison above.
+
+## Faces along mode paths
+
+`Mode.change` uses the comparison on fixed cubical objects.
+`change_map` treats arbitrary cubical maps, including the operations
+on the interval and the face lattice with their product domains.
+`change_square` takes pullbacks of such maps to pullbacks. In
+particular it applies to truth, so restriction carries a full
+subcontext to the subcontext of the exchanged face. This argument
+does not identify the subobject classifiers of the two modes.
+
+`timed` compares a fresh coordinate on the two sides.
+`change_pre` and `timed_pre` handle substitution of parameters,
+`change_endpoint` restricts the result to either endpoint and
+`quantify_change` compares the universal faces by path induction.
+[The boundary test](../../Examples/SmoothModeFaces.lean) checks
+that both endpoints still pass after the round trip through points
+while quantification still fails.
