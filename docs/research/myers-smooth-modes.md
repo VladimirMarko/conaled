@@ -97,10 +97,36 @@ at its identity. The equations below are equalities of cubical maps.
 The [examples](../../Examples/SmoothPointPatch.lean) check the proper
 line cover, empty cover, interior and final zero weights. The last check
 `section_recovery` uses the previous point-family comparison and returns
-the actual dependent term. These laws give a strict left inverse. The
-opposite homotopy and a filling operation on general descent data require
-further proofs before using the internal equivalence criterion. In
-particular, this construction does not supply the free local replacement.
+the actual dependent term. These laws give a strict left inverse.
+
+## The opposite comparison on point products
+
+For a descent datum d, compare d with the canonical datum of its patch.
+At any weighted chain and any point q of its last stage, append q,
+give that vertex weight t and replace every old weight r by r ∧ s.
+Evaluate the result at the identity point. Either s or t must be one.
+This keeps a unit weight throughout the construction.
+
+The [chain extension](../../SquareKit/Internal/Cubical/SmoothChainExtension.lean)
+preserves substitution and zero equations. In particular deleting the old
+last vertex now composes the last arrow with q. The
+[cubical deformation](../../SquareKit/Internal/Cubical/SmoothPointDeformation.lean)
+uses two interval maps. For the first, fix s at one and vary t from zero
+to one. Deleting the added vertex at zero recovers d by the last zero
+equation. For the second, fix t at one and vary s from zero to one. At
+zero, repeatedly deleting the old vertices reduces to sampling the
+composite point. Each suffix is admissible because the appended vertex
+has weight one. At one the two interval maps agree.
+
+`leg_start`, `leg_finish` and `leg_joint` check these endpoints.
+`leg_fixed` fixes canonical data along both maps. `leg_restrict`,
+`leg_post` and `leg_over` prove smooth naturality, compatibility with
+maps of cubical sets and the relative equation at every parameter.
+The examples check the common endpoint on a proper sieve and the equation
+for a family projection. These two paths have a common endpoint. To get
+a path from the identity to the reassembled data, reverse the second
+path and concatenate. That requires filling in the target. The two
+individual paths use no fibrancy hypothesis.
 
 ## Remaining obligations
 

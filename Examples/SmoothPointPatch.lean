@@ -1,5 +1,5 @@
 import SquareKit.Internal.Cubical.SmoothPointFilling
-import SquareKit.Internal.Cubical.SmoothPointPatch
+import SquareKit.Internal.Cubical.SmoothPointDeformation
 import Examples.SmoothGeometricSite
 
 /-! Real covering sieves and two different zero-weight equations. -/
@@ -54,5 +54,32 @@ theorem section_recovery {A : Ordinary.{u}} {Δ : Cubical.Presheaf.Context.{u}}
   intro b π
   have e := Descent.leftInverse_patchOver_liftOver (X := U) S hs π b (compareStage Z a t)
   exact (congrArg (compareStage Z a).symm e).trans ((compareStage Z a).symm_apply_apply t)
+
+open Cubical.Presheaf
+
+/-- Both interval legs lie over the original parameter in the point
+product comparison for a genuine cubical family. -/
+theorem relative_leg {A : Ordinary.{u}} {Δ : Cubical.Presheaf.Context.{u}}
+    (Z : Cubical.Presheaf.Family (A.obj (op point))) (a : Δ ⟶ A.obj U)
+    (S : Sieve U.unop) (b : Bool)
+    (d : Δ ⟶ Descent.pointData (X := U) S (total Z))
+    (h : d ≫ Descent.post S (pointMode.directImage.map (projection Z)) =
+      (a ≫ (pointMode.adjunction.unit.app A).app U) ≫
+        Descent.eta (X := U) (pointMode.directImage.obj (A.obj (op point))) S) :
+    liftSub (interval (Descent.pointData S (total Z))) d ≫ Descent.leg S (total Z) b ≫
+      Descent.post S (pointMode.directImage.map (projection Z)) =
+      projection (interval Δ) ≫ (a ≫ (pointMode.adjunction.unit.app A).app U) ≫
+        Descent.eta (X := U) (pointMode.directImage.obj (A.obj (op point))) S :=
+  Descent.leg_over S (total Z) b (projection Z) _ d h
+
+/-- On a proper sieve, take the two faces at zero and the common face at one. -/
+theorem joint_endpoints (B : Cubical.Presheaf.Context.{u}) :
+    let S := principalSieve line lineOpens
+    let D := Descent.pointData (X := op (op line)) S B
+    let p := Descent.patch S (finite_topology_le _ line_cover) B
+    (endpointSub D false ≫ Descent.leg S B false = 𝟙 D) ∧
+    (endpointSub D false ≫ Descent.leg S B true = p ≫ Descent.eta _ S) ∧
+    (endpointSub D true ≫ Descent.leg S B false = endpointSub D true ≫ Descent.leg S B true) :=
+  ⟨Descent.leg_start _ _, Descent.leg_finish _ _ _, Descent.leg_joint _ _⟩
 
 end Examples.SmoothPointPatch
