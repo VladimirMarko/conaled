@@ -10,6 +10,9 @@ ordinary restricted route. Positive construction and source interpretation in
 #802 and #803 remain gated by the positive contract follow-up #832. This result
 does not establish a compatible revised modal model or fulfill #806/#807.
 
+A [subsequent #832 test](myers-smooth-flat-lock.md) rules out one specific
+context adjunction on SmoothOpenSite. The positive entry contract remains open.
+
 For that follow-up, the preferred geometric candidate is the literal formal Cartesian site below.
 The existing smooth site remains the direct home of ordinary scalar and finite
 clients and a viable alternative for the higher extension. Cubical presheaves
