@@ -76,3 +76,47 @@ constructions, uniform Flat–Path equivalence and source rules remain open.
 
 Run `direnv exec . lake build Examples.SmoothTreeEvaluation` and
 `direnv exec . python3 scripts/check-candidate.py SHA` at the captured revision.
+
+## Sections given dependent patch data
+
+Let q map M to the trees over π, with A, W and M at level u.
+[DependentPatch](../../SquareKit/Internal/Cubical/SmoothDependentPatch.lean)
+lifts the patch and inverse path of those trees. It includes no branch,
+composition or section. Given a branch above the leaves and lawful
+composition on q, `DependentPatch.extend` constructs a section.
+`extend_section` proves projection and `extend_leaf` computes by reduction.
+
+The homogeneous operation in the base has to be the actual constructor.
+No transport on the original labels is available in these hypotheses.
+`HomogeneousOp.fill` cuts the constant line using the same box operation
+as for moving lines and applies any lawful homogeneous operation. Here
+that operation is the tree constructor. This yields a line from
+the cap to that constructor, fixed to the prescribed tube. Compose in
+the motive over this line. Uniformity and the equation on a newly full
+face give the remaining algebra laws. No uniqueness of compositions is
+used. The identity motive checks the section against the original trees.
+
+Two supporting operations keep the chosen filling data.
+
+* [Pullback](../../SquareKit/Internal/Cubical/SmoothPullbackComposition.lean)
+  lifts a chosen composition along an arbitrary pullback square. Projection
+  and uniqueness of the lift give equality of the operations for the
+  identity square and for pasting. The test uses a noninjective base map twice.
+* [Reverse filling](../../SquareKit/Internal/Cubical/SmoothBackwards.lean)
+  starts at one, reverses the base line and the prescribed tube, then
+  reverses the filled line. Projection, both endpoints, the original tube
+  and uniformity are checked. The moving interval test specializes a
+  proper face to a total one.
+
+## Comparing a patch with its sample
+
+For an arrow f in S, [prepend](../../SquareKit/Internal/Cubical/SmoothChainPrefix.lean)
+restricts a descent datum to the domain of f and inserts f as the first
+vertex of each chain. Scale the old weights by s and give the new vertex
+weight t. Either s or t must be one. At (1,0) delete the first vertex.
+At (0,1) delete all later vertices to obtain the unit of the sample at f.
+The two legs meet at (1,1), fix canonical data and preserve a specified
+base. The result is natural in cube substitutions for fixed f. It applies
+to every point of a covered stage. It supplies part of the data needed
+to construct dependent patches for point families. It does not yet lift
+the inverse path in those families or establish the reverse point recovery.
