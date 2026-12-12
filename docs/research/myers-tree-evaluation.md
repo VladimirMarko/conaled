@@ -394,3 +394,26 @@ no comparison with a new independent choice of extension. These
 recoveries concern raw section objects. Filling dependent products,
 contracting the internal homotopy fibers, and comparing the modal
 mapping types across the point adjunction are separate steps.
+
+## Contracting the fibers of restriction
+
+For r from E to B in a slice over W, [`fiberEquiv`](../../SquareKit/Internal/Cubical/SmoothPathFiber.lean)
+identifies a generalized element of the homotopy fiber object with
+a pair (x,p). Here x is in E and p is a path from r(x) to a variable
+y in B. The map `target` returns y. For any section s of r the center
+over y is (s(y), constant y).
+
+Take r to be restriction of sections to leaves and s the generic
+extension above. Lift p to a path K from x to s(y). At time t keep
+K(t) and the remaining path u ↦ p(t ∨ u). Its start is r(K(t))
+and its end is still y. At zero this pair recovers (x,p). At one it
+gives the center. [`restriction_contraction`](../../SquareKit/Internal/Cubical/SmoothFiberContraction.lean)
+proves these laws over the entire fiber object for any patched
+motive with lawful composition. The witness equation identifies the
+whole path at every t. It does not use regularity of a filler.
+
+[The interval test](../../Examples/SmoothPathFiber.lean) takes the
+identity on the cylinder as the input path and reads back t ∨ u,
+including at the empty smooth stage. The contraction holds on the
+raw objects before a filling operation is chosen for Π. This does
+not supply a code for the equivalence in a local universe.
