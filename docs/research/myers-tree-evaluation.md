@@ -417,3 +417,26 @@ identity on the cylinder as the input path and reads back t ∨ u,
 including at the empty smooth stage. The contraction holds on the
 raw objects before a filling operation is chosen for Π. This does
 not supply a code for the equivalence in a local universe.
+
+## Operations on dependent products
+
+For a domain f from A to W, a map i from A to B and a family q over
+B, the section object is Π along f of the pullback of q along i.
+This includes both section objects of the restriction comparison.
+At a generalized argument a, read a section by evaluating in the
+fiber over i(a). The result is natural in both stage and cube.
+
+| Semantic operation | Checked result |
+|---|---|
+| Evaluate and bound a dependent product | [`app_ext`](../../SquareKit/Internal/Cubical/SmoothSectionApplication.lean) separates sections by all generalized arguments. `small_fibers` embeds the fiber into a product over restrictions, domain fibers and result fibers. A common bound v on f and q suffices, independently of the ambient level u. |
+| Compose functions over a moving base | [`compose_lawful`](../../SquareKit/Internal/Cubical/SmoothSectionComposition.lean) uses lawful composition on f and q. Fill the far argument backwards in f, then evaluate the cap and walls on it and compose in q. The calculation commutes with changes of the parameter. |
+| Patch functions | [`patching`](../../SquareKit/Internal/Cubical/SmoothSectionPatch.lean) uses patching only on q. Restrict the argument along each entire weighted chain before evaluating the datum. The supplied inverse in q acts pointwise. `patch_app` computes the result at an arbitrary argument. |
+
+[The example](../../Examples/SmoothSectionOperations.lean) fills both
+the branch and section objects when π and the motive have lawful
+composition. Over the empty cover it evaluates the patched function
+to the tree patch at the original Boolean parameter. Functions and
+vertical paths use the same [conversion from natural maps to patch
+operations](../../SquareKit/Internal/Cubical/SmoothPatchMaps.lean).
+These constructions operate on displays. Classifying them by codes
+and proving the corresponding decoding equations remain separate.

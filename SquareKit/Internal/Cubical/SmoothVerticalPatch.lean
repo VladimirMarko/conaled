@@ -1,6 +1,6 @@
 import SquareKit.Internal.Cubical.SmoothVerticalComposition
 import SquareKit.Internal.Cubical.SmoothVerticalNative
-import SquareKit.Internal.Cubical.SmoothPatchInput
+import SquareKit.Internal.Cubical.SmoothPatchMaps
 
 /-! The pointwise patch need only have the right ends up to a path.
 Correct it using the two inverse paths there. An extra face, available
@@ -73,8 +73,7 @@ def observeLine (q : A ⟶ W) (a : Bool → (W ⟶ A)) : Line (inputs q a) (Patc
 variable (R : Patching (Projection.ofMap q))
 
 def inputBase (q : A ⟶ W) (a : Bool → (W ⟶ A)) : inputs q a ⟶ W :=
-  transformation (P := inputs q a) (W := W) (fun x => x.base)
-    (fun x f k => congrArg PatchInput.base (PatchInput.move_eq x f k).symm)
+  PatchInput.projection (proj q a)
 
 def cap (R : Patching (Projection.ofMap q)) (a : Bool → (W ⟶ A)) : cylinder (inputs q a) ⟶ A :=
   (observeLine q a).traceMap ≫ PatchInput.apply R
@@ -295,22 +294,8 @@ theorem inverse_one (hF : F.Lawful) :
   exact adjusted_full R ha hF z ((Face.full_join _ _).mpr
     (.inr ((Face.full_endpoint_iff _ _).mpr rfl)))
 
-def patching (hF : F.Lawful) : Patching (Projection.ofMap (proj q a)) where
-  patch hs w d hd := atLabel (patchMap R ha hF) ⟨_,hs,w,d,hd⟩
-  patch_over _ _ _ _ := rfl
-  patch_move hs w d hd f k := by
-    let x : PatchInput (proj q a) _ _ := ⟨_,hs,w,d,hd⟩
-    exact (label_move (patchMap R ha hF) x f k).symm.trans
-      (congrArg (atLabel (patchMap R ha hF)) (PatchInput.move_eq x f k))
-  inverse S hs x s := (inverse R ha hF).val ⟨S,hs,x⟩ s
-  inverse_over _ _ _ _ := rfl
-  zero S hs x := congrArg (fun d : units q a ⟶ paths q a => atLabel d ⟨S,hs,x⟩)
-    (inverse_zero R ha hF)
-  one S hs x := congrArg (fun d : units q a ⟶ paths q a => atLabel d ⟨S,hs,x⟩)
-    (inverse_one R ha hF)
-  inverse_move S hs x s f k := by
-    let z : Covered (paths q a) _ _ := ⟨S,hs,x⟩
-    exact ((inverse R ha hF).natural z s f k).trans
-      (congrArg (fun y => (inverse R ha hF).val y _) (Covered.move_eq z f k))
+def patching (hF : F.Lawful) : Patching (Projection.ofMap (proj q a)) :=
+  Patching.ofMaps (patchMap R ha hF) (inverse R ha hF) rfl (fun _ _ => rfl)
+    (inverse_zero R ha hF) (inverse_one R ha hF)
 
 end SquareKit.Cubical.SmoothModes.Vertical

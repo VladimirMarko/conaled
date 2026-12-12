@@ -1,3 +1,4 @@
+import Examples.SmoothSectionOperations
 import Examples.SmoothPathFiber
 import Examples.SmoothLeafSections
 import Examples.SmoothVerticalExtension
