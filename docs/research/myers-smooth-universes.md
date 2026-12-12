@@ -631,3 +631,27 @@ and identifies its total map on the entire line.
 The operations carried to these presentations are the restrictions of
 the generic choices. There is no equality claim for operations built
 independently in the new context.
+
+## Level changes
+
+`SmallFibers.up` preserves a bound v when the ambient universe grows.
+`SmallFibers.enlarge` explicitly weakens that bound. Raising a
+`DisplayCode` or `LocalCode` preserves the square and recovery by
+commutation of raising with pullback. Their `trans` operations compose
+the presentations.
+
+At levels u and max(u,v), `filledLift` and `localLift` classify the
+entire raised u-decoder by the larger one. The presentations
+`filledSuccessor` and `localSuccessor` classify the corresponding
+objects of codes themselves at level u+1, over the raised unit.
+`flatten` compares iterated lifting with a single lift to the common
+level. `Composition.up_twice` uses uniformity at the flattening map
+of the parameter. `Patching.up_twice` retains both the patched point
+and the inverse path.
+
+`Examples.SmoothLiftTower` compares the decoded choices obtained
+by two successive inclusions and by first flattening and then using
+the direct inclusion. Both are actual presentations of the same
+twice-raised display. The example includes a 0-small decoder over
+a level-2 context and the level 0 to 1 to 2 comparison. It makes
+no claim that the two code maps coincide.

@@ -1,3 +1,4 @@
+import Examples.SmoothLiftTower
 import Examples.SmoothConstructorCode
 import Examples.SmoothExchangeTerm
 import Examples.SmoothInternalEquivalence
