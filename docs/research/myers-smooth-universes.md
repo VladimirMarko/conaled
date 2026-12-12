@@ -597,3 +597,37 @@ whole contraction. Substitution carries one section by precomposition.
 It does not compare contractions independently generated after each
 change. The external inverse laws continue to substitute by
 `VerticalInverse.Restricts`.
+
+## Codes for dependent constructors
+
+At level u in ambient u+1, `DisplayCode` records both maps of
+the classifying square and recovery of the given composition.
+`LocalCode` adds recovery of the whole patch, including its inverse
+homotopy. Each `pre` operation pastes an actual cartesian square.
+The two recovery laws follow from the corresponding pasting laws.
+`classifyFilled` and `classifyLocal` start these presentations on
+arbitrary u-small displays.
+
+`ConstructorSpace.context` is the dependent product of a constant
+code object along the first decoder. The first family is pulled back
+from that decoder. Evaluating the variable dependent code and pulling
+back the second decoder supplies the second family. The theorem
+`ConstructorSpace.classify` gives the classifying map, the two
+cartesian comparisons and both code equations for any presented pair.
+
+| Constructor | Generic codes | Comparison on reindexing |
+|---|---|---|
+| Sum | `sigmaFilled`, `sigmaLocal` | Vertical pasting of the family squares |
+| Product | `piFilled`, `piLocal`, `piMixed` | `SectionSpace.product_square` by the slice Beck–Chevalley isomorphism |
+| Path | `filledPath`, `localPath` | `Vertical.Along.classify` on both endpoints, preserving the entire line |
+
+For `piMixed`, the input display requires lawful composition only.
+Patching the result uses the second display. The example
+`Examples.SmoothConstructorCode` checks specialization and recovery
+for this product and the local sum, including both input codes, their
+total maps and the resulting comparison map. `ConstructorSpace.specialize`
+gives the path code on the original display of paths between sections
+and identifies its total map on the entire line.
+The operations carried to these presentations are the restrictions of
+the generic choices. There is no equality claim for operations built
+independently in the new context.
