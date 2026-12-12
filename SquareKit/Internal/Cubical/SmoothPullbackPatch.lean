@@ -88,4 +88,42 @@ theorem pull_inverse (S : Sieve X.unop) (hs : S ∈ SquareKit.SmoothOpenSite.top
     atLabel α ((R.pull e).inverse S hs a s) = R.inverse S hs (atLabel α a) s :=
   pair_left e _ _ ((R.inverse_over S hs (atLabel α a) s).trans (square e.w a))
 
+theorem ext {D : Projection A W} {R T : Patching D}
+    (p : ∀ {X : Siteᵒᵖ} {I : Cubeᵒᵖ} {S : Sieve X.unop} (hs) (w : Value W X I) (d : Descent A S I)
+      (hd), R.patch hs w d hd = T.patch hs w d hd)
+    (k : ∀ {X : Siteᵒᵖ} {I : Cubeᵒᵖ} (S : Sieve X.unop) (hs) (a : Value A X I) (r),
+      R.inverse S hs a r = T.inverse S hs a r) : R = T := by
+  cases R
+  cases T
+  congr 1
+  · funext X I S hs w d hd
+    exact p _ _ _ _
+  · funext X I S hs a r
+    exact k _ _ _ _
+
+theorem pull_id (e : IsPullback (𝟙 B) τ τ (𝟙 V)) : R.pull e = R := by
+  apply ext
+  · intro X I S hs w d hd
+    exact R.pull_patch e hs w d hd
+  · intro X I S hs a r
+    exact R.pull_inverse e S hs a r
+
+theorem pull_paste {E D : Ordinary.{u}} {β : E ⟶ A} {ρ : E ⟶ D} {δ : D ⟶ W}
+    (e : IsPullback α π τ σ) (d : IsPullback β ρ π δ) :
+    (R.pull e).pull d = R.pull (d.paste_horiz e) := by
+  apply ext
+  · intro X I S hs w x h
+    apply Types.ext_of_isPullback (((d.paste_horiz e).app X).app I)
+    · refine Eq.trans ?_ (R.pull_patch (d.paste_horiz e) hs w x h).symm
+      exact (congrArg (atLabel α) ((R.pull e).pull_patch d hs w x h)).trans
+        (R.pull_patch e _ _ _ _)
+    · exact (((R.pull e).pull d).patch_over _ _ _ _).trans
+        ((R.pull (d.paste_horiz e)).patch_over _ _ _ _).symm
+  · intro X I S hs a r
+    apply Types.ext_of_isPullback (((d.paste_horiz e).app X).app I)
+    · refine Eq.trans ?_ (R.pull_inverse (d.paste_horiz e) S hs a r).symm
+      exact (congrArg (atLabel α) ((R.pull e).pull_inverse d S hs a r)).trans
+        (R.pull_inverse e _ _ _ _)
+    · exact (((R.pull e).pull d).inverse_over _ _ _ _).trans
+        ((R.pull (d.paste_horiz e)).inverse_over _ _ _ _).symm
 end SquareKit.Cubical.SmoothModes.IndexedTree.Patching

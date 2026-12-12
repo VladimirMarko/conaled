@@ -440,3 +440,6 @@ vertical paths use the same [conversion from natural maps to patch
 operations](../../SquareKit/Internal/Cubical/SmoothPatchMaps.lean).
 These constructions operate on displays. Classifying them by codes
 and proving the corresponding decoding equations remain separate.
+
+[Small families on mixed stages](myers-smooth-universes.md) describes
+how to encode these displays at a common level.
