@@ -456,3 +456,31 @@ to the raised source and target via the tree and path isomorphisms.
 Only then lower the maps and recovery lines. `Examples.SmoothPathPair`
 checks two successive substitutions at u+1 and the constant path at u.
 The point adjunction and its counit have yet to enter this comparison.
+
+## Flat on a crisp base
+
+For p over δK use the trees of δΓp. Box is the leaf. A section over
+δK gives a crisp input by the raw adjunction. For local p, extend the
+raw counit by the fold. Its computation holds for maps from any δB.
+
+| Judgment over δK | Semantic operation | Checked computation |
+| --- | --- | --- |
+| Flat A, box x | `Flat.display`, `Flat.introMap` | `intro_over`, `beta` |
+| Flat of paths to paths of boxes | `Flat.exchange`, `exchange_small` | `Exchange.intro` on every interval value, `reflexivity` |
+| Inverse and both recoveries | `Exchange.inverse` from restriction of the reflected comparison | Vertical lines on both entire displays, `recover_input` on boxed paths |
+| Apply the counit | `Flat.ap` on target paths, `pathsCounit` on source | `on_box` strictly, `compatible` relative to boxes, `inverse_compatible` by the right recovery |
+
+Exchange needs lawful composition. The counits additionally use patching.
+At level u recover the original presentations after raising. For u-small
+fibers over a level u+1 context, `exchange_small` stays at u+1. In both
+cases `Flat.pathIso` uses the actual fresh cube body at the point.
+This constructs the maps over each K. A uniform rule requires restricting
+one choice over generic parameters when K changes.
+
+`Examples.SmoothFlatNerve` uses the codiscrete group nerve of order two
+over δ1, with either filling choice. The result on its generator agrees at
+the point, for every cube and interval value, with the native image under
+the leaf. The counit followed by reading the identity point retracts this
+map. A native two-path from reflexivity would therefore contradict
+`SmoothTreeSeparation.source_separated`. Both exchange recoveries are
+evaluated on this generator. The source adapter remains in #803.

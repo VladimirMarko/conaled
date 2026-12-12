@@ -15,7 +15,7 @@ open CartesianHigherSeparation (Two nontrivial)
 open Presheaf HomotopyLevels
 universe u
 
-private theorem reflect_square {Γ : Context.{u}} {A B : Family Γ} (f : A ⟶ B) (g : B ⟶ A)
+theorem reflect_square {Γ : Context.{u}} {A B : Family Γ} (f : A ⟶ B) (g : B ⟶ A)
     (e : f ≫ g = 𝟙 A) (a b : Term A) (p q : Term (homogeneousPath A a b))
     (h : IsEmpty (Term (homogeneousPath _ p q))) :
     IsEmpty (Term (homogeneousPath _ (Term.map (pathMap f a b) p) (Term.map (pathMap f a b) q))) := by
@@ -94,7 +94,9 @@ theorem boxed_separated :
 
 def boxedUnit := Term.map send (sourceUnit Two terminal)
 
-theorem boxedLoop_one : boxedLoop 1 = homogeneousRefl boxedUnit := by
+theorem mapped_loop_one {B : Family terminal.{0}} (send : GroupNerve.family Two terminal ⟶ B) :
+    Term.map (pathMap send (sourceUnit Two terminal) (sourceUnit Two terminal))
+      (sourceLoop Two terminal 1) = homogeneousRefl (Term.map send (sourceUnit Two terminal)) := by
   apply Term.ext
   intro x
   apply Subtype.ext
@@ -107,6 +109,8 @@ theorem boxedLoop_one : boxedLoop 1 = homogeneousRefl boxedUnit := by
     (if Cartesian.dmVertices r.down w 0 then (1 : Two) else 1) = _
   simp only [ite_self]
   rfl
+
+theorem boxedLoop_one : boxedLoop 1 = homogeneousRefl boxedUnit := mapped_loop_one send
 
 /-- The included loop cannot be joined to reflexivity by a native path. -/
 theorem boxed_nontrivial :
