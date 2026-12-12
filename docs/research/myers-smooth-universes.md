@@ -228,3 +228,79 @@ face full, and recovers the operation on the actual far decoder.
 The construction uses external choice. Local code composition,
 patching of the local universe and the Flat–Path comparison are
 separate obligations.
+
+## Composition on local codes
+
+Fix a filled display p over W. A patch takes coherent descent data
+over a covered base value to a point of p. On the data induced by a
+covered point, a chosen path returns from the patch to that point.
+The path itself is part of the choice.
+
+* `PatchSpace.maps p` is the dependent product of possible outputs
+  over `PatchInput.projection p`. Over a map and a covered point,
+  `PatchSpace.ends` gives the two values to be connected.
+* `PatchSpace.witnesses p` is a second dependent product, this time
+  of vertical paths. For composition in both products we need
+  composition in their domains. A line of covered points keeps its
+  sieve. For coherent data we also use the composition on induced
+  patch inputs, with the identity display as target.
+* Given any pullback of p, `readPatch` evaluates both products
+  using that square. Injectivity compares the output maps first,
+  then compares the paths at every weight. Surjectivity transposes
+  each operation in the reverse order of evaluation. Neither
+  argument identifies arbitrary paths with common endpoints.
+
+Apply this construction to the filled decoder. For a map to filled
+codes, a lift to local codes also specifies exactly a patch on the
+chosen pullback. Here the inverse adds a patch to the decoded
+family and uses the strict classifier equations. The correspondence
+uses the total map of the pullback, so it tracks changes of fiber
+coordinates. Comparing the two representations over every parameter
+gives an isomorphism over filled codes.
+
+| Judgment | Input | Construction | Checked comparison |
+| --- | --- | --- | --- |
+| Patch on a family | Any pullback of p in level v | `PatchSpace.readPatch` | `readPatch_injective`, `readPatch_surjective`, `readPatch_pre` |
+| Add patch to code | Pullback of the level-u decoder at u+1 | `Mixed.PatchCode.equiv` | `decode_pre` for arbitrary changes of parameters |
+| Forget patch | Local codes at u+1 | `represent`, `composition` | `represent_read`, `represent_square`, `lawful` |
+| Local universe composition | Codes for u-small local displays | `localComposition` | `localComposition_lawful` |
+
+`Examples.SmoothLocalComposition` recovers the inverse over the
+empty cover on raised trees. It also checks that distinct lifts
+above one filled code give distinct patch data. No existence of
+distinct lifts is assumed by the construction. Composition on
+local codes leaves a separate obligation to patch the code space
+itself.
+
+### Comparing patch choices
+
+Let R and S be patches, u the unit, r the output of R retaining
+the sieve, f the output of S, h the inverse of R retaining the
+sieve and J the inverse of S. A `PatchLine` has an operation
+varying with t and an inverse varying with t and j. Its value at
+j = 0 must be the varying operation on the unit. At j = 1 it
+must return the covered value. The construction uses four lines.
+
+| Line | Operation on d | Inverse on a at j |
+| --- | --- | --- |
+| Entry | f(mapInverse R d t) | J(h(a, j ∨ t), j) |
+| First splice | f(segment R false d t) | J(h(a, j), j) |
+| Second splice | f(segment R true d t) | J(h(a, j), j) |
+| Exit | J(r d, t) | J(h(a, j), j ∨ t) |
+
+Entry runs backwards from S. Both splices have the same inverse
+because their operations are stationary on units. The second
+splice ends at f(u(r d)), the start of exit. Exit ends at R.
+`entry_splice`, `splice_middle` and `splice_exit` identify the
+entire patch choices at the joins. `entry_end` and `exit_end`
+recover the given choices.
+
+`PatchCode.line_end` computes the two local codes for a line
+of patches over the cylinder of the original display. Composition
+on the forgetful projection joins the four lines. Applying
+`connect` to the generic pair yields `vertical` with both
+endpoints and `vertical_pre` under substitution. For moving
+filled codes, `lift_line` follows the line from one end and
+corrects the other endpoint over the unchanged base line. This
+last theorem gives existence for any parameter, with no claim
+that independent choices of lifts commute with substitution.
