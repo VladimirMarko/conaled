@@ -1,3 +1,4 @@
+import SquareKit.Internal.Cubical.SmoothAction
 import SquareKit.Internal.Cubical.SmoothRawTree
 
 /-! The presheaf of good trees over a displayed map, with its leaf,
@@ -13,21 +14,6 @@ variable {X Y Z : Siteᵒᵖ} {I J K : Cubeᵒᵖ}
 
 namespace IndexedTree
 variable {A W : Ordinary.{u}}
-
-abbrev Value (W : Ordinary.{u}) (X : Siteᵒᵖ) (I : Cubeᵒᵖ) := (W.obj X).obj I
-def move (w : Value W X I) (f : X ⟶ Y) (k : I ⟶ J) : Value W Y J :=
-  (W.obj Y).map k ((W.map f).app I w)
-
-theorem move_move (w : Value W X I) (f : X ⟶ Y) (k : I ⟶ J) (g : Y ⟶ Z) (l : J ⟶ K) :
-    move (move w f k) g l = move w (f ≫ g) (k ≫ l) := by
-  unfold move
-  rw [W.map_comp, NatTrans.comp_app, (W.obj Z).map_comp, types_comp_apply, types_comp_apply,
-    NatTrans.naturality_apply]
-
-theorem move_id (w : Value W X I) : move w (𝟙 X) (𝟙 I) = w := by
-  unfold move
-  rw [W.map_id, (W.obj X).map_id]
-  rfl
 
 structure Matching {S : Sieve X.unop} (p : PatchBranches (Raw A) S I) : Prop where
   natural : ∀ {J K : Cubeᵒᵖ} (k : I ⟶ J) (l : J ⟶ K)
@@ -143,43 +129,16 @@ theorem Total.restrict_comp (t : Total π X I) (f : X ⟶ Y) (k : I ⟶ J) (g : 
     (t.restrict f k).restrict g l = t.restrict (f ≫ g) (k ≫ l) :=
   Total.ext (move_move _ _ _ _ _) (t.good.composes _ _ _ _)
 
-def stage (π : A ⟶ W) (X : Siteᵒᵖ) : Presheaf.Context.{u} where
-  obj I := Total π X I
-  map k := TypeCat.ofHom fun t => t.restrict (𝟙 X) k
-  map_id I := ConcreteCategory.hom_ext _ _ Total.restrict_id
-  map_comp k l := by
-    apply ConcreteCategory.hom_ext
-    intro t
-    have h := (t.restrict_comp (𝟙 X) k (𝟙 X) l).symm
-    rw [Category.id_comp] at h
-    exact h
+def trees (π : A ⟶ W) : Ordinary.{u} :=
+  Functor.curry.obj ({
+    obj x := Total π x.1 x.2
+    map f := TypeCat.ofHom fun t => t.restrict f.1 f.2
+    map_id _ := ConcreteCategory.hom_ext _ _ Total.restrict_id
+    map_comp f g := ConcreteCategory.hom_ext _ _ fun t =>
+      (t.restrict_comp f.1 f.2 g.1 g.2).symm
+  } : Siteᵒᵖ × Cubeᵒᵖ ⥤ Type u)
 
-def trees (π : A ⟶ W) : Ordinary.{u} where
-  obj := stage π
-  map {X Y} f := {
-    app I := TypeCat.ofHom fun t => t.restrict f (𝟙 I)
-    naturality I J k := by
-      apply ConcreteCategory.hom_ext
-      intro t
-      change (t.restrict (𝟙 X) k).restrict f (𝟙 J) = (t.restrict f (𝟙 I)).restrict (𝟙 Y) k
-      have h := t.restrict_comp (𝟙 X) k f (𝟙 J)
-      have q := t.restrict_comp f (𝟙 I) (𝟙 Y) k
-      rw [Category.id_comp, Category.comp_id] at h q
-      exact h.trans q.symm }
-  map_id X := by
-    apply NatTrans.ext
-    funext I
-    apply ConcreteCategory.hom_ext
-    intro t
-    exact Total.restrict_id t
-  map_comp f g := by
-    apply NatTrans.ext
-    funext I
-    apply ConcreteCategory.hom_ext
-    intro t
-    have h := (t.restrict_comp f (𝟙 I) g (𝟙 I)).symm
-    rw [Category.id_comp] at h
-    exact h
+abbrev stage (π : A ⟶ W) (X : Siteᵒᵖ) := (trees π).obj X
 
 def baseMap (π : A ⟶ W) : trees π ⟶ W where
   app X := {

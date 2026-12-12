@@ -1,3 +1,5 @@
+import SquareKit.Internal.Cubical.Representables
+import SquareKit.Internal.Cubical.SmoothTreeCompose
 import SquareKit.Internal.Cubical.SmoothTreeSize
 import Examples.SmoothGeometricSite
 
@@ -101,5 +103,93 @@ theorem collapse_joint (t : Total (𝟙 flags) (op (op line)) one) :
     atLabel m (IndexedTree.inverse S hs t (𝟙 one.unop)) =
       IndexedTree.inverse S hs (atLabel m t) (𝟙 one.unop) :=
   mapTrees_inverse collapse_square.w _ _ _
+
+/-- Composition in the identity display follows the supplied base line. -/
+def follow (W : Ordinary.{u}) : Composition (𝟙 W) where
+  comp L _ _ := L.atEnd true
+
+theorem follow_lawful (W : Ordinary.{u}) : (follow W).Lawful where
+  over _ _ _ := rfl
+  full {_} _ _ b {_ _} x h := (b.over x h (Cube.endpoint _ true)).symm
+  uniform _ _ _ _ := rfl
+
+/-- The tree on a full face is unchanged even for an empty patch,
+which has no leaves to witness the parameter. -/
+theorem transport_fixed {P W : Ordinary.{u}} (L : Line P W) (φ : Extent P)
+    (h : L.Fixed φ) (t : P ⟶ trees (𝟙 W)) (ht : t ≫ baseMap (𝟙 W) = L.atEnd false)
+    (hf : φ.Full) :
+    ((follow W).transport.onTrees (Composition.transport_lawful (follow_lawful W))).go
+      L φ h t ht = t :=
+  (Transport.onTrees_lawful _ (Composition.transport_lawful (follow_lawful W))).full _ _ _ _ _ hf
+
+/-- Restrict to the vertex at which the side becomes total. -/
+theorem newly_total {P W : Ordinary.{u}} {L : Line P W} {φ : Extent P}
+    (b : Box (baseMap (𝟙 W)) L φ) (x : Value P zero one)
+    (h : φ.val x = Face.atom 0 false) :
+    let y := move x (𝟙 zero) toZero
+    ¬ Face.Full (φ.val x) ∧ ∃ hy : Face.Full (φ.val y),
+      move (W := trees (𝟙 W))
+        (atLabel (((follow W).onTrees (follow_lawful W)).comp L φ b) x) (𝟙 zero) toZero =
+        b.tube y hy (Cube.endpoint _ true) := by
+  intro y
+  have hy : Face.Full (φ.val y) := by
+    unfold y
+    rw [← φ.natural, h]
+    rfl
+  refine ⟨by rw [h]; exact Bool.false_ne_true, hy, ?_⟩
+  exact (label_move _ x _ _).symm.trans
+    ((Composition.onTrees_lawful _ (follow_lawful W)).full L φ b y hy)
+
+abbrev segment : Ordinary.{0} :=
+  constantMode.inverseImage.obj (Cubical.Presheaf.representable ⟨1⟩)
+
+def dimension : Coordinate segment where
+  val x := x.down
+  natural _ _ _ := rfl
+
+def moving : Line segment segment where
+  val _ r := ⟨r⟩
+  natural _ _ _ _ := rfl
+
+def leafBox : Box (baseMap (𝟙 segment)) moving (dimension.wall false) where
+  cap := moving.atEnd false ≫ includeLeaf (𝟙 segment)
+  start := rfl
+  tube {X I} _ _ r := atLabel (includeLeaf (𝟙 segment)) (X := X) (I := I) ⟨r⟩
+  over _ _ _ := rfl
+  natural {X _ I _} _ _ r f k _ :=
+    (label_move (includeLeaf (𝟙 segment)) (X := X) (I := I) ⟨r⟩ f k).symm
+  bottom _ _ := rfl
+
+theorem moving_boundary :
+    let x : Value segment zero one := ⟨𝟙 _⟩
+    let y := move x (𝟙 zero) toZero
+    ¬ Face.Full ((dimension.wall false).val x) ∧
+      ∃ hy : Face.Full ((dimension.wall false).val y),
+      move (W := trees (𝟙 segment))
+        (atLabel (((follow segment).onTrees (follow_lawful segment)).comp _ _ leafBox) x)
+          (𝟙 zero) toZero =
+        leafBox.tube y hy (Cube.endpoint _ true) :=
+  newly_total leafBox ⟨𝟙 _⟩ rfl
+
+open CategoryTheory.Limits
+
+def keepLabel {A W : Ordinary.{u}} (π : A ⟶ W) : Transport π where
+  go _ _ _ a _ := a
+
+theorem keepLabel_lawful {A W : Ordinary.{u}} (π : A ⟶ W) (h : IsTerminal W) :
+    (keepLabel π).Lawful where
+  over _ _ _ _ _ := h.hom_ext _ _
+  full _ _ _ _ _ _ := rfl
+  uniform _ _ _ _ _ _ := rfl
+
+/-- Over the terminal base, arbitrary labels suffice. -/
+def closedComposition {A W : Ordinary.{u}} (π : A ⟶ W) (h : IsTerminal W) :
+    Composition (baseMap π) :=
+  ((keepLabel π).onTrees (keepLabel_lawful π h)).composeTrees
+    (Transport.onTrees_lawful _ (keepLabel_lawful π h))
+
+theorem closedComposition_lawful {A W : Ordinary.{u}} (π : A ⟶ W) (h : IsTerminal W) :
+    (closedComposition π h).Lawful :=
+  Transport.composeTrees_lawful _ (Transport.onTrees_lawful _ (keepLabel_lawful π h))
 
 end Examples.SmoothIndexedTree

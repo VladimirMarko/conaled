@@ -223,6 +223,48 @@ Neither bound selects a decoder or a filling on the relabeled map.
 Dependent filling of the tree projection and elimination into larger
 local families still require constructions.
 
+## Transport and composition over moving parameters
+
+Use [mixed restrictions](../../SquareKit/Internal/Cubical/SmoothAction.lean)
+on elements of the same smooth cubical presheaves. A
+[box](../../SquareKit/Internal/Cubical/SmoothComposition.lean) for π
+over a parameter presheaf P consists of a line in the base, a face
+in the CCHM face lattice, a cap at zero and a compatible tube on
+that face. The parameter can vary in both directions. A lawful
+composition takes the box to a section over the far end. It agrees
+with the tube there and commutes with every change of P.
+
+The following implements the decomposition in
+[Coquand, Huber and Mörtberg, Definition 3 and Lemmas 4–5](https://arxiv.org/pdf/1802.01170#page=4).
+
+1. On a line fixed on a given face, use the constant tube to transport
+   along the original projection. To [transport a tree](../../SquareKit/Internal/Cubical/SmoothTreeTransport.lean),
+   pull the labels back along the initial endpoint. Transport the generic
+   label there. The [induced map](../../SquareKit/Internal/Cubical/SmoothTreeDisplay.lean)
+   lifts the input tree uniquely over the parameter before relabeling.
+   On a full face the label map is projection, so the output is the
+   original tree. Uniformity gives this equation after any substitution.
+2. For [homogeneous composition](../../SquareKit/Internal/Cubical/SmoothTreeHcomp.lean)
+   use the tree constructor unless the face is total. In that case
+   return the supplied top. Tube compatibility and restriction of
+   the cap prove the mixed naturality equation across both cases.
+3. For [dependent composition](../../SquareKit/Internal/Cubical/SmoothTreeCompose.lean)
+   push each side value at r along the line reparameterized by s ↦ r ∨ s,
+   using the face r = 1. At zero this transports the cap. At one it fixes
+   the tube top. Compose the resulting homogeneous box at the far end.
+
+`Transport.composeTrees_lawful` uses only transport on trees. The
+specialization below first derives it from the input composition.
+`Composition.onTrees_lawful` requires a chosen lawful composition
+on the label projection. Over the terminal base,
+`closedComposition_lawful` needs no composition on labels because
+transport can keep the input. The example `moving_boundary` uses the
+represented interval itself as a moving base. A proper face becomes
+total at the zero vertex and the result there is the prescribed leaf
+at one. Composition returns the far end. The full interval of fillers,
+comparison to the native family interface and dependent elimination
+remain separate obligations.
+
 ## Remaining obligations
 
 The comparison for each σ still needs explicit identity and composition
