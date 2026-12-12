@@ -367,3 +367,30 @@ and direct inclusion as a leaf are homotopic over the tree parameter
 by a line constant on raised leaves. This checks uniqueness up to a
 relative path for this pair of sections. A comparison of entire
 mapping objects needs the extension at generic parameters.
+
+## Recovery on section objects
+
+Take π from A to W and a patched motive q with lawful composition over
+its trees. Both live at u. Flatten the smooth and cube indices and
+pass to families on the category of elements. This gives cartesian
+closure of the slice and hence the existing dependent product
+adjunction. The [section object](../../SquareKit/Internal/Cubical/SmoothSectionSpace.lean)
+represents sections with arbitrary parameters over W. The branch
+object uses the same construction with q pulled back to the leaves.
+The domain π needs no filling for these raw objects.
+
+| Semantic operation | Checked result |
+|---|---|
+| Read a family of sections | `SectionSpace.read` is a bijection with maps on the domain pullback satisfying the display equation. `read_along` preserves substitution. `productBaseChange` specializes the dependent product comparison to any pullback. |
+| Read a path of sections | [`readTrace`](../../SquareKit/Internal/Cubical/SmoothSectionLine.lean) uses the cylinder pullback isomorphism. `read_endpoint` and `read_forget` preserve endpoint insertion and constant paths. |
+| Extend at a parameter | [`parameter_section` and `parameter_line`](../../SquareKit/Internal/Cubical/SmoothParameterExtension.lean) compare any two chosen pullbacks of labels and trees with the trees formed on the new labels. |
+| Extend the generic branch and restrict | [`extendSections_restrictSections`](../../SquareKit/Internal/Cubical/SmoothLeafSections.lean) gives the identity on the branch object. |
+| Restrict and extend | [`lift_trace`](../../SquareKit/Internal/Cubical/SmoothLeafHomotopy.lean) lifts any branch line between restrictions of specified sections. Apply it to the constant line on the generic restriction. `recoveryTrace_zero` gives the composite, `recoveryTrace_one` the identity and `recoveryTrace_relative` the constant restriction throughout. |
+
+[The second tree family](../../Examples/SmoothLeafSections.lean)
+tests the entire restricted line and two substitutions. Both maps
+and the homotopy are chosen once in the slice. Reindexing them makes
+no comparison with a new independent choice of extension. These
+recoveries concern raw section objects. Filling dependent products,
+contracting the internal homotopy fibers, and comparing the modal
+mapping types across the point adjunction are separate steps.
