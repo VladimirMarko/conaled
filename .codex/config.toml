@@ -3,6 +3,7 @@ model = "gpt-6.3-astra"
 
 [features]
 image_generation = false
+tool_suggest = false
 
 # App controls remove remote tools locally without uninstalling account plugins.
 [apps.connector_openai_pages]
@@ -12,4 +13,7 @@ enabled = false
 enabled = false
 
 [apps.connector_openai_chatgpt_pets]
+enabled = false
+
+[apps.asdk_app_69c18c28f1188191bf5b8445c4ab0a2e] # Notion
 enabled = false

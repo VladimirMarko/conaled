@@ -1,39 +1,44 @@
 # Codex in conaled
 
-The root [Codex configuration](../../.codex/config.toml), checked with Codex
-0.172.0, trims capabilities unrelated to library work. Codex loads project
-configuration for trusted projects. It disables image generation, the Pages,
-Sites and Work Pets apps. Missing tools from these capabilities are intentional
-in this repository.
+In a trusted checkout, the [project configuration](../../.codex/config.toml)
+disables image generation and suggestions for uninstalled plugins. It also
+hides the Pages, Sites, Work Pets and Notion app tools. These exclusions leave
+other repositories and account installations alone.
 
-App IDs come from the installed plugins' `.app.json` manifests. App controls
-were used because a plugin `enabled = false` override left the remote plugin
-inventory reporting enabled. These settings restrict the project's exposed
-capabilities without uninstalling plugins or disconnecting the account.
+Keep video understanding available for talks and rendering or FRP examples.
+The video connector exposes comprehension tools. We found no separate video
+generation tool to disable. Image viewing, shell and file tools, GitHub, web
+research, repository skills and delegation remain available.
 
-The configuration preserves image viewing, shell/file tools, web research,
-repository skills and delegation. It uses the [repository default model](../../.agents/model-policy.json)
+The configuration uses the [repository default model](../../.agents/model-policy.json)
 and leaves effort, compaction, automation and permissions to the operator.
-The existing optional model-warning hook
-remains independent; see [model warnings](model-warning.md).
+The optional [model warning hook](model-warning.md) is independent.
 
-To restore a capability, remove its app exclusion, or the
-`image_generation = false` setting for image creation. Start a fresh Codex
-session after editing. An older conversation can retain descriptions of tools that are no longer available. Other repositories
-keep their own settings; worktrees containing this configuration inherit it.
+## App tools and skill listings
 
-Verification used `codex features list` and `codex debug prompt-input` without
-model requests. The latter confirmed that the excluded app namespaces disappeared while coding skills remained. It inspects initial
-prompt input, not every later tool discovery or a billed request. Token savings
-and effects on real task quality have not been measured.
+Use app IDs from the installed plugins' `.app.json` manifests.
+[Project plugin switches](https://developers.openai.com/plugins/build/plugins#enable-or-disable-a-plugin-for-a-repo)
+target local marketplaces. An earlier `enabled = false` plugin override left
+the remote inventory reporting enabled.
 
-Individual `skills.config` exclusions are ignored in project configuration by
-[Codex 0.172.0's rule loader](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/config/src/skills_config.rs).
-It reads those rules only from user and session-flag layers. Therefore the
-imagegen skill description can still appear even though its generation tool is
-disabled; plugin skill descriptions may also remain. Revisit this limitation
-when upstream supports project-level skill exclusions. Keep repository skills
-available rather than disabling the entire catalog.
+An app exclusion can remove the tools while the plugin's skills still appear
+in a session. The same applies to the imagegen skill with generation disabled.
+[Codex 0.177.3's rule loader](https://github.com/openai/codex/blob/rust-v0.177.3/codex-rs/config/src/skills_config.rs)
+still reads individual `skills.config` exclusions only from user and session
+flag layers. Revisit selective exclusions when the project layer supports
+them. Keep the repository skills and video understanding available.
 
-References: [configuration controls](https://learn.chatgpt.com/docs/config-file/config-reference)
-and [project plugin configuration](https://developers.openai.com/plugins/build/plugins#enable-or-disable-a-plugin-for-a-repo).
+## Verify or restore
+
+From the repository root, run `codex features list` and
+`codex debug prompt-input`. With CLI 0.177.3 we checked that
+`image_generation` and `tool_suggest` were false, the recommended plugin list
+and excluded app namespaces were absent, and GitHub, video understanding
+and repository skills remained. The preview omitted plugin skills we saw
+in a live session. It cannot establish the full skill list or billed token
+savings.
+
+To restore a capability, remove its app table or the corresponding feature
+setting from the [configuration](https://learn.chatgpt.com/docs/config-file/config-reference).
+Start a fresh session after editing. Existing conversations can retain old
+tool descriptions.
