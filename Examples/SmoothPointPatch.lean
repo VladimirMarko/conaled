@@ -1,5 +1,6 @@
 import SquareKit.Internal.Cubical.SmoothPointFilling
-import SquareKit.Internal.Cubical.SmoothPointDeformation
+import SquareKit.Internal.Cubical.SmoothDescentFilling
+import Examples.SmoothPointFilling
 import Examples.SmoothGeometricSite
 
 /-! Real covering sieves and two different zero-weight equations. -/
@@ -81,5 +82,22 @@ theorem joint_endpoints (B : Cubical.Presheaf.Context.{u}) :
     (endpointSub D false ≫ Descent.leg S B true = p ≫ Descent.eta _ S) ∧
     (endpointSub D true ≫ Descent.leg S B false = endpointSub D true ≫ Descent.leg S B true) :=
   ⟨Descent.leg_start _ _, Descent.leg_finish _ _ _, Descent.leg_joint _ _⟩
+
+open CartesianHigherSeparation (Two)
+
+/-- Regard the original De Morgan group nerve as a cubical set. -/
+def nerve : Cubical.Presheaf.Context.{0} :=
+  let pick : Cubeᵒᵖ ⥤ Cubical.Presheaf.terminal.{0}.Elements := {
+    obj I := terminal.elementsMk I PUnit.unit
+    map f := Functor.Elements.homMk f rfl }
+  pick ⋙ GroupNerve.family Two terminal
+
+/-- Either fallback on the group of order two fills coherent data
+on the proper joint cover, with all parameter substitutions. -/
+theorem joint_filling (g : Two) :
+    (Descent.dataFilling (X := op (op line)) (B := nerve)
+      (GroupNerve.chosenFilling g terminal) (principalSieve line lineOpens)
+      (GroupNerve.chosenFilling_lawful g terminal)).Lawful :=
+  Descent.dataFilling_lawful _ _
 
 end Examples.SmoothPointPatch

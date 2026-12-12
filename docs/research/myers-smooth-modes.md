@@ -128,6 +128,30 @@ a path from the identity to the reassembled data, reverse the second
 path and concatenate. That requires filling in the target. The two
 individual paths use no fibrancy hypothesis.
 
+## Filling the descent object
+
+Given a cubical set B with a chosen lawful filler over the terminal
+context, [`dataFilling`](../../SquareKit/Internal/Cubical/SmoothDescentFilling.lean)
+fills the entire cubical set of descent data for ∇B. It works for every
+sieve, even before assuming coverage.
+
+A weighted chain at cube I can acquire new zero weights under substitution.
+Thus a projection at I alone would give too little information to feed
+the box to the filler on B. [`Observation.At`](../../SquareKit/Internal/Cubical/RepresentedObservation.lean)
+keeps the projection over the representable at I. For each real point of
+the last stage, `probe` evaluates at every further substitution.
+Deleting a zero vertex gives equal projections before filling. This
+ensures equal outputs even when the chosen filler is sensitive to its inputs.
+
+`dataFilling_lawful` proves the base and tube equations and uniformity in
+the cubical parameter. `assemble_along` also commutes with smooth restriction
+and sieve refinement. `joint_filling` uses both possible choices on the
+group nerve on the proper joint cover. This establishes filling for closed
+B. With coverage, `reassembly` uses the native path concatenation and
+reversal operations to give a single path from the identity to patch
+followed by η. Dependent filling over a specified base and smooth
+naturality of this composite path remain separate obligations.
+
 ## Remaining obligations
 
 The comparison for each σ still needs explicit identity and composition
