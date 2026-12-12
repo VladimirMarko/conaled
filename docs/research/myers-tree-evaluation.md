@@ -163,3 +163,22 @@ algebraic fold. The proof supplies the relative point retraction needed
 for crisp induction. It does not yet give the transport rule for a
 varying smooth motive, elimination from general locality, universe
 closure, preservation of paths by Flat, or Agda acceptance.
+
+## A loop distinct from reflexivity at points
+
+[The separation example](../../Examples/SmoothTreeSeparation.lean) uses
+the De Morgan nerve B(ℤ/2) over the terminal context at level zero.
+A native two-path between the loops of the two group elements would
+restrict to one on Cartesian cubes. The carrier comparison takes each
+restricted loop to the loop built from its group element. Reindexing
+to the representable point gives the central homotopy on the trivial
+section by the group unit laws. This contradicts
+[the fixed-boundary square obstruction](../../Examples/CartesianHigherSeparation.lean).
+
+For the nerve projection p, apply j to the loops. Any two-path between
+the results would map back along q. The equation j ≫ q = 𝟙 recovers
+both original loops with their endpoints. The unit loop maps to
+reflexivity. Thus `boxed_nontrivial` rules out a native two-path from
+reflexivity to the other loop in Γ(trees δp). This control concerns
+the inclusion at points. It does not identify arbitrary paths of the
+reflected family with reflected paths.
