@@ -39,6 +39,7 @@ import Examples.BandNullLocality
 import Examples.BandGeometry
 import Examples.SmoothNativeBibundle
 import Examples.SmoothNativeBibundleGlobal
+import Examples.GroupoidCardinality
 import Examples.StackRealization
 import Examples.MeasuredStackRealization
 import Examples.ExecutableHigherOrder
