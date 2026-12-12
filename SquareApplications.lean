@@ -1,3 +1,7 @@
+import Examples.SmoothExtensionChange
+import Examples.SmoothMappingTypes
+import Examples.SmoothModeCode
+import Examples.SmoothReflectSpans
 import Examples.SmoothWideClassification
 import Examples.SmoothLiftTower
 import Examples.SmoothConstructorCode

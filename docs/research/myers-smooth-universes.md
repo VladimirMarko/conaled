@@ -684,3 +684,116 @@ available for further substitution.
 the raised decoder and substitution on both maps of the classification
 square with the recovered operations. The construction uses external
 classical choice of representatives.
+
+## Localization of homotopy pullbacks
+
+Fix a raw parameter `W` in ambient level `u`. All three displays in
+`X → A ← Y` over `W` carry lawful composition. Neither leg needs lifting.
+`Span.total` is the family of pairs with a vertical path in `A` between
+their images. `Span.equivalence` compares its localization to the same
+construction on the three localized displays. The forward map covers
+the two relabeled projections. On leaves it sends every connecting
+line through the unit of `A`. Both inverse homotopies live over `W`.
+
+The proof uses `ProductReflection.pair_lifting` to change the two factors
+in succession. Over the original pairs, `Vertical.Along.reflected_square`
+identifies the localized path family with the restriction of the target,
+up to vertical equivalence. `LocalLifting.bridge` extends the inverse and
+both homotopies across the two units. This allows
+`Vertical.Along.reflect_total` to prescribe the base map without requiring
+it to lift paths. The same argument works for varying endpoints over
+any parameter change with local lifting and the stated composition
+and patch data.
+
+`LocalOperations.unit_inverse` fixes every local family, in particular
+the identity display. `ProductReflection.equivalence` gives the binary
+product comparison with homotopies constant on original pairs.
+`Examples.SmoothReflectSpans.recover_loop` recovers the entire input line
+for the based loop span of the point nerve, including the generator
+tested by `SmoothFlatNerve.nontrivial_image`. These are homotopy limit
+comparisons. Strict stability of trees under parameter pullback is
+the separate theorem `mapTrees_pullback`.
+
+## Classification across modes
+
+At ambient level v, `PointBound` uses the same level u for fibers as
+`SmallFibers`. Evaluation at the smooth point and the constant image
+preserve this bound directly. The codiscrete fiber embeds into a product
+of u-small fibers indexed by real points of the test stage. The index
+lies at level zero. This includes stages without points.
+
+| Input at ambient u+1 | Operation | Recovery |
+|---|---|---|
+| u-small mixed display with composition | `Points.code`, specialized to `fromLocal` and `fromFilled` | `Points.code_recovery` transports native decoding to the full filling selected by stage evaluation |
+| Native u-code | `Points.constantCode`, `codiscreteCode` | Mixed composition via the fiber isomorphism and far endpoints, with a patch for the codiscrete image |
+| u-small crisp display with composition | `Flat.rawCode`, `Flat.localCode` | Composition on the raw image, both operations after localization |
+| Local u-decoder and two variable points | `Flat.ruleCode` | Local u-code for the exchange equivalence family |
+| Quantification over the whole crisp triple | `Flat.Pair.ruleOps`, `Flat.Pair.successor` | Local product at u+1, classified after raising to u+2 |
+
+The domain of the last product is the raw constant image of a pair
+over the point of the decoder. Its composition comes from the two
+pullback projections and the code universe. The domain needs no patch.
+`Examples.SmoothModeCode.exchangeRule` abstracts the generic exchange
+term. Applying it to an arbitrary tuple returns its precomposition
+with the tuple map by `SectionSpace.abstract_apply`. Thus a further
+classification uses the same witness as `SmoothExchangeTerm.uniform`.
+This concerns the semantic rule. Source checking belongs to #803.
+
+## Localized mapping types
+
+Let `p : B ⟶ K` be a native display and `q : C ⟶ δ K` a local
+display with its chosen operations, all at ambient level u.
+Write `D = L(δp)` for the tree display over δK. Pull q back to D.
+For each `S ⟶ K` the following identifications go in both directions.
+
+| Native object over K | Maps from S correspond to | Comparison |
+|---|---|---|
+| `Mapping.sections p q` | Maps from δS ×[δK] D to C over δK | `sectionRead`, `read_pre_map` |
+| `Mapping.branches p q` | Maps from S ×[K] B to ΓC over K | `branch`, `branch_pre` |
+
+The proof transposes at the point, applies the dependent product
+adjunction, then removes the target pullback. On branches, δ preserves
+the parameter pullback and we transpose back. In particular Γ need
+not preserve arbitrary function spaces. Lawful composition on δp
+gives `sourceStages` and `targetStages`, hence native fillings at the point.
+
+`forward_apply` identifies the forward map with precomposition by
+the leaf followed by the raw correspondence. `Mapping.comparison`
+exhibits the inverse. Restricting an extension computes exactly.
+Extending a restriction returns the original section up to a native
+interval homotopy over K, constant after restriction. In
+`Examples.SmoothMappingTypes`, `twice` tests two parameter changes
+and `loop_recovery` checks the entire interval of the nerve generator.
+
+`Points.action` acts on squares, preserving identity, composition and
+cartesian squares. The unit is `Points.j`. Its naturality is strict.
+`Flat.exit` is the counit into a local family. `exit_natural` compares
+the two composites over a change of crisp context by a line fixed
+on all leaves. `Flat.right_triangle` holds by equality and
+`Points.left_triangle` by a homotopy relative to the unit inputs.
+
+## Substitution of displayed extensions
+
+`PatchInput.locality` compares existence of a patch on a lawfully
+composed display with existence of a vertical inverse for descent.
+The inverse data live over the family of covering sieves, with the
+unit fixed. `fromInverse_unitInverse` recovers the original patch,
+including its inverse line. This does not identify arbitrary choices
+of the other inverse homotopy.
+
+At u+1 take u-small q over X and a display p from X to W.
+Choose the extension d of Lq across the unit of p as above.
+For cartesian squares on p and q, `Mixed.Extension.pre` reindexes
+d's code by the induced map of trees. `change_square` gives the
+pullback on decoded displays. `change_comp` and `change_patch`
+recover both selected operations. `unit_comp` and `unit_patch`
+compare them after restriction to the original parameters.
+
+Given a comparison of the reflected total with the extended total,
+`comparison_pre` restricts both directions and both homotopies over
+the parameter change. It preserves the equations on leaves and over
+relabeling. `Examples.SmoothExtensionChange.twice` starts with the
+comparison for lawful p and q and exhibits both restrictions and
+their paste. All four components are determined on fixed cartesian
+squares by `VerticalInverse.Restricts.unique`. No choice of a new
+extension at the changed parameter enters this comparison.
