@@ -143,8 +143,8 @@ strong transformations and modifications into target stacks in the fixed Cat
 universe. This is a separate contract from code-side coherent-sheaf totalization;
 the #725 adapter derives its own substitution coherence.
 
-Further family adapters remain research in #708 under #235/#289/#647, with their
-own concrete consumer contracts. The [coherent-sheaf assessment](coherent-sheaf-totalization.md)
+The [#708 survey](category-presentation-coverage.md#rank-the-remaining-family-comparisons)
+ranks these four routes for reassessment under #235/#289/#647. The [coherent-sheaf assessment](coherent-sheaf-totalization.md)
 now has a separate [local-sheaf total adapter](../../SquareKit/Internal/CoherentSheafFibration.lean)
 from #725, preserving its own density, limit and universe contract. This result does not require any of them and supplies no
 new dependency on #704 or #706.

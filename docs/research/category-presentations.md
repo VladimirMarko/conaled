@@ -1,5 +1,10 @@
 # Category presentations and compositional extensions
 
+The [December 12, 2026 coverage and adoption assessment](category-presentation-coverage.md)
+adds local import paths, ordinary Kan extensions and ends, groupoid completion,
+native higher witnesses and a ranking of the four family adapters. It also
+identifies a specific three-caller overlap comparison for follow-up.
+
 Initially surveyed on 2026-11-24 against repository baseline
 `040f28a9dbcbb0e9059eddbd4819419fc5c0ff1e` and pinned Mathlib
 `56a005855ea17e0b0958f73ec801ae140b0a1679`.
@@ -98,17 +103,17 @@ in the family bridge must not be generalized silently.
 | Raw categories/maps → lawful quotient | `HomQuotient.category`, `RawMap.quotientFunctor`, `LawfulQuotient.equivalence` | Semantic equivalence, congruence and laws; the Mathlib quotient comparison takes an ordinary category and congruent hom relation. Functors preserve composition. | Quotient classes and their arrows, not representatives. | Available; inspected older callers have explicit dispositions in the #712 ledger. Total-arrow/internal-category comparison is outside the inspected bridge. |
 | Raw transformations → ordinary transformations | `RawTransformation.Natural`, `quotient`, `quotient_eq_iff`, `toNatTrans`/`ofNatTrans` | Fixed raw maps; target laws/congruence where used; postwhiskering requires preservation. Quotient boundary also requires source laws. Independent source/target universes. | Pointwise semantic relation exactly matches quotient transformation equality; lawful specialization round trip. | Available; adoption ledger #712. No automatic Type-valued witness coherence. |
 | Monoids/groups → one-object categories | Mathlib `SingleObj.toEnd`, `mapHom`; `SetoidMonoid` | Monoid maps correspond to functors; groups give groupoids. | One-object map correspondence. | Available. Full two-dimensional correspondence needs specified intertwining cells and pointedness; research only. |
-| Products/pullbacks/limits → representability | `CartesianMapQuotient.binaryFanIsLimit`; Mathlib `IsLimit.homEquiv`, `representableBy`, `ofRepresentableBy` | Raw beta/eta and congruence for the quotient bridge; ordinary cones and natural cone maps afterward. Chosen pullback substitution uses comparison isomorphisms. | Universal-property recovery and uniqueness up to the stated isomorphism. | Available; #706 checks a product client. Further raw adapters need a selected construction. |
-| Comma objects → universal cones and arrow-endpoint pullback | `CommaUniversal.equivalence`, `precomposeNat`; `CommaPullback.arrowPullbackIsLimit` | Functors and compatible natural transformations, composition and test-category changes. Cat bundling uses common object/hom universes; unbundled API retains independent levels. | Strict functor round trips; factorization and uniqueness for the strict endpoint pullback. | Delivered. Reuse in older callers where appropriate; not an isocomma or higher-comma theorem. |
-| Function squares → bundled arrows | `CommaExactLawful` | Lawful function categories; exact objects/arrows and composition. | Exact object/morphism round trips. | Delivered; retain raw weak-assumption routes. |
+| Products/pullbacks/limits → representability | `SquareKit.binaryFanIsLimit`; Mathlib `IsLimit.homEquiv`, `representableBy`, `ofRepresentableBy` | Raw beta/eta and congruence for the quotient bridge; ordinary cones and natural cone maps afterward. Chosen pullback substitution uses comparison isomorphisms. | Universal-property recovery and uniqueness up to the stated isomorphism. | Available; #706 checks a product client. Further raw adapters need a selected construction. |
+| Comma objects → universal cones and arrow-endpoint pullback | `Comma.Universal.equivalence`, `precomposeNat` and `arrowPullbackIsLimit` | Functors and compatible natural transformations, composition and test-category changes. Cat bundling uses common object/hom universes; unbundled API retains independent levels. | Strict functor round trips; factorization and uniqueness for the strict endpoint pullback. | Delivered. Reuse in older callers where appropriate; not an isocomma or higher-comma theorem. |
+| Function squares → bundled arrows | `Comma.Exact.toArrow`, `fromArrow`, `homToArrow`, `homFromArrow` | Lawful function categories; exact objects/arrows and composition. | Exact object/morphism round trips. | Delivered; retain raw weak-assumption routes. |
 | Adjunctions → hom bijections/unit–counit; closed structure → product adjunction | Mathlib `Adjunction.mkOfHomEquiv`, `mkOfUnitCounit`; `ClosedMap`, `AdjointComparison` | Naturality and triangle laws; raw transport needs its comparison/reflection hypotheses. Beck–Chevalley requires the specified pullback/adjunctions. | Selected hom bijections and adjunction data; curry/uncurry laws. | Available; checked #706 client. No automatic higher coherent adjunction translator. |
 | Monoidal categories → one-object bicategories | Mathlib `MonoidalSingleObj` | Associator/unitors and their laws; strictness is not implicit. | Existing construction and endomorphism recovery. | Full biequivalence remains beyond the inspected interface; no migration selected. |
-| Monads → monoids in endofunctors | Mathlib `Monad.monadMonEquiv`; `programLiftMonad` | Ordinary categorical equivalence including morphisms; concrete multiplication laws proved first. | Monad/monoid category equivalence. Does not recover an arbitrary inducing adjunction. | Available; #706 checks operations and a morphism. #617 owns the separate Lawvere–finitary-monad correspondence. |
-| Presheaves/Yoneda/elements → evaluation and totals | `SheafifiedYoneda.evaluation`, `subcanonicalIso`; Mathlib `Elements`, `grothendieckTypeToCat` | Natural evaluation; representable-sheaf comparison requires subcanonicity; discrete-fibre total comparison has its stated variance. | Selected evaluation and elements/total comparisons, retaining action arrows. | Available selected routes; deeper presheaf/sheaf coverage remains #708. |
-| Indexed coherent families → fibred total categories | `CoherentFamilyFibration.totalEquivalence`, `codeFiberEquivalence`, `directFiberEquivalence`; `CoGrothendieckMap.homFunctor` | Contravariant context reindexing, strong transformations and invertible recovery modifications. All family maps, including noninvertible ones; cartesian arrows preserved. Context universe `max v (u+1) (w+1)`. | Total equivalence over the same base, fibre recovery and base-trivial unit/counit components; not equality of arbitrary cleavages. | Selected bridge delivered. Other family adapters and converse/biequivalence remain #708. |
-| Sheaves/descent → reconstructed categories | `SheafActionQuotientDescentCategory.quotientDescentEquivalence` | Local surjectivity and the stated action/descent hypotheses; arrows and natural comparison retained. | Selected category-level descent equivalence. | #678/#679 delivered [labelled action stackification and atlas independence](action-stackification-morita.md). General groupoid presentations and arbitrary-input stackification remain outside that contract; coverage research remains #708. |
-| Equivalent presentations of structured objects | `Lawvere.Recovery` model maps, `modelFullyFaithful`, `modelEquivalence`; matroid object/order comparisons | Lawvere algebra maps become natural transformations; object/order equivalences alone do not select matroid morphisms. | Lawvere categorical recovery; matroid recovery at the existing object/order level. | #630 owns the isomorphism-functorial matroid extension; no arbitrary morphism category inferred. |
-| Dependent higher witnesses → finite correspondence representations | `FiniteDependentCorrespondence`; existing `TwoFamily` | Fixed finite dependent cells, actual whiskering and independently constructed representation maps; endpoint transports retained. | Full selected-cell recovery; distinct witnesses survive the comparison. | #703 delivered. Native #700–#702 and general higher interfaces remain separate. |
+| Monads → monoids in endofunctors | Mathlib `Monad.monadMonEquiv`; `programLiftMonad` | Ordinary categorical equivalence including morphisms; concrete multiplication laws proved first. | Monad/monoid category equivalence. Does not recover an arbitrary inducing adjunction. | Available; #706 checks operations and a morphism. [#617 delivered the Lawvere–finitary-monad correspondence](lawvere-finitary-monads.md). |
+| Presheaves/Yoneda/elements → evaluation and totals | `SheafifiedYoneda.evaluation`, `subcanonicalIso`; Mathlib `Elements`, `grothendieckTypeToCat` | Natural evaluation; representable-sheaf comparison requires subcanonicity; discrete-fibre total comparison has its stated variance. | Selected evaluation and elements/total comparisons, retaining action arrows. | Available. See the [deeper survey](category-presentation-coverage.md#presheaves-and-changes-of-index). |
+| Indexed coherent families → fibred total categories | `RepresentableClassification.CoherentFamily.totalEquivalence`, `codeFiberEquivalence`, `directFiberEquivalence`; `CoGrothendieckMap.homFunctor` | Contravariant context reindexing, strong transformations and invertible recovery modifications. All family maps, including noninvertible ones; cartesian arrows preserved. Context universe `max v (u+1) (w+1)`. | Total equivalence over the same base, fibre recovery and base-trivial unit/counit components; not equality of arbitrary cleavages. | Selected bridge delivered. See the [remaining adapter comparison](category-presentation-coverage.md#rank-the-remaining-family-comparisons). A general converse and biequivalence remain outside the selected proof. |
+| Sheaves/descent → reconstructed categories | `SheafActionQuotient.Descent.quotientDescentEquivalence` | Local surjectivity and the stated action/descent hypotheses; arrows and natural comparison retained. | Selected category-level descent equivalence. | #678/#679 delivered [labelled action stackification and atlas independence](action-stackification-morita.md). See [later completion contracts](category-presentation-coverage.md#descent-groupoids-and-higher-data) for #727 and #731–#732. |
+| Equivalent presentations of structured objects | `Lawvere.Operations.Algebra` model maps, `modelFullyFaithful`, `modelEquivalence`; matroid object/order comparisons | Lawvere algebra maps become natural transformations; object/order equivalences alone do not select matroid morphisms. | Lawvere categorical recovery; matroid recovery at the existing object/order level. | #630 owns the isomorphism-functorial matroid extension; no arbitrary morphism category inferred. |
+| Dependent higher witnesses → finite correspondence representations | `FiniteDependentCorrespondence`; existing `TwoFamily` | Fixed finite dependent cells, actual whiskering and independently constructed representation maps; endpoint transports retained. | Full selected-cell recovery; distinct witnesses survive the comparison. | #703 delivered. [Native #700–#702](category-presentation-coverage.md#descent-groupoids-and-higher-data) delivered separate, selected results. |
 
 At `96e2189394fe32a346ca306bd75da3197db246c9`, rerunning the selection script
 finds 4,151 local modules. Leading direct-import counts are `SingleObj` 14,
@@ -126,10 +131,10 @@ migration. The [#712 caller assessment](reconstructible-presentations-search.md#
 records the subsequent adoption and retain decisions; this earlier import sample
 is not their coverage claim.
 
-The included families are the rows above. Deferred depth includes the full
+The November table covered the rows above. At that time it deferred the full
 presheaf/sheaf developments, general higher coherence, converse fibration
 comparisons, and facade/transitive-use assessment of additional families.
-#708 retains that research rather than treating this table as exhaustive.
+The [later survey](category-presentation-coverage.md) records the expanded sample and exclusions.
 
 ## Presentations already connected, and remaining interfaces
 
@@ -496,24 +501,23 @@ source was integrated at `6e6805dc` before this assessment; external delivery is
 no longer a waiting condition. The ledger distinguishes its bounded caller
 search from the remaining broader survey.
 
-[#708](https://github.com/VladimirMarko/conaled/issues/708) tracks further
-coverage and interface research. It retains the remaining facade-aware usage
-audit, deeper presheaf/sheaf and higher coverage, and comparison of chosen
-pullback families, structural display maps, `SplitSheaf` and restricted span
-actions. New consequential adoption decisions require the design challenge;
-the existing #704/#705 decisions need not be reopened for routine reuse.
+[#708](https://github.com/VladimirMarko/conaled/issues/708) adds a
+[facade-aware sample, adapter ranking and caller comparison](category-presentation-coverage.md).
+The comparison identifies common split display overlaps in three descent proofs.
+It reuses the #704/#705 decisions. A new consequential adoption decision still
+requires the design challenge.
 
-[#235](https://github.com/VladimirMarko/conaled/issues/235) coordinates both
-tracks, with [#8](https://github.com/VladimirMarko/conaled/issues/8),
+[#235](https://github.com/VladimirMarko/conaled/issues/235) coordinates
+continuing work with [#8](https://github.com/VladimirMarko/conaled/issues/8),
 [#289](https://github.com/VladimirMarko/conaled/issues/289) and
-[#647](https://github.com/VladimirMarko/conaled/issues/647). Existing substantive
-owners include [#617](https://github.com/VladimirMarko/conaled/issues/617) for
-Lawvere/monad correspondence and [#630](https://github.com/VladimirMarko/conaled/issues/630)
-for matroid functoriality. Native whole-path sethood and coherence remain
-[#700](https://github.com/VladimirMarko/conaled/issues/700) →
-[#701](https://github.com/VladimirMarko/conaled/issues/701); cross-model admission
-is [#702](https://github.com/VladimirMarko/conaled/issues/702). Ordinary categorical
-adapters discharge none of those native obligations.
+[#647](https://github.com/VladimirMarko/conaled/issues/647).
+[#630](https://github.com/VladimirMarko/conaled/issues/630) retains matroid
+functoriality. The [Lawvere correspondence](lawvere-finitary-monads.md),
+[native whole-path sethood](native-structure-sethood.md),
+[finite coherence](native-finite-coherence.md) and
+[restricted comparison](restricted-decoder-prerequisites.md) each have
+their own checked scope. See also the subsequent
+[obstruction to restricted universal filling](restricted-universe-filling-obstruction.md).
 
 [M-single]: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/SingleObj.lean
 [M-limit]: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/Limits/IsLimit.lean

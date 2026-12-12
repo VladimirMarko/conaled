@@ -108,9 +108,9 @@ functors; Contract accepts both. Inspection of the existing based composition
 and whiskering operations supports the latter for this task. No new category
 implementation or heterogeneous bicategory is needed.
 
-#708 retains its broader usage survey, adapter ranking and source coverage.
-[#723](https://github.com/VladimirMarko/conaled/issues/723) owns shared coherence
-across the indexed-family and stackification consumers. This result adds no
+The [#708 survey](category-presentation-coverage.md) compares additional adapters.
+[#723](indexed-descent-coherence.md) shared the inverse-square and cartesian-lift
+arguments across the indexed-family and stackification consumers. This result adds no
 stackification, effective descent, strict type-former stability or compulsory
 migration of direct clients.
 

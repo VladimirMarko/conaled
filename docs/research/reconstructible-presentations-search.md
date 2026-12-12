@@ -425,15 +425,14 @@ The [subsequent #708 assessment](coherent-sheaf-totalization.md) recommends the
 bounded native-arrow contract and generic diagram recovery, with an explicit
 universe-packaging checkpoint. It separates existing decoder compatibility
 proofs from the remaining derivable coherence; the subsequent #725 implementation supplies that bridge and its diagram/Boolean applications.
-Compare its priority with the other routes during #708's remaining family-adapter
-assessment. Further textbook delivery is not a prerequisite. The recommended
-construction serves coherent recovery over contexts, rather than merely marking
-an existing caller migrated.
+The [#708 comparison](category-presentation-coverage.md#rank-the-remaining-family-comparisons)
+ranks the remaining routes separately from this delivered recovery over contexts.
 
 These dispositions complete the selected #712 adoption checkpoint: the earlier
 Linear adoption remains, the geometric comparison now reuses its shared provider,
 and every named remaining row has an explicit implementation or retain decision.
-No row waits for external textbook work. #708 owns additional adapters and the
-broader facade-aware survey; #235 owns reassessment when new mathematical needs,
+No row waits for external textbook work. The [#708 survey](category-presentation-coverage.md)
+adds transitive import paths and an overlap comparison. #235 owns reassessment
+when new mathematical needs,
 repeated proofs or changed author/tooling capabilities justify it. This does not
 mandate a repository-wide rewrite or establish a general productivity advantage.

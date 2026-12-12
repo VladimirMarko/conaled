@@ -170,8 +170,9 @@ Standards and Spec acceptance reviews.
 ## Remaining ownership
 
 This assessment found no unresolved mathematical defect needing a new ticket.
-#723 owns the two extractions and this inventory. The broader family-adapter
-survey remains in [#708](https://github.com/VladimirMarko/conaled/issues/708).
+#723 owns the two extractions and this inventory. The [#708 survey](category-presentation-coverage.md)
+compares the remaining family adapters and identifies separate overlap
+calculations in singleton descent.
 [#235](https://github.com/VladimirMarko/conaled/issues/235) remains the owner for
 future architectural reassessment if further consumers expose repeated
 obligations. #725/#726 provide delivered totalization and diagram capabilities;

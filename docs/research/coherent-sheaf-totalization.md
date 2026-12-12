@@ -262,9 +262,8 @@ independent universes and the original substitution assumptions. The public
 facade imports the new application beside the unchanged direct sheaf clients.
 Acceptance requires an integrated build, exhaustive transitive axiom audit and
 independent Standards/Spec review of the exact candidate; focused compilation
-alone does not replace them. Broader facade-aware usage sampling,
-remaining-family ranking, deeper categorical coverage and other #708 acceptance
-items remain open.
+alone does not replace them. For the subsequent import sample, family adapter ranking
+and deeper categorical coverage, see the [#708 survey](category-presentation-coverage.md).
 
 ## Categories of systems over a fixed context diagram
 
