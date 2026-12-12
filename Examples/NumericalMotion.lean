@@ -1,4 +1,4 @@
-import Applications.Orbifold.IntrinsicDistance
+import Applications.Orbifold.IntrinsicExecution
 import Applications.Orbifold.NumericalSymmetry
 
 /-! Executable rational commands with instantiated coordinate error budgets.
@@ -97,6 +97,58 @@ certified accumulated bound, not just a measured residual. -/
 theorem refinement : refinedResult.final.error < (advance moveTick initial).error := by
   rw [run_error refined_run]
   norm_num [errorAfter, budget, initial, halfTick, advance, moveTick]
+
+open DiskConnection
+
+example : List.Forall₂ PositionBound wordResult.samples (endpoints initialPose word) :=
+  (run_position word_run initial_approx).1
+
+/-- Two half steps reach the same command time with a strictly smaller
+intrinsic error certificate than the single move. -/
+theorem refined_position :
+    hyperbolicDist refinedResult.final.state.position.decode
+      (moveTick.control.decode.trajectory initialPose (1/1024)).a ≤
+        (8/3) * (refinedResult.final.error : ℝ) ∧
+    (8/3) * (refinedResult.final.error : ℝ) < (8/3) * ((advance moveTick initial).error : ℝ) := by
+  constructor
+  · rw [run_error refined_run]
+    have h := run_interval_position halfTick (n := 2) (by decide) refined_run initial_approx
+    norm_num [halfTick, moveTick, List.replicate] at h ⊢
+    exact h
+  · exact mul_lt_mul_of_pos_left (by exact_mod_cast refinement) (by norm_num)
+
+example (c : Tick) (q : Packet) :
+    run (List.replicate 0 c) q = some ⟨q, [], 0⟩ := rfl
+
+/-- The empty run checks neither radius. Both positions are in the disk and
+the frames agree in coordinates, yet the factor 8/3 is insufficient. -/
+theorem empty_run_boundary :
+    ∃ (q : Packet) (p : Pose), run [] q = some ⟨q, [], 0⟩ ∧ Approx q p ∧
+      0 < gap q.state.position.decode ∧
+      (8/3) * (q.error : ℝ) < hyperbolicDist q.state.position.decode p.a := by
+  let p : Pose := ⟨7/8, 1, by norm_num [Complex.normSq_apply], by norm_num⟩
+  let q : Packet := ⟨⟨(15/16,0),(15/128,0)⟩,1/16⟩
+  have hz : q.state.position.decode = ((1-1/16 : ℝ) : ℂ) := by
+    apply Complex.ext <;> norm_num [q, QComplex.decode, Complex.div_re, Complex.div_im]
+  have hw : p.a = ((1-2*(1/16) : ℝ) : ℂ) := by norm_num [p]
+  obtain ⟨hz', _, hd, hl⟩ := near_boundary (h := 1/16) (by norm_num) (by norm_num)
+  rw [← hz] at hz'
+  rw [← hz, ← hw] at hd hl
+  refine ⟨q,p,rfl,?_,hz',lt_of_lt_of_le ?_ hl⟩
+  · have hf : q.state.frame.decode = p.frame 1 := by
+      apply Complex.ext <;> norm_num [q, p, QComplex.decode, Pose.frame, Complex.normSq_apply,
+        Complex.mul_re, Complex.mul_im, Complex.div_re, Complex.div_im]
+    change ‖(q.state.position.decode - p.a, q.state.frame.decode - p.frame 1)‖ ≤ (q.error : ℝ)
+    rw [Prod.norm_def, hd, hf, sub_self, norm_zero]
+    norm_num [q]
+  · have hs : 1 ≤ Real.sqrt (1 + (1/3)^2) := by
+      rw [Real.le_sqrt (by norm_num) (by positivity)]
+      norm_num
+    have hlog := Real.log_le_log (show (0:ℝ) < 4/3 by norm_num)
+      (show 4/3 ≤ 1/3 + Real.sqrt (1 + (1/3)^2) by linarith)
+    have lo := Real.one_sub_inv_le_log_of_pos (show (0:ℝ) < 4/3 by norm_num)
+    norm_num [q, Real.arsinh] at lo hlog ⊢
+    linarith
 
 theorem regular_representative :
     checkedStep moveTick initial.turn = (checkedStep moveTick initial).map Packet.turn :=

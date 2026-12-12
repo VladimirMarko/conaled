@@ -151,8 +151,33 @@ by two steps of duration `1/2048` reduces the certified bound from
 results, prove the rational checks in the kernel, and execute the evaluator
 with `#eval`.
 
+### Intrinsic position error
+
+[IntrinsicDistance](../../Applications/Orbifold/IntrinsicDistance.lean)
+identifies the disk distance via the Cayley map to the upper half-plane.
+For two positions of norm at most r < 1, coordinate separation e gives
+distance at most 2e/(1−r²). An accepted step keeps both exact and numerical
+endpoints in the half disk. Under the initial approximation hypothesis,
+`checkedStep_position` therefore gives 8/3 times the updated packet budget.
+
+[IntrinsicExecution](../../Applications/Orbifold/IntrinsicExecution.lean)
+pairs every returned sample with its exact endpoint in `run_position`.
+Each pair retains both radius bounds and uses its own packet error.
+For nonempty successful runs `run_final_position` uses the accumulated
+`errorAfter` budget. For positive subdivisions `run_interval_position`
+compares the final position with the exact constant-control trajectory at
+the command end time. The two half steps in `refined_position` have a
+strictly smaller certified distance bound than the single move.
+
+An empty run, including zero subdivisions, has no samples and returns its
+input. The final bound then needs initial radius control. In
+`empty_run_boundary` the positions 15/16 and 7/8 differ by the packet
+budget 1/16, but their intrinsic separation exceeds 1/6. These results
+compare positions at sampled times. Comparing frames at distinct points
+requires a geometric identification such as parallel transport.
+
 This slice excludes simultaneous translation and turning, time-dependent
-controls, general atlas descent, intrinsic error estimates, and floating-point
+controls, general atlas descent, continuous-time error bounds, and floating-point
 rounding. Exact rational numerators and denominators can grow during repeated
 steps; these short checked executions make no performance claim for a renderer
 or an interactive simulator.
