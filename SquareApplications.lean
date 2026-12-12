@@ -1,3 +1,4 @@
+import Examples.SmoothVerticalPath
 import Examples.SmoothRaisedExtension
 import Examples.SmoothLocalExtension
 import Examples.SmoothPatchComposition

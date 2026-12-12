@@ -318,3 +318,24 @@ tree on both covers. This comparison changes the ambient Lean level
 explicitly. It supplies neither a universe classifier nor strict
 substitution of arbitrary independent choices. Extending paths
 between sections still needs a local path motive.
+
+## Paths over a smooth base
+
+For q from A to W and two maps from W to A at level u, a
+[vertical path](../../SquareKit/Internal/Cubical/SmoothVerticalPath.lean)
+stores a base element and one A value in the cube with a fresh
+coordinate. This value lies over the weakened base. Specializing
+the fresh coordinate to zero and one must give the supplied ends.
+The definition itself does not require those maps to be sections.
+
+| Semantic operation | Checked result |
+|---|---|
+| Abstract a line over a fixed parameter map, or evaluate a family of paths | `abstractPath_eval` and `eval_abstractPath` recover the entire inputs. `abstractPath_reindex` and `eval_reindex` commute with arbitrary parameter changes. |
+| Preserve a fiber bound at level v | `small_fibers` embeds the data at a fixed base into a single q fiber in the extended cube. |
+| Compare with native paths when both ends are sections | At each smooth stage, [`nativeIso`](../../SquareKit/Internal/Cubical/SmoothVerticalNative.lean) identifies the actual fibers with homogeneous paths in the native fiber family. The inverse reads the path at the fresh coordinate. `nativeIso_smooth` checks the action of smooth restriction at every generalized element and interval argument. |
+
+[The interval example](../../Examples/SmoothVerticalPath.lean) reads
+back every supplied dimension after conversion at an arbitrary smooth
+stage. This identifies the path object before choosing composition
+or proving patching. It makes no claim of agreement between
+independently chosen operations.
