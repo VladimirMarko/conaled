@@ -120,6 +120,18 @@ projections and square definitions on both sides with `dsimp only`.
 The resulting proof applies directly. This isolates one conversion cost
 while retaining the old transformation's actual chain equation.
 
+The same `Unreduced.lean` also passes on these pins when the heartbeat
+allowance is doubled for this invocation.
+
+```sh
+direnv exec . lake env lean -EhasSorry -j1 -DmaxHeartbeats=400000 /path/to/Unreduced.lean
+```
+
+This exits 0 with the direct proof unchanged. The two runs establish failure
+at 200,000 and success at 400,000. They do not establish the minimum passing
+budget or compare execution time. The checked-in proof still passes at the
+default limit.
+
 ## Questions for library, tooling and language work
 
 - **Library boundary:** can one typed transport/evaluation interface discharge
