@@ -81,8 +81,9 @@ theorem euler_stability {v : ℂ} {omega d : ℝ} {q r : ℂ × ℂ}
 
 /-- Success relates the actual rational update to the existing exact command,
 with initial error retained and a separately proved truncation term. -/
-theorem advance_correct {c : Tick} {q : Packet} {p : Pose}
-    (hc : Admissible c q) (hp : Approx q p) : Approx (advance c q) (c.decode.finish p) := by
+theorem advance_correct_domain {c : Tick} {q : Packet} {p : Pose}
+    (hc : Admissible c q) (hp : Approx q p) :
+    Approx (advance c q) (c.decode.finish p) ∧ Domain (coordinates (c.decode.finish p)) := by
   have hd : (0 : ℝ) ≤ c.duration := by exact_mod_cast c.nonneg
   have hv : ‖c.control.decode.velocity‖ ≤ 1 := by
     rw [← Input.decode_velocity]
@@ -107,6 +108,7 @@ theorem advance_correct {c : Tick} {q : Packet} {p : Pose}
   have hdom : ∀ t ∈ Icc 0 (c.duration : ℝ),
       Domain (coordinates (c.control.decode.trajectory p t)) :=
     fun t ht => trajectory_domain c.control.decode p hv hmargin ht
+  refine ⟨?_, hdom _ ⟨hd, le_rfl⟩⟩
   have hpd : Domain (coordinates p) := by simpa using hdom 0 ⟨le_rfl, hd⟩
   have hs : LipschitzOnWith ⟨1 + 13 * (c.duration : ℝ), by positivity⟩
       (fun z => z + (c.duration : ℝ) •
@@ -129,13 +131,25 @@ theorem advance_correct {c : Tick} {q : Packet} {p : Pose}
   push_cast
   exact h
 
-theorem checkedStep_correct {c : Tick} {q r : Packet} {p : Pose}
+theorem advance_correct {c : Tick} {q : Packet} {p : Pose}
+    (hc : Admissible c q) (hp : Approx q p) : Approx (advance c q) (c.decode.finish p) :=
+  (advance_correct_domain hc hp).1
+
+theorem checkedStep_correct_domain {c : Tick} {q r : Packet} {p : Pose}
     (h : checkedStep c q = some r) (hp : Approx q p) :
-    Approx r (c.decode.finish p) ∧ Domain r.state.decode := by
+    Approx r (c.decode.finish p) ∧ Domain r.state.decode ∧
+      Domain (coordinates (c.decode.finish p)) := by
   unfold checkedStep at h
   split at h
   · cases h
-    exact ⟨advance_correct ‹_› hp, (admissible_domain ‹_›).2⟩
+    obtain ⟨ha, hd⟩ := advance_correct_domain ‹_› hp
+    exact ⟨ha, (admissible_domain ‹_›).2, hd⟩
   · contradiction
+
+theorem checkedStep_correct {c : Tick} {q r : Packet} {p : Pose}
+    (h : checkedStep c q = some r) (hp : Approx q p) :
+    Approx r (c.decode.finish p) ∧ Domain r.state.decode :=
+  let H := checkedStep_correct_domain h hp
+  ⟨H.1, H.2.1⟩
 
 end Orbifold.DiskTransport.Numerical

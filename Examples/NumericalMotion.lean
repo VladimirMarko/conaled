@@ -1,3 +1,4 @@
+import Applications.Orbifold.IntrinsicDistance
 import Applications.Orbifold.NumericalSymmetry
 
 /-! Executable rational commands with instantiated coordinate error budgets.
@@ -35,6 +36,24 @@ set_option maxRecDepth 10000 in
 theorem hold_accepts : Admissible holdTick initial := by decide +kernel
 set_option maxRecDepth 10000 in
 theorem zero_accepts : Admissible zeroTick initial := by decide +kernel
+
+/-- A nonzero accepted tick, starting with zero error, incurs the quadratic
+local error with the disk metric factor. -/
+theorem move_position :
+    DiskConnection.hyperbolicDist (advance moveTick initial).state.position.decode
+      (moveTick.decode.finish initialPose).a ≤ (8/3) * (39 * (1/1024 : ℝ)^2) := by
+  have h : checkedStep moveTick initial = some (advance moveTick initial) := by
+    simp [checkedStep, move_accepts]
+  simpa [budget, moveTick, initial] using checkedStep_position h initial_approx
+
+example : DiskConnection.hyperbolicDist (advance zeroTick initial).state.position.decode
+    (zeroTick.decode.finish initialPose).a ≤ 0 := by
+  have h : checkedStep zeroTick initial = some (advance zeroTick initial) := by
+    simp [checkedStep, zero_accepts]
+  simpa [budget, zeroTick, initial] using checkedStep_position h initial_approx
+
+/-- Euler stepping for x' = 1 in the coordinate y = x² omits h². -/
+example (x h : ℝ) : (x+h)^2 - (x^2 + h*(2*x)) = h^2 := by ring
 
 theorem move_error : Approx (advance moveTick initial) (moveTick.decode.finish initialPose) :=
   advance_correct move_accepts initial_approx
