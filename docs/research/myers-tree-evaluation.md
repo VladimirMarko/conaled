@@ -339,3 +339,31 @@ back every supplied dimension after conversion at an arbitrary smooth
 stage. This identifies the path object before choosing composition
 or proving patching. It makes no claim of agreement between
 independently chosen operations.
+
+## Paths between sections of a local family
+
+Let q have two sections at level u. To compose vertical paths over
+a line in the base, impose both endpoint sections as walls in the
+underlying box. To patch vertical paths, first patch the observations
+at each interval argument. At the endpoints this gives the patch of
+unit data. Use the two supplied inverse paths there as walls for
+homogeneous composition, so the result has exactly the prescribed ends.
+
+On unit data there is an inverse path at **every** argument. Add the
+face s = 1 with this whole inverse as its tube. At s = 0 the extra
+face is empty and uniformity gives the previous corrected patch.
+At s = 1 the face is full and composition returns the original path.
+The two ends stay fixed throughout. This works even when composition
+in a constant family changes a constant cap away from the walls.
+
+| Semantic operation | Checked result |
+|---|---|
+| Fill the vertical path family | [`compose_lawful`](../../SquareKit/Internal/Cubical/SmoothVerticalComposition.lean) uses lawful composition on q, with full-face and parameter-change laws. |
+| Patch the same family | [`patching`](../../SquareKit/Internal/Cubical/SmoothVerticalPatch.lean) needs patching and only lawful homogeneous composition on q. The inverse has the two computations `inverse_zero` and `inverse_one`. |
+| Extend a path between given sections from leaves to all trees | For a patched motive with lawful composition [`extend_line` and `extend_line_raised`](../../SquareKit/Internal/Cubical/SmoothVerticalExtension.lean) give a line over the identity with those ends. Its restriction is the given line, also for raised leaves into level max(u,v). |
+
+[Decoration of raised trees](../../Examples/SmoothVerticalExtension.lean)
+and direct inclusion as a leaf are homotopic over the tree parameter
+by a line constant on raised leaves. This checks uniqueness up to a
+relative path for this pair of sections. A comparison of entire
+mapping objects needs the extension at generic parameters.
