@@ -1,3 +1,4 @@
+import Examples.SmoothPointPatch
 import Examples.SmoothPointFilling
 import Examples.SmoothModes
 import SquareKit.Internal.Cubical.DependentPathAssociativity

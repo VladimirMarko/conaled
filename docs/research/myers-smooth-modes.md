@@ -62,6 +62,46 @@ at the real point. At the zero algebra, the index is empty and the two
 lifted operations agree. These are comparisons of chosen fillers before
 localization. They do not prove the higher loop control for Flat.
 
+## A patch on coherent descent data
+
+Use [CRS Definition 17 and §5.5](https://doi.org/10.1017/S0960129521000359)
+with whole smooth stages and ordinary covering sieves. In
+[SmoothDescent](../../SquareKit/Internal/Cubical/SmoothDescent.lean)
+the initial arrow f belongs to S. The remaining arrows run between the
+vertices of a nonempty `Chain`, one interval weight per vertex. Every
+subsequent arrow is admissible because pulling S back along f gives the
+maximal sieve. Weights are actual De Morgan expressions modulo the cube
+equations. Some weight must equal one. Substitution may make an additional
+weight zero.
+
+`Descent.get` tests every cube substitution into the parameter cube.
+`natural` compares further cube substitutions. The three cases of
+`Chain.Omit` implement the zero equations. Removing the first vertex
+changes f. Removing an interior vertex composes two arrows. Removing
+the last vertex restricts the shorter value to the final stage.
+`Omit.valid` and `Omit.path_eq` preserve the weight condition and the
+composite with its two residual arrows. The indices, weights and arrows
+live in Type 0. For values in Type u the descent data stay in Type u.
+
+For ∇K the [patch](../../SquareKit/Internal/Cubical/SmoothPointPatch.lean)
+takes the singleton component of weight one at each point, then evaluates
+at its identity. The equations below are equalities of cubical maps.
+
+| Obligation | Lean evidence |
+|---|---|
+| Unit and patch under arbitrary smooth restriction | `eta_restrict`, `patch_restrict` |
+| Maps of input cubical sets, including projections | `eta_post`, `patch_post` |
+| Recover the input after gluing its canonical datum | `eta_patch` |
+| Preserve a fixed base and recover the whole lift | `patch_over`, `leftInverse_patchOver_liftOver` |
+
+The [examples](../../Examples/SmoothPointPatch.lean) check the proper
+line cover, empty cover, interior and final zero weights. The last check
+`section_recovery` uses the previous point-family comparison and returns
+the actual dependent term. These laws give a strict left inverse. The
+opposite homotopy and a filling operation on general descent data require
+further proofs before using the internal equivalence criterion. In
+particular, this construction does not supply the free local replacement.
+
 ## Remaining obligations
 
 The comparison for each σ still needs explicit identity and composition
@@ -73,7 +113,7 @@ generic small families, universe lifts, uniform Flat–Path equivalence
 and higher control in the contract remain open. No source interpretation
 or Agda result follows from this step.
 
-Reproduce the focused check with `direnv exec . lake build Examples.SmoothPointFilling Examples.SmoothModes`
+Reproduce the focused check with `direnv exec . lake build Examples.SmoothPointPatch Examples.SmoothPointFilling Examples.SmoothModes`
 using Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`.
 Run `direnv exec . python3 scripts/check-candidate.py SHA` for the
 integrated build and exhaustive audit at the candidate commit.
