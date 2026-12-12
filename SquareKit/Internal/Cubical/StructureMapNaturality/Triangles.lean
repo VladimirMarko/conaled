@@ -1,3 +1,4 @@
+import SquareKit.Internal.Cubical.IntervalLeftUnit
 import SquareKit.Internal.Cubical.HomotopyLevelTransport
 import SquareKit.Internal.Cubical.CartesianNativePathWhiskering
 import SquareKit.Internal.Cubical.NativeStructureCoherence
@@ -214,11 +215,6 @@ end SquareKit.Cubical.Cartesian.RestrictedConcatSquare
 namespace SquareKit.Cubical
 open CategoryTheory
 universe u
-theorem Cube.one_meet {I : Cube} (r : Cube.Hom I ⟨1⟩) :
-    Cube.meet (Cube.endpoint I true) r = r := by
-  refine Quotient.inductionOn r ?_
-  intro r
-  exact Quotient.sound (fun i => (Expr.Conv.meet_comm _ _).trans (.meet_one (r i)))
 namespace Presheaf.OriginalReverseSquare
 variable {Γ : Context.{u}} {A : Family Γ} {a b : Term A} (p : Term (homogeneousPath A a b))
 def clock (Γ : Context.{u}) := reverseInterval (total (interval Γ)) ≫ scaleInterval Γ ≫ reverseInterval Γ

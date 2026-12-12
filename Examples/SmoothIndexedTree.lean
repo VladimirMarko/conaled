@@ -1,3 +1,5 @@
+import SquareKit.Internal.Cubical.SmoothFromNative
+import Examples.SmoothPointPatch
 import SquareKit.Internal.Cubical.Representables
 import SquareKit.Internal.Cubical.SmoothTreeCompose
 import SquareKit.Internal.Cubical.SmoothTreeSize
@@ -191,5 +193,46 @@ def closedComposition {A W : Ordinary.{u}} (π : A ⟶ W) (h : IsTerminal W) :
 theorem closedComposition_lawful {A W : Ordinary.{u}} (π : A ⟶ W) (h : IsTerminal W) :
     (closedComposition π h).Lawful :=
   Transport.composeTrees_lawful _ (Transport.onTrees_lawful _ (keepLabel_lawful π h))
+
+open Cubical.Presheaf
+open CartesianHigherSeparation (Two nontrivial nontrivial_ne_one)
+open SmoothPointFilling (base readArrow read_chosen)
+open SmoothPointPatch (nerve)
+
+abbrev nerveProjection := StageFilling.delta (terminalSub nerve)
+
+def nerveFiber : GroupNerve.family Two base ≅ fiberAt nerveProjection (op point) where
+  hom := {
+    app x := TypeCat.ofHom fun a => ⟨a, show (PUnit.unit : PUnit) = x.val from Subsingleton.elim _ _⟩
+    naturality _ _ _ := rfl }
+  inv := {
+    app _ := TypeCat.ofHom Subtype.val
+    naturality _ _ _ := rfl }
+
+def constantNerve (g : Two) : StageFilling nerveProjection :=
+  StageFilling.constant (terminalSub nerve)
+    ((GroupNerve.chosenFilling g base).transport nerveFiber)
+    (Filling.transport_lawful _ _ (GroupNerve.chosenFilling_lawful g base))
+
+theorem preserved_choice (g : Two) :
+    readArrow (((constantNerve g).op zero).transport nerveFiber.symm) = g :=
+  read_chosen g
+
+theorem distinct_at_empty :
+    (constantNerve 1).op zero ≠ (constantNerve nontrivial).op zero := by
+  intro e
+  have h := congrArg (fun F => readArrow (F.transport nerveFiber.symm)) e
+  exact nontrivial_ne_one ((preserved_choice _).symm.trans (h.symm.trans (preserved_choice _)))
+
+theorem tree_filling (g : Two) (X : Siteᵒᵖ) :
+    ((constantNerve g).onTrees.op X).Lawful := (constantNerve g).onTrees.lawful X
+
+theorem recover_moving :
+    let F := (follow segment).onTrees (follow_lawful segment)
+    let hF := Composition.onTrees_lawful _ (follow_lawful segment)
+    (F.toStages hF).compose.comp moving (dimension.wall false) leafBox =
+      F.comp moving (dimension.wall false) leafBox := by
+  intro F hF
+  rw [Composition.recover]
 
 end Examples.SmoothIndexedTree

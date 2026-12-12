@@ -220,8 +220,8 @@ strict fibers. They establish two bounds.
   as the bottom map.
 
 Neither bound selects a decoder or a filling on the relabeled map.
-Dependent filling of the tree projection and elimination into larger
-local families still require constructions.
+Filling the tree projection uses additional structure on the input,
+as described below.
 
 ## Transport and composition over moving parameters
 
@@ -261,9 +261,44 @@ on the label projection. Over the terminal base,
 transport can keep the input. The example `moving_boundary` uses the
 represented interval itself as a moving base. A proper face becomes
 total at the zero vertex and the result there is the prescribed leaf
-at one. Composition returns the far end. The full interval of fillers,
-comparison to the native family interface and dependent elimination
-remain separate obligations.
+at one.
+
+## Whole fillers and native stages
+
+To [fill at r](../../SquareKit/Internal/Cubical/SmoothFilling.lean),
+compose along the line cut off by r ∧ s. Add the face r = 0,
+where the tube is the original cap. If a substitution introduces
+a new side on this face, the original bottom equation identifies the
+two answers. The full line is natural under any parameter substitution.
+It follows the base, starts at the cap and agrees with the tube.
+At r = 1 the extra face is empty, so `Composition.fill_finish`
+recovers exactly the supplied composition.
+
+For [native filling at X](../../SquareKit/Internal/Cubical/SmoothToNative.lean),
+extend a cubical parameter Γ to the smooth presheaf with values at Y
+given by pairs (f, γ) with f from X to Y in the opposite site and
+γ in Γ. Extend the base line, cap and tube by restriction along f.
+Fill once and read back at the identity of X. `StageBox.native_lawful`
+checks the original cubical `Filling` laws. `StageBox.native_along`
+also checks preservation of the chosen operation by smooth restriction.
+
+In the [other direction](../../SquareKit/Internal/Cubical/SmoothFromNative.lean),
+`StageFilling` requires this smooth compatibility in addition to each
+native law. Read the far endpoint at every stage to construct smooth
+composition. The recovery claims differ by direction.
+
+* `Composition.recover` recovers the entire original composition
+  operation after passing through native stage fillings.
+* `StageFilling.recover_comp` starts from the stage fillings and recovers
+  every native far endpoint. It makes no equality claim for independently
+  chosen interiors of fillers.
+
+`StageFilling.constant` keeps a single native choice for the smooth
+constant presheaf. `distinct_at_empty` reads the two different choices
+on the group nerve even at the zero algebra. This differs from the
+empty product in the right adjoint. `StageFilling.onTrees` obtains
+lawful native fillers on the indexed tree projection at all stages.
+The examples also recover composition on the moving interval box.
 
 ## Remaining obligations
 
@@ -271,7 +306,7 @@ The comparison for each σ still needs explicit identity and composition
 coherence across mode words. Assemble the stage comparisons into the global
 displayed interpretation and check the other mode actions. Check the mixed
 infinitesimal arrow and scalar client there. Ordinary sheaf descent alone
-cannot discharge coherent sieve descent. The indexed local replacement,
+cannot discharge coherent sieve descent. Dependent elimination for the indexed local replacement,
 generic small families, universe lifts, uniform Flat–Path equivalence
 and higher control in the contract remain open. No source interpretation
 or Agda result follows from this step.
