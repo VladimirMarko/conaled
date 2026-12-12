@@ -105,7 +105,7 @@ on small instances before expanding the bound.
 
 [Recorded measurements](../../experiments/graded-ownership/results.csv)
 come from CPython 3.13.15 on Linux 6.18.58, Intel Core i9-14900HX, with
-other processes active. Run the block below in the project environment.
+other processes active. Run the command below in the project environment.
 Each row discards one warm-up and takes separate medians of eleven wall
 times in nanoseconds. The clock and Python call overhead matter at this
 scale. The structural phase checks the single scalar sort, constructors
@@ -143,102 +143,21 @@ stays shared. This control precedes any decision about numerical grades.
 
 ## Reproduce the measurements
 
-From the repository root at the toolchain of `ba677efc`, run the following.
-The CSV records the first measured status and valuation count alongside the
-medians. Times vary. This is a measurement script for the literal inputs
-shown here. It assumes in-range explicit annotations and total goals and
-offers no public solver or input parser.
+Use the [comparison script](../../experiments/graded-ownership/constraints.py)
+from the repository root. The public `sample` function assumes the experiment's
+natural parameter count, finite tuple syntax and total goals. It checks the
+scope of grade references and the explicit vector's bounds. Inference uses
+only the length of that vector. The script prints one CSV row per route
+and case. The regression suite checks the status and valuation count against
+the published data and exercises the existing ledger separately.
 
 ```sh
-direnv exec . python3 - <<'PY'
-from itertools import product
-from statistics import median
-from time import perf_counter_ns as clock
-
-# Straight-line terms. A tuple is (operator, left, right).
-# Integer indices 0..e-1 are holes, e..e+a-1 are universal.
-def shape(t, width):
-    match t:
-        case 'x' | 'u' | '0':
-            return True
-        case ('+', s, r):
-            return shape(s, width) and shape(r, width)
-        case ('*', int(i), s):
-            return 0 <= i < width and shape(s, width)
-        case _:
-            return False
-
-def counts(t):
-    match t:
-        case 'x': return lambda v: (1,0)
-        case 'u': return lambda v: (0,1)
-        case '0': return lambda v: (0,0)
-        case ('+', s, r):
-            f, g = counts(s), counts(r)
-            def pair(v):
-                x, u = f(v)
-                y, w = g(v)
-                return x+y, u+w
-            return pair
-        case ('*', i, s):
-            f = counts(s)
-            def scale(v):
-                x, u = f(v)
-                return v[i]*x, v[i]*u
-            return scale
-
-def sample(t, witness, a, goal, infer, budget=10000, limit=10**9):
-    e = len(witness)
-    start = clock()
-    if not shape(t, e+a):
-        return ('rejected', 0, clock()-start, 0, 0)
-    typed = clock()
-    use = counts(t)
-    generated = clock()
-    def result(status):
-        return status, n, typed-start, generated-typed, clock()-generated
-    n = 0
-    candidates = product(range(3), repeat=e) if infer else [witness]
-    for h in candidates:
-        for p in product(range(3), repeat=a):
-            if clock()-generated >= limit:
-                return result('timeout')
-            if n >= budget:
-                return result('unknown')
-            n += 1
-            if use(h+p) != (1, goal(p)):
-                break
-        else:
-            return result('sat' if infer else 'valid')
-    return result('unsat' if infer else 'invalid')
-
-zero = lambda p: 0
-twice = lambda p: 2
-update = ('+', 'x', ('*', 0, 'u'))
-cases = [
-    ('unused', ('+', 'x', '0'), (), 0, zero),
-    ('discard', '0', (), 0, zero),
-    ('duplicate', ('+', 'x', 'x'), (), 0, zero),
-    ('double', update, (2,), 0, twice),
-    ('wrong', update, (1,), 0, twice),
-    ('nested', ('+', 'x', ('*', 0, ('*', 1, 'u'))), (2,2), 0, lambda p: 4),
-    ('poly', ('+', 'x', ('*', 1, ('*', 0, 'u'))), (1,), 1, lambda p: p[0]),
-    ('uniform', update, (0,), 1, lambda p: p[0]),
-    ('effect', ('write', 'x', 'u'), (), 0, zero),
-    ('cutoff', update, (2,), 0, twice, 1),
-    ('expired', update, (2,), 0, twice, 10000, 0)]
-t = 'x'
-for i in range(9):
-    t = ('+', t, ('*', i, 'u'))
-    n = i+1
-    if n in (2,4,6,8,9):
-        cases.append((f'sum{n}', t, (2,)*n, 0, lambda p,n=n: 2*n))
-print('case,route,status,valuations,typing_ns,generation_ns,solving_ns')
-for name, expr, h, a, goal, *limits in cases:
-    for infer in (False, True):
-        rows = [sample(expr,h,a,goal,infer,*limits) for _ in range(12)]
-        status, n, *times = zip(*rows[1:])
-        print(name, 'infer' if infer else 'explicit', status[0], n[0],
-              *map(median,times), sep=',')
-PY
+direnv exec . python3 experiments/graded-ownership/constraints.py
+direnv exec . python3 -B -m unittest discover -s experiments/graded-ownership -p test_constraints.py
 ```
+
+The original measurements at `bfdd4932` used the inline experiment without
+the additional explicit-vector bounds check. The retained CSV at that
+revision is historical. Timings in [the current CSV](../../experiments/graded-ownership/results.csv)
+include that check in the structural phase. Compare observations across runs,
+allowing wall times to vary.
