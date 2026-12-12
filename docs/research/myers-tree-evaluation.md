@@ -253,3 +253,38 @@ deletion, fullness after a change of stage and cube, and the parameter
 equation for either Boolean at the empty cover. The lifted values
 still live in the presheaf of patch inputs. Applying the motive's
 patch and correcting the endpoint of its inverse remain separate.
+
+## Dependent elimination with ordinary patching
+
+Let π from D to W be arbitrary. For r from A to trees π, supply
+ordinary patching over r and lawful composition on r. All four
+presheaves live at a common level u. The construction now derives
+the dependent patch required by the fold.
+
+* On a lifted input mapping to η of a covered tree, [regard the
+  branches as descent data for r](../../SquareKit/Internal/Cubical/SmoothPatchRebase.lean)
+  and patch them. The new parameter is that very tree. The same
+  construction along the lifted line projects to the prescribed
+  inverse line in the tree space.
+* The resulting line ends at the motive patch of a unit. Its own
+  inverse gives a vertical line from there to the required value.
+  [Reverse, change the start and reverse again](../../SquareKit/Internal/Cubical/SmoothLocalExtension.lean).
+  The entire projection stays fixed and the end is now correct.
+  This constructs `patchLift_of_patching` without regularity or a
+  chosen member of the cover.
+
+| Judgment | Additional input | Result |
+|---|---|---|
+| Eliminate on indexed trees | A branch a from D to A over the leaf | `extendLocal` and `extendLocal_section` give a section over all trees. |
+| Compute on a leaf | Same branch | `extendLocal_leaf` holds by reflexivity. |
+
+[The example](../../Examples/SmoothLocalExtension.lean) indexes another
+tree family by the original trees and extends the double leaf. The
+section recovers the underlying tree on the proper joint cover and
+for both parameters of the empty patch.
+
+This proves the construction direction needed from CRS Lemma 29
+for these motives. External choice selects a dependent patch once
+for the fold. No strict comparison of independent choices under
+pullback is asserted. Larger motives, extension of paths between
+sections, universe closure and uniform E are separate obligations.
