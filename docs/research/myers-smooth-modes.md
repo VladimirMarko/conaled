@@ -32,18 +32,48 @@ algebra ∇K is terminal for every K, whereas δ of constant cubical Booleans
 fails ordinary descent. A terminal Boolean object would equate the constant
 true map and identity, which disagree on false at cube zero.
 
+## Dependent cubical filling for ∇
+
+At a stage U in the opposite site, take a cubical parameter a into A(U).
+A term of the [point family](../../SquareKit/Internal/Cubical/SmoothPointFilling.lean)
+has, for each p from U to the point in the opposite site, a term of Z
+over a followed by A(p). Here Z is an arbitrary cubical family over ΓA.
+Pairing with the corresponding base and forming the product gives a map
+to ∇(total Z)(U). Its projection is a followed by the unit. Conversely,
+project that map at p and take its dependent component.
+
+| Check | Lean result |
+|---|---|
+| Compare both ways, keeping the entire dependent section | `compareStage`, with projection formula `compareStage_coord` |
+| Substitute arbitrary cubical parameters and restrict along arbitrary smooth arrows | `compareStage_reindex` and `compareStage_restrict` |
+| Keep the cap, tube and uniformity of the chosen filler, including smooth restriction | `atPointsFilling_lawful` and `fill_restrictPoints` |
+| Recover the selected operation over a constant base at the point | `atPointsFilling_injective_at_point` |
+
+The [external product](../../SquareKit/Internal/Cubical/IndexedProduct.lean)
+uses an index in Type 0 and fibers in Type u. Repeated or omitted indices
+are allowed. Selection commutes with filling because each output component
+uses just its own projected box. For a nonempty constant product, fill a
+diagonal box and project at any one index to recover the original filler.
+
+The [order-two group example](../../Examples/SmoothPointFilling.lean) reads
+the edge of a filled empty box on the De Morgan group nerve. Identity and
+the other group element give distinct lawful choices, still distinguished
+at the real point. At the zero algebra, the index is empty and the two
+lifted operations agree. These are comparisons of chosen fillers before
+localization. They do not prove the higher loop control for Flat.
+
 ## Remaining obligations
 
 The comparison for each σ still needs explicit identity and composition
-coherence across mode words. Transfer the raw constructions to displayed
-cubical families with the selected filling operations. Check the mixed
+coherence across mode words. Assemble the stage comparisons into the global
+displayed interpretation and check the other mode actions. Check the mixed
 infinitesimal arrow and scalar client there. Ordinary sheaf descent alone
 cannot discharge coherent sieve descent. The indexed local replacement,
 generic small families, universe lifts, uniform Flat–Path equivalence
 and higher control in the contract remain open. No source interpretation
 or Agda result follows from this step.
 
-Reproduce the focused check with `direnv exec . lake build Examples.SmoothModes`
+Reproduce the focused check with `direnv exec . lake build Examples.SmoothPointFilling Examples.SmoothModes`
 using Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`.
 Run `direnv exec . python3 scripts/check-candidate.py SHA` for the
 integrated build and exhaustive audit at the candidate commit.
