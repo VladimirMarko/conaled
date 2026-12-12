@@ -212,3 +212,25 @@ remaining coherent-classifier and descent contracts. The
 original, direct generic and specialized encodings with retained source inputs.
 These additions do not identify independent fillers or change the owners of
 #606, #607 or #625.
+
+## Shared underlying decoder (#821)
+
+The earlier production boundary above applied before the comparison with
+`f50a96bb`. In `PresheafFamily.Projection`, whiskering an underlying-family
+natural transformation with representables gives the map on codes. Its functor
+on elements pulls back ordinary decoding. Naturality at each represented point
+identifies the projected code with the code of the underlying family, so ordinary
+evaluation supplies recovery. The restriction square uses two transports, one
+for coding and one for forgetting structure. After either route the recovered
+element is heterogeneously equal to the input.
+
+Both cubical models now derive identity and composition this way. Each adds
+one projection with strict naturality and keeps its shallow fiber and map,
+including the original cast along the code equality. `universalDecode_eq`
+checks the entire functor by reflexivity in each model. This lets dependent
+clients use the same formulas without a new transport or resource allowance.
+The two decoding modules now import ordinary classification alongside their
+native codes. Ordinary classification imports coherent coding for
+`System.dataFunctor`, leaving the core classifier's imports unchanged.
+The projection discards selected fillers. The native chart, filling and
+complete-record recovery arguments still carry that information separately.

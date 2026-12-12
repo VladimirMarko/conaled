@@ -1,3 +1,4 @@
+import SquareKit.Internal.CoherentRepresentableCoding
 import SquareKit.Internal.RepresentableEvaluation
 
 /-! Classification of ordinary presheaf families, with no selected filling data. -/
@@ -88,4 +89,59 @@ theorem evaluation {Γ : Context.{u} C} (A : Family Γ) :
 def recovery {Γ : Context.{u} C} (A : Family Γ) :
     system.decode universalDecode (system.code A) ≅ A := (evaluation A).iso
 
+
+namespace Projection
+variable {S : System.{u} C} (p : S.dataFunctor ⟶ system.dataFunctor)
+
+/-- Forget extra structure over each representable, compatibly with restriction. -/
+def codes : S.codes ⟶ system.{u}.codes :=
+  Functor.whiskerLeft representables.{u}.op p
+
+/-- Decoding needs only the underlying family of a code. -/
+def decoder : S.codes.Elements ⥤ Type (max u w) :=
+  (codes p).mapElements ⋙ universalDecode.{u}
+
+variable {Γ Δ : Context.{u} C}
+
+theorem code (A : S.Data Γ) :
+    S.code A ≫ codes p = system.code (p.app (Opposite.op Γ) A) := by
+  ext I x
+  exact ConcreteCategory.congr_hom
+    (p.naturality (represented (Γ.elementsMk I x.down)).op) A
+
+theorem evaluation (A : S.Data Γ) :
+    Evaluation (p.app (Opposite.op Γ) A) (S.decode (decoder p) (S.code A)) := by
+  change Evaluation _ (system.decode universalDecode (S.code A ≫ codes p))
+  rw [code]
+  exact PresheafFamily.evaluation _
+
+def recovery (A : S.Data Γ) :
+    S.decode (decoder p) (S.code A) ≅ p.app (Opposite.op Γ) A :=
+  (evaluation p A).iso
+
+private theorem eqToHom_heq {F G : Family Δ} (e : F = G) (x : Δ.Elements) (a : F.obj x) :
+    HEq ((eqToHom e).app x a) a := by
+  cases e
+  rfl
+
+/-- Restricting recovery agrees with recovering the restricted family, after
+transport across the coding and projection laws. -/
+theorem recovery_restrict (A : S.Data Γ) (σ : Δ ⟶ Γ) :
+    (recovery p (S.restrict A σ)).hom ≫
+      eqToHom (show p.app (Opposite.op Δ) (S.restrict A σ) =
+        σ.mapElements ⋙ p.app (Opposite.op Γ) A from
+          ConcreteCategory.congr_hom (p.naturality σ.op) A) =
+    eqToHom (congrArg (S.decode (decoder p)) (S.code_reindex A σ)) ≫
+      Functor.whiskerLeft σ.mapElements (recovery p A).hom := by
+  apply NatTrans.ext
+  funext x
+  apply ConcreteCategory.hom_ext
+  intro a
+  apply eq_of_heq
+  refine (eqToHom_heq _ x _).trans ?_
+  refine ((evaluation p (S.restrict A σ)).component_heq x a).trans ?_
+  exact (((evaluation p A).component_heq (σ.mapElements.obj x) _).trans
+    (eqToHom_heq _ x a)).symm
+
+end Projection
 end SquareKit.RepresentableClassification.PresheafFamily
