@@ -182,3 +182,43 @@ reflexivity. Thus `boxed_nontrivial` rules out a native two-path from
 reflexivity to the other loop in Γ(trees δp). This control concerns
 the inclusion at points. It does not identify arbitrary paths of the
 reflected family with reflected paths.
+
+## From patching to a comparison on descent inputs
+
+Fix a map p from M to B at level u, with patch operation R and inverse
+line ℓ over B. Write η for the unit on covered values. A patch input
+contains the sieve, its covering proof, a parameter in B and descent
+data over that parameter. On this presheaf the argument of
+[CRS Proposition 20](https://doi.org/10.1017/S0960129521000359)
+works without choosing any member of a sieve.
+
+For a datum d, apply ℓ to each entry, pulling the cover back along
+the entire chain. This gives a line from applying Rη to every entry
+to d. To compare that start with η(Rd), evaluate d on the
+[join of an outer and an inner chain](../../SquareKit/Internal/Cubical/SmoothChainSplice.lean).
+Scale the outer weights by t and the inner weights by s using meet,
+with s or t equal to one. The inner sieve at each outer observation
+is the pullback along its composite. Deleting the last outer vertex
+composes its arrow into the first inner arrow. Thus the resulting
+inner datum restricts along that arrow, exactly as required by
+naturality of R.
+
+[Apply R to those inner data](../../SquareKit/Internal/Cubical/SmoothPatchSplice.lean).
+At (s,t) = (0,1), deleting all inner vertices gives Rη on each
+entry. At (1,0), deleting all outer vertices gives η(Rd). Pass
+through (1,1). For d = ηm the entire comparison stays at η(Rηm).
+Keeping both legs avoids any assumption that composition preserves
+a constant line.
+
+| Semantic operation at level u | Checked result |
+|---|---|
+| Apply the inverse on every entry | `PatchInput.inverse_one` gives the identity endpoint. `mapInverse_unit` gives the entire line on units. |
+| Compare the other endpoint with η after patching | [`adjustment` and `adjustment_end`](../../SquareKit/Internal/Cubical/SmoothPatchAdjustment.lean) give both stationary legs, natural under smooth and cube substitutions. |
+| Lift over a parameter map sending specified inputs to units | `lift_along_unit` requires lawful composition on the map to the presheaf of patch inputs. It retains the prescribed base line on the specified inputs. |
+
+[Controls](../../Examples/SmoothPatchAdjustment.lean) retain both
+Boolean parameters over the empty cover. On the proper joint cover,
+the stationary value uses an actual patch, distinct from the original
+leaf. The lift still needs composition on the map of descent inputs
+induced by a motive. This comparison alone does not derive dependent
+patching, elimination into larger levels or the Flat–Path equivalence.
