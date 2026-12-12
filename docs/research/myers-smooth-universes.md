@@ -37,3 +37,25 @@ here is across the split presentation. A decoding square for the
 underlying map alone cannot identify independently chosen filling
 or patch operations. Small families over larger bases also need a
 comparison using just the fiber bound.
+
+## Changing the level of the operations
+
+Let π be a display at u. Raising π to max(u,v) permits parameters at
+the larger level. Such a parameter need not itself be small. For any
+of its elements use the mixed representable at that smooth stage and
+cube, formed at level u. Its raise maps to the large parameter.
+Restrict the box along this map, lower it, compose at u and evaluate
+at the identity. Uniformity under mixed substitutions gives the
+required natural map.
+
+| Semantic operation | Checked construction |
+|---|---|
+| Composition on the raised display | [`Composition.up_lawful`](../../SquareKit/Internal/Cubical/SmoothRaiseComposition.lean) works for all larger parameters. `up_lower` recovers the small operation. `lower_up` recovers any lawful operation on the raised map, by its own uniformity. |
+| Patching on the raised display | [`Patching.up` and `Patching.lower`](../../SquareKit/Internal/Cubical/SmoothRaisePatch.lean) act entrywise on descent data and keep the entire inverse path. Both composites compute by reflexivity. |
+| Reindexing | For each operation [`lower_pull` and `up_pull`](../../SquareKit/Internal/Cubical/SmoothRaiseChange.lean) compare pullback along a small square with pullback along its raise. |
+
+[One level higher](../../Examples/SmoothRaiseOperations.lean)
+the tree projection recovers its chosen composition and the
+empty-cover inverse at each interval argument. Distinct operations
+remain distinct. Lowering here requires a raised **display**. It
+does not by itself shrink an arbitrary family with small fibers.

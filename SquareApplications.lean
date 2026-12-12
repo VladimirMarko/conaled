@@ -1,3 +1,4 @@
+import Examples.SmoothRaiseOperations
 import Examples.SmoothMixedCodes
 import Examples.SmoothSectionOperations
 import Examples.SmoothPathFiber
