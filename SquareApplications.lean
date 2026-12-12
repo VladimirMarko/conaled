@@ -405,6 +405,7 @@ import Applications.Convolution.WordDecomposition
 import Applications.Convolution.Shuffle
 import Applications.Convolution.ShufflePositions
 import Examples.ShuffleJets
+import Examples.NormalizedJets
 import Applications.Convolution.Sparse
 import Applications.Convolution.Proper
 import Applications.Incremental.Arithmetic
