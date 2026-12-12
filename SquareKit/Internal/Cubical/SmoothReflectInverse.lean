@@ -1,6 +1,5 @@
 import SquareKit.Internal.Cubical.SmoothEquivCorrection
-import SquareKit.Internal.Cubical.SmoothVerticalAlong
-import SquareKit.Internal.Cubical.SmoothLocalExtension
+import SquareKit.Internal.Cubical.SmoothLocalLifting
 
 /-! Reflect the source of a vertical equivalence when its target
 has a chosen patch. -/
@@ -18,23 +17,8 @@ theorem IndexedTree.extend_vertical (R : Patching (Projection.ofMap p))
     (L : Line A M) (hL : L.Above p (Line.const q))
     (s : L.atEnd false = includeLeaf q ≫ f) (t : L.atEnd true = includeLeaf q ≫ g) :
     ∃ K : Line (trees q) M, K.Above p (Line.const (baseMap q)) ∧ K.atEnd false = f ∧
-      K.atEnd true = g ∧ K.reindex (includeLeaf q) = L := by
-  let a : Bool → (trees q ⟶ M) := Bool.rec f g
-  have e : Vertical.Along p (baseMap q) a := ⟨by intro i; cases i; exact hf; exact hg⟩
-  let b := IsPullback.of_hasPullback p (baseMap q)
-  let S := Vertical.patching (R.pull b) e.section_right
-    (Composition.homogeneous_lawful (Composition.pull_lawful hF b))
-  obtain ⟨z, hz, k⟩ := e.line_exists (includeLeaf q) L (by rw [leaf_over]; exact hL)
-    (by intro i; cases i; exact s; exact t)
-  let m := extendLocal S (e.lawful hF) z hz
-  have l : m ≫ e.display = 𝟙 _ := extendLocal_section S (e.lawful hF) z hz
-  have j (i) : (e.line m).atEnd i = a i := by rw [e.line_end, l, Category.id_comp]
-  refine ⟨e.line m, ?_, j false, j true, ?_⟩
-  · have r : (e.line m).Above p (Line.const (m ≫ e.display ≫ baseMap q)) := e.line_above m
-    rw [← Category.assoc, l, Category.id_comp] at r
-    exact @r
-  · rw [← e.line_pre, show includeLeaf q ≫ m = z from extendLocal_leaf _ _ _ _]
-    exact k
+      K.atEnd true = g ∧ K.reindex (includeLeaf q) = L :=
+  LocalLifting.line (LocalLifting.leaf q) R hF hf hg L (by rw [leaf_over]; exact hL) s t
 
 namespace VerticalInverse
 variable {f : A ⟶ M} (v : VerticalInverse q p f)

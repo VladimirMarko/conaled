@@ -401,3 +401,35 @@ The choice of family code and line is made once on the whole
 parameter presheaf. Its restrictions supply the actual patch and
 inverse operations. The example evaluates both ends of the latter
 at the empty and joint covers.
+
+## Extensions and based paths
+
+For a display `p : X ⟶ W`, write `i` for the leaf into its trees.
+`LocalLifting` asks for sections extending prescribed inputs against
+patched, lawfully filled motives at the same level. It holds for leaves
+and composites. Pulling back along a filled display preserves it by the
+section space construction. Patches on successive displays combine by
+`Patching.total` when the inner display has lawful composition.
+
+At level u+1, `Mixed.extend_display` extends a local u-small display
+along such a map. It extends its classifying code into the patched local
+universe. The unit square recovers both chosen operations. Apply this to
+the trees of a u-small filled `q : Y ⟶ X` along `i`. The composite of
+the inner leaf and the unit of the extension again has local lifting.
+For filled p, `Mixed.Extension.comparison` compares the resulting total
+with the trees of `q ≫ p` over W. Its forward map projects to relabeling.
+Both inverse homotopies are constant on original inputs. This gives no
+lifting operation for relabeling itself.
+
+For a section y of p, take q to project a path ending at y to its
+initial point. The total contracts by deleting prefixes. Extend this
+contraction into the local total and project to the trees of p.
+`Based.comparison` gives a vertical equivalence over those trees with
+paths ending at the leaf of y. Its forward map sends original paths to
+their images under the leaf, including the constant path. For the
+inverse, lift backwards from the center. Two lifts ending together
+have vertically connected starts by transport in the family of paths
+between the lifts. This gives both laws without a regularity assumption
+on composition. `Examples.SmoothReflectedPath` checks the forward action
+with a varying parameter. Restriction to both specified endpoints,
+coherence under changes of base, and the crisp comparison remain separate.

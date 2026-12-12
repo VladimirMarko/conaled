@@ -1,3 +1,4 @@
+import SquareKit.Internal.Cubical.SmoothPatchMaps
 import SquareKit.Internal.Cubical.SmoothPatchRebase
 import SquareKit.Internal.Cubical.SmoothPatchLift
 
@@ -31,14 +32,17 @@ theorem change_end {F : HomogeneousOp q} (hF : F.Lawful)
 end PathStart
 
 namespace IndexedTree
-variable {D : Ordinary.{u}} {π : D ⟶ W} {r : A ⟶ trees π}
+variable {q : A ⟶ M}
 
-theorem patchLift_of_patching (H : Patching (Projection.ofMap r)) {F : Composition r} (hF : F.Lawful) :
-    Nonempty (PatchLift r) := by
-  let R := treePatching π
-  obtain ⟨b,K,hb,hK,e₀,e₁⟩ := PatchInput.lift R hF
+theorem Patching.compatible (R : Patching (Projection.ofMap p)) (H : Patching (Projection.ofMap q))
+    {F : Composition q} (hF : F.Lawful) :
+    ∃ (a : PatchInput.all (q ≫ p) ⟶ A) (J : Line (Covered.all A) A),
+      a ≫ q = PatchInput.induced p q ≫ PatchInput.apply R ∧
+      J.Above q (Covered.inverseLine q R) ∧ J.atEnd false = Covered.unitMap (q ≫ p) ≫ a ∧
+      J.atEnd true = Covered.forget A := by
+  obtain ⟨b, K, hb, hK, e₀, e₁⟩ := PatchInput.lift R hF
   let a := PatchInput.totalPatch H R hb
-  have h : a ≫ r = patchBase r := by
+  have h : a ≫ q = PatchInput.induced p q ≫ PatchInput.apply R := by
     apply NatTrans.ext
     funext X
     apply NatTrans.ext
@@ -46,12 +50,12 @@ theorem patchLift_of_patching (H : Patching (Projection.ofMap r)) {F : Compositi
     apply ConcreteCategory.hom_ext
     intro x
     exact PatchInput.eval_over H _ _ (PatchInput.target_eq R hb x)
-  have v : (Covered.inverseLine (𝟙 A) H).Above r (Line.const ((Covered.inverseLine r R).atEnd true)) := by
+  have v : (Covered.inverseLine (𝟙 A) H).Above q (Line.const ((Covered.inverseLine q R).atEnd true)) := by
     intro X I x s
-    exact (H.inverse_over _ _ x.val s).trans (R.one _ _ (atLabel r x.val)).symm
-  obtain ⟨J,hJ,j₀,j₁⟩ := PathStart.change_end (Composition.homogeneous_lawful hF)
+    exact (H.inverse_over _ _ x.val s).trans (R.one _ _ (atLabel q x.val)).symm
+  obtain ⟨J, hJ, j₀, j₁⟩ := PathStart.change_end (Composition.homogeneous_lawful hF)
     (PatchInput.totalLine_over H R hK) v (PatchInput.totalLine_one H R hK e₁)
-  refine ⟨a,h,J,hJ,j₀.trans (PatchInput.totalLine_zero H R hb hK e₀),j₁.trans ?_⟩
+  refine ⟨a, J, h, hJ, j₀.trans (PatchInput.totalLine_zero H R hb hK e₀), j₁.trans ?_⟩
   apply NatTrans.ext
   funext X
   apply NatTrans.ext
@@ -59,6 +63,36 @@ theorem patchLift_of_patching (H : Patching (Projection.ofMap r)) {F : Compositi
   apply ConcreteCategory.hom_ext
   intro x
   exact H.one x.sieve x.covers x.val
+
+theorem Patching.total_exists (R : Patching (Projection.ofMap p)) (H : Patching (Projection.ofMap q))
+    {F : Composition q} (hF : F.Lawful) :
+    ∃ K : Patching (Projection.ofMap (q ≫ p)),
+      PatchInput.apply K ≫ q = PatchInput.induced p q ≫ PatchInput.apply R ∧
+      (Covered.inverseLine (𝟙 A) K).Above q (Covered.inverseLine q R) := by
+  obtain ⟨a, J, h, hJ, z, o⟩ := R.compatible H hF
+  refine ⟨Patching.ofMaps a J ?_ ?_ z o, h, hJ⟩
+  · rw [← Category.assoc, h]
+    apply NatTrans.ext
+    funext X
+    apply NatTrans.ext
+    funext I
+    apply ConcreteCategory.hom_ext
+    intro x
+    let y := atLabel (PatchInput.induced p q) x
+    exact R.patch_over y.covers y.base y.data y.over
+  · intro X I x r
+    exact (congrArg (atLabel p) (hJ x r)).trans (R.inverse_over _ _ _ _)
+
+def Patching.total (R : Patching (Projection.ofMap p)) (H : Patching (Projection.ofMap q))
+    {F : Composition q} (hF : F.Lawful) : Patching (Projection.ofMap (q ≫ p)) :=
+  (R.total_exists H hF).choose
+
+variable {D : Ordinary.{u}} {π : D ⟶ W} {r : A ⟶ trees π}
+
+theorem patchLift_of_patching (H : Patching (Projection.ofMap r)) {F : Composition r} (hF : F.Lawful) :
+    Nonempty (PatchLift r) := by
+  obtain ⟨a, J, h, hJ, z, o⟩ := (treePatching π).compatible H hF
+  exact ⟨a, h, J, hJ, z, o⟩
 
 /-- Choose one dependent patch for this motive and use it throughout the fold. -/
 def localPatch (H : Patching (Projection.ofMap r)) {F : Composition r} (hF : F.Lawful) :
