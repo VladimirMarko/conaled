@@ -149,8 +149,8 @@ and sieve refinement. `joint_filling` uses both possible choices on the
 group nerve on the proper joint cover. This establishes filling for closed
 B. With coverage, `reassembly` uses the native path concatenation and
 reversal operations to give a single path from the identity to patch
-followed by η. Dependent filling over a specified base and smooth
-naturality of this composite path remain separate obligations.
+followed by η. For dependent filling and a natural inverse over varying covers,
+see the [displayed locality criterion](myers-smooth-universes.md#substitution-of-displayed-extensions).
 
 ## Indexed trees before filling
 
@@ -300,16 +300,15 @@ empty product in the right adjoint. `StageFilling.onTrees` obtains
 lawful native fillers on the indexed tree projection at all stages.
 The examples also recover composition on the moving interval box.
 
-## Remaining obligations
+## From raw actions to the model
 
-The comparison for each σ still needs explicit identity and composition
-coherence across mode words. Assemble the stage comparisons into the global
-displayed interpretation and check the other mode actions. Check the mixed
-infinitesimal arrow and scalar client there. Ordinary sheaf descent alone
-cannot discharge coherent sieve descent. Dependent elimination for the indexed local replacement,
-generic small families, universe lifts, uniform Flat–Path equivalence
-and higher control in the contract remain open. No source interpretation
-or Agda result follows from this step.
+[Mode words](myers-smooth-universes.md#the-free-mode-category) compose
+these adjunctions and transport chosen operations through successive
+substitutions. [Tree evaluation](myers-tree-evaluation.md) proves
+dependent elimination. The [model guide](myers-smooth-model.md)
+connects these constructions to the generic decoders, crisp rules,
+higher control and ordinary scalar. Source interpretation is a separate
+obligation under #803.
 
 Reproduce the focused check with `direnv exec . lake build Examples.SmoothIndexedTree Examples.SmoothPointPatch Examples.SmoothPointFilling Examples.SmoothModes`
 using Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`.

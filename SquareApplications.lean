@@ -1,3 +1,6 @@
+import Examples.SmoothWideTotal
+import Examples.SmoothFaceTruth
+import Examples.SmoothCrispGeneric
 import Examples.SmoothModeFaces
 import Examples.SmoothModeWords
 import Examples.SmoothTinyInterval

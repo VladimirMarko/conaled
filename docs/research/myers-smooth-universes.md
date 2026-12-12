@@ -111,8 +111,9 @@ which gives naturality and both endpoint laws.
 `Examples.SmoothDecoder` checks both operations on the tree display
 over the local code context, the entire inverse at the empty stage for
 each Boolean parameter, and strict round trips. These results concern
-the decoding maps. Filling and patching the code contexts themselves
-remain separate obligations.
+the decoding maps. The [filled code](#composition-on-filled-codes) and
+[local code](#composition-on-local-codes) constructions below treat
+the code contexts themselves.
 
 ## Relative classification of filled displays
 
@@ -225,9 +226,9 @@ at each level, before any substitution.
 `Examples.SmoothFilledUniverse` separates the two endpoint tests
 from the throughout face, checks a mixed restriction making a proper
 face full, and recovers the operation on the actual far decoder.
-The construction uses external choice. Local code composition,
-patching of the local universe and the Flat–Path comparison are
-separate obligations.
+The construction uses external choice. The next sections construct
+[local code composition](#composition-on-local-codes) and patching of
+the local universe before [deriving Flat exchange](#flat-on-a-crisp-base).
 
 ## Composition on local codes
 
@@ -431,8 +432,8 @@ inverse, lift backwards from the center. Two lifts ending together
 have vertically connected starts by transport in the family of paths
 between the lifts. This gives both laws without a regularity assumption
 on composition. `Examples.SmoothReflectedPath` checks the forward action
-with a varying parameter. Restriction to both specified endpoints,
-coherence under changes of base, and the crisp comparison remain separate.
+with a varying parameter. The next sections restrict to both endpoints,
+compare successive changes of base and derive the crisp rule.
 
 ## Two endpoints
 
@@ -455,7 +456,7 @@ path abstraction and evaluation laws. Raise p one level, then restrict
 to the raised source and target via the tree and path isomorphisms.
 Only then lower the maps and recovery lines. `Examples.SmoothPathPair`
 checks two successive substitutions at u+1 and the constant path at u.
-The point adjunction and its counit have yet to enter this comparison.
+The next step applies the point adjunction and its counit.
 
 ## Flat on a crisp base
 
@@ -863,3 +864,79 @@ does not identify the subobject classifiers of the two modes.
 [The boundary test](../../Examples/SmoothModeFaces.lean) checks
 that both endpoints still pass after the round trip through points
 while quantification still fails.
+
+## Crisp induction and its computation
+
+For a native display p over K, put V = ΓLδp and let j include the
+leaves at points. A motive over δV can vary in the smooth direction.
+There is a shorter proof than the transport argument proposed in
+[the contract](myers-flat-contexts.md#source-to-model-obligations).
+For a filled display q and a square from δj to q, evaluate the square
+at the point. Point evaluation supplies lawful composition on δΓq.
+Apply `Points.lift` to get a diagonal at points and transpose the
+diagonal by δ ⊣ Γ. Both triangles of the resulting square commute
+by equality. `Points.mixed_lift` works for any indexed tree. In
+particular the varying motive needs no regularity law for transport.
+
+Choose once over generic arguments. For p take the point of the
+local decoder. Each subsequent crisp function parameter is the
+point of a dependent function object with raw constant domain.
+`Crisp.applyAt_exists` represents every such section on a cartesian
+presentation. First take motives into the local code object.
+Pull p to that parameter and evaluate the motive on the changed V
+using `point_square`. Next take branches into its decoding at j.
+Pull p again. Unit naturality identifies the branch's type at the
+new j. Now `induce` extends this generic datum and `on_box` recovers it.
+
+`computation` forms the vertical path family for a specified
+candidate section. For the chosen inducer, `witness` gives the constant
+line at the branch with both required ends. The two products close
+over the argument tuples ending respectively in a Flat point and an
+original point. `Crisp.both` retains the two terms, projections and
+local operations. `ruleCode` and `computationCode` classify them at
+the successor. The construction before this specialization accepts
+separate type and motive displays in a common ambient universe.
+[Specialization](../../Examples/SmoothCrispGeneric.lean) checks the
+result and the computation line on every changed tuple. Typing
+crisp substitutions in source syntax remains with #803.
+
+## Truth and the domain of filling
+
+`Presheaf.restrict_truth` identifies the native restricted context
+as a pullback of the top face. In the mixed mode `Extent.classifier`
+identifies the predicates used in filling with maps to the constant
+face object. The inverse uses naturality first in the smooth arrow
+and then in the cube substitution. `Extent.classify_pre` respects
+substitution. `Extent.truth` uses the native square at each stage
+and cube, so the part on which a tube prescribes its answer is the
+truth pullback. [The boundary example](../../Examples/SmoothFaceTruth.lean)
+takes this square through arbitrary words and tests both endpoint
+restrictions.
+
+## Smallness through localization over large parameters
+
+`SmallFibers.induced` bounds the lifts of a fixed coherent datum.
+Pull back along the unit for the identity to obtain
+`SmallFibers.retain`, with the base and sieve still specified.
+Forgetting the sieve keeps the bound by injection into the sieves
+on that stage. Thus `SmallFibers.projection` includes varying covers
+and retains the base even when the cover is empty.
+
+For u-small fibers over parameters at max (u+1) v, use the raised
+level-u decoder. `LocalCode.extend` extends its name into the local
+universe along a map with local lifting. Decoding recovers the
+specified operations over the original context. `Wide.extend`
+also recovers the fiber bound. `Wide.reflect` applies this to
+the trees of q along the leaf of p. Its total comparison over W
+covers relabeling in the forward direction. Both homotopies fix the
+original inputs. `VerticalInverse.restrict_exists` transports the
+chosen comparison along cartesian squares.
+
+`Flat.Pair.wideRule` chooses one exchange on the raised decoder in
+each common ambient. `wide_instance` restricts both directions and
+both homotopies to a classified display with arbitrary endpoints.
+Further changes use `Pair.substitute` on that same presentation.
+No equality of independent choices across ambient levels is needed.
+[Level-zero fibers over a level-two parameter](../../Examples/SmoothWideTotal.lean)
+test these bounds and apply the internal equivalence construction
+to that raised rule.

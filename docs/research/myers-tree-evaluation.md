@@ -71,8 +71,10 @@ null homotopies of its generator is needed for this one recovery.
 The leaf inclusion is monic by constructor injectivity, with no filling
 assumption (`Points.j_mono`). The reverse composite on V is handled below.
 A motive over the whole tree space needs dependent patch and composition
-operations. Deriving those from locality and filling, the universe
-constructions, uniform Flat–Path equivalence and source rules remain open.
+operations. [Dependent elimination](#dependent-elimination-with-ordinary-patching)
+derives these from locality and filling. The [universe constructions](myers-smooth-universes.md)
+support [uniform Flat–Path exchange](myers-smooth-universes.md#uniform-crisp-exchange).
+Source preservation belongs to #803.
 
 Run `direnv exec . lake build Examples.SmoothTreeEvaluation` and
 `direnv exec . python3 scripts/check-candidate.py SHA` at the captured revision.
@@ -159,10 +161,9 @@ branch. The proof does not require composition on π.
 The example checks both recoveries on the group nerve for either
 chosen filling. External choice selects a section. Its leaf equation
 is propositional. This is separate from reduction on leaves of the
-algebraic fold. The proof supplies the relative point retraction needed
-for crisp induction. It does not yet give the transport rule for a
-varying smooth motive, elimination from general locality, universe
-closure, preservation of paths by Flat, or Agda acceptance.
+algebraic fold. The relative point retraction witnesses the recovery
+on V. For [crisp induction](myers-smooth-universes.md#crisp-induction-and-its-computation)
+with a varying smooth motive, transpose the point lift directly.
 
 ## A loop distinct from reflexivity at points
 
@@ -219,9 +220,8 @@ a constant line.
 [Controls](../../Examples/SmoothPatchAdjustment.lean) retain both
 Boolean parameters over the empty cover. On the proper joint cover,
 the stationary value uses an actual patch, distinct from the original
-leaf. The lift still needs composition on the map of descent inputs
-induced by a motive. This comparison alone does not derive dependent
-patching, elimination into larger levels or the Flat–Path equivalence.
+leaf. The next step supplies composition on the map of descent inputs
+induced by a motive.
 
 ## Composition on the map of patch inputs
 
@@ -251,8 +251,8 @@ lift needs composition on this induced map.
 [Checks](../../Examples/SmoothPatchComposition.lean) specialize final
 deletion, fullness after a change of stage and cube, and the parameter
 equation for either Boolean at the empty cover. The lifted values
-still live in the presheaf of patch inputs. Applying the motive's
-patch and correcting the endpoint of its inverse remain separate.
+live in the presheaf of patch inputs. The following construction
+applies the motive's patch and corrects the endpoint of its inverse.
 
 ## Dependent elimination with ordinary patching
 
@@ -286,8 +286,8 @@ for both parameters of the empty patch.
 This proves the construction direction needed from CRS Lemma 29
 for these motives. External choice selects a dependent patch once
 for the fold. No strict comparison of independent choices under
-pullback is asserted. Larger motives, extension of paths between
-sections, universe closure and uniform E are separate obligations.
+pullback is asserted. The next sections treat [larger motives](#elimination-into-a-larger-motive)
+and [paths between sections](#paths-between-sections-of-a-local-family).
 
 ## Elimination into a larger motive
 
@@ -317,7 +317,7 @@ second tree family still computes on leaves and recovers the original
 tree on both covers. This comparison changes the ambient Lean level
 explicitly. It supplies neither a universe classifier nor strict
 substitution of arbitrary independent choices. Extending paths
-between sections still needs a local path motive.
+between sections uses the local path motive constructed below.
 
 ## Paths over a smooth base
 
@@ -438,8 +438,8 @@ composition. Over the empty cover it evaluates the patched function
 to the tree patch at the original Boolean parameter. Functions and
 vertical paths use the same [conversion from natural maps to patch
 operations](../../SquareKit/Internal/Cubical/SmoothPatchMaps.lean).
-These constructions operate on displays. Classifying them by codes
-and proving the corresponding decoding equations remain separate.
+These constructions operate on displays. The [constructor codes](myers-smooth-universes.md#codes-for-dependent-constructors)
+classify them and compare the decoded operations.
 
 [Small families on mixed stages](myers-smooth-universes.md) describes
 how to encode these displays at a common level.
