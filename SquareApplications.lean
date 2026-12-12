@@ -172,6 +172,7 @@ import Examples.OpenConstraint
 import Examples.WireCorelation
 import Examples.UnaryInteraction
 import Examples.AdjointModes
+import Examples.AffineEvidence
 import Examples.IndexedWitnessAdjunctions
 import Examples.MatesBaseChange
 import Examples.InstitutionCapabilities
