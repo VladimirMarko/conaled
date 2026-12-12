@@ -69,7 +69,7 @@ The [examples](../../Examples/SmoothTreeEvaluation.lean) include the
 two-element group nerve for either chosen filler. No claim about
 null homotopies of its generator is needed for this one recovery.
 The leaf inclusion is monic by constructor injectivity, with no filling
-assumption (`Points.j_mono`). The reverse composite on V still requires a homotopy relative to j.
+assumption (`Points.j_mono`). The reverse composite on V is handled below.
 A motive over the whole tree space needs dependent patch and composition
 operations. Deriving those from locality and filling, the universe
 constructions, uniform Flat–Path equivalence and source rules remain open.
@@ -117,6 +117,49 @@ weight t. Either s or t must be one. At (1,0) delete the first vertex.
 At (0,1) delete all later vertices to obtain the unit of the sample at f.
 The two legs meet at (1,1), fix canonical data and preserve a specified
 base. The result is natural in cube substitutions for fixed f. It applies
-to every point of a covered stage. It supplies part of the data needed
-to construct dependent patches for point families. It does not yet lift
-the inverse path in those families or establish the reverse point recovery.
+to every point of a covered stage.
+
+## Dependent extension at points
+
+Fix a smooth display π from A to W. On applying Γ to its leaf inclusion,
+every filled native family Z on Γ(trees π) has the following extension
+property at the same level u. A section on ΓA lifts to a section on
+Γ(trees π) and restriction along the inclusion recovers the supplied
+branch. The proof does not require composition on π.
+
+1. [Patch inputs](../../SquareKit/Internal/Cubical/SmoothPatchInput.lean)
+   range over all covering sieves and include the parameter and coherent
+   data over it. A cover with an element gives the canonical patch input.
+   [Lifting the patch and its inverse](../../SquareKit/Internal/Cubical/SmoothPatchLift.lean)
+   on these presheaves supplies the previously required dependent patch.
+2. At the point, the identity belongs to every covering sieve. [Sampling
+   it](../../SquareKit/Internal/Cubical/SmoothPointContraction.lean) splits
+   the canonical input. The two legs above compare the canonical input
+   on that sample with the original input. Both are stationary on canonical
+   data. This uses no strict assertion that an arbitrary datum is canonical.
+3. [Lift the inverse path backwards](../../SquareKit/Internal/Cubical/SmoothPathLift.lean)
+   from the supplied value at the sample. Follow the two legs to obtain
+   the patch. On canonical inputs those two lifts can move inside the
+   starting fiber. [Change the start](../../SquareKit/Internal/Cubical/SmoothPathStart.lean)
+   of the lifted inverse path along each, preserving its base and end.
+   This supplies the required path without assuming regular transport.
+4. [Transpose the line](../../SquareKit/Internal/Cubical/SmoothPointLine.lean)
+   along Γ ⊣ ∇ and use the pullback to retain the entire tree. Then
+   [point induction](../../SquareKit/Internal/Cubical/SmoothPointInduction.lean)
+   gives the lift against any p with lawful composition on δp. Apply this
+   to the comprehension projection of Z, transporting the chosen filling
+   across the comparison with its actual fibers.
+
+| Judgment | Hypotheses | Checked result |
+|---|---|---|
+| Section on points | π arbitrary, Z on Γ(trees π), lawful native filling | `Points.extendSection` and `Points.extendSection_leaf` |
+| Varying path motive | Same hypotheses, two sections of Z, path between their restrictions | `Points.extend_path` extends the given path with its restriction equation |
+| Reverse crisp recovery | p from B to C with lawful composition on δp, retraction q above, j from B to V | `Points.recovery` is a native path over C from j after q to identity on V. `Points.recovery_leaf` restricts it to reflexivity, using the endpoint equality `Points.returned_leaf` and path reindexing. |
+
+The example checks both recoveries on the group nerve for either
+chosen filling. External choice selects a section. Its leaf equation
+is propositional. This is separate from reduction on leaves of the
+algebraic fold. The proof supplies the relative point retraction needed
+for crisp induction. It does not yet give the transport rule for a
+varying smooth motive, elimination from general locality, universe
+closure, preservation of paths by Flat, or Agda acceptance.

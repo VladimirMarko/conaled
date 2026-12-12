@@ -1,3 +1,4 @@
+import SquareKit.Internal.Cubical.SmoothPointInduction
 import SquareKit.Internal.Cubical.SmoothPullbackComposition
 import SquareKit.Internal.Cubical.SmoothBackwards
 import SquareKit.Internal.Cubical.SmoothChainPrefix
@@ -82,5 +83,15 @@ theorem at_point {A : Ordinary.{u}} {X : Siteᵒᵖ} {I : Cubeᵒᵖ} {S : Sieve
     Descent.prepend d f hf (.start I) = (Descent.restrict A S f).app I d ∧
       Descent.prepend d f hf (.finish I) = Descent.unit _ ((Descent.sample A S f hf).app I d) :=
   ⟨Descent.prepend_start _ _ _, Descent.prepend_finish _ _ _⟩
+
+/-- The chosen retraction and the homotopy relative to the original nerve
+work for each of the two distinguishable choices of filler. -/
+theorem nerve_relative (g : CartesianHigherSeparation.Two) :
+    let G := (constantNerve g).compose
+    let hG := (constantNerve g).compose_lawful
+    let p := Presheaf.terminalSub nerve
+    Points.j p ≫ recoverNerve g = 𝟙 nerve ∧
+      (Points.recovery G hG).reindex (Points.j p) = Points.leafRefl G hG :=
+  ⟨nerve_recovery g, Points.recovery_leaf _ _⟩
 
 end Examples.SmoothTreeEvaluation
