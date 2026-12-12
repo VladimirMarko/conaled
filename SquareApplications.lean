@@ -940,6 +940,7 @@ import Examples.RegionalWorkloadCosts
 import Examples.RegionalPendingCosts
 
 import Examples.QuantumSemantics
+import Examples.EncryptedCloning
 import Examples.IdealizedTargets
 
 import Examples.OracleModalities
