@@ -13,6 +13,8 @@ The [flag experiment](flag.md) computes the choice internally and identifies
 a limit of the original primitive operations.
 The [compiler reversal](reversal.md) tests which local laws follow from
 correctness and separates that question from [trace compactness](compactness.md).
+The [rule elimination experiment](elimination.md) checks when authors can
+introduce new proof instructions while retaining the same native judgments.
 
 ## Try the first program
 

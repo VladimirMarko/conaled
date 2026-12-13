@@ -761,6 +761,7 @@ import SquareKit.Internal.Cubical.SlicePrism
 
 import Examples.CubicalFrozenOrdinaryAction
 import Examples.DependentPairSharedClient
+import Examples.DoubleSubstitution
 import Examples.LanguagePacket
 import Examples.IndependentPacket
 import Examples.FlagPacket
