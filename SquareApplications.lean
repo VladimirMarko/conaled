@@ -763,6 +763,7 @@ import Examples.DependentPairSharedClient
 import Examples.LanguagePacket
 import Examples.IndependentPacket
 import Examples.FlagPacket
+import Examples.FirstOrderReversal
 import Examples.IncrementalDependentTrialSpec
 import Examples.IncrementalDependentCompositionalTrial
 import Examples.IncrementalDependentNativeTrial

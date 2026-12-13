@@ -11,6 +11,8 @@ The [independent payload experiment](selection.md) extends this result to a
 computed index and an input chosen freely in its fiber.
 The [flag experiment](flag.md) computes the choice internally and identifies
 a limit of the original primitive operations.
+The [compiler reversal](reversal.md) tests which local laws follow from
+correctness and separates that question from [trace compactness](monitor.md).
 
 ## Try the first program
 
@@ -106,9 +108,9 @@ recommendations. None measured a new author's effort.
    metatheory and a much stronger argument.
    [#905](https://github.com/VladimirMarko/conaled/issues/905) asks which
    local laws universal compiler correctness forces over an explicit base.
-   Check the proposed countermodel when weakening that base. This local
-   reversal leaves the separate question of formalizing a theorem over
-   weak subsystems of arithmetic open. Neither task blocks running programs.
+   The [checked reversal](reversal.md) includes two countermodels when
+   weakening that base. [#910](https://github.com/VladimirMarko/conaled/issues/910)
+   pursues a separate compactness question. Neither task blocks running programs.
 4. Transfer to [the FIFO cursor](https://github.com/VladimirMarko/conaled/issues/906)
    before extracting common interfaces. Compare with direct Lean, count
    author laws and repairs separately from setup and test
@@ -135,8 +137,8 @@ For #905, restrict the vocabulary to successor. Store
 `x ↦ (denote f x, denote g x)` with a clear tag for pairing, even when its
 inputs have tags. Keep composition on the stored functions and clear its
 tag. Composing successor after identity at zero then yields 1 instead of
-the denotation's 0. Every compiled term should have a clear tag and the
+the denotation's 0. Every compiled term has a clear tag and the
 correct stored function by induction. In particular, primitive application
-always uses composition and pairing sees clear compiled inputs. Check
-both invariants and every retained law in Lean before using this paper
-argument to draw a necessity conclusion.
+always uses composition and pairing sees clear compiled inputs.
+The [checked examples](../../../Examples/FirstOrderReversal.lean) now
+verify both invariants and every retained law.
