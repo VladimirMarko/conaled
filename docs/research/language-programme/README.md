@@ -9,6 +9,8 @@ fragment. Leave the choice of a common language core open.**
 
 The [independent payload experiment](selection.md) extends this result to a
 computed index and an input chosen freely in its fiber.
+The [flag experiment](flag.md) computes the choice internally and identifies
+a limit of the original primitive operations.
 
 ## Try the first program
 

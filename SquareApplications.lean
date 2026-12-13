@@ -762,6 +762,7 @@ import Examples.CubicalFrozenOrdinaryAction
 import Examples.DependentPairSharedClient
 import Examples.LanguagePacket
 import Examples.IndependentPacket
+import Examples.FlagPacket
 import Examples.IncrementalDependentTrialSpec
 import Examples.IncrementalDependentCompositionalTrial
 import Examples.IncrementalDependentNativeTrial
