@@ -20,9 +20,9 @@ Mathlib using the operation and its laws. Follow the imports of a nearby client.
 
 | Task | Lean entry point and scope | Checked use |
 |---|---|---|
-| Compare pullback and postcomposition (mixed base change) | [MixedBaseChange.comparison](../SquareKit/MixedBaseChange.lean) works for a functor between categories with pullbacks. Use `iso` with pullback preservation. | [Recover the geometric comparison](../Examples/MatesBaseChange.lean) |
-| Transport a dependent product through pasted adjoint squares (mates) | [curry_paste and uncurry_paste](../SquareKit/AdjointSquareTransport.lean) transport selected arrows given the adjunctions and squares. Use `mate_paste` for equality of the whole comparison. | [Transport a varying finite value](../Examples/MatesBaseChange.lean) and [scope of the laws](research/mates-base-change-reuse.md) |
-| Prove transition and cocycle laws on split display overlaps (Čech descent) | [pullTransition_eq, pullTransition_diagonal and pullTransition_comp](../SquareKit/SplitSheafCechTransition.lean) apply to singleton descent data before evaluation. Effective descent still needs covering evidence. | [Sheaves](../SquareKit/SplitSheafStack.lean), [torsors](../SquareKit/SheafTorsorStackDescent.lean) and [groupoid bundles](../SquareKit/SheafGroupoidBundleStackDescent.lean) |
+| Compare pullback and postcomposition (mixed base change) | [`MixedBaseChange.comparison`](../SquareKit/MixedBaseChange.lean) works for a functor between categories with pullbacks. Use [`MixedBaseChange.iso`](../SquareKit/MixedBaseChange.lean) with pullback preservation. | [Recover the geometric comparison](../Examples/MatesBaseChange.lean) |
+| Transport a dependent product through pasted adjoint squares (mates) | [`AdjointSquareTransport.curry_paste` and `AdjointSquareTransport.uncurry_paste`](../SquareKit/AdjointSquareTransport.lean) transport selected arrows given the adjunctions and squares. Use [`AdjointSquareTransport.mate_paste`](../SquareKit/AdjointSquareTransport.lean) for equality of the whole comparison. | [Transport a varying finite value](../Examples/MatesBaseChange.lean) and [scope of the laws](research/mates-base-change-reuse.md) |
+| Prove transition and cocycle laws on split display overlaps (Čech descent) | [`pullTransition_eq`, `pullTransition_diagonal` and `pullTransition_comp`](../SquareKit/SplitSheafCechTransition.lean) apply to singleton descent data before evaluation. Effective descent still needs covering evidence. | [Sheaves](../SquareKit/SplitSheafStack.lean), [torsors](../SquareKit/SheafTorsorStackDescent.lean) and [groupoid bundles](../SquareKit/SheafGroupoidBundleStackDescent.lean) |
 
 ## Models and dependent types
 
@@ -33,32 +33,46 @@ assistance. For a new preservation family, check the
 
 | Task | Lean entry point and scope | Checked use |
 |---|---|---|
-| Classify presheaf families (representable coding and decoding) | [System.code and code_reindex](../SquareKit/Internal/RepresentableClassification.lean) use data with identity and composition laws for restriction. Supply evaluation evidence for the family comparison. Chosen fillers remain model-specific. | [Both native adapters](../Examples/SharedRepresentableClassification.lean) and [classification boundaries](research/shared-representable-classification.md) |
-| Fill a dependent sum (Sigma filling, Σ boxes) | [SequentialFilling.Problem and Substitution](../SquareKit/Internal/Cubical/SequentialFilling.lean) combine component fillers, pairing and transport laws to derive boundary and uniformity. Boundary witnesses here live in Prop. | [De Morgan](../SquareKit/Internal/Cubical/SumFilling.lean) and [Cartesian](../SquareKit/Internal/Cubical/CartesianDependentFilling.lean) adapters, [cap and face tests](../Examples/SharedSigmaFilling.lean) and [proof scope](research/shared-sigma-filling.md) |
-| Recover a classified sum under substitution (reindexing) | In the mixed model [LocalCode.pre](../SquareKit/Internal/Cubical/SmoothDisplayCode.lean) pastes a pullback with an existing code to recover composition and patching. For composition alone use `DisplayCode.pre`. Native models restrict the original family isomorphism with `Functor.isoWhiskerLeft`. For the separate code equality use [code_reindex_comp](../SquareKit/Internal/RepresentableClassification.lean). | [Smooth constructors](../Examples/SmoothConstructorCode.lean) and [standalone comparison](research/sum-recovery.md) with [native](../experiments/sum-recovery/Native.lean) and [mixed](../experiments/sum-recovery/Mixed.lean) probes |
-| Compose structure preservation, including contravariant fields | Use `preservesComp` in [De Morgan](../SquareKit/Internal/Cubical/NativePreservationComposition.lean) or [Cartesian](../SquareKit/Internal/Cubical/CartesianNativePreservationComposition.lean) for two preservation witnesses in the description grammar and lawful final filling. For a separately supplied composite see `preservesCompWith` and its additional hypotheses. | [Double swap in both models](../Examples/NativeStructureIdentity.lean) |
+| Classify presheaf families (representable coding and decoding) | [`System.code` and `System.code_reindex`](../SquareKit/Internal/RepresentableClassification.lean) use data with identity and composition laws for restriction. Supply evaluation evidence for the family comparison. Chosen fillers remain model-specific. | [Both native adapters](../Examples/SharedRepresentableClassification.lean) and [classification boundaries](research/shared-representable-classification.md) |
+| Fill a dependent sum (Sigma filling, Σ boxes) | [`SequentialFilling.Problem` and `SequentialFilling.Substitution`](../SquareKit/Internal/Cubical/SequentialFilling.lean) combine component fillers, pairing and transport laws to derive boundary and uniformity. Boundary witnesses here live in Prop. | [De Morgan](../SquareKit/Internal/Cubical/SumFilling.lean) and [Cartesian](../SquareKit/Internal/Cubical/CartesianDependentFilling.lean) adapters, [cap and face tests](../Examples/SharedSigmaFilling.lean) and [proof scope](research/shared-sigma-filling.md) |
+| Recover a classified sum under substitution (reindexing) | In the mixed model [`LocalCode.pre`](../SquareKit/Internal/Cubical/SmoothDisplayCode.lean) pastes a pullback with an existing code to recover composition and patching. For composition alone use [`DisplayCode.pre`](../SquareKit/Internal/Cubical/SmoothDisplayCode.lean). Native models restrict the original family isomorphism with `Functor.isoWhiskerLeft`. For the separate code equality use [`System.code_reindex_comp`](../SquareKit/Internal/RepresentableClassification.lean). | [Smooth constructors](../Examples/SmoothConstructorCode.lean) and [standalone comparison](research/sum-recovery.md) with [native](../experiments/sum-recovery/Native.lean) and [mixed](../experiments/sum-recovery/Mixed.lean) probes |
+| Compose structure preservation, including contravariant fields | Use [De Morgan `preservesComp`, `preservesCompWith`](../SquareKit/Internal/Cubical/NativePreservationComposition.lean) or [Cartesian `preservesComp`, `preservesCompWith`](../SquareKit/Internal/Cubical/CartesianNativePreservationComposition.lean) in the description grammar. Use `preservesComp` with two witnesses and lawful final filling. For a separately supplied composite equivalence, `preservesCompWith` needs lawful filling at both endpoints. | [Double swap in both models](../Examples/NativeStructureIdentity.lean) |
 
 ## Geometry and integration
 
 | Task | Lean entry point and scope | Checked use |
 |---|---|---|
-| Integrate over finite group orbits (quotient measure, fundamental domain) | [FiniteQuotient.measure](../SquareKit/FiniteQuotientIntegral.lean) normalizes by the full group order. For a measurable action preserving the measure, [fundamental_measure](../SquareKit/FreeQuotientIntegral.lean) uses a fundamental domain. A choice of orbit representatives alone can miss stabilizers. | [Disk area](../Examples/QuotientArea.lean) and [angle doubling and stabilizer obstruction](../Examples/FreeQuotientIntegral.lean) |
+| Integrate over finite group orbits (quotient measure, fundamental domain) | [`FiniteQuotient.measure`](../SquareKit/FiniteQuotientIntegral.lean) normalizes by the full group order. For a measurable action preserving the measure, [`FiniteQuotient.fundamental_measure`](../SquareKit/FreeQuotientIntegral.lean) uses a fundamental domain. A choice of orbit representatives alone can miss stabilizers. | [Disk area](../Examples/QuotientArea.lean) and [angle doubling and stabilizer obstruction](../Examples/FreeQuotientIntegral.lean) |
 
 ## Algorithms and data structures
 
 | Task | Lean entry point and scope | Checked use |
 |---|---|---|
-| Transfer lookup after a sequence of writes (maps, dictionaries) | [TotalTable.Laws.setAll_agrees](../Applications/Search/OrderedMap/TotalTable.lean) needs valid starting tables with equal observations and the table laws. It compares lookups independently of representation and cost. | [Functions and association lists](../Examples/TotalTables.lean) |
-| Change queue representation (FIFO command sequences) | [Simulation.client_empty](../Applications/Sequences/AbstractFIFO.lean) transports client results from related operations starting at empty. For costs use [resource contracts](../Applications/Resources/FIFOContracts.lean). | [Lists and symmetric lists](../Examples/AbstractFIFO.lean) and [cost clients](../Examples/FIFOContracts.lean) |
+| Transfer lookup after a sequence of writes (maps, dictionaries) | [`TotalTable.Laws.setAll_agrees`](../Applications/Search/OrderedMap/TotalTable.lean) needs valid starting tables with equal observations and the table laws. It compares lookups independently of representation and cost. | [Functions and association lists](../Examples/TotalTables.lean) |
+| Change queue representation (FIFO command sequences) | [`Simulation.client_empty`](../Applications/Sequences/AbstractFIFO.lean) transports client results from related operations starting at empty. For costs use the separate resource contracts. | [Lists and symmetric lists](../Examples/AbstractFIFO.lean), [resource contracts](../Applications/Resources/FIFOContracts.lean) and [cost clients](../Examples/FIFOContracts.lean) |
 
 ## Compilers and interpretations
 
 | Task | Lean entry point and scope | Checked use |
 |---|---|---|
-| Lift primitive correctness to all first-order terms (relational interpretation) | [FirstOrderRelations.compile_preserves](../SquareKit/FirstOrder.lean) takes a base relation, certified primitives and related inputs. The result preserves that relation, which can express enclosure without exact decoding. | [Rational intervals enclosing real values](../Applications/Intervals/ExactArithmetic.lean) |
-| Compile to typed bytecode while preserving an arbitrary stack tail | [StackMachine.compile_correct](../Applications/Stack/Machine.lean) takes primitive meanings and a typed source term. Use the execution theorem for the tail guarantee, which `compileSquare` forgets. | [Arithmetic with updates and enclosures](../Examples/ArithmeticPipeline.lean) and [further compiler clients](../APPLICATIONS.md) |
+| Lift primitive correctness to all first-order terms (relational interpretation) | [`FirstOrderRelations.compile_preserves`](../SquareKit/FirstOrder.lean) takes a base relation, certified primitives and related inputs. The result preserves that relation, which can express enclosure without exact decoding. | [Rational intervals enclosing real values](../Applications/Intervals/ExactArithmetic.lean) |
+| Compile to typed bytecode while preserving an arbitrary stack tail | [`StackMachine.compile_correct`](../Applications/Stack/Machine.lean) takes primitive meanings and a typed source term. Use the execution theorem for the tail guarantee, which [`StackMachine.compileSquare`](../Applications/Stack/Machine.lean) forgets. | [Arithmetic with updates and enclosures](../Examples/ArithmeticPipeline.lean) and [further compiler clients](../APPLICATIONS.md) |
 
 ## Maintenance and review
+
+Before review, run `python3 scripts/check-constructions.py` from the repository
+root in the development shell. It checks this index and its incoming links
+from README, AGENTS and the completion guide without a build or network access.
+Run `python3 scripts/test-check-constructions.py` when changing the checker.
+
+Keep one task per three-column row. Use inline relative links on one line,
+simple Markdown headings for anchors and a local Lean client in the last
+column. In each Lean link in the middle column, put the declaration names in
+backticks as above. Qualify names enough to be unique within the linked file.
+The checker scans conventional single-line public declaration heads, including
+namespaces. It skips external URLs and does not resolve generated names, custom
+syntax or unlinked prose. A spelling match cannot check a theorem's statement
+or establish that a client still uses it.
 
 Update this index in the same change that introduces or generalizes a
 construction or proof usable by another client. Extend a matching row first.
