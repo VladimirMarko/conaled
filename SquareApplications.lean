@@ -1,3 +1,6 @@
+import Examples.TensorPullback
+import Examples.FormalOpen
+import Examples.BranchLabels
 import Examples.WeilFifteen
 import Examples.OrbifoldCoordinates
 import Applications.Orbifolds.ModularLine
