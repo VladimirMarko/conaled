@@ -15,6 +15,8 @@ The [compiler reversal](reversal.md) tests which local laws follow from
 correctness and separates that question from [trace compactness](compactness.md).
 The [rule elimination experiment](elimination.md) checks when authors can
 introduce new proof instructions while retaining the same native judgments.
+The [context experiment](contexts.md) tests open substitution through
+the first-order compiler’s existing let binder.
 
 ## Try the first program
 
