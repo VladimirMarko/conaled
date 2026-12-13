@@ -80,45 +80,42 @@ toolchain changes and their required checks.
 
 ## Build and audit
 
-For frequent feedback, run `direnv exec . ./check.sh --quick`. This checks the
-[constructions index](docs/constructions.md) offline. Add `--since HEAD` to
-see which routes may need review for uncommitted changes. For the offline
-infrastructure [regression suites](docs/regression-suites.md), run
-`direnv exec . ./check.sh --tooling`. Neither mode builds Lean or records
-acceptance.
+Before selecting validation, read the [full build and audit procedure](docs/development.md#build-and-audit).
+Choose checks by the inputs you changed. Run these commands from the repository
+root in the development shell. For noninteractive use, prefix each command
+with `direnv exec .`.
 
-Run the integrated library check:
+| When | Command and scope |
+|---|---|
+| Editing or reviewing construction routes | Run `./check.sh --quick` for local links and Lean entry point spellings. Before review, check [index maintenance](docs/constructions.md#maintenance-and-review) for affected constructions. |
+| Finding routes that may need attention | Use `./check.sh --quick --since HEAD` for uncommitted changes. Substitute the task's base commit for `HEAD` to include commits. Review the diff for applicability and omissions. |
+| Changing documentation only | Check the affected content, links and anchors directly. The quick check covers the index and its incoming routes. No Lean rebuild is needed. |
+| Changing tooling | Use `./check.sh --tooling` for the six offline infrastructure suites. Select additional [regression suites](docs/regression-suites.md) and any required build mode by changed behavior. |
+| Iterating on Lean | Build the affected module, for example `lake build Examples.MappedAggregate`. |
+| Checking the integrated working tree | Run `./check.sh` for the quick check, source policy, public-entrypoint coverage, incremental compilation and exhaustive proof audit. |
 
-```sh
-direnv exec . ./check.sh
-```
+### Accepting a Lean candidate
 
-It runs the quick check, checks source policy and public-entrypoint coverage,
-builds the integrated
-modules, and runs the exhaustive proof audit. For a focused development build:
-
-```sh
-direnv exec . lake build Examples.MappedAggregate
-```
-
-A focused build does not replace the integrated check. Validate committed Lean
-candidates in the persistent isolated acceptance workspace:
+Quick checks, tooling tests, focused builds and working-tree checks cannot
+certify a specific commit. Use the wrapper below to validate the
+exact candidate SHA in the persistent isolated workspace, then verify its
+receipt immediately before acceptance.
+Replace `SHA` in both commands with the same immutable commit ID.
 
 ```sh
-direnv exec . python3 scripts/check-candidate.py HEAD
-direnv exec . python3 scripts/check-candidate.py HEAD --verify
+direnv exec . python3 scripts/check-candidate.py SHA
+direnv exec . python3 scripts/check-candidate.py SHA --verify
 ```
 
-This retains private Lake outputs across candidates and runs the full audit each
-time. `--clean` rebuilds project artifacts with Lake and retains them for reuse.
-`--fresh` runs the independent direct-Lean reference check with temporary outputs.
-Audit-only changes normally use guarded incremental acceptance. Choose validation
-by the changed inputs, as defined in the development guide.
-Before selecting validation for a change, read the
-[full build and audit procedure](docs/development.md#build-and-audit). It defines
-candidate requirements, fresh checks, stable inputs, cache-integrity handling,
-and tooling regression tests. Documentation-only changes need relevant content
-and link checks, not a Lean rebuild.
+The first command retains private Lake outputs and reruns the full audit.
+Use the [validation table](docs/development.md#build-and-audit) to choose
+the build mode for that command. Audit-only changes normally use guarded
+incremental acceptance. Use `--clean` for compiler or dependency pin changes
+and `--fresh` for scheduler or source-policy changes. The former rebuilds and
+retains project outputs. The latter uses independent direct Lean compilation
+with temporary outputs. Omit build flags when verifying the receipt.
+
+### Applications and audit scope
 
 To run an IO application, follow its own protocol and setup instructions, such
 as the [FRP driver](docs/research/frp-driver.md) or

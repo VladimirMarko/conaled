@@ -29,7 +29,9 @@ preserve useful mathematics and validation, and prune incidental history.
 - Before running project commands, read the
   [development environment](README.md#development-environment); before changing
   tooling, read the [toolchain guidance](docs/development.md#development-environment).
-- Before choosing validation, read the [build and audit guidance](README.md#build-and-audit).
+- Before choosing validation, read [which command to run](README.md#build-and-audit)
+  for index feedback, documentation checks, tooling regressions, Lean builds
+  and candidate acceptance.
 - For unexpected Lake integrity invalidation, failed integrity checks or suspected
   stale artifacts, follow the [incident runbook](docs/agents/lake-integrity-incidents.md).
 - Before writing or reviewing Lean code, or using historical formalizations,
