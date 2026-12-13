@@ -2,7 +2,7 @@
 
 Repository evidence for [#231](https://github.com/VladimirMarko/conaled/issues/231)
 and [#200](https://github.com/VladimirMarko/conaled/issues/200), 2026-10-29.
-Inspection baseline: `c4260c72fb6bd5c1dbbd63e1973f988930aafed9`.
+The original inspection used `c4260c72fb6bd5c1dbbd63e1973f988930aafed9`.
 This inventory extends [the boundedness comparison](compositional-guarantees-and-boundedness.md).
 The [implemented two-client assessment](preservation-experiment.md) classifies
 these families against the selected laws and records the outstanding adapters.
@@ -127,7 +127,8 @@ any related output. It is one reusable layer. It does not by itself replace
 the indexed certificates, natural transformations, comparison isomorphisms,
 descent data or probability laws above.
 
-The experiment in #231 should leave the following choices explicit:
+Applying the #231 experiment requires explicit choices about the judgment,
+source, target and preserved observation.
 
 - **Judgment and retained evidence:** propositions, indexed terms, path labels,
   morphisms, traces, costs or probability laws, including the context in which
@@ -164,11 +165,9 @@ and explain which other rows remain specialized. This follows
 [ADR 0002](../adr/0002-relations-and-synchronization.md): share composition while
 retaining the semantic distinctions.
 
-The finite-value delay and recovery-evidence clients proposed in #231 can remain
-the bounded first formal experiment. This inventory broadens its applicability
-review: before choosing the interface, compare it with the native contracts
-above and record any exclusion. It does not expand that experiment into a
-requirement to refactor or formalize every listed family at once.
+The [delay and recovery experiment](preservation-experiment.md) tested two
+clients under #231. The remaining rows record requirements to check
+when a concrete caller needs a new adapter.
 
 ## Continued discovery and author usability
 
@@ -185,3 +184,71 @@ specialization becomes difficult to author. Expand this inventory with evidence,
 record needed infrastructure changes and retain scoped owners for unresolved
 work. Existing clients and their usable specializations are regression cases
 for a retrofit. The first two-client experiment cannot close that programme.
+
+## Which comparisons can a caller reuse?
+
+The [first author trials](preservation-architecture.md#specialization-and-author-evidence)
+tested an operational bound and indexed transport. The following additions
+to [#235](https://github.com/VladimirMarko/conaled/issues/235) use proof
+and caller comparisons. They give no new independent author-time estimates.
+
+**For a chosen construction, start with its operation on changed inputs.**
+[Sum recovery](sum-recovery.md) uses the named decoder comparison in both
+native models. Mixed precomposition already transports the patch and
+inverse path. A carrier equivalence by itself can lose both the filler
+and the choice of encoder in [dependent packets](weak-sums.md).
+Use a comparison that relates the operations. Adding an arbitrary chosen
+structure field to every preservation law would impose a new obligation
+even on callers concerned only with outputs. Keep the three native paths
+and the explicit comparison where representations change.
+
+**For descent, compose before evaluating.**
+[Transition equations](../../SquareKit/SplitSheafCechTransition.lean)
+supply restriction, identity and composition on arrows. This is the
+common calculation for families, torsors and groupoid bundles. The
+existing entry points now specialize it. Callers keep their choice of
+arbitrary maps, equivariance or anchors and pay no additional transport.
+Keep the proof of effectiveness separate. It actually uses cover data.
+
+**For resource bounds, retain the continuation.** The
+[stopped-row calculation](../../Applications/Probability/SamplerExpectedWork.lean)
+uses the returned state and cursor to integrate the continuation on the
+remaining tape. A matching output distribution would allow another
+sampler with a different cursor. The [three-draw comparison](../../Examples/InitializedProducer.lean)
+keeps the metered asymmetric chain, including setup for the next row.
+The older bound remains callable. [#580](https://github.com/VladimirMarko/conaled/issues/580)
+must count suppressed attempts before reusing this argument.
+
+**For polynomial jets, factor through evaluation.**
+In [NilpotentJets](../../Applications/AD/NilpotentJets.lean),
+`expansion_eq` identifies the normalized Taylor sum with polynomial
+evaluation in a commutative real algebra whenever the increment satisfies
+`d^(N+1) = 0`. No augmentation is needed for that identity.
+`compiled_expansion` additionally takes an augmentation to compare
+smooth evaluation of the compiled polynomial with the normalized
+derivatives of the source expression. Evaluation at zero can lose
+coefficients. The [convolution assessment](convolution-foundations-implementation.md#milestone-synthesis-after-nullable-closure-and-shuffle)
+keeps the ordered product and its factorial-unit assumptions local.
+
+**For integration, compare measures before observables.**
+[Changing coordinates](../../Applications/Orbifold/EllipseArea.lean)
+requires the real determinant. A [free measurable action of a finite
+group](../../SquareKit/FreeQuotientIntegral.lean) on a standard Borel
+space admits a measurable transversal. For a measurable, measure-preserving action
+of a finite group, the integral formula also accepts a supplied fundamental
+domain whose translates cover and are disjoint almost everywhere.
+[Two principal covers](../../SquareKit/FiniteQuotientComparison.lean)
+with finite groups and measurable sections divide a common measure
+by both group orders. The induced actions can have stabilizers.
+A bijection on orbit sets alone neither
+fixes the scale nor detects ineffective isotropy. Keep geometric density
+compatibility under [#866](https://github.com/VladimirMarko/conaled/issues/866).
+
+When the obstruction is finding a proof, try the
+[adjunction move](lifting-search.md) on a square with both triangle laws.
+When an already named proof fails to elaborate, the
+[dependent cases](dependent-elaboration-cases.md) distinguish matching
+cost from a stale witness. Keep new reproducible cases under
+[#834](https://github.com/VladimirMarko/conaled/issues/834). The [ten-layer comparison](model-construction-layers.md)
+records where existing operations help. A global search procedure would
+need further evidence of benefit across independent callers.
