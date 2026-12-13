@@ -292,7 +292,7 @@ goal, declines if ordinary `rw` works, and asks Lean to substitute using
 that witness. Substitution updates dependent hypotheses along with the
 goal. The tactic prints the residual state. The unit example still needs
 extensionality, whiskering simplification and the unitor law. The reserved
-`Fin.cast` example still uses the transported hypothesis. Lean checks both
+`Fin.cast` example still uses the original hypothesis. Lean checks both
 complete proofs. No proof obligation is discharged by the diagnostic itself.
 
 An unguarded fallback could eliminate an unrelated equality or accept a
@@ -338,3 +338,132 @@ Use a held-out consumer before recommending broad adoption; coordinate matched
 author trials with [#117](https://github.com/VladimirMarko/conaled/issues/117).
 The initial examples are known to the implementer and are not independent
 productivity evidence.
+
+## Where the shift stalls (#867)
+
+**Keep the named components.** Matching alone exhausted the budget in
+the expanded example. The first competing component is expensive even
+when there is no shift to replace. Defer upstream reporting until a
+small independent example retains that comparison.
+
+At `aa83004f` on the same 4.35 and Mathlib pins, rerun the focused build
+above before using direct Lean. Generate inputs only in a fresh directory.
+[Probe.py](../../experiments/dependent-elaboration/Probe.py) keeps the
+statement, local options and preceding proof fixed except for the indicated
+changes. The following loop deliberately continues after failed probes.
+
+```sh
+e=experiments/dependent-elaboration
+d=$(mktemp -d)
+direnv exec . python3 "$e/Probe.py" "$d/inputs"
+sha256sum "$d"/inputs/*.lean
+for f in "$e"/*.lean "$d"/inputs/*.lean; do
+  rc=0
+  direnv exec . lake env timeout 180 lean -EhasSorry -j1 "$f" >"$d/$(basename "$f").log" 2>&1 || rc=$?
+  echo "$rc $f"
+done
+direnv exec . lake env timeout 180 lean -EhasSorry -j1 -DmaxHeartbeats=400000 "$d/inputs/Retry.lean"
+```
+
+The three hashes for Retry, Recovered and Single match the #848 record.
+Pair and Recovered passed. Retry timed out at both budgets and Single
+printed only the first shift trace. The same outcomes held with the earlier
+`21ee3ebe` CompositionComponents built over unchanged PairComposition
+dependencies. For that historical comparison, use the original checkout's
+built imports as described above and the absolute paths of the generated
+files. The first exploratory direct run before the focused build could
+not resolve `shift_triple`. Lake rebuilt the changed modules, and both
+imported object files then matched the verified master workspace.
+
+| Input | Difference from Single | Result at 200,000 |
+|---|---|---|
+| Ordinary | Use `rw` | No matching occurrence. The exposed shift uses `eqToIso`. |
+| Occurrence | Select occurrence 1 with `erw` | Timeout. Finding that occurrence still requires comparison. |
+| Early | Try `erw` before unfolding | Timeout. |
+| Typed | Use the production `change` naming the three components, distribute evaluation and use `rw` | Both traces. The remaining component goals are intentional. |
+| Match | Run only through the relevant stages of the rewrite algorithm | About 188,846 left at entry to `kabstract`. Timeout before it returns. |
+| First | Independently compare just the first same-head, same-arity candidate with the shift | About 188,801 left before `isDefEq` on the pasted normalization. Timeout inside that comparison. |
+| NamedDefault | Named components with default transparency in matching | Timeout during matching. |
+| NamedReducible | Named components with reducible transparency in matching | About 185,700 left before matching, 184,723 after, 177,013 after checking the motive and 168,525 after separately checking the replacement target. Deliberate stop. |
+
+Each generated shift probe exits 1 except Recovered and Reflexive. Check the
+messages, since an exit code alone cannot identify a phase. Counts use
+remaining internal heartbeats divided by 1,000 and include instrumentation.
+The matching probe follows Lean's `Meta/Tactic/Rewrite.lean` for this
+local equality. The separate result check is additional. These are
+metaprogram checks, with no kernel acceptance of an incomplete proof.
+The successful complete proofs in Pair and Recovered exercise the kernel.
+The comparison isolates a sufficient cost, without assigning every cost
+of the long tactic to one reduction or claiming an exact minimum budget.
+
+Reduced removes the import of CompositionComponents, copies the shift
+definition, takes its component equation as a hypothesis and asks only
+for reflexivity of the pasted component. Attempting the irrelevant rewrite
+still times out. Reflexive proves that very statement by `rfl`.
+[Independent](../../experiments/dependent-elaboration/Independent.lean)
+removes all project imports. It retains component evaluation and a
+preceding component but abstracts the transformations. The rewrite now
+succeeds. The missing reduction is a small pair of concrete transformation
+expressions with the expensive definitional comparison. Nothing here
+justifies changing the production proof or Lean defaults.
+
+## Checking a substitution suggestion (#868)
+
+**Prefer explicit substitution.** Lean already prints the invalid motive
+and both types. In the unitor goal, abstracting `u` leaves `e : u = 𝟙 b`
+where `eqToIso` expects a proof at the new variable. For `Fin.cast` the
+same problem occurs with `m` in `e : m = n`. The stock suggestions concern
+occurrence selection, simplification and conversion. They omit the
+specific edit `subst e` and its effect on dependent hypotheses.
+
+[Advice.lean](../../experiments/dependent-elaboration/Advice.lean) tests
+that extra feedback locally. To see the stock errors separately, run
+
+```sh
+sed 's/^  fail_if_success rw \[e\]/  rw [e]/' "$e/Rewrite.lean" >"$d/Stock.lean"
+direnv exec . lake env timeout 180 lean -EhasSorry -j1 "$d/Stock.lean"
+direnv exec . lake env timeout 180 lean -EhasSorry -j1 "$e/Advice.lean"
+```
+
+The preview attempts the forward rewrite, renders its error and restores
+the saved state. It requires a local variable on the left and a visible
+equality named as the mismatched argument in the failed motive. It tries
+the actual substitution, renders all remaining goals in their new
+contexts and restores the caller even on failure. Only the message
+survives. The unused-tactic linter is disabled at the observation sites
+because a successful preview deliberately leaves the goal unchanged.
+The examples replay the printed edit. The unitor case still needs
+extensionality, simplification and equality of the unitors. The finite
+index case eliminates `n`, reuses `h : i.val = k` unchanged and retains a
+second goal. A separate vector cast tried after choosing the rule
+succeeds by reflexivity after the edit.
+
+All three suggestions replayed. None appeared on the five negative
+examples, including a target containing `e` where the first bad argument
+is instead `i`. The one-internal-heartbeat test catches a real timeout,
+checks the goal list and assignment and continues with the original
+witness. These are small regression cases. The rule misses dependencies
+reported through another argument, hidden witnesses and changes of error
+format. It also requires the caller to identify the equality.
+
+The preview caps additional work at 10,000 user heartbeats or the
+remaining budget, whichever is smaller. Checking is cooperative and the
+outer process cap still applies. The replay loop above also generates
+three passing versions of Advice. Each prints the remaining budget at
+entry, after any diagnostic and after substitution. The stock control
+tries the same rewrite, renders its failure and restores the caller.
+The direct control simply substitutes. The table gives approximate
+differences in user heartbeats in separate processes.
+
+| Goal | stock_error | advise_subst | direct |
+|---|---:|---:|---:|
+| Unitor | 307 | 340 | 252 |
+| Finite index | 264 | 279 | 250 |
+| Vector | 267 | 275 | 250 |
+
+The first two columns measure through the message. They exclude the
+subsequent edit, which still costs about 250–253. These small samples
+include instrumentation, with no claim of a speedup. The preview adds
+an actionable edit but repeats work, and its heuristic depends on how
+Lean prints the failure. Keep it as a standalone comparison. No general
+editor hook or change to the calculus follows.
