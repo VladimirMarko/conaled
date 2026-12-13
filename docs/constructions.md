@@ -62,6 +62,7 @@ assistance. For a new preservation family, check the
 |---|---|---|
 | Transfer lookup after a sequence of writes (maps, dictionaries) | [`TotalTable.Laws.setAll_agrees`](../Applications/Search/OrderedMap/TotalTable.lean) needs valid starting tables with equal observations and the table laws. It compares lookups independently of representation and cost. | [Functions and association lists](../Examples/TotalTables.lean) |
 | Change queue representation (FIFO command sequences) | [`Simulation.client_empty`](../Applications/Sequences/AbstractFIFO.lean) transports client results from related operations starting at empty. For costs use the separate resource contracts. | [Lists and symmetric lists](../Examples/AbstractFIFO.lean), [resource contracts](../Applications/Resources/FIFOContracts.lean) and [cost clients](../Examples/FIFOContracts.lean) |
+| Turn finite monitor witnesses into one infinite Boolean trace | [`Compactness.compactness_iff_paths` and `Compactness.common_of_uniform_width`](../SquareKit/Temporal/Compactness.lean) separate arbitrary horizons from one fixed bound. The path principle gives existence only. | [Finite inverse systems and silence tests](../Examples/MonitorCompactness.lean) and [coding limits](research/language-programme/compactness.md) |
 
 ## Compilers and interpretations
 

@@ -12,7 +12,7 @@ computed index and an input chosen freely in its fiber.
 The [flag experiment](flag.md) computes the choice internally and identifies
 a limit of the original primitive operations.
 The [compiler reversal](reversal.md) tests which local laws follow from
-correctness and separates that question from [trace compactness](monitor.md).
+correctness and separates that question from [trace compactness](compactness.md).
 
 ## Try the first program
 
@@ -110,7 +110,7 @@ recommendations. None measured a new author's effort.
    local laws universal compiler correctness forces over an explicit base.
    The [checked reversal](reversal.md) includes two countermodels when
    weakening that base. [#910](https://github.com/VladimirMarko/conaled/issues/910)
-   pursues a separate compactness question. Neither task blocks running programs.
+   checks the structural compactness reductions. Neither task blocks running programs.
 4. Transfer to [the FIFO cursor](https://github.com/VladimirMarko/conaled/issues/906)
    before extracting common interfaces. Compare with direct Lean, count
    author laws and repairs separately from setup and test

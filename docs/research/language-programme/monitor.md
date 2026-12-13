@@ -1,5 +1,8 @@
 # Can one trace satisfy every monitor?
 
+[Both structural reductions](compactness.md) now check in Lean. The weak-base
+question below remains open in [#911](https://github.com/VladimirMarko/conaled/issues/911).
+
 **Candidate for #905.** Over RCA₀, is weak König’s lemma equivalent to
 the following compactness principle? Given any sequence of bounded Boolean
 trace formulas, if each finite initial segment has a common satisfying

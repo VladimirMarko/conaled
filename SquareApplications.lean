@@ -570,6 +570,7 @@ import Examples.ReactiveContracts
 import Examples.RecursiveCompilation
 import Examples.TemporalFRP
 import Examples.TemporalMonitor
+import Examples.MonitorCompactness
 import Examples.MeasurementAttempt
 import Examples.FRPDriver
 import Squares
