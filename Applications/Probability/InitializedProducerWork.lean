@@ -197,6 +197,16 @@ theorem charged_initial_divergence (r : PreparedRow α) (p : α → PreparedRow 
       obtain ⟨u,hu,_⟩ := InitializedProducer.initial_of_evaluates first
       exact h ⟨(a,u),_,hu⟩
 
+theorem expected_linear [Fintype α] [DecidableEq α]
+    (r : PreparedRow α) (p : α → PreparedRow α)
+    (first : Resources.Measured (PreparedRow α) ℕ) (later : Loader α)
+    (hf : first.1=r) (hl : ∀ a,(later a).1=p a)
+    (τ : Tariff) (o : Overhead) (setup n s : ℕ) :
+    (∫⁻ ω,charged r p first later τ o setup n s ω ∂law)≤
+      (baseCost (loader first later) τ o setup (n+1) none false+
+        2*(n+1)*maxWidth (rows r p)*drawCap (loader first later) (rows r p) τ o : ℕ) :=
+  expected_rows_charged_linear _ _ (loader_value r p first later hf hl) τ o setup (n+1) none s false
+
 theorem expected_bound [Fintype α] [DecidableEq α]
     (r : PreparedRow α) (p : α → PreparedRow α)
     (first : Resources.Measured (PreparedRow α) ℕ) (later : Loader α)

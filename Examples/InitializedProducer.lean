@@ -138,6 +138,36 @@ example (n s : ℕ) : (∫⁻ ω,InitializedProducerWork.charged row rows firstL
     (SamplerWork.prepareMetered_value _ _ _ _) (SamplerWorkload.prepareLoader_value _ _ _)
     tariff handling 0 n s
 
+namespace AsymmetricCost
+
+private abbrev model := FiniteMHExamples.asymmetric
+private abbrev row := (targetInitial model).prepare finTwoEquiv ()
+private abbrev rows := model.transition.prepare finTwoEquiv
+private abbrev firstLoad := SamplerWork.prepareMetered (targetInitial model) finTwoEquiv () tariff
+private abbrev laterLoad := SamplerWorkload.prepareLoader model.transition finTwoEquiv tariff
+private abbrev phaseLoad := InitializedProducerWork.loader firstLoad laterLoad
+
+/-- Initialization and two transitions on the same metered MH workload.
+Preparation and handling are identical in both bounds. -/
+example (s : ℕ) :
+    let p := InitializedProducerWork.rows row rows
+    let c := SamplerExpectedWork.baseCost phaseLoad tariff handling 0 3 none false
+    let w := SamplerExpectedWork.maxWidth p
+    let d := SamplerExpectedWork.drawCap phaseLoad p tariff handling
+    (∫⁻ ω, InitializedProducerWork.charged row rows firstLoad laterLoad
+      tariff handling 0 2 s ω ∂CoinPaths.law) ≤ (c + 2*3*w*d : ℕ) ∧
+      c + 2*3*w*d < c + 2*3*(3*w)*d := by
+  intro p c w d
+  refine ⟨InitializedProducerWork.expected_linear row rows firstLoad laterLoad
+    (SamplerWork.prepareMetered_value _ _ _ _) (SamplerWorkload.prepareLoader_value _ _ _)
+    tariff handling 0 2 s, ?_⟩
+  have hw : 0 < w := Nat.add_pos_left (by decide : 0 < 1) _
+  have hd : 0 < d := Nat.succ_pos _
+  exact Nat.add_lt_add_left (Nat.mul_lt_mul_of_pos_right
+    (Nat.mul_lt_mul_of_pos_left (by omega) (by decide)) hd) c
+end AsymmetricCost
+
+
 example (n s retry : ℕ) : CoinPaths.law {ω |
     ¬InitializedProducerWork.charged row rows firstLoad laterLoad tariff handling 0 n s ω≤
       (SamplerExpectedWork.baseCost phaseLoad tariff handling 0 (n+1) none false+

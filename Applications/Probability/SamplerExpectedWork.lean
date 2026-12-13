@@ -422,15 +422,143 @@ theorem chargedWork_ae_bound [Fintype α] [DecidableEq α] {m : ℕ}
       baseCost load τ o setup n x chain+bitWork (t.prepare e) n x s ω*drawCap load (t.prepare e) τ o :=
   chargedWork_rows_ae_bound (t.prepare e) load he τ o setup n x s chain
 
-/-- Unconditional nonnegative expected charged work is finite. The estimate is
-conservative: every bit gets the largest row envelope including next-row setup. -/
-theorem expected_rows_charged_le [Fintype α] [DecidableEq α]
+/-- Rebase a finite delivery on the unused suffix, preserving every output
+and the exact bit count, including all rejected blocks. -/
+theorem delivers_suffix {p : α → PreparedRow α} {ω : Tape} {x : α} {s k : ℕ} (d : ℕ)
+    {ys : List α} {z : TableProducer.State α}
+    (h : Progress.Delivers (TableProducer.step p ω) (TableProducer.start p x (s+d)) ys z k) :
+    ∃ z', Progress.Delivers (TableProducer.step p (suffix s ω))
+      (TableProducer.start p x d) ys z' k := by
+  generalize he : TableProducer.start p x (s+d) = v at h
+  induction h generalizing x d with
+  | nil => exact ⟨_,.nil _⟩
+  | @cons v u z a ys i j first rest ih =>
+    subst v
+    obtain ⟨t,hr,rfl⟩ := TableProducer.row_of_evaluates first
+    obtain rfl := (p x).evaluates_cursor hr
+    obtain ⟨z',hz⟩ := ih (x := a) (d := d+i) (by rw [Nat.add_assoc])
+    have hi : Progress.Evaluates ((p x).step (suffix s ω)) ((p x).start d) (a,d+i) i := by
+      simpa only [PreparedRow.evaluates_iff, BoundedUniform.accept_suffix_iff,
+        Nat.add_assoc, Nat.add_left_cancel_iff] using hr
+    exact ⟨_,.cons (TableProducer.evaluates_of_row hi) hz⟩
+
+/-- A deadline on the continuation selected by the first return. -/
+def stoppedDeadline (p : α → PreparedRow α) (n : ℕ) (x : α) (s : ℕ) (a : α) (b : ℕ) :
+    Set Tape := {ω | ∃ t k, Progress.Evaluates ((p x).step ω) ((p x).start s) (a,t) k ∧
+      suffix t ω ∈ deadline p n a 0 b}
+
+theorem measurable_stoppedDeadline [Countable α] (p : α → PreparedRow α)
+    (n : ℕ) (x : α) (s : ℕ) (a : α) (b : ℕ) :
+    MeasurableSet (stoppedDeadline p n x s a b) := by
+  simp only [stoppedDeadline, Set.ofPred_exists]
+  exact MeasurableSet.iUnion fun t => MeasurableSet.iUnion fun k =>
+    (ProbabilityProgress.measurable_evaluates _ (p x).measurableSteps _ _ _).inter
+      ((measurable_suffix t) (ProbabilityProgress.measurableSet_compl_prefixDelivered _
+        (TableProducer.measurableSteps p) _ _ _))
+
+noncomputable def remaining (p : α → PreparedRow α) (n : ℕ) (x : α) (s : ℕ)
+    (a : α) (ω : Tape) : ℝ≥0∞ :=
+  ∑' b, (stoppedDeadline p n x s a b).indicator (fun _ => (1 : ℝ≥0∞)) ω
+
+theorem expected_remaining [Countable α] (p : α → PreparedRow α) (n : ℕ)
+    (x : α) (s : ℕ) (a : α) :
+    (∫⁻ ω, remaining p n x s a ω ∂law) =
+      law ((p x).returns s a) * ∫⁻ ω, bitWork p n a 0 ω ∂law := by
+  unfold remaining
+  rw [lintegral_tsum (fun b =>
+    (measurable_const.indicator (measurable_stoppedDeadline p n x s a b)).aemeasurable),
+    lintegral_bitWork, ← ENNReal.tsum_mul_left]
+  apply tsum_congr
+  intro b
+  rw [lintegral_indicator (measurable_stoppedDeadline p n x s a b), setLIntegral_one]
+  exact (p x).stopped_mass s a _ (ProbabilityProgress.measurableSet_compl_prefixDelivered _
+    (TableProducer.measurableSteps p) _ _ _)
+
+theorem remaining_of_return [Fintype α] [DecidableEq α] {p : α → PreparedRow α}
+    (n : ℕ) {ω : Tape} {x a : α} {s t k : ℕ}
+    (h : Progress.Evaluates ((p x).step ω) ((p x).start s) (a,t) k) :
+    ∑ y, remaining p n x s y ω = bitWork p n a 0 (suffix t ω) := by
+  rw [Finset.sum_eq_single a]
+  · unfold remaining bitWork
+    apply tsum_congr
+    intro b
+    have eq : ω ∈ stoppedDeadline p n x s a b ↔ suffix t ω ∈ deadline p n a 0 b := by
+      constructor
+      · rintro ⟨u,l,hu,hb⟩
+        obtain rfl : t = u := congrArg Prod.snd (h.unique hu).1
+        exact hb
+      · exact fun hb => ⟨t,k,h,hb⟩
+    classical
+    simp only [Set.indicator_apply, eq]
+  · intro y _ hy
+    have he (b : ℕ) : ω ∉ stoppedDeadline p n x s y b := by
+      rintro ⟨u,l,hu,_⟩
+      exact hy (congrArg Prod.fst (hu.unique h).1)
+    simp [remaining, Set.indicator_of_notMem, he]
+  · simp
+
+theorem bitWork_add [Fintype α] [DecidableEq α] (p : α → PreparedRow α) (n : ℕ)
+    (x : α) (s : ℕ) :
+    ∀ᵐ ω ∂law, bitWork p (n+1) x s ω =
+      bitWork p 1 x s ω + ∑ a, remaining p n x s a ω := by
+  filter_upwards [TableProducer.almostSureProductive_rows p x s (n+1)] with ω h
+  obtain ⟨ys,z,k,hlen,hd⟩ := h
+  cases hd with
+  | nil => simp at hlen
+  | @cons _ u _ a ys i j first rest =>
+    obtain ⟨t,hr,rfl⟩ := TableProducer.row_of_evaluates first
+    obtain ⟨z',hz⟩ := delivers_suffix (s := t) 0 rest
+    have hs := bitWork_of_delivers p x s (Progress.Delivers.cons first (.nil _))
+    have ht := bitWork_of_delivers p a 0 hz
+    have he := bitWork_of_delivers p x s (Progress.Delivers.cons first rest)
+    simp only [List.length_cons, Nat.add_right_cancel_iff] at hlen
+    subst n
+    rw [remaining_of_return _ hr, ht]
+    simp only [List.length_cons, List.length_nil, Nat.zero_add, Nat.add_zero, Nat.cast_add] at he hs
+    rw [he, hs]
+
+/-- The selected outcome determines the row family for the continuation.
+The cursor is random and the remainder is charged on that very suffix. -/
+theorem expected_bits_succ [Fintype α] [DecidableEq α] (p : α → PreparedRow α) (n : ℕ)
+    (x : α) (s : ℕ) :
+    (∫⁻ ω, bitWork p (n+1) x s ω ∂law) = (∫⁻ ω, bitWork p 1 x s ω ∂law) +
+      ∑ a, law ((p x).returns s a) * ∫⁻ ω, bitWork p n a 0 ω ∂law := by
+  have hm (a : α) : Measurable (remaining p n x s a) :=
+    Measurable.tsum fun b =>
+      measurable_const.indicator (measurable_stoppedDeadline p n x s a b)
+  have hs : Measurable (fun ω => ∑ a, remaining p n x s a ω) :=
+    Finset.measurable_fun_sum _ (fun a _ => hm a)
+  rw [lintegral_congr_ae (bitWork_add p n x s),
+    lintegral_add_right _ hs,
+    lintegral_finsetSum _ (fun a _ => hm a)]
+  simp_rw [expected_remaining]
+
+/-- The one-row geometric tail costs at most two blocks. The stopped
+recurrence adds that bound once per output, even for state-dependent rows. -/
+theorem expected_bits_linear [Fintype α] [DecidableEq α] (p : α → PreparedRow α) (n : ℕ)
+    (x : α) (s : ℕ) :
+    (∫⁻ ω, bitWork p n x s ω ∂law) ≤ (2*n*maxWidth p : ℕ) := by
+  induction n generalizing x s with
+  | zero => simpa using expected_bits_rows p 0 x s
+  | succ n ih =>
+    rw [expected_bits_succ]
+    have h := expected_bits_rows p 1 x s
+    calc
+      _ ≤ (2*1*(1*maxWidth p) : ℕ) +
+          ∑ a, law ((p x).returns s a) * (2*n*maxWidth p : ℕ) :=
+        add_le_add h (Finset.sum_le_sum fun a _ => mul_le_mul_right (ih a 0) _)
+      _ = _ := by
+        rw [← Finset.sum_mul, (p x).returns_sum s, one_mul, one_mul, ← Nat.cast_add]
+        congr 1
+        ring
+
+theorem expected_rows_charged_linear [Fintype α] [DecidableEq α]
     (p : α → PreparedRow α) (load : Loader α)
     (he : ∀ x,(load x).1=p x) (τ : Tariff) (o : Overhead)
     (setup n : ℕ) (x : α) (s : ℕ) (chain : Bool) :
     (∫⁻ ω,chargedWork load p τ o setup n x s chain ω ∂law)≤
       (baseCost load τ o setup n x chain+
-        2*n*(n*maxWidth p)*drawCap load p τ o : ℕ) := by
+        2*n*maxWidth p*drawCap load p τ o : ℕ) := by
   calc
     _ ≤ ∫⁻ ω,(baseCost load τ o setup n x chain : ℝ≥0∞)+
         bitWork p n x s ω*(drawCap load p τ o : ℝ≥0∞) ∂law :=
@@ -440,9 +568,27 @@ theorem expected_rows_charged_le [Fintype α] [DecidableEq α]
       rw [lintegral_add_left measurable_const,lintegral_mul_const' _ _ (by simp)]
       simp
     _ ≤ _ := by
-      have hb := expected_bits_rows p n x s
+      have hb := expected_bits_linear p n x s
       simp only [Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat] at hb ⊢
       gcongr
+
+/-- Unconditional nonnegative expected charged work is finite. The estimate is
+conservative: every bit gets the largest row envelope including next-row setup. -/
+theorem expected_rows_charged_le [Fintype α] [DecidableEq α]
+    (p : α → PreparedRow α) (load : Loader α)
+    (he : ∀ x,(load x).1=p x) (τ : Tariff) (o : Overhead)
+    (setup n : ℕ) (x : α) (s : ℕ) (chain : Bool) :
+    (∫⁻ ω,chargedWork load p τ o setup n x s chain ω ∂law)≤
+      (baseCost load τ o setup n x chain+
+        2*n*(n*maxWidth p)*drawCap load p τ o : ℕ) := by
+  refine (expected_rows_charged_linear p load he τ o setup n x s chain).trans ?_
+  apply Nat.cast_le.mpr
+  apply Nat.add_le_add_left
+  apply Nat.mul_le_mul_right
+  cases n with
+  | zero => simp
+  | succ n =>
+    exact Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (Nat.succ_pos n))
 
 theorem expected_charged_le [Fintype α] [DecidableEq α] {m : ℕ}
     (t : Table α α) (e : Fin m ≃ α) (load : Loader α)
