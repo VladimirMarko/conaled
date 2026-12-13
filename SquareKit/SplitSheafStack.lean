@@ -1,3 +1,4 @@
+import SquareKit.SplitSheafCechTransition
 import SquareKit.SheafCover
 import SquareKit.SplitSheafDescent
 import Mathlib.CategoryTheory.Sites.Descent.Precoverage
@@ -17,9 +18,9 @@ abbrev pseudofunctor := SplitSheaf.pseudofunctor (C := C) (J := J)
 
 variable {X : Sheaf J (Type (max u v))}
 variable (A : SplitSheaf.Ty X)
-abbrev overlap := SplitSheaf.extension (SplitSheaf.tySub A (SplitSheaf.p A))
-abbrev first : overlap A ⟶ SplitSheaf.extension A := SplitSheaf.p (SplitSheaf.tySub A (SplitSheaf.p A))
-abbrev second : overlap A ⟶ SplitSheaf.extension A := SplitSheaf.lift A (SplitSheaf.p A)
+abbrev overlap := SplitSheaf.Cech.double A
+abbrev first : overlap A ⟶ SplitSheaf.extension A := SplitSheaf.Cech.first A
+abbrev second : overlap A ⟶ SplitSheaf.extension A := SplitSheaf.Cech.second A
 abbrev base : overlap A ⟶ X := first A ≫ SplitSheaf.p A
 abbrev singleton := fun _ : Unit => SplitSheaf.p A
 abbrev Data := (pseudofunctor (J := J)).DescentData (singleton A)
@@ -41,20 +42,15 @@ def transport (D : Data A) (x : X.obj.Elements) (a b : A.family.obj x)
 
 theorem transition_reindex (D : Data A) {Y : Sheaf J (Type (max u v))}
     (k : Y ⟶ overlap A) :
-    (SplitSheaf.restriction k).map (transition D) = D.hom (k ≫ base A) (k ≫ first A) (k ≫ second A) rfl rfl := by
-  exact D.pullHom_hom k (base A) (k ≫ base A) rfl
-    (first A) (second A) rfl rfl (k ≫ first A) (k ≫ second A) rfl rfl
+    (SplitSheaf.restriction k).map (transition D) = D.hom (k ≫ base A) (k ≫ first A) (k ≫ second A) rfl rfl :=
+  SplitSheaf.Cech.pullTransition_eq D k
 
-abbrev diagonal (A : SplitSheaf.Ty X) : SplitSheaf.extension A ⟶ overlap A :=
-  SplitSheaf.pair (SplitSheaf.tySub A (SplitSheaf.p A)) (𝟙 _) (SplitSheaf.q A)
+abbrev diagonal (A : SplitSheaf.Ty X) : SplitSheaf.extension A ⟶ overlap A := SplitSheaf.Cech.diagonal A
 
 theorem transport_identity (D : Data A) (x : X.obj.Elements) (a : A.family.obj x)
     (p : (D.obj ()).family.obj (SplitSheafDescent.point A x a)) : transport D x a a p = p := by
-  have h := transition_reindex D (diagonal A)
-  have hs := D.hom_self (i := ()) (SplitSheaf.p A) (𝟙 _) (by rfl)
-  change (SplitSheaf.restriction (diagonal A)).map (transition D) =
-    D.hom (SplitSheaf.p A) (𝟙 _) (𝟙 _) rfl rfl at h
-  rw [hs] at h
+  have h : (SplitSheaf.restriction (diagonal A)).map (transition D) = 𝟙 _ :=
+    SplitSheaf.Cech.pullTransition_diagonal D
   exact congrArg (fun k => k.app (SplitSheafDescent.point A x a) p) h
 
 theorem transport_natural (D : Data A) {x y : X.obj.Elements} (f : x ⟶ y)
@@ -66,26 +62,17 @@ theorem transport_natural (D : Data A) {x y : X.obj.Elements} (f : x ⟶ y)
     (SplitFunctionDiagram.pairArrow (SplitSheaf.tySub A (SplitSheaf.p A)).family
       (SplitFunctionDiagram.pairArrow A.family f a) b) p).symm
 
-abbrev triple (A : SplitSheaf.Ty X) := SplitSheaf.extension (SplitSheaf.tySub A (base A))
-abbrev pair12 (A : SplitSheaf.Ty X) : triple A ⟶ overlap A :=
-  SplitSheaf.p (SplitSheaf.tySub A (base A))
-abbrev pair13 (A : SplitSheaf.Ty X) : triple A ⟶ overlap A :=
-  SplitSheaf.pair (SplitSheaf.tySub A (SplitSheaf.p A)) (pair12 A ≫ first A)
-    (SplitSheaf.q (SplitSheaf.tySub A (base A)))
-abbrev pair23 (A : SplitSheaf.Ty X) : triple A ⟶ overlap A :=
-  SplitSheaf.pair (SplitSheaf.tySub A (SplitSheaf.p A)) (pair12 A ≫ second A)
-    (SplitSheaf.q (SplitSheaf.tySub A (base A)))
+abbrev triple (A : SplitSheaf.Ty X) := SplitSheaf.Cech.triple A
+abbrev pair12 (A : SplitSheaf.Ty X) : triple A ⟶ overlap A := SplitSheaf.Cech.firstSecond A
+abbrev pair13 (A : SplitSheaf.Ty X) : triple A ⟶ overlap A := SplitSheaf.Cech.firstThird A
+abbrev pair23 (A : SplitSheaf.Ty X) : triple A ⟶ overlap A := SplitSheaf.Cech.secondThird A
 
 theorem transport_cocycle (D : Data A) (x : X.obj.Elements) (a b c : A.family.obj x)
     (p : (D.obj ()).family.obj (SplitSheafDescent.point A x a)) :
     transport D x b c (transport D x a b p) = transport D x a c p := by
-  have h := D.hom_comp (i₁ := ()) (i₂ := ()) (i₃ := ())
-    (pair12 A ≫ base A) (pair12 A ≫ first A) (pair12 A ≫ second A) (pair13 A ≫ second A)
-    rfl rfl rfl
   have hh : CategoryStruct.comp ((SplitSheaf.restriction (pair12 A)).map (transition D)) ((SplitSheaf.restriction (pair23 A)).map (transition D)) =
-      (SplitSheaf.restriction (pair13 A)).map (transition D) := by
-    rw [transition_reindex, transition_reindex, transition_reindex]
-    exact h
+      (SplitSheaf.restriction (pair13 A)).map (transition D) :=
+    SplitSheaf.Cech.pullTransition_comp D
   exact congrArg (fun k => k.app
     ((triple A).obj.elementsMk x.obj ⟨⟨⟨x.val,a⟩,b⟩,c⟩) p) hh
 
