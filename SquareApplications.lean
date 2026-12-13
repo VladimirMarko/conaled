@@ -1,3 +1,4 @@
+import Examples.WeilFifteen
 import Examples.OrbifoldCoordinates
 import Applications.Orbifolds.ModularLine
 import Applications.Orbifolds.ProductTangent
