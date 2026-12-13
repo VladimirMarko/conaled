@@ -27,6 +27,8 @@ The [proof recovery trial](inference.md) compares user-defined proof
 recipes with direct applications and native Lean search.
 The [named FIFO cursor](cursor.md) tests these ideas on two physical
 layouts where different positions can contain the same value.
+The [held-out weaving trial](held-out.md) asks a fresh author to
+choose an extension and define its interpretations after the freeze.
 
 ## Try the first program
 

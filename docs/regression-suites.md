@@ -52,6 +52,11 @@ For the experimental recovery rules, run
 [building the fixtures](research/language-programme/inference.md#replay).
 This checks generated proofs and the two deliberately rejected projections.
 
+For the [held-out weaving trial](research/language-programme/held-out.md#replay),
+run `lake env bash experiments/held-out-language/replay.sh` after building
+the imports. It checks the original clients and compiler comparison,
+a rejected result type and agreement of the generated and replayed terms.
+
 The [push and pull request workflow](../.github/workflows/review-snapshot.yml)
 runs the snapshot suite. The [weekly fresh workflow](../.github/workflows/fresh-verification.yml)
 also runs `test-check.py` and `test-proof-audit-roots.py` alongside fresh

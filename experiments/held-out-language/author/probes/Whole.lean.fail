@@ -1,0 +1,10 @@
+import SquareKit.FirstOrderDisplay
+
+open FirstOrderCompiler FirstOrderCompiler.Display
+
+/-- Request a whole varying strip family as the direct section observation. -/
+example {P : Ty → Ty → Type} {m : {a b : Ty} → P a b → Val Nat a → Val Nat b}
+    {Γ : Ctx} {G : Display P Γ} {h : Term P Γ .base}
+    (u : Section m G h) (x : Point m G) :
+    (n : Nat) × ((i : Fin n) → Fin (i.val + 1) → Bool) :=
+  u.observe x
