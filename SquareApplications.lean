@@ -1,3 +1,6 @@
+import Examples.OrbifoldCoordinates
+import Applications.Orbifolds.ModularLine
+import Applications.Orbifolds.ProductTangent
 import Examples.SmoothWideTotal
 import Examples.SmoothFaceTruth
 import Examples.SmoothCrispGeneric

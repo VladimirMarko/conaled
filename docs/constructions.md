@@ -42,6 +42,9 @@ assistance. For a new preservation family, check the
 
 | Task | Lean entry point and scope | Checked use |
 |---|---|---|
+| Recover affine transporters and stabilizers from labels | [`Affine.labelEmbedding` and `Affine.mem_range_integralLabel`](../Applications/Orbifolds/IntegralAffine.lean) use cancellation at each labelled image. Over a characteristic-zero ring the label occurs iff the displacement belongs to the lattice. | [Ineffective action, sign and period tests](../Examples/OrbifoldCoordinates.lean) |
+| Change the period basis of a complex lattice and lift a modular arrow | [`ModularLine.pull_period` and `ModularLine.liftEquiv`](../Applications/Orbifolds/ModularLine.lean) compare integer coordinates and recover the fiber condition for SL₂(ℤ) over the upper half-plane. | [Central loop calculation](../Applications/Orbifolds/ModularLine.lean) and [half-period](../Examples/OrbifoldCoordinates.lean) |
+| Exclude injective natural tangent comparisons from infinite to finite products | [`ProductTangent.coordinates`, `ProductTangent.linearOfNatural` and `ProductTangent.no_finite_chart`](../Applications/Orbifolds/ProductTangent.lean) use the zero fibers on square-zero probes and compatibility with axes, diagonal and scaling. | [Finite sampling](../Applications/Orbifolds/ProductTangent.lean) and [geometric scope](research/orbifold-coordinates.md) |
 | Integrate over finite group orbits (quotient measure, fundamental domain) | [`FiniteQuotient.measure`](../SquareKit/FiniteQuotientIntegral.lean) normalizes by the full group order. For a measurable action preserving the measure, [`FiniteQuotient.fundamental_measure`](../SquareKit/FreeQuotientIntegral.lean) uses a fundamental domain. A choice of orbit representatives alone can miss stabilizers. | [Disk area](../Examples/QuotientArea.lean) and [angle doubling and stabilizer obstruction](../Examples/FreeQuotientIntegral.lean) |
 
 ## Algorithms and data structures
