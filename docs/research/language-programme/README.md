@@ -7,6 +7,9 @@ identifies existing implementations. This first experiment connects two of
 them without changing either. **Keep the categorical compiler for this
 fragment. Leave the choice of a common language core open.**
 
+The [independent payload experiment](selection.md) extends this result to a
+computed index and an input chosen freely in its fiber.
+
 ## Try the first program
 
 In the project shell at the repository root, run
