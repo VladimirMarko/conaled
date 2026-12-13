@@ -24,7 +24,7 @@ identity of those files, including their listed formal sources. It does not
 establish identity of every transitive dependency or certify a build.
 
 The audit and its JSON are inside the preserved
-[checkpoint archive](../../history/orbifold/agda-checkpoints/checkpoint-080/myers-orbifolds-agda-checkpoint-080.tar.gz),
+[checkpoint archive](../../history/orbifold/agda-checkpoints/checkpoint-080/README.md),
 at `myers-agda-checkpoint/formalization/research/semantics/CONALED-REUSE-080.md`
 and `CONALED-REUSE-080.json`. Agda paths below are relative to the archive's
 `myers-agda-checkpoint/formalization/` directory. This assessment read source;

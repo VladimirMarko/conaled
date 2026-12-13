@@ -1,18 +1,26 @@
 # Myers checkpoint 080 and external consumer feedback
 
+For current mathematical work use the [curated reference](../../../myers/README.md).
+For the exact historical input below, run this from a checkout with the
+recorded commit in its history, then verify the original hash.
+
+```sh
+git show 67c12c1985cb32fdac410eca7bbb0ac9068f0b40:docs/history/orbifold/agda-checkpoints/checkpoint-080/myers-orbifolds-agda-checkpoint-080.tar.gz > /tmp/myers-orbifolds-agda-checkpoint-080.tar.gz
+```
+
 Received from the owner on 2026-11-08 for the architectural assessment in
 [#362](https://github.com/VladimirMarko/conaled/issues/362). These three supplied
 files are preserved byte-for-byte, including their original titles and links:
 
 - [Conaled and semantic libraries for an Agda formalization](<Conaled and semantic libraries for an Agda formalization.md>).
 - [Orbifold semantic foundations research checkpoint](<Orbifold semantic foundations research checkpoint.md>).
-- [Complete checkpoint 080 archive](myers-orbifolds-agda-checkpoint-080.tar.gz).
+- [Complete checkpoint 080 archive](https://github.com/VladimirMarko/conaled/blob/67c12c1985cb32fdac410eca7bbb0ac9068f0b40/docs/history/orbifold/agda-checkpoints/checkpoint-080/myers-orbifolds-agda-checkpoint-080.tar.gz).
 
 [inspection.json](inspection.json) records their byte sizes and SHA-256 hashes.
 The archive is 3,331,049 bytes, SHA-256
 `4a2e2178578a9cfcae3877bbe4157cb69ea622fc7b07ff10a273b2276eecf264`.
 The reports' ChatGPT links and archive-relative references are historical
-source text. The local archive above is the durable replacement for the download
+source text. The pinned Git object above is the durable replacement for the download
 links; links to files inside it require extraction. Nothing depends on the
 original receipt location.
 

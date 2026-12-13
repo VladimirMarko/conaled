@@ -1,6 +1,14 @@
 # Myers checkpoint 129
 
-The owner supplied this checkpoint on 2026-11-15. The [archive](myers-129.tar.gz)
+For current mathematical work use the [curated reference](../../../myers/README.md).
+For the exact historical input below, run this from a checkout with the
+recorded commit in its history, then verify the original hash.
+
+```sh
+git show 67c12c1985cb32fdac410eca7bbb0ac9068f0b40:docs/history/orbifold/agda-checkpoints/checkpoint-129/myers-129.tar.gz > /tmp/myers-129.tar.gz
+```
+
+The owner supplied this checkpoint on 2026-11-15. The [archive](https://github.com/VladimirMarko/conaled/blob/67c12c1985cb32fdac410eca7bbb0ac9068f0b40/docs/history/orbifold/agda-checkpoints/checkpoint-129/myers-129.tar.gz)
 and [conaled handoff](conaled.md) are preserved byte-for-byte. The latter equals
 `myers/math/conaled.md` inside the archive.
 

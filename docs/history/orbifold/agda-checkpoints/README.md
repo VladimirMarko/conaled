@@ -1,5 +1,11 @@
 # Supplied Agda formalization checkpoints
 
+For the external Myers project use the [curated source, paper comparison and
+bridge assessment](../../myers/README.md). Historical inputs for [080](checkpoint-080/README.md),
+[083](checkpoint-083/README.md) and [129](checkpoint-129/README.md) are pinned
+in Git. The [096-10 replay](checkpoint-096-10-source/README.md) and the 022
+experiment dependency remain here.
+
 The later [Myers checkpoint 080 and consumer reports](checkpoint-080/README.md)
 were supplied on 2026-11-08 and have their own evidence inventory and fresh
 ordinary-Agda replay. The historical checkpoint 22 and Kock inventory below
