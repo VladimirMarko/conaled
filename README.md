@@ -80,13 +80,21 @@ toolchain changes and their required checks.
 
 ## Build and audit
 
+For frequent feedback, run `direnv exec . ./check.sh --quick`. This checks the
+[constructions index](docs/constructions.md) offline. Add `--since HEAD` to
+see which routes may need review for uncommitted changes. For the offline
+infrastructure [regression suites](docs/regression-suites.md), run
+`direnv exec . ./check.sh --tooling`. Neither mode builds Lean or records
+acceptance.
+
 Run the integrated library check:
 
 ```sh
 direnv exec . ./check.sh
 ```
 
-It checks source policy and public-entrypoint coverage, builds the integrated
+It runs the quick check, checks source policy and public-entrypoint coverage,
+builds the integrated
 modules, and runs the exhaustive proof audit. For a focused development build:
 
 ```sh

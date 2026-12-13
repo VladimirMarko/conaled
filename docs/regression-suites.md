@@ -1,0 +1,65 @@
+# Choosing regression suites
+
+Run commands from the repository root in the [development shell](development.md#development-environment).
+Use `./check.sh --quick` frequently and follow the [acceptance rules](development.md#build-and-audit)
+for the changed inputs. Prefer a checked specialization or application for
+a mathematical obligation. Use executable tests for observable process behavior.
+
+## Offline infrastructure
+
+`./check.sh --tooling` runs the quick check and these six suites in order.
+They use Python and local tools including Git. Expect seconds rather than
+the subsecond feedback targeted by `--quick`. Run an individual suite with
+`python3 scripts/test-check-constructions.py`, substituting its filename below.
+
+| Suite | Run when changing |
+| --- | --- |
+| `test-check-constructions.py` | Index spelling, links, review hints |
+| `test-diagnostics.py` | Log capture, delivery or recovery |
+| `test-measurement.py` | Process measurements and evidence |
+| `test-model-warning.py` | Optional model configuration warnings |
+| `test-warning-summary.py` | Warning grouping and comparisons |
+| `test-review-snapshot.py` | Review candidate capture, comparison or retention |
+
+## Verification and specialized tests
+
+The remaining scripts run on relevant changes. Python filenames below use
+the same invocation unless arguments are shown. For Lean clients, prepare
+the imported modules with Lake first. Keep native artifacts in fresh output
+directories. Check each driver's instructions for external dependencies.
+
+| Changed behavior | Suites under `scripts/` | Additional requirements |
+| --- | --- | --- |
+| Verification CLI and isolated acceptance | `test-check.py`, `test-check-candidate.py` | Real Lean fixture projects, cached dependencies and Git. Includes quick mode, invalidation and failure exits. |
+| Proof audit and coverage | `test-proof-audit.py`, `test-proof-audit-roots.py` | Lean fixture projects and cached dependencies |
+| Classification profiling | `test-benchmark-classification-clients.py`, `test-benchmark-classification-complete.py`, `test-benchmark-representable-classification.py` | Real Lean runs and measurement budgets |
+| Interpretation assistance | `test-interpretation-assist.py --out DIR` | Lean checker and fresh evidence directory |
+| Reactive execution | `test-bounded-fold.py`, `test-frp-driver.py`, `test-reactive-service.py`, `test-static-function-reactive.py` | Lean process clients |
+| Migration and regional execution | `test-migration-service.py`, `test-pending-migration.py`, `test-regional-migration.py`, `test-regional-pending.py`, `test-regional-plans.py`, `test-regional-selection.py` | Lean drivers and independent protocol fixtures |
+| Persistence | `test-closure-persistence.py EXECUTABLE DIR` | [Built executable and new artifact directory](research/closure-persistence.md) |
+| Decision and geometry clients | `test-choice-driver.py`, `test-disk-driver.py`, `test-orthographic-rendering.py`, `test-schreier-diagrams.py` | Lean drivers and rendering fixtures |
+| Numerical geometry probe | `test_lorentz_clifford_probe.py` | Python decimal arithmetic |
+| Realization and sorting | `test-measured-stack-realization.py DIR`, `test-relational-realization.py DIR`, `test-sorting-head.py DIR`, `test-cached-sorting-head.py` | Lean and native compiler. The first three accept fresh artifact directories. |
+| Textbook adapters and evidence | `test-adwh-reference-validation.py`, `test-adwh-snapshot-diff.py`, `test-extract-searchtree.py` | Python archive, receipt and command fixtures |
+| Wasm serialization | `test-wasm-binary.py FILE` | [Generated JSONL fixtures](research/wasm-binary.md) |
+| Wasm host and state | `test-wasm-host.mjs`, `test-wasm-artifacts.mjs`, `test-wasm-word-session.mjs` | Run `node --test scripts/NAME.mjs`. Set `WASM_ARTIFACTS` to the output directory of `scripts/WasmEmit.lean` for artifact and word-session tests. |
+
+The [push and pull request workflow](../.github/workflows/review-snapshot.yml)
+runs the snapshot suite. The [weekly fresh workflow](../.github/workflows/fresh-verification.yml)
+also runs `test-check.py` and `test-proof-audit-roots.py` alongside fresh
+verification. Other suites require local selection. Update this list when
+adding or retiring a suite or changing those triggers.
+
+## When examples and process checks overlap
+
+[Bounded fold](../Examples/BoundedFoldReactive.lean) already proves the
+four-output fixture, admission cases and continuation behavior. Keep the
+independent batch parity calculation and serialized continuation checks in
+the process test. A proof about the machine cannot detect a dropped output
+in the driver.
+
+[Sorting head](../Examples/SortingHead.lean) proves agreement for general
+inputs and checks duplicate keys and comparison costs. Keep interpreter and
+native observations of payloads, ties and counters. Future purely mathematical
+tie cases belong alongside the checked examples unless they expose a distinct
+runtime failure.

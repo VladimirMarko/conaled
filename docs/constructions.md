@@ -60,10 +60,20 @@ assistance. For a new preservation family, check the
 
 ## Maintenance and review
 
-Before review, run `python3 scripts/check-constructions.py` from the repository
+Before review, run `./check.sh --quick` from the repository
 root in the development shell. It checks this index and its incoming links
 from README, AGENTS and the completion guide without a build or network access.
-Run `python3 scripts/test-check-constructions.py` when changing the checker.
+The direct command is `python3 scripts/check-constructions.py`. Run
+`./check.sh --tooling` when changing the checker.
+
+For optional review hints, run `./check.sh --quick --since HEAD` before
+committing, or substitute the task's base commit for `HEAD` to include commits.
+This compares the base with the working tree. It lists current index links
+to changed Lean files and new Lean paths, including nonignored untracked
+files, experiments and rename destinations. Use a narrow base to reduce noise.
+It cannot tell which declarations changed within a file, recover removed rows,
+or decide whether a new construction belongs here. Review the diff too.
+Hints alone do not cause failure. An invalid base or broken index does.
 
 Keep one task per three-column row. Use inline relative links on one line,
 simple Markdown headings for anchors and a local Lean client in the last

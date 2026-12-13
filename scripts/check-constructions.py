@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Check local routes and named Lean APIs in docs/constructions.md from the repo root."""
+import argparse
 from functools import cache
+import os
+import subprocess
 from pathlib import Path
 import re
 import sys
@@ -133,7 +136,35 @@ def problems(source):
         yield f'{source}:1: missing link to {INDEX}{fragment}'
 
 
+def review_hints(base):
+    """Report paths for human review, independent of the spelling checks."""
+    def git(*args):
+        return subprocess.check_output(['git', *args])
+
+    commit = git('rev-parse', '--verify', '--end-of-options', base + '^{commit}').strip()
+    changes = git('diff', '--name-status', '--no-renames', '-z', commit, '--', '*.lean')
+    fields = iter(os.fsdecode(changes).split('\0')[:-1])
+    changed = {Path(name): status for status, name in zip(fields, fields)}
+    for name in git('ls-files', '--others', '--exclude-standard', '-z', '--', '*.lean').split(b'\0'):
+        if name:
+            changed.setdefault(Path(os.fsdecode(name)), 'A')
+
+    print(f'Construction review hints since {base} (current index and working tree)')
+    for number, line in enumerate(INDEX.read_text().splitlines(), 1):
+        for label, url in LINK.findall(line):
+            if url.endswith('.lean') and not url.startswith(('https://', 'http://')):
+                path = Path(os.path.normpath(INDEX.parent / url))
+                if path in changed:
+                    print(f'{INDEX}:{number}: review {label} in {path}')
+    for path in sorted(changed):
+        if changed[path] == 'A':
+            print(f'New Lean source: {path}')
+
+
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--since', metavar='REV', help='also report changed routes and new Lean files')
+    args = parser.parse_args()
     errors = []
     for source in [INDEX, *GUIDES]:
         try:
@@ -142,4 +173,9 @@ if __name__ == '__main__':
             errors.append(f'{source}:1: {error}')
     for error in errors:
         print(error, file=sys.stderr)
+    if args.since is not None:
+        try:
+            review_hints(args.since)
+        except (OSError, subprocess.CalledProcessError) as error:
+            sys.exit(f'Cannot compare constructions with {args.since}: {error}')
     sys.exit(bool(errors))

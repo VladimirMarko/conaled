@@ -29,6 +29,18 @@ class FreshVerification(unittest.TestCase):
         config.write_text('weakLeanArgs = ' + json.dumps(policy) + '\n' + config.read_text())
         for name in ("check.sh", "lean-toolchain", "scripts/check.py", "scripts/project_sources.py", "scripts/verification_status.py", "scripts/lake_integrity.py", "scripts/LakeOutputHashes.lean", "scripts/LeanSourceInfo.lean"):
             shutil.copy2(ROOT / name, self.root / name)
+        shutil.copy2(ROOT / "scripts/check-constructions.py", self.root / "scripts")
+        (self.root / "docs/agents").mkdir(parents=True)
+        index = "[index](docs/constructions.md)\n"
+        rules = "[rules](docs/constructions.md#maintenance-and-review)"
+        (self.root / "README.md").write_text(index)
+        (self.root / "AGENTS.md").write_text(index + rules)
+        (self.root / "docs/agents/completion.md").write_text(rules.replace("docs/", "../"))
+        (self.root / "docs/Fixture.lean").write_text("def entry := 0\n")
+        (self.root / "docs/constructions.md").write_text(
+            "| Task | API | Use |\n|---|---|---|\n"
+            "| Demo | [`entry`](Fixture.lean) | [use](Fixture.lean) |\n"
+            "## Maintenance and review\n")
         self.write("SquareApplications", "import Applications.A\nimport Applications.B\n")
         self.write("Applications.A", "def a : Nat := 1\n")
         self.write("Applications.B", "def b : Nat := 2\n")
@@ -43,6 +55,44 @@ class FreshVerification(unittest.TestCase):
         env.pop("LEAN_PATH", None)
         return subprocess.run(["./check.sh", *(["--fresh"] if fresh else []), *args], cwd=self.root, env=env,
                               capture_output=True, text=True, timeout=45)
+
+    def test_quick_is_offline_and_keeps_receipts(self):
+        record = self.root / ".lake/verification.json"
+        record.write_text("untouched")
+        result = self.check("--quick", fresh=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Quick", result.stdout)
+        self.assertEqual(record.read_text(), "untouched")
+        self.assertFalse((self.root / "audit-ran").exists())
+        for mode in ("--fresh", "--clean", "--candidate", "--verify-candidate"):
+            args = [mode, "HEAD"] if "candidate" in mode else [mode]
+            self.assertEqual(self.check("--quick", *args, fresh=False).returncode, 2)
+
+    def test_index_failure_stops_acceptance_and_invalidates_old_receipt(self):
+        (self.root / "docs/Fixture.lean").write_text("def renamed := 0")
+        record = self.root / ".lake/verification.json"
+        for mode in ("--quick", "", "--clean", "--fresh"):
+            with self.subTest(mode=mode):
+                record.write_text("old")
+                result = self.check(*([mode] if mode else []), fresh=False)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("docs/constructions.md:3:", result.stderr)
+                self.assertEqual(record.exists(), mode == "--quick")
+                self.assertFalse((self.root / "audit-ran").exists())
+
+    def test_tooling_propagates_failure(self):
+        # This minimal checkout has a valid index but lacks the regression suites.
+        result = self.check("--tooling", fresh=False)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("test-check-constructions.py", result.stderr)
+        self.assertFalse((self.root / "audit-ran").exists())
+        self.assertEqual(self.check("--tooling", "--quick", fresh=False).returncode, 2)
+
+    def test_quick_review_hints_require_explicit_mode(self):
+        result = self.check("--quick", "--since", "HEAD", fresh=False)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Cannot compare constructions", result.stderr)
+        self.assertEqual(self.check("--since", "HEAD", fresh=False).returncode, 2)
 
     def commit_candidate(self):
         (self.root / ".gitignore").write_text(".lake/\naudit-ran\n__pycache__/\n")

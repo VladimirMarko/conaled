@@ -158,6 +158,10 @@ def main() -> int:
     candidates.add_argument("--verify-candidate", metavar="REV",
                             help="check an existing candidate record without compiling")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--tooling", action="store_true",
+                       help="run offline infrastructure regression suites without compiling")
+    modes.add_argument("--quick", action="store_true",
+                       help="check the constructions index offline without compiling or recording acceptance")
     modes.add_argument("--clean", action="store_true",
                        help="discard project Lake outputs, rebuild, and retain reusable outputs")
     modes.add_argument("--fresh", action="store_true",
@@ -165,7 +169,25 @@ def main() -> int:
     parser.add_argument("--jobs", "-j", type=positive_jobs,
                         default=None,
                         help="fresh mode only: maximum concurrent compilers (default: up to 4)")
+    parser.add_argument("--since", metavar="REV",
+                        help="with --quick, report changed construction routes and new Lean files")
     args = parser.parse_args()
+    if args.since is not None and not args.quick:
+        parser.error("--since requires --quick")
+    if args.quick or args.tooling:
+        if args.candidate is not None or args.verify_candidate is not None or args.jobs is not None:
+            parser.error("standalone checks cannot be combined with candidate or job options")
+        hints = [] if args.since is None else ["--since", args.since]
+        subprocess.run([sys.executable, "scripts/check-constructions.py", *hints], cwd=ROOT, check=True)
+        if args.tooling:
+            for suite in ("check-constructions", "diagnostics", "measurement", "model-warning",
+                          "warning-summary", "review-snapshot"):
+                script = f"scripts/test-{suite}.py"
+                print(f"Running {script}", flush=True)
+                subprocess.run([sys.executable, script], cwd=ROOT, check=True)
+        print("Tooling checks passed." if args.tooling else "Quick checks passed.",
+              "No build or proof audit performed.")
+        return 0
     if args.verify_candidate and (args.clean or args.fresh or args.jobs is not None):
         parser.error("--verify-candidate uses the recorded mode; omit --clean, --fresh and --jobs")
     if not args.fresh and args.jobs is not None:
@@ -194,6 +216,7 @@ def main() -> int:
     record_path.unlink(missing_ok=True)
     identity = candidate_identity(args.candidate) if args.candidate else None
     phase("preflight")
+    subprocess.run([sys.executable, "scripts/check-constructions.py"], cwd=ROOT, check=True)
     modules = inventory(ROOT)
     # The pinned Lean parser/lexer owns all interpretation of source text.
     version = compiler_version(args.fresh, env)

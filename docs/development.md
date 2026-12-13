@@ -44,7 +44,21 @@ lake exe cache get
 ```
 
 The first command obtains the pinned dependencies and their compiled cache.
-`./check.sh` is the routine acceptance command. It checks the source policy and
+For a short feedback loop, use `./check.sh --quick` while editing. It checks
+the construction routes and declaration spellings with Python alone. Add
+`--since REV` for [optional Git review hints](constructions.md#maintenance-and-review).
+Run `./check.sh --tooling` for the quick check and the offline infrastructure
+suites. Both modes stop at the first failing command, leave verification
+records alone and exclude compilation and proof auditing. They take no build
+or candidate options. See the [suite inventory](regression-suites.md) for
+additional checks to select by affected behavior.
+
+`./check.sh` is the routine acceptance command. Incremental, clean and fresh
+builds also run the construction check before compilation. A failed check
+invalidates an old receipt just like any failed build after preflight begins.
+Receipt verification alone retains its existing behavior.
+
+The integrated command checks the source policy and
 public-entrypoint coverage, builds every integrated module with stock Lake's
 incremental dependency tracking, then executes `ProofAudit.lean`. The exhaustive
 audit runs on every invocation, including when compilation is entirely cached.

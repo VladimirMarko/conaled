@@ -130,6 +130,29 @@ end Other
         guide.write_text(remote)
         self.assertIn('missing link to docs/constructions.md', self.check(False))
 
+    def test_review_hints_against_commit(self):
+        for command in (['init', '-q'], ['add', '.'],
+                        ['-c', 'user.name=Fixture', '-c', 'user.email=test@example.org',
+                         'commit', '-qm', 'base']):
+            subprocess.run(['git', *command], cwd=self.root, check=True)
+        self.source.write_text(self.source.read_text().replace('1', '2'))
+        (self.root / 'Demo.lean').write_text('-- changed client')
+        (self.root / 'Fresh.lean').touch()
+        (self.root / 'New.lean').touch()
+        subprocess.run(['git', 'add', 'New.lean'], cwd=self.root, check=True)
+        subprocess.run(['git', 'rm', '--cached', '-q', 'Demo.lean'], cwd=self.root, check=True)
+        result = subprocess.run([sys.executable, CHECK, '--since', 'HEAD'], cwd=self.root,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for item in ('docs/constructions.md:5:', 'List.fold', 'Demo.lean',
+                     'Fresh.lean', 'New.lean'):
+            self.assertIn(item, result.stdout)
+        self.assertNotIn('New Lean source: Demo.lean', result.stdout)
+        bad = subprocess.run([sys.executable, CHECK, '--since', 'missing-base'],
+                             cwd=self.root, capture_output=True, text=True)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn('missing-base', bad.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()
