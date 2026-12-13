@@ -1,3 +1,4 @@
+import Examples.SmoothUnivalence
 import SquareKit.Internal.Cubical.SmoothLocalPatch
 import Examples.SmoothCodePath
 import Examples.SmoothIndexedTree
