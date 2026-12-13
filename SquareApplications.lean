@@ -537,6 +537,7 @@ import Examples.NumericalMotion
 import Examples.DiskDescent
 import Examples.DiskIntegral
 import Examples.QuotientArea
+import Examples.EllipseArea
 import Examples.MeasuredNumericalMotion
 import FirstOrder
 import SquareCompiler
