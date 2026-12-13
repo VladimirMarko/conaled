@@ -191,23 +191,16 @@ def arrow (a : IndexedMapping.Arrow H K) : FiniteHigherCell.Arrow (old H) (old K
   topEmpty := a.edge (show (∅ : Open) < {false,true} by decide)
   leftEmpty := a.edge (show (∅ : Open) < {false} by decide)
   rightEmpty := a.edge (show (∅ : Open) < {true} by decide)
+  -- Infer each component before comparing the two diagram presentations.
   leftCoherence := by
     intro x
-    have w := a.pair (show (∅ : Open) < {false} by decide) (show ({false} : Open) < {false,true} by decide) x
-    dsimp only [FiniteHigherCell.leftChi, FiniteHigherCell.leftPastedSquare,
-      FiniteHigherCell.leftDirectSquare,
-      FiniteHigherCell.rightChi, FiniteHigherCell.leftPastedAppIso, FiniteHigherCell.rightPastedAppIso,
-      old, toOld, IndexedMapTriple.triangleMap, IndexedMap.triangleDiagram,
-      RawMap.triangle, IndexedMapping.ArrowCore.triangle] at w ⊢
+    have w := a.pair (show (∅ : Open) < {false} by decide)
+      (show ({false} : Open) < {false,true} by decide) x
     exact w
   rightCoherence := by
     intro x
-    have w := a.pair (show (∅ : Open) < {true} by decide) (show ({true} : Open) < {false,true} by decide) x
-    dsimp only [FiniteHigherCell.leftChi, FiniteHigherCell.rightPastedSquare,
-      FiniteHigherCell.rightDirectSquare, FiniteHigherCell.leftDirectSquare, FiniteHigherCell.leftPastedSquare,
-      FiniteHigherCell.rightChi, FiniteHigherCell.leftPastedAppIso, FiniteHigherCell.rightPastedAppIso,
-      old, toOld, IndexedMapTriple.triangleMap, IndexedMap.triangleDiagram,
-      RawMap.triangle, IndexedMapping.ArrowCore.triangle] at w ⊢
+    have w := a.pair (show (∅ : Open) < {true} by decide)
+      (show ({true} : Open) < {false,true} by decide) x
     exact w
 
 end IndexedMap.TwoPoint

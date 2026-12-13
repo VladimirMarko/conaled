@@ -67,8 +67,6 @@ theorem transportLeft_app {F G H : Pseudofunctor A B} (e : F = G)
     (p : F.toPrelaxFunctor = G.toPrelaxFunctor) (a : G ⟶ H) (x : A) :
     HEq (appIso (transportLeft e p a) x) (λ_ (a.app x)) := by
   cases e
-  cases F
-  cases H
   apply heq_of_eq
   apply Iso.ext
   simp [transportLeft, appIso, ConstantIndexedCone.rebase]
@@ -77,11 +75,10 @@ theorem transportRight_app {F G H : Pseudofunctor A B} (a : F ⟶ G) (e : G = H)
     (p : G.toPrelaxFunctor = H.toPrelaxFunctor) (x : A) :
     HEq (appIso (transportRight a e p) x) (ρ_ (a.app x)) := by
   cases e
-  cases F
-  cases G
   apply heq_of_eq
   apply Iso.ext
   simp [transportRight, appIso, ConstantIndexedCone.rebase]
+
 theorem fiveTransport_app {F G H F' G' H' : Pseudofunctor A B}
     (a : F ⟶ G) (b : G' ⟶ H) (eF : F = F') (eG : G = G') (eH : H = H')
     (pF : F.toPrelaxFunctor = F'.toPrelaxFunctor)
@@ -93,9 +90,6 @@ theorem fiveTransport_app {F G H F' G' H' : Pseudofunctor A B}
   cases eF
   cases eG
   cases eH
-  cases F
-  cases G
-  cases H
   apply heq_of_eq
   apply Iso.ext
   dsimp +instances [fiveTransport, transportSandwich, transportLeft, transportRight,
@@ -169,7 +163,8 @@ theorem rebase_app {F G F' G' : Pseudofunctor A B} (a : F ⟶ G)
     (pF : F.toPrelaxFunctor = F'.toPrelaxFunctor)
     (pG : G.toPrelaxFunctor = G'.toPrelaxFunctor) (x : A) :
     HEq ((rebase a eF eG pF pG).app x) (a.app x) := by
-  cases F; cases G; cases F'; cases G'; cases pF; cases pG
+  cases eF
+  cases eG
   rfl
 
 theorem rebaseIso_app {F G F' G' : Pseudofunctor A B}
@@ -178,9 +173,8 @@ theorem rebaseIso_app {F G F' G' : Pseudofunctor A B}
     (pG : G.toPrelaxFunctor = G'.toPrelaxFunctor)
     {a b : F ⟶ G} (m : a ≅ b) (x : A) :
     HEq (appIso (rebaseIso eF eG pF pG m) x) (appIso m x) := by
-  cases F; cases G; cases F'; cases G'; cases pF; cases pG
-  apply heq_of_eq
-  apply Iso.ext
+  cases eF
+  cases eG
   rfl
 
 theorem eqToIso_app {F G : Pseudofunctor A B} {a b : F ⟶ G} (e : a = b) (x : A) :

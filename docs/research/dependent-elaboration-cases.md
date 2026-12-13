@@ -63,7 +63,8 @@ reproducer for the larger timeout below.
 
 ## Larger #805 observations
 
-These are retained development observations, not portable benchmarks yet.
+These are historical observations. The controlled comparison below adds a
+portable target-face reproducer.
 The working checkout was based on
 `41d2b49d248db48e0bcd850198311315fde2997e`; its external trials used the same
 Lean/Mathlib pins as above and `lean -EhasSorry -j1`. The #805 constructions
@@ -101,7 +102,8 @@ operations. Substituting the indexed proof directly exhausted the default
 200000 heartbeats at `isDefEq` on Lean 4.35.0 with Mathlib
 `56a005855ea17e0b0958f73ec801ae140b0a1679`.
 
-To reproduce, copy that file as `Unreduced.lean`. In `def arrow`, replace
+To reproduce, save the [original file](https://github.com/VladimirMarko/conaled/blob/21ee3ebeb8a550c30a12c27ea74a6f1469ef22cc/SquareKit/FiniteOverlap/TwoPoint.lean)
+as `Unreduced.lean`. In `def arrow`, replace
 the whole `leftCoherence` field up to the start of `rightCoherence` with
 the following two lines, keeping all options and other declarations.
 
@@ -113,7 +115,7 @@ the following two lines, keeping all options and other declarations.
 Run `direnv exec . lake env lean -EhasSorry -j1 FILE` on each file after
 building the imports. The failing copy had SHA-256
 `90d1b30a0ad92091e2aa862ab61eb9574b2dbff8736f768ec6c990c804b3c30c`.
-The checked file had SHA-256
+The original passing file had SHA-256
 `b9e9f2cb066595d3fdc17a4dd6d99a296cd273541c344a1108260e40edb5548a`.
 It specializes the equation at an object, then unfolds the named triangle
 projections and square definitions on both sides with `dsimp only`.
@@ -129,8 +131,184 @@ direnv exec . lake env lean -EhasSorry -j1 -DmaxHeartbeats=400000 /path/to/Unred
 
 This exits 0 with the direct proof unchanged. The two runs establish failure
 at 200,000 and success at 400,000. They do not establish the minimum passing
-budget or compare execution time. The checked-in proof still passes at the
-default limit.
+budget or compare execution time. The shorter proof below also passes at the default limit.
+
+## Controlled comparison on 4.35
+
+[#834](https://github.com/VladimirMarko/conaled/issues/834) covers the three
+experiments below. The starting tree was
+`21ee3ebeb8a550c30a12c27ea74a6f1469ef22cc`, with the pins above. The trials
+used direct Lean with built imports from the verified tree, one worker per
+process, a 180-second process bound and the default 200,000 heartbeats unless
+specified. To check the [standalone experiments](../../experiments/dependent-elaboration)
+from the repository root with current imports, run
+
+```sh
+direnv exec . lake build SquareKit.FiniteOverlap.TwoPoint SquareKit.FiniteOverlap.CompositionComponents
+for f in experiments/dependent-elaboration/*.lean; do
+  direnv exec . lake env timeout 180 lean -EhasSorry -j1 "$f" || exit 1
+done
+```
+
+For the historical profiles build those imports at the starting commit and
+pass the experiment or temporary file by absolute path. Add
+`-Ddiagnostics=true -Dprofiler=true` for counters and phase timings. Processes
+ran concurrently. The figures describe individual diagnostic runs, without
+a controlled wall-time, CPU, memory or author-effort comparison. A timeout
+censors the remaining work. The phase timings overlap and should not be added.
+No frozen author trials were used.
+
+### Triangle conversion (#848)
+
+Keep the inferred intermediate proof. In the complete file, direct application
+and eta expansion (`fun x => a.pair … x`) both timed out at `isDefEq` at the
+left field. Direct application still passed at 400,000. Introducing `x`,
+binding `have w := a.pair … x` and then using `exact w` passed at defaults
+without either side's unfolding list. This worked first on the left alone and
+then on both sides. The [production arrow](../../SquareKit/FiniteOverlap/TwoPoint.lean)
+uses that form. A separately typed theorem on the same left chain also
+passed in the full file. [Conversion.lean](../../experiments/dependent-elaboration/Conversion.lean)
+checks that alternative with a shared arrow core. It needs a separate statement
+of the chain equation and has no second caller here.
+
+For a smaller comparison, keep only the arrow after importing the original
+module. Use the initial commit's `TwoPoint.lean` and the experiment header
+to construct the following files outside the checkout. `Direct.lean` here
+is the full `Unreduced.lean` above.
+
+```sh
+{
+  sed -n '1,11p;13,17p' experiments/dependent-elaboration/Conversion.lean
+  sed -n '184,212p' /path/to/original/TwoPoint.lean
+  printf 'end IndexedMap.TwoPoint.Probe\nend SquareKit.FiniteOverlap\n'
+} > /tmp/Pass.lean
+sed '30,34d' /tmp/Pass.lean > /tmp/PassHave.lean
+{
+  head -n 26 /tmp/Pass.lean
+  sed -n '194,195p' /path/to/Direct.lean
+  tail -n +36 /tmp/Pass.lean
+} > /tmp/Min.lean
+```
+
+| Left proof, right unchanged | SHA-256 | `triangleDiagram` / `toOld` reduction unfoldings | Outcome |
+|---|---|---:|---|
+| Direct | `154f790e0171d3816f3fec1122b2e229b84792589684defdefdfddcbfceb7d0a` | 328865 / 264495 | `whnf` timeout, exit 1 |
+| Named projections with `dsimp only` | `fe5091f1601342def6cada6eb9e69d587f63e0ba4d9585362abc53ad3b738447` | 390 / 703 | exit 0 |
+| Inferred `have`, no `dsimp` | `2c8bdb04531b9f8f17d707aedbef67c6cb4c25c41fd9e803c6b8e4ee7f0afdbe` | 4708 / 5108 | exit 0 |
+
+The failing command also reported 35,031 uses of the definitional equality
+heuristic on `FullDiagram.top`, 9.55 s in elaboration and no completed arrow
+kernel check. Both successes had kernel diagnostics. The profiler reported
+1.93 / 1.82 s for tactic execution and 645 / 789 ms for type checking,
+respectively. Explicit unfolding still has the lowest expansion counts.
+Keep it as a fallback if the local binding becomes expensive. These counters
+locate repeated conversion between presentations without identifying a
+specific implementation defect.
+
+### Target face of the composite pair (#848)
+
+A recovered diagnostic copy of `GlobalPairResolvedTargetDiagnostic.lean`
+(SHA-256 `bfee219f69f4720b0cbae4f48d706443163e987b43e263707d157b8efe4f7e6d`)
+reproduced the round 9 trace through `targetFace unfolded` and the `whnf`
+timeout at line 1271. The original log names a mutable trial file, so byte
+identity with that run is unconfirmed.
+
+[Pair.lean](../../experiments/dependent-elaboration/Pair.lean) ports the
+obligation to the published definitions. Both alternatives use the same
+`targetFace`, edge corrections and pasted component. The block comment
+preserves the attempted proof. Extract the two inputs with
+
+```sh
+p=experiments/dependent-elaboration/Pair.lean
+sed '/^\/-$/d; /^-\/$/d; /^  erw \[targetFace_component/d' "$p" > /tmp/Retry.lean
+sed '/^\/-$/,/^-\/$/d' "$p" > /tmp/Recovered.lean
+```
+
+* `Retry.lean` (`9bac671c66fb6a5724c2f145b2a3127ee6b08c036db1ea8d594c647982416054`)
+  exhausted 200,000 and 400,000 at `whnf` (exit 1). Splitting the five
+  rewrites stopped at the first, before the trace after `erw [hsh]`.
+  At defaults the profile attributed 8.33 s to the rewrite sequence and
+  reported 58,703 unfoldings of `Pseudofunctor.comp` in the failing diagnostic
+  block. Earlier kernel work does not certify the unfinished proof.
+* `Recovered.lean` (`61291b57dc8e852069f197b3b8259ad39484619b71ff11779e2be58c655604ab`)
+  passed at defaults (exit 0). It rewrites with `targetFace_component` and
+  `clean_component`. The corresponding block reported 6,665 such unfoldings.
+  [CompositionComponents](../../SquareKit/FiniteOverlap/CompositionComponents.lean)
+  proves the first lemma by exposing the shift and two edge normalizations
+  separately and recovers the full pair formula in `GlobalPairResolvedResult.component`.
+
+To isolate the expensive step, replace the one proof line in `Recovered.lean`
+with the following incomplete probe. The statement stays fixed.
+
+```lean
+  have hsh := shiftNorm_component H K hij hjk x
+  simp only [targetFace, appIso_trans, appIso_whiskerLeft, appIso_whiskerRight]
+  trace "before shift"
+  erw [hsh]
+  trace "after shift"
+```
+
+This produced `c51ea87cff45c5581c5e6e8a159d0b614bf291c5b60a22d437b102dda5b1424c`.
+Only the first trace appeared. The profiled timeout was at `isDefEq` in
+`erw`, with 7.73 s attributed to rewriting. The plain run timed out at
+`whnf`. Keep the named faces. Before any upstream report, separate the
+cost of matching after unfolding from the cost of checking a successful
+rewrite in a smaller, independent example.
+
+### Evaluating transport (#847)
+
+The starting commit freezes both caller statements and proofs in
+`GlobalTransportEvaluation`. The left unit evaluates `transportLeft` to the
+actual left unitor. The five-part composite retains its rebased middle arrow,
+both unitors and whiskering. In both cases the endpoint types vary, so
+the conclusion is heterogeneous. Neither the mixed-unit laws in
+[StrictChains](../../SquareKit/FiniteOverlap/StrictChains.lean) nor
+`appIso_eqToIso` alone evaluates these composites.
+
+[Transport.lean](../../experiments/dependent-elaboration/Transport.lean)
+combines `heq_of_eq` and Mathlib's `Iso.ext` in a private lemma about the
+forward component. Moving `apply evaluated` before the endpoint equalities
+fails to unify both conclusions. Its two isomorphisms must already have
+the same endpoints. After eliminating one equality for the unit and three
+for the composite, the lemma succeeds. It replaces two applications with
+one, leaving simplification for the unit and expansion plus `bicategory`
+for the composite. It removes no equality witnesses from the statements.
+
+The reserved right unit passed unchanged in shape with the same technique.
+It is a mirror case, so we also checked `rebaseIso_app`. There, eliminating
+the two endpoint equalities makes the goal reflexive. The same works for
+`rebase_app`. No new casts or budget overrides were needed. The production
+proofs keep the existing interfaces, drop two, three and two pseudofunctor
+case splits respectively for left, composite and right, and replace six
+splits per rebasing proof with two. These improvements also passed without
+the helper. Keep the small helper experimental and defer a broader transport
+API until it can discharge endpoint work for unrelated callers.
+
+### Checked substitution (#849)
+
+[Rewrite.lean](../../experiments/dependent-elaboration/Rewrite.lean) tests
+a file-local `try_subst e`. It requires a local equality mentioned in the
+goal, declines if ordinary `rw` works, and asks Lean to substitute using
+that witness. Substitution updates dependent hypotheses along with the
+goal. The tactic prints the residual state. The unit example still needs
+extensionality, whiskering simplification and the unitor law. The reserved
+`Fin.cast` example still uses the transported hypothesis. Lean checks both
+complete proofs. No proof obligation is discharged by the diagnostic itself.
+
+An unguarded fallback could eliminate an unrelated equality or accept a
+variable instead of a proof. Regression examples now reject both, an
+ordinary rewrite and equality between two successors with no variable side.
+The original `strict-chain-extension-r8.log` records an ill-typed generalized
+unitor equation at line 65. The saved trial now contains the later repair.
+Replacing `rw [e]` with `generalize u = v` in the small case reproduces
+the ill-typed result on a new input.
+
+Prefer explicit `subst` when the dependency is known. The prototype costs
+one invocation like `subst`, repeats a rewrite attempt and cannot distinguish
+all causes of rewrite failure. Retain it as an opt-in test of checked feedback.
+Defer automatic suggestions and language changes. A future diagnostic should
+identify the failed dependency and validate any suggested edit in context
+before presenting it.
 
 ## Questions for library, tooling and language work
 
