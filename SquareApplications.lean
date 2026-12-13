@@ -769,6 +769,7 @@ import Examples.FirstOrderReversal
 import Examples.FirstOrderContext
 import Examples.ChoiceSubstitution
 import Examples.NamedChoices
+import Examples.PacketInteraction
 import Examples.IncrementalDependentTrialSpec
 import Examples.IncrementalDependentCompositionalTrial
 import Examples.IncrementalDependentNativeTrial

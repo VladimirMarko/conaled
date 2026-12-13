@@ -21,6 +21,8 @@ the first-order compiler’s existing let binder.
 slots and compare two presentations through stack execution.
 [Named choices](named-choices.md) put those slots in a runnable program
 with replayable evidence for every admitted intermediate value.
+The [independent extension trial](interaction.md) tests whether proofs
+about binding and a new selection survive when the changes meet.
 
 ## Try the first program
 

@@ -1,0 +1,99 @@
+LF idx : type =
+  | zero : idx
+  | succ : idx -> idx
+  | twice : idx -> idx
+;
+
+LF packet : type =
+  | standard : idx -> packet
+  | lastPacket : idx -> packet
+  | bind : idx -> (idx -> packet) -> packet
+;
+
+schema ctx = idx;
+
+% Tag a packet with a singleton type so conversion checks the exact result.
+LF tag : packet -> type =
+  | mark : {P : packet} tag P
+;
+
+rec under : {g : ctx} {h : ctx} {$S : $[h |- g]}
+    {E : [g |- idx]} {B : [g, x : idx |- packet]}
+    [h |- tag (bind E[$S] (\y. B[$S[..], y]))] =
+  / total /
+  mlam g, h, $S, E, B =>
+    let [g |- D] = [g |- mark (bind E (\x. B))] in
+    [h |- D[$S]]
+;
+
+% The reduction rule is specified here. Stability of the rule is checked below.
+LF step : packet -> packet -> type =
+  | beta : {E : idx} {B : idx -> packet} step (bind E B) (B E)
+;
+
+rec instantiate : {g : ctx} {h : ctx} {$S : $[h |- g]}
+    {E : [g |- idx]} {B : [g, x : idx |- packet]}
+    [h |- step (bind E[$S] (\y. B[$S[..], y])) B[$S, E[$S]]] =
+  / total /
+  mlam g, h, $S, E, B =>
+    let [g |- D] = [g |- beta E (\x. B)] in
+    [h |- D[$S]]
+;
+
+rec unused : {g : ctx} {E : [g |- idx]} {P : [g |- packet]}
+    [g |- step (bind E (\x. P[..])) P] =
+  / total /
+  mlam g, E, P =>
+    instantiate [g] [g] $[g |- ..] [g |- E] [g, x |- P[..]]
+;
+
+rec used : {g : ctx} {E : [g |- idx]}
+    [g |- step (bind E (\x. standard (twice x))) (standard (twice E))] =
+  / total /
+  mlam g, E =>
+    instantiate [g] [g] $[g |- ..] [g |- E] [g, x |- standard (twice x)]
+;
+
+% Swap two variables. One survives inside a nested binder.
+rec swap : [a : idx, b : idx |- tag
+    (bind b (\x. bind x (\y. standard a)))] =
+  / total /
+  under [a : idx, b : idx] [a : idx, b : idx] $[a : idx, b : idx |- b, a]
+    [a : idx, b : idx |- a] [a : idx, b : idx, x : idx |- bind x (\y. standard b)]
+;
+
+% Instantiate two old variables by terms with a common free variable.
+% The binder is also called x in the input. The free x must stay free.
+rec openTerms : [x : idx |- step
+    (bind (succ x) (\y. bind y (\z. standard (twice x))))
+    (bind (succ x) (\z. standard (twice x)))] =
+  / total /
+  instantiate [a : idx, b : idx] [x : idx] $[x : idx |- succ x, twice x]
+    [a : idx, b : idx |- a] [a : idx, b : idx, x : idx |- bind x (\z. standard b)]
+;
+
+% Apply two substitutions to the tagged term and compare with a single lift.
+rec staged : {g : ctx} {h : ctx} {k : ctx}
+    {$S : $[h |- g]} {$T : $[k |- h]}
+    {E : [g |- idx]} {B : [g, x : idx |- packet]}
+    [k |- tag (bind E[$S[$T]] (\y. B[$S[$T[..]], y]))] =
+  / total /
+  mlam g, h, k, $S, $T, E, B =>
+    let [h |- D] = under [g] [h] $[h |- $S] [g |- E] [g, x |- B] in
+    [k |- D[$T]]
+;
+
+% Post-trial combination. Each let body refers to the older free slot y.
+rec oldCombined : [y : idx, z : idx |- step
+    (bind (twice y) (\x. standard (succ y))) (standard (succ y))] =
+  / total /
+  instantiate [a : idx] [y : idx, z : idx] $[y : idx, z : idx |- y]
+    [a : idx |- twice a] [a : idx, x : idx |- standard (succ a)]
+;
+
+rec freshCombined : [y : idx, z : idx |- step
+    (bind (twice y) (\x. lastPacket (succ y))) (lastPacket (succ y))] =
+  / total /
+  instantiate [a : idx] [y : idx, z : idx] $[y : idx, z : idx |- y]
+    [a : idx |- twice a] [a : idx, x : idx |- lastPacket (succ a)]
+;
