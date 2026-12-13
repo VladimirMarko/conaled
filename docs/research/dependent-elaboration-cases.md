@@ -467,3 +467,35 @@ include instrumentation, with no claim of a speedup. The preview adds
 an actionable edit but repeats work, and its heuristic depends on how
 Lean prints the failure. Keep it as a standalone comparison. No general
 editor hook or change to the calculus follows.
+
+## Computing the entire stack program during proof checking
+
+The [guarded choices experiment](language-programme/guarded-choices.md)
+(#870) admits two proofs of the same pair of executable results. Both
+pass on Lean 4.35.0. One reduces the substituted program, compiler and
+stack interpreter on concrete data. The other rewrites with the general
+execution theorem and the order calculation before reducing the pair.
+
+After `lake build Examples.ChoiceSubstitution`, feed this to
+`lake env lean --stdin -EhasSorry -j1 -Dprofiler=true -Dprofiler.threshold=0`.
+Repeat in a fresh process with the rewrite deleted.
+
+```lean
+import Examples.ChoiceSubstitution
+open SquareKit.GuardedChoices
+example : run forward 2 = (7,6) ∧ run reverse 2 = (8,7) := by
+  rw [run_eq, run_eq, (ordered 2).1, (ordered 2).2]
+  exact ⟨rfl, rfl⟩
+```
+
+| Proof | Import | Elaboration | Tactic execution | Type checking |
+|---|---:|---:|---:|---:|
+| Direct | 917 ms | 6.52 ms | 987 ms | 241 ms |
+| Rewrite | 920 ms | 1.39 ms | 3.24 ms | 0.56 ms |
+
+Single samples from the summary counters, with both inputs importing the
+same built client. These measure recurring caller work. The library still
+needs `run_fields` for arbitrary sections and its specialization `run_eq`.
+Keep execution as a separate observation. Converting a large closed
+example by reflexivity repeats work even when a checked theorem already
+predicts the result. No timeout or compiler performance claim follows.

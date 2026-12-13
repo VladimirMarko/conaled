@@ -767,6 +767,7 @@ import Examples.IndependentPacket
 import Examples.FlagPacket
 import Examples.FirstOrderReversal
 import Examples.FirstOrderContext
+import Examples.ChoiceSubstitution
 import Examples.IncrementalDependentTrialSpec
 import Examples.IncrementalDependentCompositionalTrial
 import Examples.IncrementalDependentNativeTrial

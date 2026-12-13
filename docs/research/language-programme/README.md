@@ -17,6 +17,8 @@ The [rule elimination experiment](elimination.md) checks when authors can
 introduce new proof instructions while retaining the same native judgments.
 The [context experiment](contexts.md) tests open substitution through
 the first-order compiler’s existing let binder.
+[Guarded choices](guarded-choices.md) extend this to dependent finite
+slots and compare two presentations through stack execution.
 
 ## Try the first program
 
