@@ -25,6 +25,8 @@ The [independent extension trial](interaction.md) tests whether proofs
 about binding and a new selection survive when the changes meet.
 The [proof recovery trial](inference.md) compares user-defined proof
 recipes with direct applications and native Lean search.
+The [named FIFO cursor](cursor.md) tests these ideas on two physical
+layouts where different positions can contain the same value.
 
 ## Try the first program
 
