@@ -1,0 +1,137 @@
+# Building a language by changing a running program
+
+[Programme #900](https://github.com/VladimirMarko/conaled/issues/900) asks how
+an author can define languages, models and interpretations, compile a program
+and inspect why its meaning survives. The [resource survey](../language-resources.md)
+identifies existing implementations. This first experiment connects two of
+them without changing either. **Keep the categorical compiler for this
+fragment. Leave the choice of a common language core open.**
+
+## Try the first program
+
+In the project shell at the repository root, run
+
+```sh
+lake build Examples.LanguagePacket
+lake env lean --run scripts/LanguagePacket.lean 2 input x let y double x let x succ y second x > /tmp/Packet.lean
+cat /tmp/Packet.lean
+lake env lean /tmp/Packet.lean
+python3 scripts/test-language-packet.py
+```
+
+Each word is a command argument. Give a natural input value, then
+`input NAME`, zero or more `let NAME OP NAME` bindings with `succ` or
+`double`, then `second NAME`. Names are single arguments compared literally.
+Each right side sees only preceding bindings. The [resolver](../../../scripts/LanguagePacket.lean)
+substitutes its resolved tree for subsequent references, newest first.
+This is a nonrecursive abbreviation mechanism. There is one free slot
+`$0` in the resulting tree. The author writes no Lean for a program in this
+fixed grammar. Adding a new rule currently requires host changes.
+
+The example resolves to `succ(double($0))`. This gives 5 and the packet
+constructor increments again, selecting 6 in `Fin 8`. Try
+`input x let x succ x let y double x second y` at 2 to get 7 in `Fin 9`.
+Try `input x let y double y second x` to get an unknown name at token 6
+(counting from `input`). Even an unused right side must resolve.
+
+The output is Lean source. Comments show the resolved expression, derivation
+builder, target code, actual instruction listing and computed observation.
+The first example specializes [compiled_image](../../../Examples/DependentPairSharedClient.lean)
+to check the native derivation comparison, exact target quotation and
+execution together. The second checks the displayed answer using
+[replay](../../../Examples/LanguagePacket.lean). Change the inner 6 to 0
+in the last line. The packet is still well typed and Lean rejects the equation.
+The [process tests](../../../scripts/test-language-packet.py) exercise both
+replays and independently specify expected trees and diagnostics.
+
+## Where the proof reaches
+
+* The [existing code](../../../Examples/DependentPairSharedCode.lean) and
+  native derivation keep their dependent meaning. The new lowering sends
+  indices to naturals and packets and selected results to pairs of naturals.
+  `recover_fields` recovers **every** packet, including (6,0).
+  Recovery checks the bound and rejects (6,8).
+* `lower_correct` covers every code tree of the three phases at every
+  input. The compiler can bind the constructor's successor once and use
+  that value twice. The elimination already retains both components.
+  [FirstOrder](../../../FirstOrder.lean) needs only products, let, variables
+  and two primitives here. The additive target cannot interpret successor
+  on ordinary naturals because its terms preserve zero.
+* `execute` uses [stack correctness](../../../Applications/Stack/Machine.lean)
+  on the actual translated code and retains every typed stack tail.
+  This is a theorem about the Lean instruction semantics. The CLI runs
+  that interpreter. Lean supplies datatypes, recursion, equality, proof
+  checking and execution. The shell, parsing, rendering, build and runtime
+  remain outside the proof. Replay starts from a resolved tree and repeats
+  no name resolution or proof search. Comments are unchecked. Compare the
+  tree with the intended input before trusting a successful replay.
+
+## Decisions after the challenge
+
+All three assessments answered the [same brief](brief.md) independently
+with the prior proposal visible. These are initial reports from before the
+implementation. Shared starting assumptions limit the independence of their
+recommendations. None measured a new author's effort.
+
+1. The [compiler assessment](compiler.md) proposed the bridge above.
+   Its critical objection survives the proof. Every current constructor
+   selects its own index. Correct recovery of arbitrary pairs does not test
+   whether lowering would retain a different selection. Start
+   [#902](https://github.com/VladimirMarko/conaled/issues/902) by freezing
+   the compiler and changing the source. Require two values at a fixed
+   index and a failing copy implementation. Report the smallest interface
+   change that was actually necessary.
+2. The [alternatives assessment](alternatives.md) proposes a different
+   test, adding a new constructor independently of a binder. Keep both
+   experiments. A runtime choice tests information flow. Independently
+   added rules test repair of proofs when features meet.
+   [#903](https://github.com/VladimirMarko/conaled/issues/903) compares
+   contextual LF and modular rule proofs alongside the explicit and
+   combinator accounts in [#870](https://github.com/VladimirMarko/conaled/issues/870).
+   A further candidate is [tagless-final interpretation](https://okmij.org/ftp/tagless-final/).
+   Ask an author to supply evaluation, quotation and lowering as interpreters.
+   Can a new interpretation recover exact syntax, including two distinct
+   terms with equal denotation, without reintroducing a closed grammar?
+   Keep looking beyond these traditions whenever an experiment depends on
+   a feature they all assume.
+3. The [foundations assessment](foundations.md) gives two parallel tasks.
+   [#904](https://github.com/VladimirMarko/conaled/issues/904) asks if an
+   extension can be eliminated from proofs of old judgments. It starts
+   with a derived rule. A general consistency claim would need a specified
+   metatheory and a much stronger argument.
+   [#905](https://github.com/VladimirMarko/conaled/issues/905) asks which
+   local laws universal compiler correctness forces over an explicit base.
+   Check the proposed countermodel when weakening that base. This local
+   reversal leaves the separate question of formalizing a theorem over
+   weak subsystems of arithmetic open. Neither task blocks running programs.
+4. Transfer to [the FIFO cursor](https://github.com/VladimirMarko/conaled/issues/906)
+   before extracting common interfaces. Compare with direct Lean, count
+   author laws and repairs separately from setup and test
+   [inspectable proof recovery](https://github.com/VladimirMarko/conaled/issues/869).
+   Reserve an unseen domain for [#871](https://github.com/VladimirMarko/conaled/issues/871).
+   A repeatedly missing operation with failed library encodings is evidence
+   for considering a primitive. A convenient implementation alone leaves
+   the specification open. Retain multiple languages when their contracts
+   diverge.
+
+Record the observation, failing control, surviving assumptions, replay,
+author edits and next decision on the issue for each experiment. When
+a counterexample refutes the goal, preserve it and revise the question.
+
+### Correction to the proposed countermodel in the foundations report
+
+The initial sketch leaves pairing underspecified. Ordinary pairing of
+stored functions would also break the [pair law](../../../FirstOrder.lean).
+Pair two tagged successors at zero and the stored functions produce (1,1)
+where the two denotations give (0,0). This would confound the test of
+dropping composition compatibility alone.
+
+For #905, restrict the vocabulary to successor. Store
+`x ↦ (denote f x, denote g x)` with a clear tag for pairing, even when its
+inputs have tags. Keep composition on the stored functions and clear its
+tag. Composing successor after identity at zero then yields 1 instead of
+the denotation's 0. Every compiled term should have a clear tag and the
+correct stored function by induction. In particular, primitive application
+always uses composition and pairing sees clear compiled inputs. Check
+both invariants and every retained law in Lean before using this paper
+argument to draw a necessity conclusion.

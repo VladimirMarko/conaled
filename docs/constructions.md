@@ -69,6 +69,7 @@ assistance. For a new preservation family, check the
 |---|---|---|
 | Lift primitive correctness to all first-order terms (relational interpretation) | [`FirstOrderRelations.compile_preserves`](../SquareKit/FirstOrder.lean) takes a base relation, certified primitives and related inputs. The result preserves that relation, which can express enclosure without exact decoding. | [Rational intervals enclosing real values](../Applications/Intervals/ExactArithmetic.lean) |
 | Compile to typed bytecode while preserving an arbitrary stack tail | [`StackMachine.compile_correct`](../Applications/Stack/Machine.lean) takes primitive meanings and a typed source term. Use the execution theorem for the tail guarantee, which [`StackMachine.compileSquare`](../Applications/Stack/Machine.lean) forgets. | [Arithmetic with updates and enclosures](../Examples/ArithmeticPipeline.lean) and [further compiler clients](../APPLICATIONS.md) |
+| Recover a selected dependent result from ordinary products | [`LanguagePacket.lower_correct` and `LanguagePacket.execute`](../Examples/LanguagePacket.lean) lower the single-input packet fragment through the first-order stack compiler. The constructor selects its index. | [`LanguagePacket.replay` and both substitution orders](../Examples/LanguagePacket.lean) and [limits](research/language-programme/README.md) |
 
 ## Maintenance and review
 
