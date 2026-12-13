@@ -157,3 +157,30 @@ orders for particular observers.
 order N₀, S₀, S₁, N₂ and Bell recovery, both erasure types and the parity
 distinction. The three-pair observer S₀, N₁, N₂ also shows why separate
 secrecy of S₀ and of the key cannot imply joint secrecy.
+
+## Classification from label sets
+
+For m > 1 pass the retained signal and noise labels directly to
+[`classify`](../../Applications/QuantumSemantics/Access.lean).
+The result determines the following exhaustive alternatives, with the
+corresponding theorems in `classify_spec` and both directions in `classify_iff`.
+
+| Labels held | Guarantee |
+| --- | --- |
+| Every label covered, at least one complete pair | Exact recovery by one physical decoder with arbitrary finite reference |
+| Any label missed | Perfect privacy |
+| Exactly one per label, odd width and odd number of signals | Precisely the classical Y statistic |
+| All other one-per-label selections | Perfect privacy |
+
+The first two rows include the authorized and missing-pair sets in the
+paper's secret-sharing discussion. The last row includes the all-noise
+observer. The intermediate row distinguishes loss of universal recovery
+from secrecy. Adding registers preserves recovery. Discarding registers
+preserves privacy.
+
+[Registers](../../Applications/QuantumSemantics/Registers.lean) compares
+each physical split with the canonical signal-first order. Coordinate
+independence yields separate permutations of the visible and hidden
+registers. Only the visible permutation remains after the trace, also on
+off-diagonal reference blocks. [LabeledAccess](../../Examples/LabeledAccess.lean)
+checks both parities, multiple choices of complete pair and a missing label.

@@ -987,6 +987,7 @@ import Examples.RegionalPendingCosts
 import Examples.QuantumSemantics
 import Examples.EncryptedCloning
 import Examples.QuantumAccess
+import Examples.LabeledAccess
 import Examples.IdealizedTargets
 
 import Examples.OracleModalities
