@@ -1,3 +1,4 @@
+import Examples.WeilProbes
 import Examples.TensorPullback
 import Examples.FormalOpen
 import Examples.BranchLabels

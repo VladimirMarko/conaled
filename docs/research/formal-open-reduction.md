@@ -2,7 +2,7 @@
 
 The [external argument](../history/myers/bridge.md#recovering-the-classical-stack)
 uses a category of finite-Weil products and higher sheaves. The calculations
-below isolate two parts that work before that model is available. They use
+below isolate parts that work before that model is available. They use
 ordinary Lean mathematics, including classical choice.
 
 ## Which way does reduction go?
@@ -78,3 +78,77 @@ fibers does not choose a single label for a generalized section.
 [Sheaf branches](../../SquareKit/SmoothBranchRealization.lean) allow local
 choices. Identifying these with quotient paths and deriving the four
 Weil lifting comparisons over formal stages are still required.
+
+## Weil probes over a point
+
+[WeilPresentation](../../SquareKit/WeilPresentation.lean) turns a
+finite-dimensional commutative real algebra A with real augmentation
+and nilpotent augmentation ideal into a formal chart over the point.
+It uses the [existing Taylor interpretation](../../SquareKit/SmoothNilpotent.lean).
+A useful strengthening is that **every** real algebra map from A into
+a smooth algebra is smooth. The target need not be augmented. Apply
+Taylor uniqueness to the image ideal, which inherits the source bound.
+This compares evaluation after the map with evaluation on the images
+of the generators.
+
+Take a surjection from a finite polynomial algebra to A and a finite
+list generating its kernel. Impose exactly that list on the free smooth
+algebra, interpreting polynomials in the coordinate functions.
+Evaluation descends to the smooth quotient. Conversely, the ordinary
+algebra map back from A exists by the polynomial kernel condition.
+It is smooth by the preceding argument. The two composites are identities
+by polynomial surjectivity and freeness on smooth generators, respectively.
+
+The presentation can be supplied explicitly. For existence, finite
+dimension and Noetherianity of ℝ give finite presentation. The choice
+of a particular presentation is classical. `Coordinates.arrows` converts
+every real algebra map into a chart arrow in the opposite direction and
+recovers the original map. Identity and composition are checked.
+`Coordinates.points_pull` computes the action on points of the line.
+In particular different choices can be compared using the identity
+algebra map in both directions. [WeilProbes](../../Examples/WeilProbes.lean)
+exercises the nonzero class of y⁶ from the [rank-15 algebra](weil-fifteen.md).
+This constructs the probes over a point. The passage to arbitrary open
+parameters still needs a smooth coproduct comparison.
+
+## The obstruction on actual chart arrows
+
+[FormalTangents](../../Applications/Orbifolds/FormalTangents.lean)
+takes D(V) to be the presented stage with algebra ℝ ⊕ V and square-zero
+ideal V. A linear map V → W induces D(W) → D(V). Write D for D(ℝ)
+and D₂ for D(ℝ × ℝ). The algebra of D₂ is the pullback of the two
+augmentations from dual numbers to ℝ. The two nilpotents multiply to
+zero, unlike iterated dual numbers. The actual restriction of a line
+coordinate to the closed point reads its scalar part. Consequently
+any two tuples of D-points with equal restrictions glue uniquely on
+D₂, even for a countable product. `glue_axes` checks this on chart
+arrows. The [algebraic base change](tensor-pullback.md) of the square
+is also checked. This last fact alone gives no assertion about
+internal mapping objects or higher descent.
+
+Fix a chart X, a point o and a family of maps pᵢ from X to the line.
+The test `Lifts` asks for a map from D(V) into X that restricts to o
+and gives the prescribed zero-based tuple under all pᵢ.
+For an infinite index type, `no_based_lifts` refutes the conjunction of
+
+- a unique lift for every tuple on D, and
+- existence of a lift for every tuple on D₂.
+
+Indeed, a compatible family of lifts is forced in the directions used
+by the [linear obstruction](orbifold-coordinates.md). Restrict any
+chosen D₂ lift to an axis or the diagonal. Uniqueness on D identifies
+the result. Scaling works the same way. Record the nilpotent coefficient
+of every presentation generator. Two D lifts with identical coefficients
+agree on generators, since restriction along the zero linear map fixes
+their scalar parts by the same uniqueness. Thus the original tuple is
+recoverable. This would inject the infinite tangent product linearly
+into a finite coordinate space. The argument applies even to a singular
+finitely presented chart. On the ordinary line at zero the tests have
+unique lifts in every finite direction.
+
+For #890 the remaining step is to deduce these based lifts from an
+actual finite-dimensional étale atlas after lifting zero to a point and
+passing to an open chart. One must also prove the internal reduced
+predicate for the product and prove the converse with geometric atlas
+data. The represented test does not assume or prove that quotient
+paths have already been interpreted in this category.
