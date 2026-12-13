@@ -770,6 +770,10 @@ univalence. Those obligations remain with their scoped owners in the inventory.
 
 ## Current evidence and ownership
 
+For language implementation planning, see the [resource survey](research/language-resources.md).
+It connects existing proof and execution clients, alternative treatments of
+binding, author trials and counterexamples to proposed design shortcuts.
+
 ### Reassessment after library and CTB applications
 
 The [#636 reassessment](https://github.com/VladimirMarko/conaled/issues/636)
