@@ -546,6 +546,8 @@ import Examples.DiskDescent
 import Examples.DiskIntegral
 import Examples.QuotientArea
 import Examples.FiniteQuotientComparison
+import Examples.EtaleIntegral
+import Examples.MoritaIntegral
 import Examples.FreeQuotientIntegral
 import Examples.EllipseArea
 import Examples.MeasuredNumericalMotion
