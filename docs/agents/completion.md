@@ -19,6 +19,10 @@ Unfinished scope stays open; separately tracked extensions do not prevent closin
 a completed deliverable. If required publication is blocked, keep that deliverable
 open and continue independently authorized issue maintenance with its status clear.
 
+For new or changed reusable constructions, including moves and removals of
+linked clients, check [index maintenance and review](../constructions.md#maintenance-and-review)
+before finishing.
+
 The [implementation workflow](../../.agents/skills/implement/SKILL.md) owns review
 coordination, including reuse when originator review is requested. Follow the
 [tracker guide](issue-tracker.md) when commenting on or closing issues.

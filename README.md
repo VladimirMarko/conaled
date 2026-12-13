@@ -18,6 +18,10 @@ reference.
 
 ## Finding your way
 
+To reuse a construction or proof, look up the task in the
+[reusable constructions index](docs/constructions.md). It pairs Lean entry
+points with checked clients and explains when their assumptions fit.
+
 Start with a checked client close to the problem you want to solve:
 
 | Task | Example and reusable API |

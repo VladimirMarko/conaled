@@ -19,6 +19,9 @@ preserve useful mathematics and validation, and prune incidental history.
   and their discovery paths when moving them, rather than duplicating guidance.
 - Before exploring domain concepts or architecture, read the
   [domain guide](docs/agents/domain.md).
+- Before implementing or reviewing a mathematical construction or its laws,
+  consult the [reusable constructions index](docs/constructions.md) and
+  apply its [maintenance and review rules](docs/constructions.md#maintenance-and-review).
 - Before designing or reviewing library abstractions, read
   [architectural quality](docs/agents/architectural-quality.md).
 - Before prioritizing architectural work or making trial/adoption decisions,

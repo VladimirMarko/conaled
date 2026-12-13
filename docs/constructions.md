@@ -1,0 +1,80 @@
+# Reusable constructions
+
+Look up the task before building a new instance or reproving a law. Follow the
+Lean link to inspect the hypotheses, then compare the client with your intended
+statement. Reuse the shared proof when it fits. If it would strengthen an
+assumption or lose an observation, keep the distinction explicit.
+
+This is a selection. If a task is missing, search [SquareKit](../SquareKit/),
+[domain libraries](../Applications/), [checked clients](../Examples/) and
+Mathlib using the operation and its laws. Follow the imports of a nearby client.
+
+- [Categories and descent](#categories-and-descent)
+- [Models and dependent types](#models-and-dependent-types)
+- [Geometry and integration](#geometry-and-integration)
+- [Algorithms and data structures](#algorithms-and-data-structures)
+- [Compilers and interpretations](#compilers-and-interpretations)
+- [Maintenance and review](#maintenance-and-review)
+
+## Categories and descent
+
+| Task | Lean entry point and scope | Checked use |
+|---|---|---|
+| Compare pullback and postcomposition (mixed base change) | [MixedBaseChange.comparison](../SquareKit/MixedBaseChange.lean) works for a functor between categories with pullbacks. Use `iso` with pullback preservation. | [Recover the geometric comparison](../Examples/MatesBaseChange.lean) |
+| Transport a dependent product through pasted adjoint squares (mates) | [curry_paste and uncurry_paste](../SquareKit/AdjointSquareTransport.lean) transport selected arrows given the adjunctions and squares. Use `mate_paste` for equality of the whole comparison. | [Transport a varying finite value](../Examples/MatesBaseChange.lean) and [scope of the laws](research/mates-base-change-reuse.md) |
+| Prove transition and cocycle laws on split display overlaps (Čech descent) | [pullTransition_eq, pullTransition_diagonal and pullTransition_comp](../SquareKit/SplitSheafCechTransition.lean) apply to singleton descent data before evaluation. Effective descent still needs covering evidence. | [Sheaves](../SquareKit/SplitSheafStack.lean), [torsors](../SquareKit/SheafTorsorStackDescent.lean) and [groupoid bundles](../SquareKit/SheafGroupoidBundleStackDescent.lean) |
+
+## Models and dependent types
+
+For a new model, start with the [ten-layer comparison](research/model-construction-layers.md).
+Its **Share** column identifies existing proofs. **Automate** describes proposed
+assistance. For a new preservation family, check the
+[contract inventory](research/preservation-contract-inventory.md).
+
+| Task | Lean entry point and scope | Checked use |
+|---|---|---|
+| Classify presheaf families (representable coding and decoding) | [System.code and code_reindex](../SquareKit/Internal/RepresentableClassification.lean) use data with identity and composition laws for restriction. Supply evaluation evidence for the family comparison. Chosen fillers remain model-specific. | [Both native adapters](../Examples/SharedRepresentableClassification.lean) and [classification boundaries](research/shared-representable-classification.md) |
+| Fill a dependent sum (Sigma filling, Σ boxes) | [SequentialFilling.Problem and Substitution](../SquareKit/Internal/Cubical/SequentialFilling.lean) combine component fillers, pairing and transport laws to derive boundary and uniformity. Boundary witnesses here live in Prop. | [De Morgan](../SquareKit/Internal/Cubical/SumFilling.lean) and [Cartesian](../SquareKit/Internal/Cubical/CartesianDependentFilling.lean) adapters, [cap and face tests](../Examples/SharedSigmaFilling.lean) and [proof scope](research/shared-sigma-filling.md) |
+| Recover a classified sum under substitution (reindexing) | In the mixed model [LocalCode.pre](../SquareKit/Internal/Cubical/SmoothDisplayCode.lean) pastes a pullback with an existing code to recover composition and patching. For composition alone use `DisplayCode.pre`. Native models restrict the original family isomorphism with `Functor.isoWhiskerLeft`. For the separate code equality use [code_reindex_comp](../SquareKit/Internal/RepresentableClassification.lean). | [Smooth constructors](../Examples/SmoothConstructorCode.lean) and [standalone comparison](research/sum-recovery.md) with [native](../experiments/sum-recovery/Native.lean) and [mixed](../experiments/sum-recovery/Mixed.lean) probes |
+| Compose structure preservation, including contravariant fields | Use `preservesComp` in [De Morgan](../SquareKit/Internal/Cubical/NativePreservationComposition.lean) or [Cartesian](../SquareKit/Internal/Cubical/CartesianNativePreservationComposition.lean) for two preservation witnesses in the description grammar and lawful final filling. For a separately supplied composite see `preservesCompWith` and its additional hypotheses. | [Double swap in both models](../Examples/NativeStructureIdentity.lean) |
+
+## Geometry and integration
+
+| Task | Lean entry point and scope | Checked use |
+|---|---|---|
+| Integrate over finite group orbits (quotient measure, fundamental domain) | [FiniteQuotient.measure](../SquareKit/FiniteQuotientIntegral.lean) normalizes by the full group order. For a measurable action preserving the measure, [fundamental_measure](../SquareKit/FreeQuotientIntegral.lean) uses a fundamental domain. A choice of orbit representatives alone can miss stabilizers. | [Disk area](../Examples/QuotientArea.lean) and [angle doubling and stabilizer obstruction](../Examples/FreeQuotientIntegral.lean) |
+
+## Algorithms and data structures
+
+| Task | Lean entry point and scope | Checked use |
+|---|---|---|
+| Transfer lookup after a sequence of writes (maps, dictionaries) | [TotalTable.Laws.setAll_agrees](../Applications/Search/OrderedMap/TotalTable.lean) needs valid starting tables with equal observations and the table laws. It compares lookups independently of representation and cost. | [Functions and association lists](../Examples/TotalTables.lean) |
+| Change queue representation (FIFO command sequences) | [Simulation.client_empty](../Applications/Sequences/AbstractFIFO.lean) transports client results from related operations starting at empty. For costs use [resource contracts](../Applications/Resources/FIFOContracts.lean). | [Lists and symmetric lists](../Examples/AbstractFIFO.lean) and [cost clients](../Examples/FIFOContracts.lean) |
+
+## Compilers and interpretations
+
+| Task | Lean entry point and scope | Checked use |
+|---|---|---|
+| Lift primitive correctness to all first-order terms (relational interpretation) | [FirstOrderRelations.compile_preserves](../SquareKit/FirstOrder.lean) takes a base relation, certified primitives and related inputs. The result preserves that relation, which can express enclosure without exact decoding. | [Rational intervals enclosing real values](../Applications/Intervals/ExactArithmetic.lean) |
+| Compile to typed bytecode while preserving an arbitrary stack tail | [StackMachine.compile_correct](../Applications/Stack/Machine.lean) takes primitive meanings and a typed source term. Use the execution theorem for the tail guarantee, which `compileSquare` forgets. | [Arithmetic with updates and enclosures](../Examples/ArithmeticPipeline.lean) and [further compiler clients](../APPLICATIONS.md) |
+
+## Maintenance and review
+
+Update this index in the same change that introduces or generalizes a
+construction or proof usable by another client. Extend a matching row first.
+Add a row when the task, required hypotheses or guarantee differs enough to
+change a caller's choice. Keep private helpers and one-off applications out.
+Link a focused research record for longer comparisons and label experiments.
+
+- **Authors** give the task in caller vocabulary with common synonyms, link
+  the defining Lean module, name the entry point, state the decisive inputs,
+  result and limitation, and link a checked use. When moving, renaming,
+  changing or removing an API or example, search here for the old path,
+  declaration and task. Correct every affected row, replace retired examples
+  and remove obsolete routes. Keep section links current.
+- **Reviewers** start from the task without assuming the declaration name.
+  Check whether a listed proof fits the proposed client and whether any
+  separate proof needs different hypotheses or observations. Verify each
+  affected route against the candidate's declarations and checked uses,
+  including relative links and anchors. Flag missing reusable work, stale
+  claims and broken paths during review. Leave unrelated rows alone.
