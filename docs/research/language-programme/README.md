@@ -23,6 +23,8 @@ slots and compare two presentations through stack execution.
 with replayable evidence for every admitted intermediate value.
 The [independent extension trial](interaction.md) tests whether proofs
 about binding and a new selection survive when the changes meet.
+The [proof recovery trial](inference.md) compares user-defined proof
+recipes with direct applications and native Lean search.
 
 ## Try the first program
 

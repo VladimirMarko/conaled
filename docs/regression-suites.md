@@ -46,6 +46,11 @@ directories. Check each driver's instructions for external dependencies.
 | Wasm serialization | `test-wasm-binary.py FILE` | [Generated JSONL fixtures](research/wasm-binary.md) |
 | Wasm host and state | `test-wasm-host.mjs`, `test-wasm-artifacts.mjs`, `test-wasm-word-session.mjs` | Run `node --test scripts/NAME.mjs`. Set `WASM_ARTIFACTS` to the output directory of `scripts/WasmEmit.lean` for artifact and word-session tests. |
 
+For the experimental recovery rules, run
+`lake env bash experiments/recovery-search/replay.sh` after
+[building the fixtures](research/language-programme/inference.md#replay).
+This checks generated proofs and the two deliberately rejected projections.
+
 The [push and pull request workflow](../.github/workflows/review-snapshot.yml)
 runs the snapshot suite. The [weekly fresh workflow](../.github/workflows/fresh-verification.yml)
 also runs `test-check.py` and `test-proof-audit-roots.py` alongside fresh
