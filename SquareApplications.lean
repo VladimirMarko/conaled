@@ -988,6 +988,7 @@ import Examples.QuantumSemantics
 import Examples.EncryptedCloning
 import Examples.QuantumAccess
 import Examples.LabeledAccess
+import Examples.EntanglementLoss
 import Examples.IdealizedTargets
 
 import Examples.OracleModalities

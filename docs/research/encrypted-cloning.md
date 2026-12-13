@@ -184,3 +184,36 @@ independence yields separate permutations of the visible and hidden
 registers. Only the visible permutation remains after the trace, also on
 off-diagonal reference blocks. [LabeledAccess](../../Examples/LabeledAccess.lean)
 checks both parities, multiple choices of complete pair and a missing label.
+
+## Erasure across independent uses
+
+[MeasurePrepare](../../Applications/QuantumSemantics/MeasurePrepare.lean)
+proves the forward implication from the measure-and-prepare form to
+entanglement breaking in [Horodecki, Shor and Ruskai, Theorem 4](https://arxiv.org/pdf/quant-ph/0302031).
+A finite family of positive effects sums to the identity. Each outcome
+selects a positive output of trace one. On a joint input, the reference
+factor of each summand is the unnormalized conditional operator. Its
+positivity follows by compressing the tensor product of the joint input
+with the transposed effect. Zero-weight outcomes require no division.
+
+[ErasureChannel](../../Applications/QuantumSemantics/ErasureChannel.lean)
+instantiates this form. A constant channel uses the identity effect and
+prepares its response to the zero basis state. For odd-width partner
+loss, measure Y and prepare the responses to its two eigenstates.
+`y_reference` proves this equality with any finite reference present.
+`read_prepared` recovers the classical outcome with the parity effect.
+
+Parallel products preserve this form on arbitrary inputs by equality on
+matrix units. Preprocessing pulls the effects back through the channel.
+Postprocessing acts on each prepared state. In `batch k`, k+1 copies of
+one channel are used independently. Each side can use an arbitrary joint
+channel. Only the batch connects them, excluding bypass wires and
+preshared entanglement. The external reference remains untouched.
+
+[EntanglementLoss](../../Examples/EntanglementLoss.lean) checks both
+erasures against a Bell input. Every finite sum of positive product
+operators has positive partial transpose. The Bell partial transpose
+has negative quadratic form on the antisymmetric vector. Thus even
+joint coding cannot exactly transmit this state through any positive
+finite number of these uses. With the full key, the same Bell state
+is recovered exactly. This establishes no asymptotic rate.
