@@ -1,4 +1,6 @@
-import SquareKit.Internal.Cubical.SmoothPathToEquiv
+import SquareKit.Internal.Cubical.SmoothUnivalence
+import SquareKit.Internal.Cubical.SmoothInverseChange
+import Examples.SmoothTransportFiberExample
 import SquareKit.Internal.Cubical.SmoothConstantPatch
 import SquareKit.SmoothRealPointCovers
 
@@ -110,6 +112,67 @@ theorem stationary :
 
 open LineTransport
 abbrev ends : Bool → (raise.{0,1}.obj unitContext ⟶ V) := fun _ => code
+
+abbrev forward := pathToEquiv local_lawful ends square square
+def equivalence := (Decoding.univalence ends square square).some
+
+/-- Restrict both inverse homotopies, including the complete equivalence
+endpoint, along two smooth arrows and two cube maps. -/
+theorem smooth_substitution {X Y Z : Siteᵒᵖ} {I J K : Cubeᵒᵖ}
+    (f : X ⟶ Y) (g : Y ⟶ Z) (k : I ⟶ J) (l : J ⟶ K)
+    (x : probe.{0} X I ⟶ (paths ends).total) (y : probe.{0} X I ⟶ EquivalenceSpace.total π π) :
+    let σ := Decoding.pre.{0} f k
+    let τ := Decoding.pre.{0} g l
+    ((equivalence.left.reindex (σ ≫ x)).reindex τ).atEnd false =
+      ((τ ≫ σ) ≫ x) ≫ forward ≫ equivalence.inv ∧
+    ((equivalence.left.reindex (σ ≫ x)).reindex τ).atEnd true = (τ ≫ σ) ≫ x ∧
+    ((equivalence.right.reindex (σ ≫ y)).reindex τ).atEnd false =
+      ((τ ≫ σ) ≫ y) ≫ equivalence.inv ≫ forward ∧
+    ((equivalence.right.reindex (σ ≫ y)).reindex τ).atEnd true = (τ ≫ σ) ≫ y := by
+  intro σ τ
+  exact ⟨congrArg (((τ ≫ σ) ≫ x) ≫ ·) equivalence.left_start,
+    (congrArg (((τ ≫ σ) ≫ x) ≫ ·) equivalence.left_finish).trans (Category.comp_id _),
+    congrArg (((τ ≫ σ) ≫ y) ≫ ·) equivalence.right_start,
+    (congrArg (((τ ≫ σ) ≫ y) ≫ ·) equivalence.right_finish).trans (Category.comp_id _)⟩
+
+/-- The entire chosen inverse restricts uniquely through pasted squares. -/
+theorem pasted {P Q X Y A B : Ordinary.{1}} {r : X ⟶ P} {s : Y ⟶ P}
+    {p : A ⟶ Q} {q : B ⟶ Q} {σ : P ⟶ raise.{0,1}.obj unitContext} {τ : Q ⟶ P}
+    {a : X ⟶ (paths ends).total} {b : Y ⟶ EquivalenceSpace.total π π}
+    {c : A ⟶ X} {d : B ⟶ Y} (h : IsPullback a r (paths ends).display σ)
+    (j : IsPullback b s (EquivalenceSpace.display π π) σ)
+    (m : IsPullback c p r τ) (n : IsPullback d q s τ) :
+    ∃ (g : X ⟶ Y) (v : VerticalInverse r s g) (f : A ⟶ B) (w : VerticalInverse p q f),
+      equivalence.Restricts v a b ∧ v.Restricts w c d ∧
+      equivalence.Restricts w (c ≫ a) (d ≫ b) ∧
+      ∀ {f' : A ⟶ B} (w' : VerticalInverse p q f'),
+        equivalence.Restricts w' (c ≫ a) (d ≫ b) → f = f' ∧ HEq w w' := by
+  obtain ⟨g, v, l⟩ := VerticalInverse.restrict_exists h j equivalence
+  obtain ⟨f, w, t⟩ := VerticalInverse.restrict_exists m n v
+  exact ⟨g, v, f, w, l, t, l.paste t, fun _ u =>
+    VerticalInverse.Restricts.unique (m.paste_horiz h) (n.paste_horiz j) (l.paste t) u⟩
+
+open SmoothTransportFiber DisplayedFiber
+abbrev treeId := VerticalInverse.refl (baseMap (𝟙 SmoothTransportFiber.base))
+
+/-- At the fiber element carrying the return path, even the contraction
+of an identity equivalence has distinct endpoints. -/
+theorem moving_contraction :
+    ∃ (c : _ ⟶ total treeId.over) (H : Line (total treeId.over) (total treeId.over)),
+      c ≫ target treeId.over = 𝟙 _ ∧ H.atEnd false = target treeId.over ≫ c ∧
+      H.atEnd true = 𝟙 _ ∧
+      H.Above (target treeId.over) (Line.const (target treeId.over)) ∧
+      H.atEnd false ≠ H.atEnd true := by
+  obtain ⟨c, s, t, _⟩ := treeId.fiber_center
+  obtain ⟨H, h, z, o⟩ := contract treeId.over (treeId.lawful lawful lawful) t
+  obtain ⟨x, a, b, _⟩ := realize treeId.over (problem.p.atEnd false) wall problem.p
+    problem.above (Category.comp_id _).symm problem.finish
+  refine ⟨c, H, t, z, o, h, fun e => nonconstant ?_⟩
+  have v := congrArg (fun m => x ≫ m ≫ source treeId.over) e
+  rw [z, o, Category.assoc, s, Category.id_comp, a] at v
+  change x ≫ target treeId.over ≫ 𝟙 _ = _ at v
+  rw [Category.comp_id, b] at v
+  exact v.symm.trans problem.finish.symm
 
 /-- Restrict the inverse, the complete forward witness and the comparison
 twice. The endpoint equation only holds after forgetting contractions. -/

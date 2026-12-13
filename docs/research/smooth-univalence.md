@@ -1,9 +1,10 @@
-# Transport in the smooth mixed local universe
+# Univalence in the smooth mixed local universe
 
-[Issue #851](https://github.com/VladimirMarko/conaled/issues/851) reaches a
-partial inverse. Both maps exist internally. The round trip on equivalences
-is homotopic to a map that fixes the function exactly. Two comparisons remain
-open before one can conclude univalence.
+[Mixed.Decoding.univalence](../../SquareKit/Internal/Cubical/SmoothUnivalence.lean)
+proves that transport from code paths to internal equivalences has a vertical
+inverse. Both homotopies hold for the actual local decoder. The proof completes
+[#851](https://github.com/VladimirMarko/conaled/issues/851) by comparing
+contraction witnesses and cancelling on paths with a moving source.
 
 ## Statement and choices
 
@@ -76,39 +77,85 @@ same local code acts by identity. Hence endpoints alone cannot supply this
 calculation. [The tagged-unit control](non-univalent-cubical-universe.md)
 separately refutes an inference from lawful filling of codes and decoder.
 
-## Where the native proofs stop transferring
+## Right inverse on complete equivalences
+
+[Witness.comparison](../../SquareKit/Internal/Cubical/SmoothWitnessComparison.lean)
+joins any two choices of witness over a common function, uniformly in the
+parameter. The proof works one fiber at a time inside the presheaf.
+
+1. Use the first contraction to move its center to the second center.
+   Lift this line to a line of contraction data starting at the first witness.
+   This gives the desired center, with potentially different contraction paths.
+2. In a contractible fiber two paths with common endpoints are homotopic
+   relative to those endpoints. Contract both paths to the same center.
+   Their endpoints move together. The filling in `parallel` fixes both
+   ends while comparing the two paths.
+3. Transpose this comparison through the section spaces for contractions
+   and for all target elements. Append it to the lifted line. This keeps
+   both prescribed witnesses as exact endpoints.
+
+Apply the comparison on the whole equivalence object to the endpoint of
+`local_beta` and the identity. Now `right_inverse_of_comparison` supplies
+the right homotopy. The [tree example](../../Examples/SmoothUnivalence.lean)
+shows why these paths matter. Even for the identity map, a fiber element
+with a nonconstant return path forces the contraction to move.
+
+## Left inverse on all code paths
+
+Write F for transport and U for the reverse map. Applying the right
+homotopy at F(x) joins F(U(F(x))) to F(x). It remains to show that
+a path between F(x) and F(z) gives a path between x and z.
+
+* Allow the source to vary over V × W, holding the target fixed over W.
+  Pull the moving endpoint displays back along the section selecting the
+  original source. `Witness.transfer` evaluates both versions of transport
+  on the same line and the same endpoint squares. The represented functions
+  agree by the evaluation law. Evaluate the given homotopy on elements,
+  then lift that function homotopy to the chosen moving witnesses.
+* Postcompose with the moving reverse map. This produces a vertical path
+  between the images of x and z under an endomorphism of the based paths
+  preserving the moving source. No inverse law for this endomorphism is needed.
+* [Witness.cancel](../../SquareKit/Internal/Cubical/SmoothPathCancellation.lean)
+  uses [Based.contraction](../../SquareKit/Internal/Cubical/SmoothBasedPath.lean).
+  The contraction sends a path to its successive suffixes. Projecting to
+  the moving source recovers the original path. Apply the endomorphism to
+  both suffix lines. Their starts are joined vertically and their ends
+  agree. Fill to align the starts, then use contractibility of the based
+  total over W to compare the lines relative to their endpoints.
+  Projecting gives a homotopy of the original code paths fixing both ends.
+  This step uses lawful composition on V and the path family.
+
+The tests `smooth_substitution` and `pasted` restrict a single chosen
+inverse. They check both homotopies along successive site and cube maps
+and uniqueness of restriction through the composite display squares.
+For independently packaged maps, the transfer step only needs comparison
+by paths.
+
+## Comparison with the native proofs
 
 The [De Morgan inverse](../../SquareKit/Internal/Cubical/NativeUnivalenceInverse.lean)
 compares complete reindexed equivalence sections. Its
 [total argument](../../SquareKit/Internal/Cubical/NativeUnivalenceTotals.lean)
-contracts based paths, retracts their total onto based equivalences using
-that comparison, then uses contractible totals. The
+contracts based paths, transfers contractibility to based equivalences by
+a retraction and uses contractibility of both totals. The
 [Cartesian completion](../../SquareKit/Internal/Cubical/CartesianUnivalenceCompletion.lean)
-uses the same outline with its own path contraction and
+follows that outline with its own path contraction and
 [relative fiber extension](../../SquareKit/Internal/Cubical/CartesianContractibleTotals.lean).
-Both identify the actual forward map under change of presentation before
-specializing the moving endpoint. Neither native section comparison consumes
-mixed natural transformations with site restriction and patch choices.
 
-1. Put E = EquivalenceSpace.total t a and F = forget t a. The endpoint y of
-   `local_beta` satisfies y ≫ F = F. The next bounded problem is
-   `WitnessComparison t a`. Connect any such y to identity by a line over
-   F, uniformly on E. Try extending the two prescribed contractions over
-   the cylinder of E, retaining their centers **and paths** on both faces.
-   [DisplayedFiber.contract](../../SquareKit/Internal/Cubical/SmoothContractFiber.lean)
-   constructs a contraction from a center. It does not interpolate two
-   prescribed contractions. `right_inverse_of_comparison` proves the exact
-   reduction. Even the instance for this y would suffice.
-2. A right inverse alone leaves the composite on arbitrary paths unchecked.
-   With the first comparison, take a moving **source** and fixed target to
-   match [Based.contraction](../../SquareKit/Internal/Cubical/SmoothBasedPath.lean).
-   The next required implication is that a map over the moving code object
-   between displays with contractible totals over W has a vertical inverse
-   over the moving code object, assuming lawful compositions. Apply it after
-   contracting the equivalence total by the retract, then restrict to the
-   given source. Compare the resulting packaged map with the one chosen for
-   the fixed pair, including its witnesses. Function naturality alone
-   does not settle this last step.
+The mixed proof retains based contraction and comparison of whole witnesses.
+Here the maps and homotopies must also respect smooth site restriction.
+The reverse map lifts the filled Glue line to retain the prescribed endpoint
+patches. To change presentations we evaluate on common pullbacks and lift
+a homotopy of functions to the chosen witnesses. Cancellation then uses only
+the contraction of the based path total. It bypasses the step of contracting
+the based equivalence total in both native proofs.
 
-These are gaps in this proof strategy. They do not refute either universe's
-univalence or impose any condition on the crisp fragment in #803.
+## Scope
+
+The path comparison and contraction lemmas require lawful composition on
+the relevant displays. The cancellation argument is independent of patching.
+The witness lift used here obtains operations on the displayed homotopy
+fibers from local operations on both endpoints. The proof also uses the
+local patch lift and composition on the local code object. We make no
+univalence claim for the filled decoder or additional assumption on the
+crisp fragment in #803.

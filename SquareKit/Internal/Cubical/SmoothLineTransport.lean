@@ -240,7 +240,7 @@ theorem restrict {g : X ⟶ Y} {z : V ⟶ EquivalenceSpace.total t a}
 
 open Box PathStart
 include l in
-private theorem eval_eq {g : X ⟶ Y} {z : V ⟶ EquivalenceSpace.total t a}
+theorem eval_eq {g : X ⟶ Y} {z : V ⟶ EquivalenceSpace.total t a}
     (u : Represents t a i z r b g j k) (w : (z ≫ EquivalenceSpace.forget t a) ≫ base t a = i) :
     atSquare l.flip (i := t) (q := a) _ w = g ≫ k := by
   obtain ⟨_, _, x, y, hx, _, d, e, f⟩ := u
