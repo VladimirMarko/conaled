@@ -8,6 +8,24 @@ the implementer implements an assigned iteration and returns, without
 recursively launching the enclosing workflow. `code-review` retains its
 independent Standards and Spec subagents.
 
+## Review scope and handoff
+
+Group changes around a claim and the client observations needed to establish
+it. Check increments locally and keep early statement review for risky claims.
+Review a constructor, its preservation proof and a dependent client together
+when any one could hide a weaker guarantee. Split independently deliverable
+work or a scope too large to inspect, recording dependencies and the final
+integration check. Keep the original acceptance obligations across splits.
+
+For initial dispatch use fresh context when supported. Record unavoidable
+prior exposure. Give the coordinator and both axes a short index linking to
+the full versioned request and amendments, scope and exclusions, base and
+candidate SHAs, diff command, applicable standards, validation evidence and
+limitations, and persistent findings. Make original evidence accessible for
+independent inspection. Omit implementation conversation history unless it
+contains necessary requirements or evidence. Reuse the same reviewers on
+corrections where available.
+
 ## Candidate and record
 
 The [task authority guide](task-authority.md#workflow-selection) distinguishes

@@ -3,6 +3,7 @@
 import argparse
 import fcntl
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -165,8 +166,31 @@ def observe_state(repo, extra):
 
 
 def collection(repo, entries):
-    return {p: identity((e['mode'], repo.git('cat-file', 'blob', e['oid'])))
-            for p, e in entries.items()}
+    # A blob may occur at many paths with different modes. Read and verify
+    # each distinct object once per capture, without trusting prior receipts.
+    objects = sorted({entry['oid'] for entry in entries.values()})
+    hashes = {}
+    for start in range(0, len(objects), 512):
+        batch = objects[start:start + 512]
+        payload = ''.join(oid + '\n' for oid in batch).encode()
+        stream = io.BytesIO(repo.git('cat-file', '--batch', data=payload))
+        for oid in batch:
+            header = stream.readline().split()
+            if len(header) != 3 or header[:2] != [oid.encode(), b'blob']:
+                raise ValueError('missing or unexpected blob: ' + oid)
+            size = int(header[2])
+            data = stream.read(size)
+            if len(data) != size or stream.read(1) != b'\n':
+                raise ValueError('incomplete blob: ' + oid)
+            git_hash = hashlib.new('sha1' if len(oid) == 40 else 'sha256')
+            git_hash.update(f'blob {size}\0'.encode())
+            git_hash.update(data)
+            if git_hash.hexdigest() != oid:
+                raise ValueError('inconsistent blob: ' + oid)
+            hashes[oid] = hashlib.sha256(data).hexdigest()
+        if stream.read(1):
+            raise ValueError('unexpected batch output')
+    return {p: {'mode': e['mode'], 'sha256': hashes[e['oid']]} for p, e in entries.items()}
 
 
 def ensure_stable(repo, before, extra, supplied):

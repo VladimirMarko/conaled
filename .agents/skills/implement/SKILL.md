@@ -69,12 +69,11 @@ preserve its live contents. Validate the captured candidate under the shared
 procedure's validation rules before presenting it for approval; live-checkout
 results alone may describe a different tree.
 
-Start a reviewer subagent and give it the base and candidate SHAs, saved full
-requirements, repository standards pointers, validation results, and review
-record. Instruct it to use [code-review](../code-review/SKILL.md) with that
-explicit spec and candidate, retaining its separate Standards and Spec
-subagents. It coordinates the shared procedure and returns unresolved findings
-to the main agent for correction. The main agent implements each correction
+Start the reviewer subagent with the shared
+[review scope and handoff](../../../docs/agents/review-loop.md#review-scope-and-handoff).
+Instruct it to use [code-review](../code-review/SKILL.md), retain separate
+Standards and Spec subagents and return unresolved findings to the main agent.
+The main agent implements each correction
 and supplies a new candidate and validation evidence; it does not recursively
 invoke this workflow. Reuse the reviewer and finding record across rounds.
 

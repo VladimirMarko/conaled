@@ -90,9 +90,9 @@ First apply the shared procedure's [review-reuse rules](../../../docs/agents/rev
 If matching completed outcomes cover this request, report their provenance and
 reuse them instead of dispatching duplicate reviews.
 
-Spawn Standards and Spec subagents in parallel when both axes can run. Give
-both the pinned scope from step 1, relevant candidate source paths, validation
-evidence and limitations, and the existing finding record with stable IDs.
+Spawn Standards and Spec subagents in parallel when both axes can run.
+Use the shared [review handoff](../../../docs/agents/review-loop.md#review-scope-and-handoff)
+with the pinned scope from step 1 and relevant candidate source paths.
 Give formal reviewers the step 3 instructions and implementation evidence.
 Provide the full requirements to Spec and the applicable standards and heuristic
 reference contents to Standards. Ensure both can access all supplied evidence.

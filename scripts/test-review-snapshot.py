@@ -71,6 +71,18 @@ class Snapshots(unittest.TestCase):
                 {str(p.relative_to(self.repo)): p.read_bytes()
                  for p in self.repo.rglob('*') if p.is_file() and '.git' not in p.parts})
 
+    def test_inconsistent_committed_blob_cannot_certify_inventory(self):
+        original = self.git('rev-parse', 'HEAD:task').strip()
+        other = self.git('hash-object', '-w', '--stdin', input='new\n').strip()
+
+        def loose(oid):
+            return self.repo / '.git/objects' / oid[:2] / oid[2:]
+
+        loose(original).unlink()
+        shutil.copyfile(loose(other), loose(original))
+        self.call('validate', {'scope': ['task'], 'entries': {}, 'exclude': []},
+                  base='HEAD', candidate='HEAD', ok=False)
+
     def test_dirty_start_and_candidate_have_correct_ancestry(self):
         self.write('unrelated', 'preexisting staged\n')
         self.git('add', 'unrelated')

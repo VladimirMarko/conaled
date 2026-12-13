@@ -5,6 +5,9 @@ the important work steps. It is not an authentication system, identity
 verification or access control. Workflow selection does not grant repository
 rights; the permissions required for each action still apply.
 
+On handoff, recovery after compaction or a change of owner, use the
+[task record](task-record.md) to check current authority and pending actions.
+
 ## Workflow selection
 
 Requests from Vladimir Marko select the full completion workflow by default.

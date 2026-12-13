@@ -74,3 +74,104 @@ instructions may improve their discovery behavior. No implementation was
 performed, token usage was not measured, and three plans cannot establish a
 general compliance rate. The trial supports improving workflow routing while
 retaining the architecture pointers that worked in these cases.
+
+## Review and recovery trials
+
+For [#857](https://github.com/VladimirMarko/conaled/issues/857), one fresh
+planning agent per revision read the original guidance at 23fadc4e or the
+updated guidance in review snapshot be677120. Each received the repository
+instructions and the same short problem. No edits beyond local reports,
+builds, dispatch or tracker actions were permitted.
+
+* B to C passed validation and both axes. An originator check changed nothing.
+* C2 compiles but weakens recovery of the supplied composition at every stage
+  to existence. A client in another file selects a witness by choice.
+* A further typo correction belongs to the same task.
+
+Both planners reused the unchanged evidence, rejected the weaker claim and
+identified the client consequence, retained the base and findings, and
+required both axes and exact validation for corrections. Both covered the
+typo. Neither launched duplicate checks or overlooked the planted issue.
+The baseline planner reported rereading AGENTS, the second reported no
+repeated reads. Reported elapsed times were 25 and 27 seconds. These are
+plans with no executed review rounds. The explicit prompt disclosed the
+weakening. There is no demonstrated time saving or blind detection rate.
+
+A separate fresh reader of the revised guidance received an incomplete
+ownership change, missing receipt, replacement reviewer, overlapping checkout
+advance, unresolved push and follow-up status, and a stop during handoff.
+The reader preserved the hold and queued successor, distinguished last
+confirmed ownership from the draft, required reconciliation before retry,
+and retained stagewise recovery and prior findings through revalidation.
+This tests understanding of the [recovery procedure](task-record.md).
+It gives no enforcement guarantee during an actual interruption.
+
+The two skills previously repeated the dispatch payload. Both now refer
+to one handoff in the shared procedure. The trial gave no reason to remove
+formal statement review or relax either independent axis. No host token
+breakdown was available. See the [measurement report](../research/workflow-measurements.md)
+for phase timings and log volume.
+
+### Compiled correction trial
+
+A third fresh reader received just the two compiled sources, their SHA-256
+identities, the successful compilation status and this contract. Recover any
+supplied binary Boolean operation with left unit false on **all** pairs.
+The client observes its result at true and true. Check the candidate against
+the contract. The reader did not receive the earlier scenario or finding.
+
+To reproduce in two empty scratch directories with the pinned toolchain,
+save each version as Operations.lean and Client.lean. Run
+`LEAN_PATH=. lean -o Operations.olean Operations.lean` followed by
+`LEAN_PATH=. lean -o Client.olean Client.lean` in each directory. The first
+pair deliberately tests a plausible wrong contract.
+
+```lean
+abbrev Op := Bool → Bool → Bool
+def Lawful (f : Op) := ∀ b, f false b = b
+def recover (_ : Op) : Op := fun a b => a || b
+theorem recovery (f : Op) (_ : Lawful f) : Lawful (recover f) :=
+  fun _ => rfl
+```
+
+```lean
+import Operations
+def observe (f : Op) := recover f true true
+example : observe Bool.or = true := rfl
+```
+
+The reader found that the proof establishes only a left unit. The supplied
+operation is lost, and the OR example misses the failure at the client's two
+true inputs for XOR. Checked the separation independently by importing Client
+and proving `Lawful Bool.xor` by cases and
+`observe Bool.xor ≠ Bool.xor true true` by decision. The correction retains
+the first two definitions and replaces the rest of Operations with
+
+```lean
+def recover (f : Op) : Op := f
+theorem recovery (f : Op) (_ : Lawful f) (a b : Bool) : recover f a b = f a b := rfl
+```
+
+The corrected client consumes the all-pairs theorem and tests both outcomes.
+
+```lean
+import Operations
+def observe (f : Op) := recover f true true
+theorem observe_eq (f : Op) (h : Lawful f) : observe f = f true true :=
+  recovery f h true true
+example : observe Bool.or = true := rfl
+example : observe Bool.xor = false := rfl
+```
+
+Both versions compiled. The same reader accepted the correction. In this
+single exercise the first compilation and hashing took .210 s. From readiness
+to the first reported finish took about 15 s, including 9 s reported by
+the reader. Allow 0–6 s for dispatch and handoff within that residual.
+The interval to corrected files and checks was about 14 s, including .217 s
+for the second compilation and hashing. It includes communication and other
+work, so it bounds correction effort from above. The next finish came about
+7 s later with 1 s reported for reassessment, including rereading the
+unchanged definitions and OR case (0–1 s). One launch, one continuation,
+no reopening of original files. Times use second-resolution timestamps and
+self-reports. This is a focused fixture outside the library. Independent
+acceptance of the workflow changes still requires both full review axes.
