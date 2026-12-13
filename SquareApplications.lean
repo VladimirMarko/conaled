@@ -768,6 +768,7 @@ import Examples.FlagPacket
 import Examples.FirstOrderReversal
 import Examples.FirstOrderContext
 import Examples.ChoiceSubstitution
+import Examples.NamedChoices
 import Examples.IncrementalDependentTrialSpec
 import Examples.IncrementalDependentCompositionalTrial
 import Examples.IncrementalDependentNativeTrial

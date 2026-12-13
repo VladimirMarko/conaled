@@ -40,6 +40,7 @@ directories. Check each driver's instructions for external dependencies.
 | Decision and geometry clients | `test-choice-driver.py`, `test-disk-driver.py`, `test-orthographic-rendering.py`, `test-schreier-diagrams.py` | Lean drivers and rendering fixtures |
 | Numerical geometry probe | `test_lorentz_clifford_probe.py` | Python decimal arithmetic |
 | Named packet compiler | `test-language-packet.py` | Run after `lake build Examples.LanguagePacket`. Checks [CLI resolution and evidence replay](research/language-programme/README.md). |
+| Named finite choices | `test-named-choices.py` | Run after `lake build Examples.NamedChoices`. Checks [scope, admission and independent execution replay](research/language-programme/named-choices.md). |
 | Realization and sorting | `test-measured-stack-realization.py DIR`, `test-relational-realization.py DIR`, `test-sorting-head.py DIR`, `test-cached-sorting-head.py` | Lean and native compiler. The first three accept fresh artifact directories. |
 | Textbook adapters and evidence | `test-adwh-reference-validation.py`, `test-adwh-snapshot-diff.py`, `test-extract-searchtree.py` | Python archive, receipt and command fixtures |
 | Wasm serialization | `test-wasm-binary.py FILE` | [Generated JSONL fixtures](research/wasm-binary.md) |

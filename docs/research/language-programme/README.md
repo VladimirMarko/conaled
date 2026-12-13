@@ -19,6 +19,8 @@ The [context experiment](contexts.md) tests open substitution through
 the first-order compiler’s existing let binder.
 [Guarded choices](guarded-choices.md) extend this to dependent finite
 slots and compare two presentations through stack execution.
+[Named choices](named-choices.md) put those slots in a runnable program
+with replayable evidence for every admitted intermediate value.
 
 ## Try the first program
 
