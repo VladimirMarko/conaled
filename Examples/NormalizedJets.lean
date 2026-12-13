@@ -1,3 +1,5 @@
+import Applications.AD.NilpotentJets
+import Applications.AD.CubicStage
 import Applications.Convolution.Factorial
 import Examples.ShuffleJets
 import Applications.AD.SmoothSecondStage
@@ -86,4 +88,55 @@ example : scaleJet (binomial (spike upper) (spike lower)) 2 ≠
   norm_num [Finset.sum_range_succ, scaleJet, spike, upper, lower, Matrix.mul_apply,
     Fin.sum_univ_two] at hh
 
+
+section Nilpotent
+open Polynomial Applications.AD.CubicStage
+
+theorem normalized_expansion {A : Type*} [CommRing A] [Algebra ℝ A]
+    (p : Poly) (x : ℝ) (d : A) (N : ℕ) :
+    expansion p x d N = ∑ k ∈ Finset.range (N+1), coefficients p x k • d^k := by
+  simp only [expansion, coefficients, scaleJet, Ring.inverse_eq_inv, div_eq_mul_inv]
+  simp only [mul_comm]
+
+theorem cubic : expansion (X^3) 0 ε 3 = ε^3 := by
+  rw [expansion_eq _ _ _ fourth]
+  simp
+
+example : expansion (X^3) 0 ε 3 ≠ 0 := cubic ▸ cubic_ne
+
+example : truncate (expansion (X^3) 0 ε 3) = 0 := by
+  rw [cubic, map_pow, truncate, evaluate_ε, Applications.AD.SecondStage.epsilon_cube]
+
+theorem mixed :
+    expansion (X^2) 0 (ε + ε^2) 3 = ε^2 + 2*ε^3 := by
+  have h : reparam 1 1 0 ε = ε + ε^2 := by simp
+  rw [← h, ← expansion_natural, expansion_eq _ _ _ fourth]
+  simp only [map_pow, aeval_X, map_zero, zero_add, h]
+  linear_combination fourth
+
+example : expansion (X^3) 0 ε 5 = expansion (X^3) 0 ε 3 := by
+  rw [expansion_eq _ _ _ (pow_eq_zero_of_le (show 4 ≤ 5+1 by decide) fourth),
+    expansion_eq _ _ _ fourth]
+
+example (p : Poly) (x : ℝ) (a b c : ℝ) :
+    truncate (reparam a b c (expansion p x ε 3)) =
+      expansion p x (Applications.AD.SecondStage.reparam a b (truncate ε)) 3 := by
+  rw [← AlgHom.comp_apply, truncate_reparam]
+  exact expansion_natural (B := Applications.AD.SecondStage.stageAlgebra) ((Applications.AD.SecondStage.reparam a b).comp truncate) p x ε 3
+
+example : (jet (X^3) 3 0) • ε^3 ≠ expansion (X^3) 0 ε 3 := by
+  have h : jet (X^3) 3 0 = 6 := by norm_num [jet_monomial]
+  rw [h, cubic]
+  intro he
+  have hz : (5 : ℝ) • ε^3 = 0 := by
+    rw [show (5 : ℝ) = 6 - 1 by norm_num, sub_smul, one_smul, he, sub_self]
+  exact cubic_ne ((smul_eq_zero.mp hz).resolve_left (by norm_num))
+
+example : expansion X 0 (0 : ℝ) 1 = expansion 0 0 (0 : ℝ) 1 ∧
+    coefficients X 0 1 ≠ coefficients 0 0 1 := by
+  constructor
+  · simp [expansion_eq _ _ _ (show (0 : ℝ)^(1+1) = 0 by norm_num)]
+  · norm_num [coefficients, scaleJet, jet, derivativeN]
+
+end Nilpotent
 end Examples.NormalizedJets

@@ -112,13 +112,7 @@ API avoids imposing these on old callers. General sparse terms share the old
 list representation, so their word specialization needs no runtime conversion.
 These checked clients establish reuse, not a general author-productivity result.
 
-[#685](https://github.com/VladimirMarko/conaled/issues/685) retains coefficient-star
-selection and nullable closure. [#686](https://github.com/VladimirMarko/conaled/issues/686)
-retains category/witness decompositions, including the relational multiplicity
-counterexample. The wider milestone in #681 remains open: this implementation
-does not settle those two investigations, arbitrary infinite summation, analytic
-convergence, or the later FFT and derivative-tower bridges. No shared-interface
-mismatch requiring a retrofit under #235 was exposed by these clients.
+The remaining choices are reconciled in the milestone synthesis below.
 
 ## Validation scope
 
@@ -127,3 +121,50 @@ Formal acceptance uses the repository's isolated candidate build and exhaustive
 proof audit, followed by independent Standards and Spec review. Review receipts,
 exact candidate identity and command outcomes belong to the task's review record;
 the declarations above state the delivered mathematical contracts.
+
+## Milestone synthesis after nullable closure and shuffle
+
+The combined word client above still decides the common interface question
+for [#681](https://github.com/VladimirMarko/conaled/issues/681). The direct
+coefficient and the language machine both give seven. The support map
+retains acceptance and forgets multiplicity. Their comparison uses an
+existing square, coefficient homomorphism and machine observation. Keep
+those interfaces. Another domain needs to exhibit a missing preservation
+law before [#235](https://github.com/VladimirMarko/conaled/issues/235) or
+[#290](https://github.com/VladimirMarko/conaled/issues/290) changes them.
+
+| Client | Reuse | Obligation that stays with the caller |
+|---|---|---|
+| All functions or sparse lists | Use finite multiplication fibers for arbitrary coefficients on an index monoid. Use sparse multiplication for finite inputs, including infinite groups. | Choose the enumeration or representation. Supply equality for executable normalization. Neither path licenses arbitrary repetition. |
+| [Nullable words](nullable-weighted-closure.md) | Use the proper recursion for natural counts. With a chosen scalar star, reuse the nullable construction and its proper specialization. | Prove the scalar laws used by each transport. An empty factor can repeat without consuming a letter. Extended counts can report infinity. Naturals cannot satisfy the unfold law in that case. |
+| [Repeated-letter shuffle](witness-convolution.md) | Count decomposition witnesses before mapping coefficients. Group by length to obtain binomial weights. | A relation loses distinct choices with the same outputs. Keep ordered coefficients. Divide by factorials only where the required units exist, as the characteristic-two control shows. |
+| [Polynomial jets](../../Examples/NormalizedJets.lean) | Send normalized coefficients to a truncated power sum. Compare with smooth evaluation on the entire polynomial algebra. | Supply a nilpotent increment or use the displacement of an augmentation. An evaluation can lose coefficients even when the two routes agree. |
+
+[The jet comparison](../../Applications/AD/NilpotentJets.lean) uses the
+factorial identity for Hasse derivatives. It identifies each normalized
+coefficient with the coefficient of the translated polynomial. Ordinary
+polynomial evaluation then supplies multiplication and composition. Every
+extra term past the cutoff vanishes. This avoids a second convolution proof
+specialized to real scalars and leaves the ordered rescaling theorem intact.
+The smooth comparison uses freeness on one generator. The compiler theorem
+substitutes the actual iterated derivatives of the source evaluator.
+Augmentation naturality allows the order to change with the target.
+
+At the cubic stage the term of degree three survives, disappears on
+quadratic truncation and would be six times too large without normalization.
+The substitution ε ↦ ε + ε² sends the square to ε² + 2ε³. These tests
+exercise algebra maps and finite sums. They give no runtime guarantee
+for a compiled differentiator.
+
+### Follow-up boundaries
+
+Keep finite category arrows, a public coalgebra interpretation and a
+coherent Day comparison with the [witness research scopes](witness-convolution.md#caller-costs-assessment-and-follow-up-ownership)
+under #681 until a client needs them. Respectively require a multi-object
+factorization example, a morphism comparison preserving the observation,
+and a triangle and pentagon preserving repeated-letter choices.
+The [epsilon-cycle obligations](nullable-weighted-closure.md#adoption-and-epsilon-cycle-obligations)
+need a matrix and run semantics client. Defer FFT, analytic and general
+infinite-sum extensions until there is a specific normalization or
+convergence contract. The first milestone requires no migration to
+any of these constructions.
