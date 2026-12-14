@@ -1,0 +1,16 @@
+op p0 2
+program sample
+return p0:x:v
+middle
+op p0 2
+image p0 x y
+return p0:x:y
+target
+op p1 2
+image p0 x y
+return p1:y:x
+size 5
+model expected
+p1 0 4 3 2 1 1 0 4 3 2 2 1 0 4 3 3 2 1 0 4 4 3 2 1 0
+model altered
+p1 0 4 3 2 1 1 0 4 3 2 2 1 0 4 3 3 2 1 0 4 4 3 2 1 1

@@ -1,3 +1,4 @@
+import Examples.AssignmentLibrary
 import Examples.QueueLibrary
 import Examples.PathControls
 import Applications.Intervals.Arithmetic
@@ -38,6 +39,8 @@ def fixed : Table := [("start",[0]),("step",[0,1,2,3])]
 def observe (m : Table) (p : Code) (x v : Point) : Point := run m p x v
 def low : Point := 0
 def high : Point := 2
+def pointOne : Point := 1
+def pointThree : Point := 3
 def evenOdd (x : Point) : Nat := x.val % 2
 abbrev Number := Nat
 

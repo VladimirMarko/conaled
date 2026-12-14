@@ -146,6 +146,36 @@ class Forms(unittest.TestCase):
         self.assertIn("user_sameImage", out)
         self.assertNotIn("warning:", out)
 
+    def test_function_assignment(self):
+        case = (CASES / "assignment/five.forms").read_text()
+        self.assertIn("user_every", self.invoke(case, explicit=True))
+
+    def test_assignment_intent(self):
+        case = (CASES / "assignment/five.forms").read_text()
+        for before, after, claim in [
+                ("(secondArg dst) (firstArg dst)", "(firstArg dst) (secondArg dst)", "exactImage"),
+                ("(leftPoint n p) (rightPoint n p)", "(rightPoint n p) (leftPoint n p)", "every")]:
+            with self.subTest(claim=claim):
+                changed = case.replace(before, after, 1)
+                diagonal, tail = changed.split("(prove oriented")
+                self.assertIn("user_diagonal", self.invoke(diagonal))
+                self.assertIn("Tactic `decide`", self.invoke(changed, ok=False))
+                # Check the stronger contract separately, without the distinguishing sample.
+                obligations = diagonal + "(use lookupAt" + tail.split("(use lookupAt")[1]
+                self.assertIn("type mismatch", self.invoke(obligations, ok=False).lower())
+
+    def test_four_constants(self):
+        case = (CASES / "assignment/short.forms").read_text()
+        self.assertIn("user_distinct", self.invoke(case))
+
+    def test_multiple_operations(self):
+        case = (CASES / "assignment/two.forms").read_text()
+        self.assertIn("user_below", self.invoke(case))
+        duplicate = case.replace("named n oneInput", "named nilIndex oneInput")
+        self.assertIn("Tactic `decide`", self.invoke(duplicate, ok=False))
+        missing = case.replace("(assign n z rest (constantFunction n z b) fs)", "fs")
+        self.assertIn("type mismatch", self.invoke(missing, ok=False).lower())
+
 
 if __name__ == "__main__":
     unittest.main()

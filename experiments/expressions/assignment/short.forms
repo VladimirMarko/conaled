@@ -1,0 +1,18 @@
+(use Point Table Code Arrow Equal Different same)
+(use low pointOne high pointThree choose table)
+(use arg root up mapping constant unary identity after initial advance interpret observe)
+
+(def cycle () Table (table low (choose pointOne high pointThree low)))
+(def next () Arrow (mapping (up constant (root constant)) (up unary arg)))
+(def twice () Arrow (after next next))
+(def follow ((p Arrow)) Arrow (after p twice))
+(def result ((m Table) (p Arrow)) Point (observe m (interpret p initial) low low))
+
+(prove shape () (Equal Code (interpret twice initial) (advance (advance initial)))
+  (same Code (advance (advance initial))))
+(prove first () (Equal Point (result cycle (follow identity)) high) compute)
+(prove second () (Equal Point (result cycle (follow next)) pointThree) compute)
+(prove distinct () (Different Point (result cycle (follow identity)) (result cycle (follow next))) compute)
+(prove notZero () (Different Point (result cycle (follow identity)) (result cycle identity)) compute)
+(prove zero () (Equal Point (result cycle identity) low) compute)
+(prove third () (Different Point (result cycle (follow next)) (result cycle identity)) compute)

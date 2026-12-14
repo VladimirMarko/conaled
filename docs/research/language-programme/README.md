@@ -126,6 +126,8 @@ arithmetic and two compiled FIFO representations.
 and two operation mappings in typed expressions and table files.
 [Recovering the cells](lookup.md) proves lookup and both round trips
 for complete tables of arbitrary supported signatures.
+[Five points](five.md) compares authoring by functions with raw rows and
+direct Lean, including an image that exchanges its arguments.
 [Checking binding](binding.md) detects an incorrect translator that
 passes its own replay and separates the selected syntax from the result.
 [Authored equations](equations.md) test a law in a model, exhibit a

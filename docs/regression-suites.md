@@ -99,6 +99,10 @@ check the scoped control and its proofs in the same temporary directory.
 For [executable representatives](research/language-programme/readback.md#replay),
 recheck both normal forms, the expansion counts and the failure of
 pointwise generation to imply uniformity.
+For [authored assignments](research/language-programme/five.md#replay),
+build `Examples.ExpressionLibrary`, run `python3 scripts/test-forms.py` and
+check the generated, direct and comparison modules together.
+
 For [finite table lookup](research/language-programme/lookup.md#replay),
 build `Examples.AssignmentControls` to exercise both reader stages, table
 round trips and the duplicate and sparse controls.
