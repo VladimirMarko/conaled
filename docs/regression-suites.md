@@ -58,6 +58,10 @@ For the experimental recovery rules, run
 [building the fixtures](research/language-programme/inference.md#replay).
 This checks generated proofs and the two deliberately rejected projections.
 
+For [checked source reuse](research/language-programme/reuse.md#replay),
+build `Examples.CheckedSource` and follow the linked temporary module
+replay. This covers both file readers, invalidation and refreshed answers.
+
 For the [finite label comparison](research/language-programme/factoring.md#replay),
 build `Examples.FactoredQuery`, then run
 `lake env lean -EhasSorry experiments/theory-files/Factored.lean` for the

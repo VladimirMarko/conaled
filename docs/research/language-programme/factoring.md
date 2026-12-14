@@ -129,4 +129,5 @@ and 3.58 seconds of type checking in supplied, derived and ordinary
 order. The whole file took 95.6 seconds in that counter. This includes
 reducing the request and checking bounds as well as the operations.
 Isolated savings give little guidance about that combined cost.
-Investigate reuse of checked file processing before changing the default.
+[Reusing checked token rows](reuse.md) isolates a large part of that cost
+and avoids repeating it in subsequent proofs.

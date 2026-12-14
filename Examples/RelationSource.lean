@@ -68,8 +68,8 @@ structure Sample where
   y : Nat
   w : Nat
 
-def request (src route program : String) (s : Sample) : Except String Query := do
-  let (ops, ["models"] :: rest) ← readOps [] (rows src) | throw "expected models"
+def requestRows (rs : List Row) (route program : String) (s : Sample) : Except String Query := do
+  let (ops, ["models"] :: rest) ← readOps [] rs | throw "expected models"
   let book ← declarations (σ := ops) rest.length {} rest
   let (a, tail) ← fetch book.routes route
   let t ← fetch book.programs program
@@ -83,5 +83,8 @@ def request (src route program : String) (s : Sample) : Except String Query := d
   | some b =>
     let R ← fetch book.models b.right
     return ⟨ops, L, R, .through M a.cells b.cells, t, x, v, ← value R.n s.y, ← value R.n s.w⟩
+
+def request (src route program : String) (s : Sample) : Except String Query :=
+  requestRows (rows src) route program s
 
 end SquareKit.FiniteTheory.Comparison

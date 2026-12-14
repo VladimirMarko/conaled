@@ -158,12 +158,15 @@ def rows (src : String) : List Row :=
   ((src.toList.splitOn '\n').map fun line =>
     ((line.splitOn ' ').filter (· != [])).map String.ofList).filter (· != [])
 
-def parse (src : String) : Except String (Σ n σ, Book n σ) := do
-  let ["size", size] :: rest := rows src | throw "expected size N"
+def parseRows (rs : List Row) : Except String (Σ n σ, Book n σ) := do
+  let ["size", size] :: rest := rs | throw "expected size N"
   let n + 1 ← number size | throw "empty carrier"
   let (σ, ("limit" :: bounds) :: rest) ← readOps [] rest
     | throw "expected op NAME ARITY or limit BOUNDS"
   let limits ← readLimits n bounds
   return ⟨n, σ, ← declarations rest.length {limits} rest⟩
+
+def parse (src : String) : Except String (Σ n σ, Book n σ) :=
+  parseRows (rows src)
 
 end SquareKit.FiniteTheory

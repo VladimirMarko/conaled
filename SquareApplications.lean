@@ -778,6 +778,7 @@ import Examples.NamedChoices
 import Examples.ChoiceCertificates
 import Examples.TheoryClients
 import Examples.FactoredQuery
+import Examples.CheckedSource
 import Examples.AdmissionClients
 import Examples.RelationClients
 import Examples.CursorLayouts

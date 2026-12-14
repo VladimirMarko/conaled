@@ -538,3 +538,20 @@ simplifying the goal introduced equality transport that stopped reduction.
 The [finite table laws](../../Examples/FiniteTheory.lean) now use
 `decidable_of_iff` for the nullary and binary cases and reuse the unary
 decision directly. This is a separate issue from converting the result.
+
+## Reusing checked token rows (#940)
+
+Build `Examples.CheckedSource` and follow the [replay](language-programme/reuse.md#replay).
+In a copy of [Reuse](../../experiments/theory-files/Reuse.lean) replace
+`parsed rows_read resolved` in `file` with `by rfl`. Direct conversion
+from `parse rowsFile` to the displayed book hits the default recursion
+limit in Lean 4.35.0. Rewriting the concrete input after unfolding
+the parser can pass but still spend seconds converting large terms.
+
+Keep the same equality. First prove `rows rowsFile = rowsData` by
+`decide +kernel`. Check `parseRows rowsData` against the book by
+reflexivity. Combine the equalities using the generic
+[`FileEvidence.parsed`](../../Examples/CheckedSource.lean), which
+applies congruence to `parseRows` before specializing to the actual
+source. The reader and the book agree at the default limits. The
+first check still costs seconds but unrelated requests can reuse it.

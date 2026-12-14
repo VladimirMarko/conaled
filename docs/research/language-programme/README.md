@@ -54,6 +54,8 @@ the compiler can store a prefix of each row after adding a new operation.
 models, observations and comparisons without editing Lean.
 [Shared label operations](factoring.md) compare the direct check with
 a table derived from the first interpretation or supplied by a generator.
+[Checked source reuse](reuse.md) amortizes tokenization across several
+proofs while preserving the original file and request indices.
 [Admission under substitution](admission.md) checks the entire route
 and distinguishes legal inputs from legal results.
 [Relations between different carriers](relations.md) let a file author
