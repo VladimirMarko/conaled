@@ -99,5 +99,6 @@ No algorithm here chooses an infinite path. Lean functions supply sequences,
 tree membership and atoms. The [weak arithmetic experiment](subsystem.md)
 uses internal graphs, checked induction and comprehension instances,
 and a separate proof that the coded tests agree with these monitors.
-The general equivalence has been checked in models. A derivation of
-its closed sentence in the deep calculus remains open.
+For simple monitor codes the [restricted proof transfer](restricted.md)
+gives classical proof existence for the closed equivalence. Extracting
+an external proof remains open.

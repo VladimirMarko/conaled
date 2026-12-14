@@ -10,7 +10,7 @@ if [[ $(git rev-parse HEAD) != "$pin" || -n $(git status --porcelain) ]]; then
 fi
 
 lake build ReverseMath.Principles.TreePaths ReverseMath.OmegaModel.Separation \
-  ReverseMath.Deduction.Calculus Mathlib.Tactic
+  ReverseMath.Deduction.Calculus Foundation.FirstOrder.Tarski.Eq Mathlib.Tactic
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 mkdir -p "$out/SquareKit/Temporal" "$out/scripts"
@@ -18,13 +18,15 @@ cp "$root"/experiments/monitor-rca/*.lean "$out/"
 cp "$root"/SquareKit/Temporal/{Monitor,Compactness}.lean "$out/SquareKit/Temporal/"
 cp "$root"/scripts/project_sources.py "$out/scripts/"
 cp "$root"/ProofAudit.lean "$out/"
-printf 'import Sentences\nimport RichBridge\n' >"$out/SquareApplications.lean"
+printf 'import LKMonitor\nimport RichBridge\n' >"$out/SquareApplications.lean"
 lake env bash -eu -c '
   cd "$1"
   export LEAN_PATH="$PWD:$LEAN_PATH"
   for name in SquareKit/Temporal/{Monitor,Compactness} Monitor Syntax Instances Dense \
       Reversal Bridge Countermodel Until RichCodes Direct RichReversal RichBridge \
-      Graphs Tables TreeSentence Windows Sentences SquareApplications; do
+      Graphs Tables TreeSentence Windows Sentences \
+      LKContexts LKFresh LKBranch LKConnectives LKTermModel LKCover LKNormalize \
+      LKPortable LKMonitor SquareApplications; do
     echo "Checking $name"
     lean -EhasSorry -R "$PWD" -o "$name.olean" "$name.lean"
   done

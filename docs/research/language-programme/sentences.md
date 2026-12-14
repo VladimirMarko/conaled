@@ -10,8 +10,9 @@ to this particular syntax. No completeness principle enters that proof.
 
 Two other sentences hold in every RCA₀ model. One equates `compact`
 with weak König’s lemma. The other, `fixed`, asserts compactness
-given a common strict upper bound on the horizons. Their validity
-does not yet give us derivations in that calculus.
+given a common strict upper bound on the horizons. The [restricted proof transfer](restricted.md)
+now also establishes provability of both and of the function-path
+variant in that calculus.
 
 ## Reading the syntax
 
@@ -70,15 +71,11 @@ The reverse implication also establishes nonempty sets of sets and
 the bounded Henkin comprehension needed for soundness.
 `counter_compact` constructs such a countermodel for `compact`.
 
-`conditional_targets` makes the missing direction explicit. For
-each positive target we would need a countermodel of that kind
-from nonprovability, or a direct derivation. First-order completeness
-does not handle these set binders. Unrestricted second-order
-instantiation exceeds the chosen proof rules. A construction using
-equivalence classes of numbers would also have to justify how
-membership descends to the quotient. Even proving the countermodel
-property would give proof existence through `transfer`, leaving
-extraction and effective checking of a particular proof as separate work.
+The [restricted proof experiment](restricted.md) discharges both
+hypotheses of `conditional_targets`. The number quotient preserves
+the actual monitor sentences because membership is tested through
+a graph output witness. The classical argument establishes existence
+of derivations. Effective proof checking remains separate.
 
 Run the [isolated replay](subsystem.md#replay) to check these files
 together with both model experiments. The sentence comparison covers

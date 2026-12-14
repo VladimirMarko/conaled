@@ -14,8 +14,8 @@ For [#911](https://github.com/VladimirMarko/conaled/issues/911) these
 are **Lean-checked metatheorems**. The [equivalence](../../../experiments/monitor-rca/Reversal.lean)
 and [bounded case](../../../experiments/monitor-rca/Instances.lean)
 quantify over arbitrary RCA₀ models, including those with nonstandard
-numbers. We have no derivation of the equivalence in a deep proof
-calculus. The [host comparison](../../../experiments/monitor-rca/Bridge.lean)
+numbers. The later [restricted proof transfer](restricted.md) proves
+that a derivation exists in the deep calculus. The [host comparison](../../../experiments/monitor-rca/Bridge.lean)
 separately specializes to the natural numbers with every set available.
 The [closed sentences](sentences.md) now give a concrete instance of the
 soundness obstruction below and both positive validity statements.
@@ -45,8 +45,9 @@ in that model, using the upstream
 
 For simple codes the [sentence comparison](sentences.md) proves the
 interpretations and rules out a proof of unrestricted compactness.
-The positive reversal and fixed-width claims still need derivations
-or a completeness transfer for this calculus. Checking an external proof file and representing its
+The [restricted proof transfer](restricted.md) gives derivations
+in the sense of nonempty proof types for the reversal and fixed bound.
+Checking an external proof file and representing its
 checker by arithmetic formulas are further obligations for
 [#761](https://github.com/VladimirMarko/conaled/issues/761).
 
