@@ -7,11 +7,9 @@ nonstandard number of the model. The [fixed-width implication](../../../experime
 still holds in RCA₀ alone. In the computable model some unbounded
 sequence has passing finite windows but no computable common trace.
 
-These are checked statements **about models**. [The simple fragment](subsystem.md)
-explains the underlying tree argument, the use of internal function graphs
-and its [restricted derivability result](restricted.md). The richer language
-here still needs a closed sentence comparison and a transfer proof.
-[#997](https://github.com/VladimirMarko/conaled/issues/997) tracks both.
+[The simple fragment](subsystem.md) explains the underlying tree argument
+and the use of internal function graphs. The [closed rich principles](rich-proofs.md)
+now have restricted derivability and nonderivability results as well.
 
 ## Replay
 

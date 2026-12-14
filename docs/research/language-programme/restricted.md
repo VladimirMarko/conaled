@@ -97,5 +97,4 @@ every small RCA₀ model for any closed portable formula.
 
 Use the [isolated replay](subsystem.md#replay). The independent audit
 covers the local derivation and all the new proofs at the same pin.
-[#997](https://github.com/VladimirMarko/conaled/issues/997) concerns
-the richer language with bounded until.
+The [bounded-until proof](rich-proofs.md) reuses this transfer at the same pin.

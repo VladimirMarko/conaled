@@ -18,7 +18,7 @@ cp "$root"/experiments/monitor-rca/*.lean "$out/"
 cp "$root"/SquareKit/Temporal/{Monitor,Compactness}.lean "$out/SquareKit/Temporal/"
 cp "$root"/scripts/project_sources.py "$out/scripts/"
 cp "$root"/ProofAudit.lean "$out/"
-printf 'import LKMonitor\nimport RichBridge\n' >"$out/SquareApplications.lean"
+printf 'import RichControls\nimport RichBridge\n' >"$out/SquareApplications.lean"
 lake env bash -eu -c '
   cd "$1"
   export LEAN_PATH="$PWD:$LEAN_PATH"
@@ -26,7 +26,8 @@ lake env bash -eu -c '
       Reversal Bridge Countermodel Until RichCodes Direct RichReversal RichBridge \
       Graphs Tables TreeSentence Windows Sentences \
       LKContexts LKFresh LKBranch LKConnectives LKTermModel LKCover LKNormalize \
-      LKPortable LKMonitor SquareApplications; do
+      LKPortable LKMonitor RichCases RichRead RichWidth RichTables RichQueries \
+      RichPrinciples RichControls SquareApplications; do
     echo "Checking $name"
     lean -EhasSorry -R "$PWD" -o "$name.olean" "$name.lean"
   done
