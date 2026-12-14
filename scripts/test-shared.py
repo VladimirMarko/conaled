@@ -10,6 +10,7 @@ FLIP = "0:0:0:2:2:2:1:1:1"
 FIXED = "0:0:0:1:1:1:2:2:2"
 LEFT = ("forward", "move", "goal", "test", "flipBack:stopped", FLIP)
 RIGHT = ("reverse", "move", "goal", "test", "fixedBack:stopped", FIXED)
+THIRD = ("third", "move", "goal", "test", "alternate:stopped", FLIP)
 
 
 def files(ext):
@@ -38,6 +39,39 @@ class Shared(unittest.TestCase):
         changed[i] = self.root / paths[i].name
         changed[i].write_text(text.replace(old, new, 1))
         return changed
+
+    def test_three_assignments(self):
+        paths = files("rows") + [ROOT / "alternate.rows"]
+        out = invoke(paths, "expect", *LEFT, *RIGHT, *THIRD)
+        self.assertEqual([s.split()[-1] for s in out.splitlines()
+                          if s.startswith("second send spinBack ")],
+                         ["flipped", "flipped", "alternate"])
+        stale = self.change(paths, "target", "reverse flipped", "reverse renamed")
+        self.assertIn("unknown name flipped", invoke(stale, "expect", *RIGHT, ok=False))
+        invoke(stale, "expect", *THIRD)
+        renamed = self.change(stale, "target", "spinBack flipped", "spinBack renamed")
+        out = invoke(renamed, "expect", *LEFT, *RIGHT, *THIRD)
+        self.assertEqual(out.count("second send spinBack renamed"), 2)
+        extra = self.change(paths, "source", "return step:x", "let unused start\nreturn step:x")
+        out = invoke(extra, "expect", *LEFT, *RIGHT, *THIRD)
+        self.assertEqual(out.count("term (let @zero(()) in @flip(#2))"), 2)
+
+    def test_three_repairs(self):
+        paths = files("rows") + [ROOT / "alternate.rows"]
+        wrong = self.change(paths, "target", "return flip:a", "return fixed:a")
+        for query in (LEFT, RIGHT, THIRD):
+            self.assertIn("expected (let @zero(()) in (let @fixed",
+                          invoke(wrong, "show", *query[:4], ok=False))
+        fixed = self.change(wrong, "target", "spinBack flipped", "spinBack fixedBack")
+        invoke(fixed, "expect", *LEFT[:4], *RIGHT[4:], *RIGHT)
+        self.assertIn("expected (let @zero(()) in (let @fixed",
+                      invoke(fixed, "show", *THIRD[:4], ok=False))
+        repaired = self.root / "alternate.rows"
+        repaired.write_text(paths[-1].read_text().replace("spinBack alternate", "spinBack fixedBack"))
+        invoke(fixed[:-1] + [repaired], "expect", *LEFT[:4], *RIGHT[4:], *RIGHT,
+               *THIRD[:4], *RIGHT[4:])
+        table = self.change(paths, "models", "flip 0 2 1", "flip 0 1 2")
+        invoke(table, "expect", *LEFT[:5], FIXED, *RIGHT, *THIRD[:5], FIXED)
 
     def test_both(self):
         for ext in ("paths", "rows"):

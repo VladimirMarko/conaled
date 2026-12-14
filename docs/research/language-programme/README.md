@@ -92,6 +92,8 @@ different models and interpretations, or replays a separating input.
 required inputs and isolate extra pairs required by labels.
 [Sharing a suffix](shared.md) checks which proofs two routes select
 and where their compiled outputs differ.
+[Simultaneous assignments](assignments.md) separate proof choices
+from shared operation images and check which edits require new proofs.
 [Author-defined comparisons](expressions.md) use typed functions to
 share a transformation and to prove joint enclosure of rational results.
 [Changing carriers](carriers.md) reuses a single proof for interval

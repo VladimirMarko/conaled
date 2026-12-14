@@ -73,6 +73,9 @@ modules together as linked.
 For [shared interpretation paths](research/language-programme/shared.md#replay),
 build `Examples.SharedReplay`, run `python3 scripts/test-shared.py` and
 check `lake env lean -EhasSorry experiments/interpretations/sharing/Direct.lean`.
+For [simultaneous proof choices](research/language-programme/assignments.md#replay),
+also build `Examples.AssignmentPlan` and `Examples.ExpressionLibrary`,
+then generate the two inputs to `Clients.lean` and check them together as linked.
 For [typed author functions](research/language-programme/expressions.md#replay),
 build `Examples.ExpressionLibrary`, run `python3 scripts/test-forms.py`
 and replay all four files and both direct controls as linked.

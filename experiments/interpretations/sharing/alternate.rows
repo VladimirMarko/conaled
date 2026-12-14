@@ -1,0 +1,10 @@
+part gAlt
+send spinBack alternate
+send twiceBack fixedBack
+send resting stopped
+end
+
+assemble third
+maps S M F T G
+laws sProof mProof tProof fProof gAlt
+end

@@ -1,0 +1,23 @@
+(use Small)
+
+(def routes
+  ((Endpoint Small)
+   (Image (all ((a Endpoint) (b Endpoint)) Small))
+   (Assignment (all ((a Endpoint) (b Endpoint) (i (Image a b))) Small))
+   (Answer Small)
+   (s Endpoint) (m Endpoint) (t Endpoint)
+   (f (Image s m)) (pf (Assignment s m f))
+   (g (Image m t))
+   (run (all ((i (Image s m)) (p (Assignment s m i))
+              (j (Image m t)) (q (Assignment m t j))) Answer)))
+  (all ((pg (Assignment m t g))) Answer)
+  (fn ((pg (Assignment m t g))) (run f pf g pg)))
+
+(def clients
+  ((Proof Small) (Plan Small) (Bundle Small)
+   (forward (all ((p Proof)) Plan))
+   (reverse (all ((p Proof)) Plan))
+   (flipped Proof) (alternate Proof)
+   (pack (all ((left Plan) (right Plan) (other Plan)) Bundle)))
+  Bundle
+  (pack (forward flipped) (reverse flipped) (forward alternate)))
