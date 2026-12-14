@@ -62,6 +62,8 @@ and distinguishes legal inputs from legal results.
 choose which values may correspond and test a route through a third model.
 [Authored translations](translations.md) give one vocabulary a meaning
 by programs of another and run the composite through the stack compiler.
+[Authored equations](equations.md) test a law in a model, exhibit a
+counterexample and transport a proof from declared axioms.
 
 ## Try the first program
 

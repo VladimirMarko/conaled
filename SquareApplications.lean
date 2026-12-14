@@ -781,6 +781,7 @@ import Examples.FactoredQuery
 import Examples.CheckedSource
 import Examples.InterpretedOperations
 import Examples.InterpretationReplay
+import Examples.InterpretationLaws
 import Examples.AdmissionClients
 import Examples.RelationClients
 import Examples.CursorLayouts

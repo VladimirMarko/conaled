@@ -160,6 +160,5 @@ The [dependent template construction](../../../SquareKit/DependentTemplateExtens
 handles operations on a different expression grammar with its own binding
 structure. This trial stays with the typed first-order compiler so the
 existing substitution and stack results apply directly. It supplies no
-general translation of dependent judgments. The next question exposed by
-the turn example is how an author can require equations of an interpretation
-and distinguish a model check from a derivation in a target theory.
+general translation of dependent judgments. The [equation trial](equations.md)
+checks declared laws in a model and carries a proof through both maps.

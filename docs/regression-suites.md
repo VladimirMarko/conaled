@@ -62,6 +62,9 @@ For [authored interpretations](research/language-programme/translations.md#repla
 build `Examples.InterpretedOperations` and `Examples.InterpretationReplay`,
 then run `python3 scripts/test-interpret.py` and
 `lake env lean -EhasSorry experiments/interpretations/Turn.lean`.
+For [equations and proof transport](research/language-programme/equations.md#replay),
+build `Examples.InterpretationLaws`, run `python3 scripts/test-check-law.py`
+and check the standalone proofs with the linked commands.
 
 For [checked source reuse](research/language-programme/reuse.md#replay),
 build `Examples.CheckedSource` and follow the linked temporary module
