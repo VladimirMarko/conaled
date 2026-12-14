@@ -136,8 +136,10 @@ Lean expressions.
 `correspondence` combines structural success with this execution result
 conditional on the host passing the same choice to the client.
 The driver evaluates the proved checker and writes the selected tag.
-It does not construct a kernel proof of that evaluation on the full
-files. The underlying trust assumptions include file selection and IO,
+A [separate kernel replay](materialize.md) now proves that evaluation
+for the first project on captured inputs. The shared tokenizer uses a
+character scan to make this possible. The runtime route here continues
+to depend on file selection and IO,
 the loaded environments, elaboration and kernel checking of the actual
 declarations, the evaluated checker, the choice file, stable artifacts
 between stages and the runtime. Use a fresh output directory. A stale

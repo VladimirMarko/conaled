@@ -153,6 +153,9 @@ For [semigroup identities](research/language-programme/semigroups.md#replay),
 run `bash experiments/expressions/semigroups/replay.sh` both with and without `--mirror`.
 For [source correspondence](research/language-programme/correspondence.md#faults-and-costs),
 run `bash experiments/expressions/correspondence/replay.sh`.
+For [kernel acceptance](research/language-programme/materialize.md#replay), run
+`bash experiments/expressions/materialize/replay.sh`, then run its
+`controls.sh` with the printed directory.
 For [compositional reading](research/language-programme/family.md#replay), run
 `bash experiments/expressions/family/replay.sh` and the separate frozen trial linked there.
 For [scoped substitution](research/language-programme/scoped.md#replay),

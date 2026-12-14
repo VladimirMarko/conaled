@@ -6,10 +6,17 @@ inductive Form where
   | atom (x : String)
   | group (items : List Form)
 
-private def tokenize (s : String) : List String :=
-  let spaced := (s.replace "(" " ( ").replace ")" " ) "
-  ((spaced.map fun c => if c = '\n' || c = '\r' || c = '\t' then ' ' else c).splitOn " ").filter
-    (!·.isEmpty)
+private def flush (w : List Char) (xs : List String) :=
+  if w.isEmpty then xs else String.ofList w.reverse :: xs
+
+/-- Read maximal words, keeping the pending word in reverse order.
+Lexical validation of a word remains with the grouping stack. -/
+def scan : List Char → List Char → List String
+  | [], w => flush w []
+  | c :: cs, w =>
+    if c == '(' || c == ')' then flush w (String.ofList [c] :: scan cs [])
+    else if c == ' ' || c == '\t' || c == '\n' || c == '\r' then flush w (scan cs [])
+    else scan cs (c :: w)
 
 private def identifier (word : String) : Bool :=
   match word.toList with
@@ -17,7 +24,7 @@ private def identifier (word : String) : Bool :=
   | x :: xs => x.isAlpha && xs.all fun c => c.isAlphanum
 
 /-- A stack of reversed prefixes. Only the outermost frame may remain at EOF. -/
-private def group : List String → List (List Form) → Option (List Form)
+def group : List String → List (List Form) → Option (List Form)
   | [], [xs] => some xs.reverse
   | "(" :: ts, stack => group ts ([] :: stack)
   | ")" :: ts, xs :: ys :: stack => group ts ((.group xs.reverse :: ys) :: stack)
@@ -60,12 +67,27 @@ private def readEntry : Form → Option (List Entry)
     return [.declare name proof t (some (wrap .lam ps (← term 128 value)))]
   | _ => none
 
-def readFile (bytes : ByteArray) : Option (List Entry) := do
-  let s ← String.fromUTF8? bytes
-  let xs ← group (tokenize s) [[]]
+def readForms (xs : List Form) : Option (List Entry) := do
   let entries := (← xs.mapM readEntry).flatten
   guard (entries.any fun | .declare .. => true | _ => false)
   return entries
+
+def readTokens (ts : List String) : Option (List Entry) := do
+  readForms (← group ts [[]])
+
+def readFile (bytes : ByteArray) : Option (List Entry) := do
+  let s ← String.fromUTF8? bytes
+  readTokens (scan s.toList [])
+
+theorem read_utf8 (s : String) :
+    readFile s.toUTF8 = readTokens (scan s.toList []) := by
+  have h : String.fromUTF8? s.toUTF8 = some s := by
+    unfold String.fromUTF8?
+    rw [dite_eq_left (show s.toUTF8.IsValidUTF8 from s.isValidUTF8)]
+    rfl
+  unfold readFile
+  rw [h]
+  rfl
 
 #guard readFile "(use W)(def keep ((x W)(y W)) W x)".toUTF8 =
     some [.use "W", .declare "keep" false
@@ -91,7 +113,7 @@ def Variant.label : Variant → String
   | .once => "once"
   | .twice => "twice"
 
-private def common := "
+def common := "
 (def xref () Term (ref Letter red))
 (def yref () Term (ref Letter blue))
 (def t () (Expr (More Letter)) (here Letter))
@@ -101,7 +123,7 @@ private def common := "
 (def run ((e Term) (k Tail) (x Word) (y Word) (z (StackOf k))) (Result k)
   (binaryRun Word appendWord k (lower e) x y z))"
 
-private def Variant.pattern : Variant → String
+def Variant.pattern : Variant → String
   | .once => "
 (def rhsOfU () (Expr (More Letter)) (cat (More Letter) t (outer Letter xref)))
 (def example () Term (local Letter (cat Letter xref yref) (local (More Letter) rhsOfU finish)))

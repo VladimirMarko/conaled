@@ -13,6 +13,8 @@ that accepts two words at runtime. It compares direct Lean and
 higher-order authoring and tests an independent change.
 [Independent source correspondence](correspondence.md) checks the selected
 references and actual lowering in both versions.
+[Kernel replay](materialize.md) closes the validation and choice premises
+for the single-pass file on captured records.
 [Reading a family of programs](family.md) recovers the scoped tree and
 local action separately and transfers the result to free algebras.
 [Semigroup identities](semigroups.md) uses the reader to prove a
