@@ -1,0 +1,4 @@
+(use Number Valid Point checked evenOdd)
+(def pick ((x Number) (h (Valid x)))
+  (all ((y Number) (k (Valid y))) Number)
+  (fn ((y Number) (k (Valid y))) (evenOdd (checked x h))))

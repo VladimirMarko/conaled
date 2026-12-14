@@ -786,6 +786,7 @@ import Examples.PathControls
 import Examples.ForcedControls
 import Examples.SharedReplay
 import Examples.ExpressionLibrary
+import Examples.SelectorSource
 import Examples.InterpretationLaws
 import Examples.ScriptControls
 import Examples.AdmissionClients
