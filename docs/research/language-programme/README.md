@@ -60,6 +60,8 @@ projection and recovers its ordered tests from the translated term.
 of interpretations and show why the old rules alone cannot guarantee it.
 [Split semantics](split-semantics.md) compares all translated terms before readback
 and shows when a projection model supports dependent splitting.
+[Packet execution](feeds.md) decides when the policy alone suffices
+and recovers the supplied arguments when necessary.
 [Reflection](reflection.md) recovers old proofs for four families of
 questions, even through a new intermediate term with no old substitute.
 [Independent inputs](colors.md) extend reflection to multiple variables

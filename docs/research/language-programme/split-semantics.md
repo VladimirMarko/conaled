@@ -13,6 +13,8 @@ whole translation we can evaluate the target itself. For the
 gives **equal denotations on all raw expressions at every assignment**.
 A separate proof covers the rules of the entire target, including
 eliminators the compiler never emits.
+The [execution tests](feeds.md) now characterize when feeding the old
+input slots is safe after changing the index or flag.
 
 ## A local test for a binding compiler
 
