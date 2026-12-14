@@ -58,6 +58,8 @@ second choices, with an optional table representation.
 [Counted traversal](traversal.md) compiles the loops and compares their
 cost with host enumeration. [Optional sampling](sampling.md) tests when
 the compiler can store a prefix of each row after adding a new operation.
+[Sampler inference](sampler-inference.md) recovers that permission from the term
+and measures when checking it outweighs the saving.
 [Finite theory files](theory-files.md) let an author supply a vocabulary,
 models, observations and comparisons without editing Lean.
 [Shared label operations](factoring.md) compare the direct check with

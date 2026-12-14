@@ -774,6 +774,7 @@ import Examples.ChoiceFamilies
 import Examples.ChoiceTraversal
 import Applications.Stack.PeriodicRows
 import Applications.Stack.PrimitiveCalls
+import Applications.Stack.Sampling
 import Examples.NamedChoices
 import Examples.ChoiceCertificates
 import Examples.SharedChoiceReplay

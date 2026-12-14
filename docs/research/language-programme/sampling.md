@@ -77,6 +77,8 @@ entire grammar from evidence about one use. A future compiler could
 combine dependency analysis with primitive laws, emit ordinary proofs
 and decline the optimization when neither argument succeeds. These
 results require no special syntax for hints.
+The [inference experiment](sampler-inference.md) now checks this strategy,
+including a valid optimization missed by a three-way analysis.
 
 ## What is counted?
 
