@@ -58,6 +58,11 @@ For the experimental recovery rules, run
 [building the fixtures](research/language-programme/inference.md#replay).
 This checks generated proofs and the two deliberately rejected projections.
 
+For [exact recipe replay](research/language-programme/recipe-replay.md#replay),
+run `lake build Examples.CursorLayouts` and then
+`lake env bash experiments/recipe-replay/replay.sh`. This checks the
+selected rule, witness edits and the independent cursor observation.
+
 For the [held-out weaving trial](research/language-programme/held-out.md#replay),
 run `lake env bash experiments/held-out-language/replay.sh` after building
 the imports. It checks the original clients and compiler comparison,

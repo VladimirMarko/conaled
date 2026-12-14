@@ -247,8 +247,7 @@ Generated clients include the surrounding fixture and diagnostic printing.
 Retain inspectable suggestions for experiments with changing inventories.
 Use the direct helper in ordinary clients. An unchecked boundary between
 role names and the typed observation is the main obstacle to greater
-reuse. [#920](https://github.com/VladimirMarko/conaled/issues/920)
-tests whether typed rules and independent replay can keep that connection
-through editing. [#906](https://github.com/VladimirMarko/conaled/issues/906)
-should compare recovery against a direct preservation proof for a cursor
-whose position matters even when two stored values agree.
+reuse. The [cursor experiment](cursor.md) compares recovery against a
+direct preservation proof for a selected position. [Exact recipe
+replay](recipe-replay.md) checks the observation and the author's
+choice of rule and witnesses separately.
