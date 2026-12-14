@@ -116,8 +116,8 @@ already at heights zero and one. It does not rule out compressed results,
 encodings as numbers or changing the primitive operations.
 
 Keep counted collection as a library compilation option for finite nests
-of open expressions. [#923](https://github.com/VladimirMarko/conaled/issues/923)
-asks when the full output can be replaced by samples with checked decoding.
+of open expressions. [Optional sampling](sampling.md) tests when a prefix
+of each row suffices and measures the extra cost per read.
 Unrestricted recursion and arbitrary semantic functions remain outside
 this interface.
 
@@ -127,10 +127,14 @@ In the project shell, run the original controls before loading the two
 comparison modules in their temporary environment.
 
 ```sh
+set -e
+lake build SquareKit.FirstOrderDisplay SquareKit.FirstOrder Mathlib.Logic.Function.Basic
+lake build SquareKit.FirstOrderFamily Applications.Memoization.Dependent Applications.Memoization.Slots
 lake build Examples.ChoiceTraversal
 src=experiments/held-out-language
 log=$(mktemp)
-lake env bash "$src/replay.sh" > "$log" && cat "$log"
+lake env bash "$src/replay.sh" > "$log" || { cat "$log" >&2; exit 1; }
+cat "$log"
 out=$(awk 'NR==1{print $NF}' "$log")
 cp "$src/Families.lean" "$src/Traversal.lean" "$out/"
 lake env bash -c 'cd "$1" && export LEAN_PATH="$PWD:$LEAN_PATH" &&

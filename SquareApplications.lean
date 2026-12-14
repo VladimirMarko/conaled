@@ -772,6 +772,8 @@ import Examples.FirstOrderContext
 import Examples.ChoiceSubstitution
 import Examples.ChoiceFamilies
 import Examples.ChoiceTraversal
+import Applications.Stack.PeriodicRows
+import Applications.Stack.PrimitiveCalls
 import Examples.NamedChoices
 import Examples.ChoiceCertificates
 import Examples.TheoryClients
