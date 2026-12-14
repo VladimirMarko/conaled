@@ -23,5 +23,21 @@ Run `nix develop` again, or install direnv with its
 Review [`.envrc`](../.envrc) and run `direnv allow` once per checkout.
 You can then run individual commands with `direnv exec . <command>`.
 
-See [new host setup](development.md#new-host-setup) for candidate verification,
-GitHub access and the optional Codex warning.
+## New host setup
+
+Keep caches, verification receipts and worktree metadata local to each clone.
+To check the development shell before fetching Mathlib, run `lean --version`
+and `./check.sh --tooling` inside it.
+
+- Run `lake exe cache get` in the checkout that will first call
+  `check-candidate.py`. Its managed worktree links back to that checkout's
+  package directory. Use a stable checkout for this step and
+  [retire the workspace](development.md#build-and-audit) before removing
+  that checkout.
+- For publication, check `git remote -v`, `git config user.name` and
+  `git config user.email`. Configure Git push access and check
+  `gh auth status` for tracker access. Credentials stay local.
+  Follow [cross-host integration](agents/completion.md#cross-host-integration)
+  when another clone may publish.
+- Codex discovers the [optional model warning](agents/model-warning.md)
+  in trusted projects. The operator decides whether to trust the hook.

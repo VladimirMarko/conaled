@@ -29,25 +29,6 @@ Before using OpenCode for repository work or changing its configuration, read
 the [OpenCode guide](agents/opencode.md) for delegation, isolation and compaction
 policy. The repository configuration requires OpenCode 2.4.2 or later.
 
-### New host setup
-
-[Installation](installation.md) covers the shell, dependency cache and optional
-direnv setup. Keep caches, verification receipts and worktree metadata local
-to each clone. To check the development shell before fetching Mathlib,
-run `lean --version` and `./check.sh --tooling` inside it.
-
-- Run `lake exe cache get` in the checkout that will first call
-  `check-candidate.py`. Its managed worktree links back to that checkout's
-  package directory. Use a stable checkout for this step and retire the
-  workspace as described below before removing its package donor.
-- For publication, check `git remote -v`, `git config user.name` and
-  `git config user.email`. Configure Git push access and check
-  `gh auth status` for tracker access. Credentials stay local.
-  Follow [cross-host integration](agents/completion.md#cross-host-integration)
-  when another clone may publish.
-- Codex discovers the [optional model warning](agents/model-warning.md)
-  in trusted projects. The operator decides whether to trust the hook.
-
 ### Replaying experiments
 
 Use the [regression inventory](regression-suites.md) for maintained checks.
