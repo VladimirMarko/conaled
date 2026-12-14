@@ -37,6 +37,8 @@ The [LF exchange](exchange.md) checks exact substitution independently,
 including a lost binding that execution cannot detect.
 The [late interpreter](final-packets.md) records the values of retained
 packet bindings without changing the existing programs.
+[Requested selections](origin.md) preserve a source distinction
+that the exact emitted code loses.
 The [proof recovery trial](inference.md) compares user-defined proof
 recipes with direct applications and native Lean search.
 The [named FIFO cursor](cursor.md) tests these ideas on two physical

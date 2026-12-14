@@ -165,9 +165,7 @@ It excludes a fresh build and measures neither editing time nor an
 overall saving. Served model diversity and comparable token costs
 were unavailable.
 
-The next discriminating test is a fourth operation with the same
-lowering and result as an old one but different author-visible
-provenance. Check which interpreters and comparison proofs must change,
-whether old authors can still run their programs and what remains
-observable after compilation. This trial supports adding observers
-to a fixed vocabulary. Extension of the vocabulary remains open.
+The [fourth operation experiment](origin.md) adds an explicit request
+with the old result and identical lowering. The original injectivity
+theorem applies after erasing the request. A consumer that needs the
+distinction can retain one checked bit for this grammar.
