@@ -1,15 +1,29 @@
 # conaled
 
-conaled is a Lean library for building programs and proving what happens when
-you change their implementation, inputs or mathematical setting. It extends
-Conal Elliott’s work on categorical compilation.
+conaled is a Lean library built around **compositional correctness**. It extends
+Conal Elliott’s work on categorical compilation. The aim is to build programs
+and their correctness proofs together, from the same parts.
+
+We start by saying what a program should do in mathematical terms. For each
+primitive we prove how its implementation realizes its specification. We also
+prove that the [operations for combining programs](Squares.lean) preserve
+that relationship. When the parts agree on the meaning of the data they
+exchange, we can reuse those local proofs to show that the whole program
+meets its specification.
 
 For example, [one arithmetic language](Examples/ArithmeticPipeline.lean)
-supports automatic differentiation over the reals. Over the rationals, the
-same syntax compiles to stack instructions, incremental updates and interval
-bounds. Updating a previous answer agrees with running the stack program
-again. If the input intervals contain the updated input, the resulting
-bounds enclose both answers.
+supports automatic differentiation over the reals. Over the rationals, three
+backends of the same compiler produce stack instructions, incremental
+updates and interval bounds. Combining their proofs tells us that updating
+a previous answer agrees with running the stack program again. If the input
+intervals contain the updated input, the resulting bounds enclose both answers.
+
+This is why we’re building much of the ecosystem from the ground up.
+We build on Lean and Mathlib. To reuse a library, a tool or a piece of
+infrastructure in an end-to-end proof, we need to show that its actual
+behavior satisfies the laws the next component relies on. When an existing
+interface hides essential behavior, we build an implementation we can reason
+about or make the remaining assumption explicit.
 
 [Install conaled](docs/installation.md) · [Build and audit](#build-and-audit) ·
 [Find a reusable construction](docs/constructions.md) · [Explore the language programme](#language-experiments)
@@ -111,10 +125,16 @@ of integrated kernel-safe declarations, including private and generated proofs.
 It allows only `propext`, `Classical.choice` and `Quot.sound`. See
 [ProofAudit.lean](ProofAudit.lean) for the implementation.
 
+We still have to check that the specification captures what we intended.
 Read each theorem’s assumptions and the observations it preserves. Some
 specifications are noncomputable. Cost theorems count operations under explicit
 models. Wall-clock measurements depend on the workload and host.
 
+- **Build infrastructure** matters even for our own proofs. A correct audit
+  of a compiled module tells us about the requested source revision only if
+  the build supplied the right artifact. Our verifier checks revisions and
+  artifact integrity. Proving that the [whole verification process](docs/research/verification-architecture-plan.md)
+  establishes the claimed result for that revision remains a goal.
 - **Univalence** concerns paths and equivalences inside the cubical model.
   Lean’s kernel equality stays unchanged. The [executable adapter](Applications/Representations/ExecutableTransport.lean)
   uses supplied maps and proofs that they implement the required observations.
