@@ -83,8 +83,8 @@ value, all substitutions preserve programs, even with a nonvalue
 replacement. [The two-slot controls](../../../experiments/expressions/bindings/ReadTwo.lean)
 include that case.
 
-This is a uniform condition over programs. [#993](https://github.com/VladimirMarko/conaled/issues/993)
-asks what a *particular* program needs. The evaluator already obeys
+This is a uniform condition over programs. [The local criterion](slots.md)
+determines what a *particular* program needs. The evaluator already obeys
 substitution on arbitrary raw syntax, including rejected examples.
 The test proves structural admissibility only. A policy can be decided
 correctly yet be inappropriate for an intended operational semantics.

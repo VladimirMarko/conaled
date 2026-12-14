@@ -1,0 +1,18 @@
+(use Failure problem clear DemandsOn requirements conflict verified)
+(def Change () Large (all ((b Letter)) (Raw lang Letter)))
+(def select ((x (Raw lang Letter)) (y (Raw lang Letter))) Change
+  (splitBit (fn ((b Letter)) (Raw lang Letter)) x y))
+(def accept () Change (select source (slot lang Letter blue)))
+(def reject () Change (select source source))
+(def tests () (DemandsOn Letter) (requirements lang wants Letter red source))
+(def issue ((f Change)) (Failure Letter) (conflict lang status wants Letter Letter f tests))
+
+(prove fits () (Equal (Failure Letter) (issue accept) (clear Letter)) (same (Failure Letter) (clear Letter)))
+(prove why () (Equal (Failure Letter) (issue reject) (problem Letter blue blue))
+  (same (Failure Letter) (problem Letter blue blue)))
+(prove admittedChange () (Permits lang rules Letter red (replaceAll lang Letter Letter accept source))
+  (verified lang status wants Letter Letter accept red source ok fits))
+(prove interpretation ((e (all ((x Letter)) Letter)))
+  (Equal Letter (meaningOf lang Letter act Letter e (replaceAll lang Letter Letter accept source))
+    (meaningOf lang Letter act Letter (fn ((b Letter)) (meaningOf lang Letter act Letter e (accept b))) source))
+  (substitution lang Letter act Letter Letter e accept source))

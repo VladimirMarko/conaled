@@ -41,6 +41,8 @@ The [scoped comparison](scoped.md) recovers the same observations
 under simultaneous substitution and tests for captured variables.
 [Author-defined binders](bindings.md) let the author choose the language,
 the value restrictions and the meaning of a scope.
+[Per-variable requirements](slots.md) determine which replacements
+are admissible in one program.
 
 The [compiler comparison](lowering.md) runs those experiments with
 two specializations per binder or a single compiled continuation.
