@@ -1,7 +1,10 @@
 # Can one trace satisfy every monitor?
 
-[Both structural reductions](compactness.md) now check in Lean. The weak-base
-question below remains open in [#911](https://github.com/VladimirMarko/conaled/issues/911).
+This was the initial proposal. See the [structural reductions](compactness.md)
+and [checked proof in arbitrary RCA₀ models](subsystem.md) for the outcome.
+The implementation uses a numerical pairing for formulas and includes
+the empty word, with the first bit changing fastest. The sketches below
+describe the earlier candidate encoding.
 
 **Candidate for #905.** Over RCA₀, is weak König’s lemma equivalent to
 the following compactness principle? Given any sequence of bounded Boolean
@@ -15,7 +18,7 @@ full tree of finite bit strings has a path, and explains the separation
 from RCA₀. [Patey, Definition 1.1 and Theorem 1.2](https://ludovicpatey.com/media/research/dichotomy-extended.pdf#page=2)
 gives both reductions for **sets of propositional formulas**, crediting
 Simpson. The argument below adapts that proof to a sequence of monitors.
-It remains to formalize the coding and reductions in RCA₀.
+A derivation in the deep proof calculus remains open.
 
 ## Statement and coding
 
@@ -86,7 +89,7 @@ true bit, while the whole family forbids it. The Lean theorem
 
 ## What a successful proof would leave open
 
-[#910](https://github.com/VladimirMarko/conaled/issues/910) takes up the
+[#910](https://github.com/VladimirMarko/conaled/issues/910) supplied the
 structural reductions. An existence proof can establish that the monitors
 have a common model without producing an executable trace selector.
 [Simpson, Remark I.10.2](https://sgslogic.net/t20/sosoa/chapter1.pdf#page=46)

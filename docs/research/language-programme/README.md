@@ -13,6 +13,10 @@ The [flag experiment](flag.md) computes the choice internally and identifies
 a limit of the original primitive operations.
 The [compiler reversal](reversal.md) tests which local laws follow from
 correctness and separates that question from [trace compactness](compactness.md).
+The [weak arithmetic proof](subsystem.md) shows that simple monitor
+compactness is equivalent to weak König’s lemma in every RCA₀ model.
+Some computable sequences of monitors have no computable common trace
+even though every finite group has a satisfying window.
 The [rule elimination experiment](elimination.md) checks when authors can
 introduce new proof instructions while retaining the same native judgments.
 The [context experiment](contexts.md) tests open substitution through

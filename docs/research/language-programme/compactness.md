@@ -9,7 +9,7 @@ tree.
 
 [Temporal.Monitor.Compactness](../../../SquareKit/Temporal/Compactness.lean)
 proves both implications in Lean. The [weak arithmetic proposal](monitor.md)
-poses a further question about which derivations are available over RCA₀.
+led to a [checked reversal in arbitrary RCA₀ models](subsystem.md).
 
 ## What the author supplies
 
@@ -96,8 +96,8 @@ axioms. The decoder and formula sequence `testsOf` use `propext` and
 a lower bound on the logic required.
 
 No algorithm here chooses an infinite path. Lean functions supply sequences,
-tree membership and atoms. [#911](https://github.com/VladimirMarko/conaled/issues/911)
-owns syntax and computation records, graphs of sequences, the induction
-and comprehension instances and the two reductions inside a weak arithmetic
-theory. In particular, the construction can query a sequence at an index
-without forming a set of everything in its range.
+tree membership and atoms. The [weak arithmetic experiment](subsystem.md)
+uses internal graphs, checked induction and comprehension instances,
+and a separate proof that the coded tests agree with these monitors.
+The general equivalence has been checked in models. A derivation of
+its closed sentence in the deep calculus remains open.
