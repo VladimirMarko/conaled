@@ -657,6 +657,15 @@ rewrite the computed set by `inferred` before checking membership.
 This preserves both the universal explanation and the concrete pair.
 The example does not isolate the kernel reduction responsible.
 
+The [reverse direction](../../experiments/interpretations/ExtractTurn.lean)
+also exposed this friction in #980. Supplying `forced_difference` to a
+specialized extractor indexed by membership reached the default
+recursion limit, including through a wrapper with a `forced` premise.
+Keep the proof of completeness generic (`recover_iff`). For the concrete
+observation, map the program display over the optional answer and
+check equality with the expected success using `decide +kernel`.
+This also tests the executable decision on the original inputs.
+
 ## Reflexivity for a large included string (#950)
 
 For the [prepared file](language-programme/characters.md#replay),

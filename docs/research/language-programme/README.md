@@ -109,6 +109,8 @@ different models and interpretations, or replays a separating input.
 required inputs and isolate extra pairs required by labels.
 [Sharing a suffix](shared.md) checks which proofs two routes select
 and where their compiled outputs differ.
+[Executable explanations](extraction.md) recover a common typed
+source and check both compiled runs.
 [Simultaneous assignments](assignments.md) separate proof choices
 from shared operation images and check which edits require new proofs.
 [Author-defined comparisons](expressions.md) use typed functions to

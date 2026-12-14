@@ -70,6 +70,9 @@ build `Examples.PathControls` and `Examples.ScriptReplay` and run
 For [least comparisons](research/language-programme/forced.md#replay),
 build `Examples.ForcedControls` and check the standalone Turn and Forced
 modules together as linked.
+For [extracting a common program](research/language-programme/extraction.md#replay),
+build `Examples.ExplanationControls` and add the standalone ExtractTurn
+module to the least comparison replay.
 For [shared interpretation paths](research/language-programme/shared.md#replay),
 build `Examples.SharedReplay`, run `python3 scripts/test-shared.py` and
 check `lake env lean -EhasSorry experiments/interpretations/sharing/Direct.lean`.

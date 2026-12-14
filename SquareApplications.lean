@@ -784,6 +784,7 @@ import Examples.CheckedSource
 import Examples.InterpretedOperations
 import Examples.PathControls
 import Examples.ForcedControls
+import Examples.ExplanationControls
 import Examples.SharedReplay
 import Examples.AssignmentPlan
 import Examples.CharacterSource
