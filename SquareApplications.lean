@@ -304,6 +304,7 @@ import Examples.StyleCursorCases
 import Examples.StyleBatchCases
 import Examples.StyleRetryCases
 import Examples.StyleSelectionCases
+import Examples.StyleEvolutionCases
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
