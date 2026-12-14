@@ -7,7 +7,11 @@ identifies existing implementations. This first experiment connects two of
 them without changing either. **Keep the categorical compiler for this
 fragment. Leave the choice of a common language core open.**
 
-The [next experiment](next.md) asks authors to compare two interpretations
+[The next workflow](workflow.md) asks one author to define an edit language,
+two interpretations and a checked executable. It includes three independent
+assessments and a compiled control with explicit saved values.
+
+The [earlier comparison](next.md) asks authors to compare two interpretations
 that share a component. It tests what needs a reader feature and what
 author-defined functions can already express.
 The [history experiment](histories.md) asks how much of a language
