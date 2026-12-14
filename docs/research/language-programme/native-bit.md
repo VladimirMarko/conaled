@@ -129,11 +129,11 @@ and had prior exposure to the example. This is separate from the
 * The [contract](branch-trial/contract.md) separated the need for new
   sections from preservation of prior proofs. The generic instance proof
   goes beyond the proposed client by handling the entire local table.
-  Full reflection and expansion of every old model remain open.
+  [Branch models](branch-model.md) now show that the old projection
+  theory admits a model that cannot expand, even though the packet
+  model does expand.
 
-First test a semantic interpretation with explicit sections, validating
-the new rows and their reindexing relative to an old interpretation.
-Then test reflection separately on a fragment admitting intermediate new
+Test reflection separately on a fragment admitting intermediate new
 terms, or give an old conclusion witnessing failure. Before adopting the
 table as an author interface, try a fresh declaration whose premises
 change context and compare the remaining handwritten obligations.
