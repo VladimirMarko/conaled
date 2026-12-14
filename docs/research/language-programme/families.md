@@ -59,8 +59,9 @@ the entire dependent result, while `table_card` checks the composed
 interpretation after substitution. The closed controls check the empty
 draft, complete three- and four-row outputs in opposite orders, and a
 repair with row and column read separately. This provides a library
-interface for semantic families. Source definability of arbitrary Lean
-functions and compilation of the enumeration remain open.
+interface for semantic families. [Counted traversal](traversal.md)
+subsequently compiles the enumeration for executable bounds and first-order
+leaves. Source definability of arbitrary Lean functions remains open.
 
 ## Replay
 
