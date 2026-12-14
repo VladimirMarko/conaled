@@ -47,9 +47,7 @@ elements. The ambient complement is retained as outside the ground.
 
 The round trips have different result types: the lattice round trip is an
 order isomorphism, while the matroid round trip is equality after the specified
-relabelling and embedding. No categorical equivalence or cubical path theorem
-is claimed. Ordinary Lean equality, order isomorphisms and the presentation
-bridges suffice for these results.
+relabelling and embedding.
 
 ## Simplifying a finite matroid
 
@@ -77,6 +75,44 @@ and `simplify_relabel` transports the entire matroid by that same atom map.
 More generally `Geometric.matroid_atomEquiv` transports along any geometric
 lattice order isomorphism. The original labels and fibre sizes cannot be
 inferred from that abstract order alone.
+
+## Equivalence on isomorphisms
+
+[GroundIso](../../Applications/Matroid/GroundIso.lean) compares matroids on
+possibly different ambient types. Its data are a bijection between the two
+actual grounds and preservation and reflection of independence for every
+subset of the source ground. The ambient types may even live in different
+universes. The proof of `map_onGround` reduces transport to the existing
+`mapEquiv` API on ground restrictions. In particular, `closure` and `circuit`
+operate on ground subsets, and `rank` computes the corresponding ambient
+extended ranks. These results need neither simplicity nor finiteness.
+
+For example, to transport incidence, use `f.mem_flats F x`. It identifies
+membership of the new label in the transported flat with membership of x
+in F. For a chain of isomorphisms, `flats_trans` identifies the resulting
+order isomorphism with the composite, so the incidence lemma can be applied
+once to the chain. The [examples](../../Examples/GeometricEquivalence.lean)
+compose two swaps on the nondistributive U₂,₃ geometry. They also compare
+one-point matroids whose ambient types have different sizes, and distinguish
+U₂,₃ from the free matroid on the same three labels by independence of the
+whole ground.
+
+[geometricEquivalence](../../Applications/Matroid/GeometricEquivalence.lean)
+fixes a universe u for both ambient types and lattice carriers. Objects live
+in Type (u+1) and arrows in Type u. The matroid objects require finite ground
+and simplicity. The geometric objects require a finite atomistic upper
+semimodular complete lattice. All arrows are invertible. The construction
+makes no claim about arbitrary strong or weak maps.
+
+The forward functor transports labelled flats. The inverse restricts order
+isomorphisms to atoms, with independence proved by `matroid_atomEquiv`.
+The unit uses `groundEquivAtoms` with the atom matroid's full ground, and the
+counit uses the inverse of `Geometric.flatsIso`. Point transport proves
+naturality of the unit. Preservation and reflection of order prove naturality
+of the counit. The triangle holds because transporting a flat by the unit
+gives exactly its set of incident atoms (`Flat.reconstruction_flats`).
+For an equality back on the original ambient type, use `Flat.restore_eq`
+and `Flat.restore_observations` as before.
 
 ## Checked uses and limits
 

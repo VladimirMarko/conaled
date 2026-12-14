@@ -1349,6 +1349,7 @@ import Examples.MatroidHomogeneous
 import Examples.SubmodularRank
 import Examples.CircuitElimination
 import Examples.GeometricMatroids
+import Examples.GeometricEquivalence
 
 import Examples.NonCubicalClassification
 import Examples.RepresentableClassificationUniverses
