@@ -36,6 +36,49 @@ class Prepared(unittest.TestCase):
         self.assertEqual(p.returncode, 0 if ok else 1, p.stdout + p.stderr)
         if not ok:
             self.assertIn("error", p.stdout + p.stderr)
+        return p.stdout + p.stderr
+
+    def test_characters(self):
+        original = "alpha β\nsecond row\nsecond row\nlast value\n"
+        text = self.root / "entry.txt"
+        text.write_text(original)
+        witness = self.emit("prepare-characters", "theory", text)
+        self.check("PreparedTheory", witness)
+        self.check("Wrong", witness.replace('["alpha"', '["other"', 1), False)
+        for changed in [original.replace("alpha β", "alpha\tβ"),
+                        original.replace("\n", "", 1),
+                        original.replace("second row\n", "", 1),
+                        original.replace("alpha β\nsecond row", "second row\nalpha β"),
+                        original.rstrip(), original.replace("last value", "last edit")]:
+            with self.subTest(changed=changed):
+                text.write_text(changed)
+                message = self.check("Stale", witness, False)
+                self.assertIn("string literal does not match", message)
+        text.write_text("α\tβ\n\nα\tβ\n")
+        self.check("Tabs", self.emit("prepare-characters", "theory", text))
+
+    def test_edited_selection(self):
+        def compile_input(role, path):
+            self.check("Prepared" + role.title(), self.emit("prepare-characters", role, path))
+
+        compile_input("maps", self.maps)
+        compile_input("proofs", self.proofs)
+        first = self.emit(self.maps, self.proofs, "reuse", "goal", "test")
+        self.check("First", first)
+        revised = self.proofs.read_text().replace("spinBack flipped", "spinBack alternate")
+        self.proofs.write_text(revised)
+        other = self.emit(self.maps, self.proofs, "reuse", "goal", "test")
+        self.check("Stale", other, False)
+        compile_input("proofs", self.proofs)
+        self.check("New", other)
+        self.check("Old", first, False)
+        self.check("WrongLeaf", other.replace('"alternate", "stopped"', '"flipBack", "stopped"'), False)
+
+        self.maps.write_text(self.maps.read_text().replace("spin:a", "reset:a"))
+        compile_input("maps", self.maps)
+        counter = self.emit(self.maps, self.proofs, "reuse-counter", "undo", "test", "1", "0")
+        self.check("Counter", counter)
+        self.check("BadCounter", counter.replace("(.counter 1 0", "(.counter 0 0"), False)
 
     def prepare(self, role, path):
         self.check("Prepared" + role.title(), self.emit("prepare", role, path))

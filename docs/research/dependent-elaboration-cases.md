@@ -656,3 +656,18 @@ to the same concrete tree. For the concrete membership question,
 rewrite the computed set by `inferred` before checking membership.
 This preserves both the universal explanation and the concrete pair.
 The example does not isolate the kernel reduction responsible.
+
+## Reflexivity for a large included string (#950)
+
+For the [prepared file](language-programme/characters.md#replay),
+ordinary elaboration of `Eq.refl input` at
+`input = String.ofList characters` reached the recursion limit.
+The [literal_text tactic](../../Examples/CharacterSource.lean) asks
+kernel conversion directly for the diagnostic and assigns the same
+reflexivity term. A private control omitting the diagnostic and
+changing the text failed declaration checking with a kernel type
+mismatch. Keep the independent `include_str` on both preparation and
+use. Rewrite with `String.toList_ofList` before deciding the rows.
+This worked for the #945 edits and for both #957 requests in one
+file with a separate preparation theorem. The extra character list
+increases object size.

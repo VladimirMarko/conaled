@@ -12,7 +12,7 @@ From the project shell, build the imports. Use a private output
 directory to avoid mixing different runs of the same module names.
 
 ```bash
-lake build Examples.ScriptReplay Examples.CheckedSource
+lake build Examples.CharacterSource Examples.CheckedSource
 lake env bash <<'SH'
 set -eu
 out=$(mktemp -d)
@@ -114,3 +114,5 @@ The first request alone was close in checking time (10.99 against
 11.01 seconds). Preparation still determines the peak memory requirement.
 The experiment supports reuse across these two requests. It does
 not establish a general threshold or justify a persistent cache.
+The [character comparison](characters.md) measures a different
+construction of the same prepared evidence on small edits.

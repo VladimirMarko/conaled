@@ -26,7 +26,7 @@ private def describe (s : Summary) :=
 private def witness (src : String) :=
   s!"(from_lines {reprStr (src.splitOn "\n")} (by decide +kernel) (by decide +kernel))"
 
-private def prepare (role path : String) : IO UInt32 := do
+private def prepare (role path : String) (characters : Bool) : IO UInt32 := do
   let some moduleName := (match role with
     | "maps" => some "PreparedMaps"
     | "proofs" => some "PreparedProofs"
@@ -35,12 +35,20 @@ private def prepare (role path : String) : IO UInt32 := do
     | IO.eprintln "expected maps, proofs or theory"; return 1
   let src ← IO.FS.readFile path
   let file := (← IO.FS.realPath path).toString
-  IO.println <| "import Examples.ScriptReplay\n" ++
+  let (header, proof) := if characters then
+      ("import Examples.CharacterSource\n",
+       s!"noncomputable def characters : List Char := {reprStr src.toList}\n" ++
+       "theorem literal : input = String.ofList characters := by literal_text\n" ++
+       "theorem read : rows input = data := by\n" ++
+       "  rw [literal]\n  unfold rows\n  rw [String.toList_ofList]\n  decide +kernel\n")
+    else
+      ("import Examples.ScriptReplay\n", s!"theorem read : rows input = data :=\n  {witness src}\n")
+  IO.println <| header ++
     "open SquareKit.FiniteTheory SquareKit.FiniteTheory.Script\n" ++
     s!"namespace {moduleName}\n" ++
     s!"def input := include_str {reprStr file}\n" ++
     s!"def data : List Row := {reprStr (rows src)}\n" ++
-    s!"theorem read : rows input = data :=\n  {witness src}\n" ++
+    proof ++
     "theorem current (text : String) (same : text = input) : rows text = data :=\n" ++
     "  (congrArg rows same).trans read\n" ++
     s!"end {moduleName}"
@@ -94,9 +102,12 @@ def main (args : List String) : IO UInt32 := do
     | .ok out =>
       for row in out do IO.println (String.intercalate " " row)
       return 0
-  if let ["prepare", role, path] := args then return ← prepare role path
+  if let ["prepare", role, path] := args then return ← prepare role path false
+  if let ["prepare-characters", role, path] := args then return ← prepare role path true
   let maps :: script :: mode :: label :: model :: extra := args
-    | IO.eprintln "expected prepare ROLE PATH, expand MAPS SCRIPT STEPS or MAPS SCRIPT MODE PROOF MODEL [X V]"; return 1
+    | IO.eprintln ("expected prepare or prepare-characters ROLE PATH, " ++
+        "expand MAPS SCRIPT STEPS or MAPS SCRIPT MODE PROOF MODEL [X V]")
+      return 1
   let source ← IO.FS.readFile maps
   let text ← IO.FS.readFile script
   let ms := rows source

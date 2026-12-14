@@ -97,10 +97,12 @@ For [binary proof scripts](research/language-programme/structural.md#replay),
 use the same build and run `python3 scripts/test-structural.py`. The linked
 standalone comparison also needs `Examples.InterpretationLaws`.
 For [prepared inputs](research/language-programme/prepared.md#replay),
-build both `Examples.ScriptReplay` and `Examples.CheckedSource`. Run
+build `Examples.CharacterSource` and `Examples.CheckedSource`. Run
 `python3 scripts/test-prepared.py` and, on Linux,
 `lake env python3 scripts/benchmark-prepared.py` for the independent
-finite theory client and checking costs.
+finite theory client and checking costs. For the
+[character comparison](research/language-programme/characters.md#replay)
+build `Examples.SharedReplay` and pass `--edits` to the same benchmark.
 
 For [checked source reuse](research/language-programme/reuse.md#replay),
 build `Examples.CheckedSource` and follow the linked temporary module
