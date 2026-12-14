@@ -1352,6 +1352,7 @@ import Examples.GeometricMatroids
 import Examples.GeometricEquivalence
 import Examples.MatroidFlatLifts
 import Examples.MatroidColumns
+import Examples.MatroidRescaling
 
 import Examples.NonCubicalClassification
 import Examples.RepresentableClassificationUniverses

@@ -10,7 +10,7 @@ Coefficient `Hom` preserves zero, one, multiplication and finite null sums. Iden
 
 [Grassmann–Plücker coordinates](../../Applications/Matroid/GrassmannPlucker.lean) use ordered tuples on a fixed ground type. Repeated-label vanishing is separate from the swap law, so it is not lost in characteristic two. Strong relations use all signed deletion/insertion sums; weak relations additionally require basis exchange and restrict the GP tests to the three-term index condition. Rank zero has no positive-rank relations. The rank bound follows from a nonzero injective tuple.
 
-Coefficient change preserves strong and weak GP laws and has identity/composition laws. Ground-equivalence relabelling preserves coordinates and strong relations; raw relabelling has identity/composition and coefficient-map compatibility. Rank transport exposes its tuple evaluation law. Global-unit scaling preserves both GP predicates. Independent label rescaling is a separate operation with identity/composition and strong-GP preservation. The strong projective object is a quotient by one global unit, with coefficient-change laws and a rank-zero subsingleton theorem. Weak projective objects now have coefficient maps, identity/composition, native support and rank transport. Strong and weak quotient relabelling preserve native support; strong relabelling also has identity/composition and coefficient-map compatibility. Further labelled relabelling and quotient-level rescaling laws remain to be built.
+Coefficient change preserves strong and weak GP laws and has identity/composition laws. Ground-equivalence relabelling preserves coordinates and strong relations; raw relabelling has identity/composition and coefficient-map compatibility. Rank transport exposes its tuple evaluation law. Global-unit scaling preserves both GP predicates. Independent label rescaling is a separate operation with identity/composition and weak and strong GP preservation. The strong projective object is a quotient by one global unit, with coefficient-change laws and a rank-zero subsingleton theorem. Weak projective objects now have coefficient maps, identity/composition, native support and rank transport. Strong and weak quotient relabelling preserve native support; strong relabelling also has identity/composition and coefficient-map compatibility. Further ambient transport remains open.
 
 `PluckerCoordinates.Strong.exchange` derives basis exchange at tract strength in every rank. The resulting `BasisPresentation` constructs the native matroid and exposes its exact bases and independence. This descends through global scalar equivalence; coefficient change preserves the resulting native object. `LabelledStrongMatroid` packages a finite actual ground subset of an arbitrary ambient type and its rank outside the quotient. Its native map embeds that ground, with exact ground equality and a `FiniteMatroid` result. It does not turn ambient elements outside the ground into loops.
 
@@ -29,6 +29,37 @@ The converse is now proved. `chart` uses the signed deletion-coordinate ratios a
 `toSubspace` descends through the projective quotient. `toSubspace_ofSubspace` and `ofSubspace_toSubspace` prove both inverse laws; `subspaceEquiv` packages the equivalence between strong field objects and rank-r subspaces. The theorem covers all finite label types, all ranks and every field characteristic. Rank zero maps to the zero subspace and uses the proved rank-zero projective uniqueness. `RankSubspace.rank_le_card` retains the bound r ≤ |E|; ranks above the number of labels have no objects.
 
 `Hom.ofRingHom` supplies coefficient maps from ring homomorphisms, with identity/composition laws. `scalarExtend` takes the target-field span of the pointwise subspace image and proves that its dimension stays r. `toSubspace_map` proves compatibility for RingHom-induced coefficient maps. `Hom.toRingHom` now derives additivity of every null-preserving map between ordinary commutative-ring instances from the null triple a,b,−(a+b), after deriving preservation of negatives from null pairs. `Hom.ringHomEquiv` proves both conversion round trips and identity/composition/naturality. `toSubspace_map_hom` therefore supplies field scalar-extension naturality for every coefficient Hom between the ordinary field instances.
+
+## Independent label rescaling and cross ratios
+
+[Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
+strong fixed-ground projective objects with actions of the group of functions
+from labels to units. A tuple acquires the product of the units at its labels.
+Every term in a GP relation acquires the same factor and the nonzero bases are
+unchanged. This proves preservation of the weak predicate, including its
+separate exchange requirement. The actions descend through the common scalar
+quotient because rescaling respects scalar equivalence.
+
+For finite labels the action preserves the native matroid. Relabelling pulls
+the units along the inverse bijection. Coefficient change maps them forward.
+The injective comparison `StrongCoefficientMatroid.toWeak` commutes with the
+action and coefficient change, and preserves the native matroid. Its injectivity
+uses the common scalar equivalence and does not imply that every weak object
+is strong.
+
+[CrossRatio](../../Applications/Matroid/CrossRatio.lean) uses the ordered
+rank-two expression [ad][bc] / ([ac][bd]), with [ij] the coordinate at
+the ordered pair (i,j). A vanishing denominator gives `none`. A vanishing
+numerator with nonzero denominator gives `some 0`. Both products acquire
+the same unit under label rescaling. The result is invariant on weak and
+strong projective objects and commutes with tract morphisms.
+
+The [examples](../../Examples/MatroidRescaling.lean) recover the parameter x
+from the ordered columns (1,0), (0,1), (1,1), (1,x). Thus x = 2 and x = 3
+remain distinct under all label rescalings although their Krasner images
+agree. The labels are fixed in this comparison. No classification under
+permutations is asserted. See also [column geometry](matroid-columns.md)
+for the connection between column scaling and the raw coordinate operation.
 
 ## Universal ring recovery
 
@@ -90,7 +121,7 @@ The five substantive #737 components remain owned here:
 
 | Component | Remaining work |
 |---|---|
-| Coefficients and GP transport | General repeated-tuple zero/two-term reduction without additive closure; finish the remaining labelled relabelling/transport and quotient-level rescaling/compatibility laws. Weak/strong coefficient maps and fixed-ground relabelling/rank transport are now supplied; characteristic-two and rank-three maximal-minor controls are checked. |
+| Coefficients and GP transport | General repeated-tuple zero/two-term reduction without additive closure; finish ambient relabelling and rank transport for labelled families. Fixed-ground weak and strong projective objects carry the label action. Weak/strong coefficient maps and fixed-ground relabelling/rank transport are now supplied; characteristic-two and rank-three maximal-minor controls are checked. |
 | Labelled Krasner recovery | Both weak and strong labelled equivalences, inverse laws and native support are proved, including weak/strong coincidence. Strong recovery has explicit standard-constructor/observable compatibility. Extend the remaining relabelling/transport API consistently with these results. |
 | Field recovery | The strong arbitrary-rank equivalence, every-minor chart reconstruction, both inverse laws, chart/basis independence and RingHom scalar-extension naturality are proved. The column-kernel/row-space comparison, dependency quotient and native quotient-rank Grassmannian bridge with explicit rank bound are now proved, with convention and boundary controls. Weak-field coincidence under proved coefficient hypotheses remains required. Arbitrary null-preserving coefficient Homs between ordinary field instances now satisfy scalar-extension naturality through the ring-Hom comparison. |
 | Generalized circuits | Exact primitive weak/strong predicates, support construction, GP/circuit cryptomorphisms, fundamental ratios and unit-saturated coefficient change. Include rank-zero and empty/full-rank boundaries. |
