@@ -1,17 +1,33 @@
 # conaled
 
-conaled is a Lean library built around **compositional correctness**. It extends
-Conal Elliott’s work on categorical compilation. The aim is to build programs
-and their correctness proofs together, from the same parts.
+conaled is a Lean library built on two ideas from Conal Elliott’s work.
+**Compositional correctness** lets us build a program and its proof from
+the same parts. **Categorical compilation** lets us interpret one program
+in many ways. Both depend on shared interfaces that carry operations and
+their laws throughout the library.
 
-We start by saying what a program should do in mathematical terms. For each
-primitive we prove how its implementation realizes its specification. We also
-prove that the [operations for combining programs](Squares.lean) preserve
-that relationship. When the parts agree on the meaning of the data they
-exchange, we can reuse those local proofs to show that the whole program
-meets its specification.
+## Compositional correctness and categorical compilation
 
-For example, [one arithmetic language](Examples/ArithmeticPipeline.lean)
+**Compositional correctness is a requirement for contributions to conaled.**
+When adding or changing a component, state what it should do, identify the
+shared interface it uses or extends, and prove how its behavior meets that
+contract. Show how the guarantee composes with the guarantees of its callers
+or dependencies. Reuse existing proofs wherever their assumptions fit.
+
+For example, a [commuting square](Squares.lean) relates an implementation
+to a mathematical specification. Running the implementation and decoding
+the result must agree with decoding the input and applying the specification.
+When two squares share the intermediate representation and its meaning,
+we can compose their proofs along with their implementations.
+
+A [categorical compiler](FirstOrder.lean) expresses a program using operations
+such as composition, pairing and projection. Each backend supplies those
+operations and proves the laws they must satisfy. Proving the laws once lets us establish
+correctness for every program in the supported language. The
+[square backend](SquareCompiler.lean) makes this connection explicit for
+a higher-order language.
+
+The [arithmetic language](Examples/ArithmeticPipeline.lean)
 supports automatic differentiation over the reals. Over the rationals, three
 backends of the same compiler produce stack instructions, incremental
 updates and interval bounds. Combining their proofs tells us that updating
@@ -22,8 +38,10 @@ This is why we’re building much of the ecosystem from the ground up.
 We build on Lean and Mathlib. To reuse a library, a tool or a piece of
 infrastructure in an end-to-end proof, we need to show that its actual
 behavior satisfies the laws the next component relies on. When an existing
-interface hides essential behavior, we build an implementation we can reason
-about or make the remaining assumption explicit.
+interface hides essential behavior, we may need to build a component whose
+behavior we can prove. Where we still rely on an external assumption, state
+it explicitly and keep the resulting guarantee conditional. A missing proof
+is an open obligation.
 
 [Install conaled](docs/installation.md) · [Build and audit](#build-and-audit) ·
 [Find a reusable construction](docs/constructions.md) · [Explore the language programme](#language-experiments)

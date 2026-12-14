@@ -1,7 +1,10 @@
 # Repository direction
 
-This Lean monorepo extends Conal Elliott's work. Build the best possible library:
-sound mathematics, useful capabilities, clear interfaces, and maintainable code.
+This Lean monorepo extends Conal Elliott's work on
+[compositional correctness and categorical compilation](README.md#compositional-correctness-and-categorical-compilation).
+Compositional correctness is required. When implementing or reviewing a
+component, check how its guarantees compose through shared interfaces.
+Build a useful, maintainable library with sound mathematics and clear interfaces.
 
 Use history to recover useful work, understand constraints and avoid repeated
 mistakes. Assess interfaces against current needs rather than age. Keep records
