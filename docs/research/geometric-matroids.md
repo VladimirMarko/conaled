@@ -30,8 +30,8 @@ set is empty, is included.
 `IsSimple M` states empty and singleton closure conditions on the actual ground.
 The existing `Flat M` retains labelled subsets. This module proves that its
 lattice is upper semimodular, that it is finite when `M` is finite, and that it
-is atomistic when `M` is simple. The upper-semimodularity proof uses native
-matroid closure exchange; it also applies to nonsimple matroids.
+is atomistic for every matroid. Both order laws use the cover obtained by
+adjoining a ground element outside a flat.
 
 `Flat.groundEquivAtoms M` sends each element of `M.E` to its singleton flat,
 viewed as an atom. The proof of bijectivity uses simplicity. `Flat.reconstruct`
@@ -50,6 +50,33 @@ order isomorphism, while the matroid round trip is equality after the specified
 relabelling and embedding. No categorical equivalence or cubical path theorem
 is claimed. Ordinary Lean equality, order isomorphisms and the presentation
 bridges suffice for these results.
+
+## Simplifying a finite matroid
+
+[Flat.simplify](../../Applications/Matroid/Simplification.lean) uses the atom
+matroid of the original flat lattice directly. The pinned Mathlib supplies
+`Matroid.IsNonloop` and closure exchange. For a nonloop x, the closure of {x}
+covers the bottom flat of loops. Every atom occurs this way. Two nonloops give
+the same atom exactly when one belongs to the closure of the other
+(`parallelClass_eq_iff`). This realizes the quotient without choosing representatives.
+For simple matroids this map agrees with `groundEquivAtoms` by `parallelClass_simple`.
+
+For any ambient subset X, `Flat.classes` discards outside elements and loops,
+then takes the image under this quotient. The join of those atoms is the span
+of X. Consequently `simplifyFlats` sends each flat to its classes and its inverse
+takes the union of the corresponding nonloop fibres with **all** loops.
+`simplify_closure` commutes with taking classes and `simplify_rank` preserves
+extended rank. Pullback along the quotient restores the nonloop restriction
+(`comap_parallelClass`), so the quotient map carries information beyond the
+simplified object. A parallel pair can be dependent even though its image is
+an independent singleton.
+
+`simplify_idempotent` uses the singleton-flat equivalence on the simplified
+ground. For an ambient relabelling, `relabel_classes` identifies the new classes
+and `simplify_relabel` transports the entire matroid by that same atom map.
+More generally `Geometric.matroid_atomEquiv` transports along any geometric
+lattice order isomorphism. The original labels and fibre sizes cannot be
+inferred from that abstract order alone.
 
 ## Checked uses and limits
 

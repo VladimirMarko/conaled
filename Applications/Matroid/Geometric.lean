@@ -1,5 +1,6 @@
 import Applications.Matroid.Flats
 import Mathlib.Order.Atoms
+import Mathlib.Combinatorics.Matroid.Loop
 
 /-! # Finite geometric lattices and simple matroids
 
@@ -197,6 +198,62 @@ instance : IsUpperModularLattice (Flat M) where
     rw [hs]
     exact covBy_span_insert M G ⟨heE, heG⟩
 
+theorem span_singleton_le_iff {e : α} (he : e ∈ M.E) (F : Flat M) :
+    span M {e} ≤ F ↔ e ∈ carrier M F := by
+  rw [span_le_iff, inter_eq_self_of_subset_left (singleton_subset_iff.mpr he),
+    singleton_subset_iff]
+
+/-- A parallel class is represented by its rank-one flat, including all loops. -/
+def parallelClass (e : {x // M.IsNonloop x}) : Geometric.Atom (Flat M) := by
+  refine ⟨span M {e.val}, bot_covBy_iff.mp ?_⟩
+  have h := covBy_span_insert M ⊥ (e := e.val) ⟨e.property.mem_ground, by
+    rw [carrier_bot]
+    exact e.property.not_isLoop⟩
+  have heq : span M (insert e.val (carrier M ⊥)) = span M {e.val} := by
+    apply ext
+    rw [carrier_span, carrier_bot, M.closure_insert_closure_eq_closure_insert]
+    rw [insert_empty_eq, carrier_span]
+  exact heq ▸ h
+
+theorem parallelClass_le_iff (e : {x // M.IsNonloop x}) (F : Flat M) :
+    (parallelClass M e).val ≤ F ↔ e.val ∈ carrier M F :=
+  span_singleton_le_iff M e.property.mem_ground F
+
+theorem parallelClass_surjective : Function.Surjective (parallelClass M) := by
+  intro p
+  obtain ⟨x, hx, hn⟩ := not_subset.mp (show ¬ carrier M p.val ⊆ carrier M ⊥ from
+    fun h ↦ p.property.ne_bot (le_bot_iff.mp h))
+  rw [carrier_bot] at hn
+  let e : {x // M.IsNonloop x} := ⟨x, hn, carrier_subset M _ hx⟩
+  exact ⟨e, Subtype.ext ((p.property.le_iff_eq (parallelClass M e).property.ne_bot).mp
+    ((parallelClass_le_iff M e _).mpr hx))⟩
+
+/-- Discard loops and outside labels, then identify parallel elements. -/
+def classes (X : Set α) : Set (Geometric.Atom (Flat M)) :=
+  parallelClass M '' {e | e.val ∈ X}
+
+theorem join_classes (X : Set α) :
+    Geometric.joinAtoms _ (classes M X) = span M X := by
+  apply le_antisymm
+  · apply sSup_le
+    rintro _ ⟨_, ⟨e, he, rfl⟩, rfl⟩
+    exact (parallelClass_le_iff M e _).mpr (M.mem_closure_of_mem' he e.property.mem_ground)
+  · apply (span_le_iff M _ _).mpr
+    rintro x ⟨hx, hg⟩
+    by_cases h : x ∈ carrier M ⊥
+    · exact (show (⊥ : Flat M) ≤ Geometric.joinAtoms _ (classes M X) from bot_le) h
+    rw [carrier_bot] at h
+    let e : {x // M.IsNonloop x} := ⟨x, h, hg⟩
+    exact (parallelClass_le_iff M e _).mp (le_sSup ⟨_, ⟨e, hx, rfl⟩, rfl⟩)
+
+instance : IsAtomistic (Flat M) := by
+  apply CompleteLattice.isAtomistic_iff.mpr
+  intro F
+  refine ⟨Subtype.val '' classes M (carrier M F), ?_, ?_⟩
+  · exact ((join_classes M _).trans (ext M (carrier_isFlat M F).closure)).symm
+  · rintro _ ⟨p, _, rfl⟩
+    exact p.property
+
 variable [IsSimple M]
 
 @[simp] theorem simple_carrier_bot : carrier M (⊥ : Flat M) = ∅ := by
@@ -235,22 +292,6 @@ theorem atom_eq_point (F : Flat M) (hF : IsAtom F) : ∃ e : M.E, F = point M e 
   obtain ⟨e, he⟩ := hn
   let p : M.E := ⟨e, carrier_subset M F he⟩
   exact ⟨p, ((hF.le_iff_eq (point_ne_bot M p)).mp (singleton_subset_iff.mpr he)).symm⟩
-
-instance : IsAtomistic (Flat M) := by
-  apply CompleteLattice.isAtomistic_iff.mpr
-  intro F
-  refine ⟨{P | ∃ e : M.E, e.val ∈ carrier M F ∧ P = point M e}, ?_, ?_⟩
-  · apply le_antisymm
-    · intro e he
-      change e ∈ carrier M F at he
-      have h := le_sSup (show point M ⟨e, carrier_subset M F he⟩ ∈
-        {P | ∃ e : M.E, e.val ∈ carrier M F ∧ P = point M e} from ⟨_, he, rfl⟩)
-      exact h (mem_singleton e)
-    · apply sSup_le
-      rintro P ⟨e, he, rfl⟩
-      exact singleton_subset_iff.mpr he
-  · rintro P ⟨e, _, rfl⟩
-    exact point_atom M e
 
 /-- Every ground element corresponds to exactly one atom of the flat lattice. -/
 noncomputable def groundEquivAtoms : M.E ≃ Geometric.Atom (Flat M) :=

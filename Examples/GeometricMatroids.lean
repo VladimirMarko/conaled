@@ -1,4 +1,4 @@
-import Applications.Matroid.Geometric
+import Applications.Matroid.Simplification
 import Examples.MatroidPresentations
 import Mathlib.Tactic.FinCases
 
@@ -114,5 +114,56 @@ example : Nonempty (Flat (parallel : Matroid (Fin 1)) ≃o Flat (parallel : Matr
 
 example : Nonempty (Flat (Matroid.loopyOn (univ : Set (Fin 1))) ≃o
     Flat (Matroid.loopyOn (univ : Set (Fin 2)))) := ⟨loopFlatsIso _ _⟩
+
+open Applications.Matroid.Flat
+
+theorem simplify_loopy {α : Type*} [Finite α] (E : Set α) :
+    (simplify (Matroid.loopyOn E)).E = ∅ := by
+  apply eq_empty_iff_forall_notMem.mpr
+  intro p _
+  obtain ⟨x, rfl⟩ := parallelClass_surjective _ p
+  exact x.property.not_isLoop (by
+    change x.val ∈ (Matroid.loopyOn E).closure ∅
+    rw [Matroid.loopyOn_closure_eq]
+    exact x.property.mem_ground)
+
+example : (simplify (Matroid.loopyOn (∅ : Set (Fin 2)))).E = ∅ := simplify_loopy _
+
+example : simplify u23 =
+    (u23.comap Subtype.val).mapEquiv (groundEquivAtoms u23) := reconstruct _
+
+example : classes (parallel : Matroid (Fin 2)) univ =
+    {parallelClass parallel ⟨0, by
+      exact ⟨by simp [Matroid.IsLoop, Matroid.loops, parallel_closure], by trivial⟩⟩} := by
+  ext p
+  obtain ⟨x, rfl⟩ := parallelClass_surjective _ p
+  rw [mem_singleton_iff, parallelClass_eq_iff, parallel_closure]
+  exact iff_of_true ⟨x, mem_univ _, rfl⟩ (singleton_nonempty _)
+
+/-- Zero is a loop. Both positive labels map to the same free element. -/
+noncomputable def mixed : Matroid (Fin 3) :=
+  (Matroid.uniqueBaseOn {true} univ).comap (fun i ↦ decide (i ≠ 0))
+
+example : mixed.IsLoop 0 := by
+  simp [mixed, Matroid.IsLoop, Matroid.loops, Matroid.comap_closure_eq]
+
+private theorem positive_nonloop (i : Fin 3) (hi : i ≠ 0) : mixed.IsNonloop i := by
+  constructor
+  · simp [mixed, Matroid.IsLoop, Matroid.loops, Matroid.comap_closure_eq, hi]
+  · simp [mixed, hi]
+
+example : parallelClass mixed ⟨1, positive_nonloop 1 (by decide)⟩ =
+    parallelClass mixed ⟨2, positive_nonloop 2 (by decide)⟩ := by
+  rw [parallelClass_eq_iff]
+  simp [mixed, Matroid.comap_closure_eq]
+
+example : carrier mixed ((simplifyFlats mixed).symm ⊥) = {0} := by
+  rw [simplifyFlats_symm_carrier, simple_carrier_bot, preimage_empty, image_empty, union_empty]
+  ext i
+  simp [mixed, Matroid.loops, Matroid.comap_closure_eq]
+
+example : (simplify mixed).eRk (classes mixed {0, 1, 2}) = mixed.eRk {1} := by
+  rw [simplify_rank, ← mixed.eRk_closure_eq, ← mixed.eRk_closure_eq {1}]
+  simp [mixed, Matroid.comap_closure_eq]
 
 end Examples.GeometricMatroids
