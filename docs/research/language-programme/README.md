@@ -31,6 +31,8 @@ The [named FIFO cursor](cursor.md) tests these ideas on two physical
 layouts where different positions can contain the same value.
 The [held-out weaving trial](held-out.md) asks a fresh author to
 choose an extension and define its interpretations after the freeze.
+[Whole families](families.md) recover all weaving rows and all legal
+second choices, with an optional table representation.
 [Finite theory files](theory-files.md) let an author supply a vocabulary,
 models, observations and comparisons without editing Lean.
 [Admission under substitution](admission.md) checks the entire route

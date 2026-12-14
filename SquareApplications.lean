@@ -768,6 +768,7 @@ import Examples.FlagPacket
 import Examples.FirstOrderReversal
 import Examples.FirstOrderContext
 import Examples.ChoiceSubstitution
+import Examples.ChoiceFamilies
 import Examples.NamedChoices
 import Examples.ChoiceCertificates
 import Examples.TheoryClients
