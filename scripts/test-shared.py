@@ -1,0 +1,135 @@
+"""CLI checks for shared interpretation paths and replay against edited files."""
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path("experiments/interpretations/sharing")
+NAMES = ("source", "target", "routes", "models")
+FLIP = "0:0:0:2:2:2:1:1:1"
+FIXED = "0:0:0:1:1:1:2:2:2"
+LEFT = ("forward", "move", "goal", "test", "flipBack:stopped", FLIP)
+RIGHT = ("reverse", "move", "goal", "test", "fixedBack:stopped", FIXED)
+
+
+def files(ext):
+    return [ROOT / f"{name}.{ext}" for name in NAMES]
+
+
+def invoke(paths, *args, ok=True):
+    cmd = ["lake", "env", "lean", "--run", "scripts/Shared.lean", *paths, "--", *args]
+    p = subprocess.run(cmd, text=True, capture_output=True)
+    if p.returncode != (0 if ok else 1) or (not ok and p.stdout):
+        raise AssertionError(f"{cmd}\n{p.stdout}\n{p.stderr}")
+    return p.stdout if ok else p.stderr
+
+
+class Shared(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+
+    def change(self, paths, section, old, new):
+        changed = list(paths)
+        i = NAMES.index(section)
+        text = paths[i].read_text()
+        self.assertIn(old, text)
+        changed[i] = self.root / paths[i].name
+        changed[i].write_text(text.replace(old, new, 1))
+        return changed
+
+    def test_both(self):
+        for ext in ("paths", "rows"):
+            out = invoke(files(ext), "expect", *LEFT, *RIGHT)
+            for field in ("uses S M F T G", "uses S M B T G", "term @flip(#1)",
+                          "term @fixed(#1)", "source undo point", "middle spinBack resting",
+                          "middle twiceBack resting", "target flipBack stopped",
+                          "target fixedBack stopped", "outputs " + FLIP, "outputs " + FIXED):
+                self.assertIn(field, out)
+
+    def test_changed_proof(self):
+        for ext in ("paths", "rows"):
+            edited = self.change(files(ext), "target", "spinBack flipped", "spinBack alternate")
+            self.assertIn("forward move goal test: unexpected leaves",
+                          invoke(edited, "expect", *RIGHT, *LEFT, ok=False))
+            invoke(edited, "expect", *LEFT[:4], "alternate:stopped", FLIP, *RIGHT)
+
+    def test_changed_suffix(self):
+        paths = self.change(files("paths"), "target", "return flip:a", "return fixed:a")
+        paths = self.change(paths, "target", "spinBack flipped", "spinBack fixedBack")
+        self.assertIn("unexpected leaves", invoke(paths, "expect", *LEFT, ok=False))
+        self.assertIn("unexpected outputs", invoke(paths, "expect", *LEFT[:4],
+                                                   RIGHT[4], FLIP, ok=False))
+        invoke(paths, "expect", *LEFT[:4], *RIGHT[4:], *RIGHT)
+
+    def test_citations(self):
+        paths = files("paths")
+        changed = self.change(paths, "target", "reverse flipped", "reverse also")
+        changed = self.change(changed, "target", "spinBack flipped", "spinBack also")
+        out = invoke(changed, "expect", *LEFT, *RIGHT)
+        self.assertIn("query forward move goal test", out)
+        self.assertIn("second send spinBack also", out)
+        self.assertIn("target flipBack stopped", out)
+        changed = self.change(paths, "target", "spinBack flipped", "spinBack fixedBack")
+        invoke(changed, "expect", *RIGHT, ok=False)
+
+    def test_boundaries(self):
+        for ext in ("paths", "rows"):
+            changed = self.change(files(ext), "target", "op zero 0\n", "")
+            changed = self.change(changed, "target", "image spin", "op zero 0\nimage spin")
+            if ext == "paths":
+                self.assertIn("operation in arrow", invoke(changed, "expect", *LEFT, ok=False))
+            else:
+                invoke(changed, "expect", *LEFT)
+
+    def test_model(self):
+        paths = files("paths")
+        self.assertIn("unexpected outputs", invoke(paths, "expect", *LEFT[:3],
+                                                   "simple", *LEFT[4:], ok=False))
+        edited = self.change(paths, "models", "flip 0 2 1", "flip 0 1 2")
+        self.assertIn("unexpected outputs", invoke(edited, "expect", *LEFT, ok=False))
+        invoke(edited, "expect", *RIGHT)
+        edited = self.change(paths, "models", "flip 0 2 1", "flip 0 0 0")
+        self.assertIn("fails a target law", invoke(edited, "show", *RIGHT[:4], ok=False))
+        edited = self.change(paths, "models", "model test T", "model test M")
+        self.assertIn("expected model of T", invoke(edited, "show", *LEFT[:4], ok=False))
+        edited = self.change(paths, "models", "flip 0 2 1", "spin 0 2 1")
+        self.assertIn("flip", invoke(edited, "show", *LEFT[:4], ok=False))
+
+    def test_selection(self):
+        for i in range(4):
+            args = list(LEFT[:4])
+            args[i] = "missing"
+            self.assertIn("missing", invoke(files("paths"), "show", *args, ok=False))
+        for old, new, error in [("via forward F G", "via forward G F", "cannot follow"),
+                                ("arrow F S M", "arrow F S S", "cannot follow"),
+                                ("via reverse", "via forward", "duplicate name"),
+                                ("via forward F", "via forward S", "expected arrow")]:
+            edited = self.change(files("paths"), "routes", old, new)
+            self.assertIn(error, invoke(edited, "show", *LEFT[:4], ok=False))
+        edited = self.change(files("rows"), "routes", "tProof fProof", "tProof bProof")
+        invoke(edited, "show", *LEFT[:4], ok=False)
+
+    def test_replay(self):
+        for ext in ("paths", "rows"):
+            original = files(ext)
+            # Edit a different model. The requests still hold but require fresh input evidence.
+            paths = self.change(original, "models", "stop 0 0 0", "stop 0 1 2")
+            proof = self.root / "Trial.lean"
+            proof.write_text(invoke(paths, "emit", *LEFT, *RIGHT) + """
+theorem both : Compared inputs Case0.selected Case1.selected Case0.answer Case1.answer :=
+  Case0.replay.compare Case1.replay
+theorem unequal : Case0.answer.cell 1 0 ≠ Case1.answer.cell 1 0 := by decide
+""")
+            cmd = ["lake", "env", "lean", "-EhasSorry", "-j1", proof]
+            subprocess.run(cmd, check=True)
+            paths[-1].write_text(original[-1].read_text())
+            p = subprocess.run(cmd, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("error:", p.stdout)
+            invoke(paths, "expect", *LEFT, *RIGHT)
+
+
+if __name__ == "__main__":
+    unittest.main()

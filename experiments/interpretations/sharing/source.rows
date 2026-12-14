@@ -1,0 +1,52 @@
+part S
+op step 1
+op pin 1
+op start 0
+program move
+return step:x
+end
+
+part M
+op spin 1
+op back 1
+op reset 1
+op rest 1
+op seed 0
+end
+
+part sProof
+law undo
+let w start
+let z step:x
+return step:z
+return x
+law point
+let z start
+return pin:z
+return start
+instantiate exchanged undo
+return v
+return x
+instantiate twice undo
+let x start
+return pin:x
+return v
+chain goal twice point
+end
+
+part mProof
+law spinBack
+let w seed
+let z spin:x
+return spin:z
+return x
+law twiceBack
+let w seed
+let z back:x
+return back:z
+return x
+law resting
+let z seed
+return rest:z
+return seed
+end

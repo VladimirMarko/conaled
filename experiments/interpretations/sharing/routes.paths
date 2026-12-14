@@ -1,0 +1,29 @@
+arrow F S M
+image step a
+return spin:a
+image pin a
+return rest:a
+image start
+return seed
+proofs
+send undo spinBack
+send point resting
+end
+
+arrow B S M
+image step a
+return back:a
+image pin a
+return rest:a
+image start
+return seed
+proofs
+send undo twiceBack
+send point resting
+end
+
+via forward F G
+end
+
+via reverse B G
+end

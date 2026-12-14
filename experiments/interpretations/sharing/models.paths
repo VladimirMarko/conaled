@@ -1,0 +1,15 @@
+model test T 3
+flip 0 2 1
+fixed 0 1 2
+clear 0 0 0
+stop 0 2 1
+zero 0
+end
+
+model simple T 3
+flip 0 1 2
+fixed 0 1 2
+clear 0 0 0
+stop 0 0 0
+zero 0
+end

@@ -1,0 +1,49 @@
+part T
+op flip 1
+op fixed 1
+op clear 1
+op stop 1
+op zero 0
+end
+
+part G
+image spin a
+return flip:a
+image back a
+return fixed:a
+image reset a
+return clear:a
+image rest a
+return stop:a
+image seed
+return zero
+end
+
+part tProof
+law flipBack
+return x
+let w zero
+let z flip:x
+return flip:z
+law alternate
+let w zero
+let z flip:x
+return flip:z
+return x
+law fixedBack
+let w zero
+let z fixed:x
+return fixed:z
+return x
+law stopped
+let z zero
+return stop:z
+return zero
+reverse flipped flipBack
+end
+
+part gProof
+send spinBack flipped
+send twiceBack fixedBack
+send resting stopped
+end

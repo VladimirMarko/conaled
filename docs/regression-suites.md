@@ -67,6 +67,9 @@ then run `python3 scripts/test-interpret.py` and
 For [comparing compiled paths](research/language-programme/comparison.md#replay),
 build `Examples.PathControls` and `Examples.ScriptReplay` and run
 `python3 scripts/test-compare-paths.py`.
+For [shared interpretation paths](research/language-programme/shared.md#replay),
+build `Examples.SharedReplay`, run `python3 scripts/test-shared.py` and
+check `lake env lean -EhasSorry experiments/interpretations/sharing/Direct.lean`.
 For [equations and proof transport](research/language-programme/equations.md#replay),
 build `Examples.InterpretationLaws`, run `python3 scripts/test-check-law.py`
 and check the standalone proofs with the linked commands.

@@ -1,0 +1,37 @@
+part F
+image step a
+return spin:a
+image pin a
+return rest:a
+image start
+return seed
+end
+
+part fProof
+send undo spinBack
+send point resting
+end
+
+part B
+image step a
+return back:a
+image pin a
+return rest:a
+image start
+return seed
+end
+
+part bProof
+send undo twiceBack
+send point resting
+end
+
+assemble forward
+maps S M F T G
+laws sProof mProof tProof fProof gProof
+end
+
+assemble reverse
+maps S M B T G
+laws sProof mProof tProof bProof gProof
+end

@@ -1,7 +1,7 @@
 import SquareKit.FirstOrderInterpretation
 import Examples.TheorySource
 
-/-! One named program, two successive lists of images and two final models.
+/-! One named program, two successive lists of images and a caller-selected model reader.
 The only free names of each image are its formal parameters. -/
 namespace SquareKit.FiniteTheory.Translation
 open FirstOrderCompiler
@@ -54,7 +54,8 @@ def images (τ : Vocabulary) : (σ : Vocabulary) → List Row →
     return (extend s image rest, finalRows)
   | s :: _, _ => throw s!"expected image {s.name}"
 
-def read (rs : List Row) : Except String Job := do
+def readWith (tables : ∀ n, Vocabulary → List Row → Except String (Entries (Model n)))
+    (rs : List Row) : Except String Job := do
   let (source, ["program", name] :: rest) ← readOps [] rs | throw "expected program"
   NamedChoices.checkName 2 name
   let (term, ["middle"] :: rest) ← readProgram source rest | throw "expected middle"
@@ -63,11 +64,19 @@ def read (rs : List Row) : Except String Job := do
   let (target, rest) ← readOps [] rest
   let (second, ["size", size] :: rest) ← images target middle rest | throw "expected size"
   let n + 1 ← number size | throw "empty carrier"
+  return ⟨source, middle, target, name, term, first, second, n, ← tables n target rest⟩
+
+def read : List Row → Except String Job := readWith fun n target rest => do
   let ["model", a] :: rest := rest | throw "expected first model"
   NamedChoices.checkName 2 a
   let (left, ["model", b] :: rest) ← readModel n target rest | throw "expected second model"
   let (right, []) ← readModel n target rest | throw "unexpected trailing rows"
-  let models ← insert [(a,left)] b right
-  return ⟨source, middle, target, name, term, first, second, n, models⟩
+  insert [(a,left)] b right
+
+def readSingle : List Row → Except String Job := readWith fun n target rest => do
+  let ["model", name] :: rest := rest | throw "expected model"
+  NamedChoices.checkName 2 name
+  let (model, []) ← readModel n target rest | throw "unexpected trailing rows"
+  return [(name,model)]
 
 end SquareKit.FiniteTheory.Translation

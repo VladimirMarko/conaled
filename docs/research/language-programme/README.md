@@ -88,6 +88,8 @@ can also check a search order or uniqueness.
 by programs of another and run the composite through the stack compiler.
 [Comparing paths](comparison.md) checks agreement up to labels across
 different models and interpretations, or replays a separating input.
+[Sharing a suffix](shared.md) checks which proofs two routes select
+and where their compiled outputs differ.
 [Authored equations](equations.md) test a law in a model, exhibit a
 counterexample and transport a proof from declared axioms.
 [Proof scripts](proof-scripts.md) select image proofs by name and

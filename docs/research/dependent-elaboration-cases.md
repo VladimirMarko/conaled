@@ -619,3 +619,23 @@ requests. To demand identical text, require explicit equality between
 the fresh `include_str` and the prepared input before transporting rows.
 Unifying row types alone can accept an extra space on short examples.
 Keep the original single request path.
+
+## One large source equation in a shared proof (#957)
+
+A private version of the [shared interpretation example](language-programme/shared.md#replay)
+used one 1,575-byte file. The declaration applying `verify` to
+`Script.from_lines` and the acceptance decision for the forward path
+timed out at `synthesize pending MVars` (200,000 heartbeats, about
+45 seconds). A separate attempt to check that two concatenated pieces
+equalled the original string with `decide +kernel` was stopped around
+13 GiB resident memory. This does not isolate a single cause of the
+first timeout.
+
+Make the sections separate author inputs. The
+[emitter](../../scripts/Shared.lean) checks one line witness per
+`include_str`, then uses the list laws to prove the rows of the entire
+ordered input list. Check each request against those rows. This keeps
+the exact contents and order of the new files and permits two requests
+to share one tokenization proof. It changes the input interface. There
+is no proof about concatenation into the old single file or general
+bound on a safe section size.
