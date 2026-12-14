@@ -149,6 +149,8 @@ run `bash experiments/expressions/bindings/replay.sh` and the scoped replay belo
 For [open compilation](research/language-programme/scopes.md#replay), run
 `bash experiments/expressions/scope/replay.sh`,
 `bash experiments/expressions/scope/challenge/replay.sh` and `python3 scripts/test-forms.py`.
+For [source correspondence](research/language-programme/correspondence.md#faults-and-costs),
+run `bash experiments/expressions/correspondence/replay.sh`.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.

@@ -1,0 +1,34 @@
+# Checking what reached Lean in the two scope projects
+
+## Decision
+
+Try independent validation of the existing reader on both complete files. Retain the ordinary compiler, the indexed tree comparison and the two execution clients. The strongest reason is practical. Every public author declaration in both modules fits the existing `CoreSyntax.Expr.ofLean` projection. A direct verified emitter for this small core would also be useful as the specification of expected nodes. Proving a separate text printer correct would leave the question of what elaboration and installation produced.
+
+## What reached the environment
+
+I inspected revision `efa7e300d9fd1617ae8176b468be515b1a5d2fc2`. In a private directory I ran `scripts/forms.py emit` on each file, then Lean 4.35.0 (`eb6cafb7`) with prebuilt imports, `-EhasSorry -j1 -o`. Separate Lean clients inspected imported `ConstantInfo` records for direct children of `AuthorText` starting with `user_`, including theorem values. Both object builds passed. One invocation each took 2.65 and 1.86 seconds respectively, excluding Lake setup. These are observations of startup and compilation, without a validator.
+
+| Source | Imported names | Definitions | Theorems | Types and bodies read by `ofLean` |
+|---|---:|---:|---:|---:|
+| words.forms | 57 | 46 | 7 | 53 of 53 |
+| challenge/after.forms | 58 | 51 | 10 | 61 of 61 |
+
+All had empty level parameter lists, singleton declaration groups and safe definitions where applicable. The only nonempty universe argument list I observed in these types and bodies was `splitBit.{0}` in each action. Pin it explicitly. The two closed `compute` proofs in after.forms lines 124–125 had values referring to `user_hidden._proof_1_1` and `user_visible._proof_1_1` under `AuthorText`. Reading a constant node says nothing about how its proof was built. Check both statements and let the kernel check their proofs under the audited assumptions. Claim selected proof syntax for the other 59 declarations in this project and all 53 in words. If exact tactic execution matters, mark that part unsupported.
+
+* In `words.forms` lines 11–15 the type of y applies #1 to rhs. The final result applies #3 to #0 under i. The unused quantifier in P has a generated hygiene name. Check each domain in the preceding context, then push the new slot including unused binders. Compare default lambdas and products modulo binder labels only. The repository already does this in `SquareKit/Internal/CoreSyntax.lean` lines 16–34. Keep public declaration names exact.
+* In both files line 39, t and u are global constants. A lifted older slot is an application of `user_outer` to the extended type and `user_t`. Host binder indices alone cannot check capture. Preserve these applications and the definitions they use. `Compare.lean` lines 45–64 supplies a separate semantic check for words.
+* Source order belongs to the source lookup judgment. A list assembled by asking the environment for names in expected order cannot establish installation order. Record actual installation events only if that order is claimed. Several imports leave no occurrence in the inspected expressions, including earlier, pushTail and singleTail in both files. Check every `use` against the pinned interface separately. See `scripts/forms.py` lines 46–79 and 82–114.
+
+## Two runnable controls and an obstruction
+
+1. I replaced only the first branch proof `same Word x` in the emitted `user_reads` with `Eq.refl user_x`, keeping the source marker and all declarations. The resulting imported body contained `Eq.refl.{1} Word #1` in place of `SquareKit.Author.same Word #1`. Project, Direct and Compare checked, and `lean -EhasSorry -j1 --run Run.lean example 0 1` returned 01001 with saved 11. The other branch still mentions same. Require a mismatch at this occurrence (words line 85), even though the proposition, independent tree and machine answer survive.
+2. I recompiled a private copy of `Examples/ExpressionLibrary.lean` changing only line 57 from `nilIndex := 0` to `nilIndex := id 0` at the same type. The unchanged words project checked, and the sorted structural dumps of all 53 authored types and values were identical. Inspecting nilIndex itself revealed the added application. A frozen definition check should reject this even though reduction gives the same result. Also test a changed helper behind an unchanged wrapper. Pin the trusted dependency build below the measured projection or compare its closure.
+3. I applied `GraphArtifactEquality.constantEq ci ci` to the 58 direct imports of after.forms. **57 passed. The exception was transfer.** Its proof contains two metadata nodes carrying `_inaccessible = true`. The comparator deliberately rejects metadata (`SquareKit/Internal/GraphArtifactEquality.lean` lines 20–37, 72–89). Only 45 of the 58 imports fit `ofLean` for both type and body. Use separate projections. For a bounded start, compare definition records and the identity and type of each imported theorem, explicitly trusting the pinned audited proof library. If exact imported proof bodies are promised, handle metadata explicitly and repeat this test. Silently skipping failed comparisons would lose the guarantee.
+
+## Smallest useful test of acceptance
+
+Read the independent source bytes directly with an ASCII subset and explicit whitespace, full consumption, duplicate and forward-reference rejection. Compare structural types and bodies under sequential lookup with the captured declarations. Keep occurrence paths for diagnostics. Re-run on an added blank line, expecting changed bytes and unchanged resolved terms. Repeat the coordinated x-to-y edit from `docs/research/language-programme/scopes.md` lines 174–195. Fail at the changed reference even if the generated answer agrees. Validate each module separately because both use the same namespace.
+
+Use the very accepted declarations in `Run.lean` lines 33–47 and `challenge/Agreement.lean` lines 8–26. Preserve the quantified statements about inputs and saved tails alongside the structural result. The latter alone establishes a reading into Lean syntax. Relating that reading to the independent meaning requires the tree or formula equations and the stack theorem with those same constants. Record byte acquisition, environment capture, trusted imports, kernel, artifact selection and external execution assumptions. Keep editor identity, repair and optimization optional. Resolution can stay fixed when a changed action invalidates lowering.
+
+These are executed probes and proposed obligations. I did not prove acceptance, verify the dependency closure, rerun the entire trial or measure independent validation cost. I saw the shared brief, issue, repository reports and inherited coordination messages about incremental controls. I had no prior implementation role here and consulted no parallel assessment.
