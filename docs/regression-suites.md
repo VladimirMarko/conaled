@@ -234,3 +234,14 @@ inputs and checks duplicate keys and comparison costs. Keep interpreter and
 native observations of payloads, ties and counters. Future purely mathematical
 tie cases belong alongside the checked examples unless they expose a distinct
 runtime failure.
+
+## Recovery rehearsal
+
+Run the [source-only bootstrap drill](research/bootstrap.md) after changes to
+its controller, compiler, dependency pins or fallback. It needs upstream
+library builds and uses disposable project directories. It checks the
+reconstructed controller and compiler against independent observations.
+
+```sh
+python3 -I experiments/bootstrap/test.py "$(lean --print-prefix)/bin/lean" .lake/packages
+```
