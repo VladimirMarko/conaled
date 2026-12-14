@@ -52,6 +52,8 @@ cost with host enumeration. [Optional sampling](sampling.md) tests when
 the compiler can store a prefix of each row after adding a new operation.
 [Finite theory files](theory-files.md) let an author supply a vocabulary,
 models, observations and comparisons without editing Lean.
+[Shared label operations](factoring.md) compare the direct check with
+a table derived from the first interpretation or supplied by a generator.
 [Admission under substitution](admission.md) checks the entire route
 and distinguishes legal inputs from legal results.
 [Relations between different carriers](relations.md) let a file author

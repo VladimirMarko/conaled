@@ -58,6 +58,12 @@ For the experimental recovery rules, run
 [building the fixtures](research/language-programme/inference.md#replay).
 This checks generated proofs and the two deliberately rejected projections.
 
+For the [finite label comparison](research/language-programme/factoring.md#replay),
+build `Examples.FactoredQuery`, then run
+`lake env lean -EhasSorry experiments/theory-files/Factored.lean` for the
+source cases and `lake env bash experiments/theory-files/benchmark.sh`
+for isolated operation checks. These are slower research checks.
+
 For [exact recipe replay](research/language-programme/recipe-replay.md#replay),
 run `lake build Examples.CursorLayouts` and then
 `lake env bash experiments/recipe-replay/replay.sh`. This checks the

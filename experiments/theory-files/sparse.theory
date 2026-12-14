@@ -1,0 +1,29 @@
+size 3
+op seed 0
+op flip 1
+op blend 2
+limit 3 3 0
+model A
+seed 0
+flip 1 0 0
+blend 0 1 1 1 0 0 1 0 0
+model B
+seed 0
+flip 2 0 0
+blend 0 2 1 2 0 0 1 0 0
+model D
+seed 0
+flip 1 0 0
+blend 0 1 1 1 0 0 0 0 0
+observe sparse 4 99 99
+compare ab A B sparse
+compare ba B A sparse
+compare ad A D sparse
+compare da D A sparse
+via round ab ba
+via broken ad da
+program nested
+let x flip:x
+return blend:x:v
+program flat
+return blend:x:v

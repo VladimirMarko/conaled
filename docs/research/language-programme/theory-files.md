@@ -193,10 +193,7 @@ lake env lean -EhasSorry experiments/theory-files/Factor.lean
 
 **Keep the file interface as a bounded experiment.** Use the explicit
 [domain and intermediate checks](admission.md)
-when an author needs a legal pipeline. Then try
-[different carriers and relations](https://github.com/VladimirMarko/conaled/issues/928)
-to challenge the restriction to shared labels. Independently
-[test the factored check](https://github.com/VladimirMarko/conaled/issues/927)
-at larger sizes and keep the original fallback. For N elements a binary
-law can consider N⁴ tuples. A proposed operation on labels needs two
-checks per concrete argument pair. The trial established no timing win.
+when an author needs a legal pipeline. [Relations](relations.md)
+allow different carriers without requiring shared labels. With a common
+observation, [factoring the operation check](factoring.md) gives a
+different way to prove exactly the original source-indexed result.
