@@ -1,4 +1,4 @@
-import Examples.OverlapSource
+import Examples.OverlapEdit
 open SquareKit.FiniteTheory SquareKit.FiniteTheory.Comparison
 open SquareKit.FiniteTheory.Comparison.Overlap
 
@@ -51,6 +51,13 @@ private def result (q : Comparison.Query) (want : Option Claim) : Except String 
   if q.Checks .blocked then return .blocked
   throw "no supported claim here, inspect the matrix with scripts/Relations.lean"
 
+private def sources (srcPath path : String) (rs ms : List Row) : List String := [
+    "open SquareKit.FiniteTheory SquareKit.FiniteTheory.Comparison.Overlap",
+    s!"def src := include_str {reprStr srcPath}",
+    s!"def matrix := include_str {reprStr path}",
+    s!"def rs : List Row := {reprStr rs}",
+    s!"def ms : List Row := {reprStr ms}"]
+
 private def emit (srcPath path src matrix route program : String) (s : Sample)
     (want : Option Claim) :
     Except String String := do
@@ -60,15 +67,33 @@ private def emit (srcPath path src matrix route program : String) (s : Sample)
   unless ms = d.matrix do throw "matrix differs from the expansion"
   let claim ← result (← requestRows ms route program s) want
   let inputs := s!"⟨{s.x}, {s.v}, {s.y}, {s.w}⟩"
-  return String.intercalate "\n" [
-    "import Examples.OverlapSource",
-    "open SquareKit.FiniteTheory SquareKit.FiniteTheory.Comparison.Overlap",
-    s!"def src := include_str {reprStr srcPath}",
-    s!"def matrix := include_str {reprStr path}",
-    s!"def rs : List Row := {reprStr rs}",
-    s!"def ms : List Row := {reprStr ms}",
+  return String.intercalate "\n" <|
+    ["import Examples.OverlapSource"] ++ sources srcPath path rs ms ++ [
     s!"theorem replay : Certificate src matrix {reprStr route} {reprStr program} {inputs} {render claim} :=",
     "  certify (rs := rs) (ms := ms) (by decide +kernel) (by decide +kernel)",
+    "    (by decide +kernel) (by decide +kernel)"]
+
+private def readProof (text : String) :=
+  s!"(Script.from_lines {reprStr (text.splitOn "\n")} (by decide +kernel) (by decide +kernel))"
+
+private def witness (srcPath path src matrix route program : String) (o : Observation)
+    (s : Sample) (claim : Claim) : Except String String := do
+  let rs := rows src
+  let ms := rows matrix
+  let d ← patch rs o.name
+  unless d.edit.Shows o do throw "incorrect reason, status or position"
+  unless d.matrix = ms do throw "matrix differs from the edited expansion"
+  unless d.Valid ms program o do throw "group resolution failed"
+  let _ ← result (← requestRows ms route program s) (some claim)
+  let tag := match o.status with
+    | .allowed => ".allowed"
+    | .suppressed => ".suppressed"
+  let obs := s!"⟨{reprStr o.name}, {o.x}, {o.y}, {reprStr o.label}, {tag}⟩"
+  let inputs := s!"⟨{s.x}, {s.v}, {s.y}, {s.w}⟩"
+  return String.intercalate "\n" <|
+    ["import Examples.OverlapEdit", "import Examples.ScriptReplay"] ++ sources srcPath path rs ms ++ [
+    s!"theorem replay : Evidence src matrix {reprStr route} {reprStr program} {obs} {inputs} {render claim} :=",
+    s!"  replay_edit (rs := rs) (ms := ms) {readProof src} {readProof matrix}",
     "    (by decide +kernel) (by decide +kernel)"]
 
 private def command (srcPath src : String) (args : List String) : IO (Except String String) := do
@@ -81,6 +106,17 @@ private def command (srcPath src : String) (args : List String) : IO (Except Str
     let other ← IO.FS.readFile file
     return do
       differences (← validated (rows src) program) (← validated (rows other) program)
+  | "witness" :: file :: edge :: i :: j :: label :: status :: route :: program :: x :: v :: y :: w :: rest =>
+    let matrix ← IO.FS.readFile file
+    let path ← IO.FS.realPath file
+    return do
+      let tag ← match status with
+        | "allowed" => pure Status.allowed
+        | "suppressed" => pure Status.suppressed
+        | _ => throw "expected allowed or suppressed"
+      witness srcPath path.toString src matrix route program
+        ⟨edge, ← number i, ← number j, label, tag⟩
+        ⟨← number x, ← number v, ← number y, ← number w⟩ (← expected rest)
   | mode :: file :: route :: program :: x :: v :: y :: w :: rest =>
     let want ← match mode, rest with
       | "emit", [] => pure none
@@ -93,7 +129,7 @@ private def command (srcPath src : String) (args : List String) : IO (Except Str
     return do
       emit srcPath path.toString src matrix route program
         ⟨← number x, ← number v, ← number y, ← number w⟩ want
-  | _ => return .error "expected expand PROGRAM, diff FILE PROGRAM or emit/expect FILE ROUTE PROGRAM X V Y W [CLAIM]"
+  | _ => return .error "expected expand PROGRAM, diff FILE PROGRAM or emit/expect FILE ROUTE PROGRAM X V Y W [CLAIM], or witness FILE EDGE I J LABEL STATUS ROUTE PROGRAM X V Y W CLAIM"
 
 def main (args : List String) : IO UInt32 := do
   let path :: rest := args | IO.eprintln "expected group file"; return 1

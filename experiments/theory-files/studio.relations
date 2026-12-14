@@ -1,0 +1,11 @@
+op reset 1
+models
+model studio 3
+limit 3 3 3
+reset 0 0 0
+model display 5
+limit 5 5 5 5 5
+reset 0 0 0 0 0
+relate feed studio display 1 1 1 1 0 1 1 1 1 1 1 1 1 1 1
+program clear
+return reset:v

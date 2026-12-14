@@ -7,12 +7,15 @@ pair of its left and right members. A pair can have several reasons.
 The same matrix can have very different edit behavior depending on how
 the author grouped its entries.
 
+To exclude a pair without changing either set, try the separate
+[exception and label checks](exceptions.md).
+
 ## Replay
 
 Run from the root in the project shell.
 
 ```bash
-lake build Examples.OverlapControls
+lake build Examples.OverlapSwitch Examples.ScriptReplay
 overlap() { lake env lean --run scripts/Overlap.lean "$@"; }
 g=experiments/theory-files/paths.groups
 m=experiments/theory-files/paths.relations

@@ -1,0 +1,12 @@
+veto feed 1 3
+op reset 1
+models
+model studio 3
+limit 3 3 3
+reset 0 0 0
+model display 5
+limit 5 5 5 5 5
+reset 0 0 0 0 0
+groups feed studio display day day:night day:night / day day day day:night night
+program clear
+return reset:v

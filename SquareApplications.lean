@@ -787,7 +787,7 @@ import Examples.InterpretationLaws
 import Examples.ScriptControls
 import Examples.AdmissionClients
 import Examples.RelationClients
-import Examples.OverlapControls
+import Examples.OverlapSwitch
 import Examples.IntermediateControls
 import Examples.CursorLayouts
 import Examples.OccurrenceLayouts
