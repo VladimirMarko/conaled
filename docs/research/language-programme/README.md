@@ -14,6 +14,8 @@ assessments and a compiled control with explicit saved values.
 show exactly which summaries can be expressed by the edit language.
 [One author file](edit-language.md) defines that language and proves
 agreement through stack execution.
+[The independent change trial](splice.md) asks both authors to extend
+the language after setup freezes.
 
 The [earlier comparison](next.md) asks authors to compare two interpretations
 that share a component. It tests what needs a reader feature and what

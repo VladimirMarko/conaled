@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# From repository root, with lake env bash check ROUTE WORKDIR ATTEMPT
+set -eu
+route=$1
+work=$(realpath "$2")
+attempt=$3
+case "$attempt" in practice|[1-8]) ;; *) exit 2;; esac
+out="$work/$attempt"
+mkdir "$out"
+date -u >"$out/start"
+trap 'date -u >"$out/end"' EXIT
+case "$route" in
+  lean)
+    cp "$work"/{Edits,Rows,Stack}.lean "$out/"
+    names=(Edits Rows Stack)
+    ;;
+  forms)
+    cp "$work/edit.forms" "$out/"
+    python3 scripts/forms.py emit "$out/edit.forms" >"$out/Authored.lean" 2>"$out/emit.log" ||
+      { cat "$out/emit.log";exit 1; }
+    names=(Authored)
+    ;;
+  *) exit 2;;
+esac
+cd "$out"
+export LEAN_PATH="$PWD:$LEAN_PATH"
+for n in "${names[@]}";do
+  lean -EhasSorry -j1 -o "$n.olean" "./$n.lean" >"$n.log" 2>&1 ||
+    { grep -A7 'error:' "$n.log" | head -55;exit 1; }
+done
+echo "Compiled $route $attempt"

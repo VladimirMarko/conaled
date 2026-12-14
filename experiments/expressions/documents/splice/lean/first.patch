@@ -1,0 +1,7 @@
+--- Edits.lean
++++ Edits.lean
+@@ -80,3 +80 @@
+-    have headingEq := congrArg Prod.fst (ih p)
+-    have bodyEq := congrArg Prod.snd (jh p)
+-    exact Prod.ext headingEq bodyEq
++    exact Prod.ext (congrArg Prod.fst (ih p)) (congrArg Prod.snd (jh p))
