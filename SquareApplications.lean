@@ -776,6 +776,9 @@ import Examples.AdmissionClients
 import Examples.RelationClients
 import Examples.CursorLayouts
 import Examples.PacketInteraction
+import Examples.FinalPacketComparison
+import Examples.FinalPacketLate
+import Examples.FinalPacketControls
 import Examples.IncrementalDependentTrialSpec
 import Examples.IncrementalDependentCompositionalTrial
 import Examples.IncrementalDependentNativeTrial

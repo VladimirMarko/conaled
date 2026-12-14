@@ -25,6 +25,8 @@ with replayable evidence for every admitted intermediate value.
 or exhibit a failing argument and the choices preceding it.
 The [independent extension trial](interaction.md) tests whether proofs
 about binding and a new selection survive when the changes meet.
+The [late interpreter](final-packets.md) records the values of retained
+packet bindings without changing the existing programs.
 The [proof recovery trial](inference.md) compares user-defined proof
 recipes with direct applications and native Lean search.
 The [named FIFO cursor](cursor.md) tests these ideas on two physical

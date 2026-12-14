@@ -183,9 +183,6 @@ sed '69s/twice x/twice z/' "$src" > "$bad"
 nix shell "$pkg" -c beluga "$bad"
 ```
 
-**Next discriminator.** Try a tagless-final program with separate
-evaluation and quotation interpreters. Ask an independent author to
-distinguish the inlined program from the retained let by adding a third
-interpreter after both operations are frozen. Require the same output,
-different quotations and a checkable link to the stack. This experiment
-has yet to test whether that organization helps an unforeseen interpreter.
+The [late interpreter trial](final-packets.md) now compares this tree
+and the local proofs with a tagless-final encoding. A new journal observes
+a retained packet binding after the operations have been frozen.
