@@ -97,6 +97,8 @@ questions, even through a new intermediate term with no old substitute.
 in one fiber by varying a two-color interpretation.
 [Identifying inputs](merging.md) characterizes which typed name substitutions
 preserve every answer under dependent binders.
+[Computed substitutions](computed/README.md) decide when replacing inputs
+by open terms preserves every rejection, including under a changing fiber.
 The [compiler reversal](reversal.md) tests which local laws follow from
 correctness and separates that question from [trace compactness](compactness.md).
 The [weak arithmetic proof](subsystem.md) shows that simple monitor

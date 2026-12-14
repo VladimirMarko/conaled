@@ -783,6 +783,7 @@ import Examples.NativeBitReflectionLimit
 import Examples.NativeBitMixed
 import Examples.NativeBitLimits
 import Examples.NativeBitMergeCases
+import Examples.NativeBitComputedCases
 import Examples.FirstOrderReversal
 import Examples.FirstOrderContext
 import Examples.ChoiceSubstitution
