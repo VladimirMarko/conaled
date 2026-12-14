@@ -19,6 +19,7 @@
               python3
               nodejs_24
               git
+              gh
               curl
               direnv
               ripgrep

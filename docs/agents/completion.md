@@ -27,6 +27,20 @@ The [implementation workflow](../../.agents/skills/implement/SKILL.md) owns revi
 coordination, including reuse when originator review is requested. Follow the
 [tracker guide](issue-tracker.md) when commenting on or closing issues.
 
+## Cross-host integration
+
+Coordinate overlapping assignments through the shared issue or an explicit
+handoff. Worktrees and the acceptance lock coordinate only within one clone.
+Keep local validation outputs and review snapshots on the validating host.
+
+Before integrating, run `git fetch origin master` and
+compare the candidate with `origin/master`. Include the remote tip in the
+published history. If integration changes the candidate, repeat the applicable
+[validation and review](review-loop.md#validation-of-the-candidate) for the
+integrated commit. Verify acceptance against the exact candidate before
+publishing. Push normally. If another host wins the race, fetch and reconcile
+again without force-pushing or discarding either host's work.
+
 ## Commit messages
 
 Use Conventional Commits: `type(scope): description (#123)`.

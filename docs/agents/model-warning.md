@@ -10,31 +10,26 @@ changes, the first approved turn and repeated identical observations are quiet.
 The messages report configuration status; they do not enforce permission or
 verify identity.
 
-## Install for this checkout
+## Enable the project hook
 
-From the repository's development shell, preview the merged configuration:
+[Project configuration](../../.codex/config.toml) declares the hook inline.
+A trusted checkout needs no generated file or installation command. Start
+Codex CLI from the development shell with Git and Python 3 on PATH, for
+example `direnv exec . codex` with a separately installed CLI. The command
+resolves the current Git root, including from a subdirectory or linked
+worktree. The adapter uses POSIX file locking.
 
-```sh
-direnv exec . python3 scripts/model-warning.py install
-```
+In a new session, review the command, script and policy before trusting it
+in `/hooks`. Leave it untrusted or disable it there to opt out. Only the
+operator grants persistent trust. Recheck trust after changing checkouts or
+updating the hook. Codex CLI 0.177.3 reported the project command through
+`hooks/list` before trust was granted.
 
-Add `--write` to install it in this checkout's `.codex/hooks.json`. The installer
-preserves existing hook entries and records absolute paths to this script, its
-policy, and the Python interpreter running the installer. No global hook is
-installed. Repeating the same installation is idempotent. Keep this local hook
-configuration out of commits. If the checkout or interpreter moves, remove the
-old monitor entry before installing the new one.
-
-Start a new Codex CLI session in the checkout and review/trust the command in
-`/hooks`. Codex skips untrusted hooks; an agent must not grant persistent trust
-on the user's behalf. Review the generated command and script first. Changes to
-hook definitions or scripts may require renewed trust. To uninstall, remove only
-this monitor's `UserPromptSubmit` entry, preserving other hooks.
-
-The installed command uses its recorded Python path, so an ordinary CLI session
-does not need Python on its shell PATH or a per-turn `direnv` invocation. The
-adapter uses POSIX file locking. Other clients can use the same approved
-configuration data, but do not need this Codex integration.
+If you previously ran `model-warning.py install --write`, remove just the
+old monitor handler from `UserPromptSubmit` in `.codex/hooks.json`. Preserve
+other handlers and keep that local file out of commits. Codex can run both
+sources, including stale commands with absolute paths. The installer remains
+available for custom configurations outside the project.
 
 ## Evidence and diagnostics
 
@@ -69,10 +64,6 @@ Scoped approval in a conversation still applies under the task policy, but does
 not change the indicator. An approved experiment outside the defaults remains
 red; approval with unavailable configuration remains orange. Both let work
 continue. There is no separate approval file to maintain.
-
-If an older installation uses `--exceptions`, remove that option and its file
-argument from the hook command in `.codex/hooks.json`. The option is no longer
-supported. Remove the unused approval file if it is no longer needed.
 
 ## Tested boundary
 

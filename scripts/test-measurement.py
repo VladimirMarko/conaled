@@ -15,6 +15,25 @@ from measurement import Limits, run_attempt, source_identity
 
 
 class Attempts(unittest.TestCase):
+    def test_runner_artifact_directories(self):
+        for name in ('sorting-head', 'cached-sorting-head', 'relational-realization'):
+            for explicit in (False, True):
+                with self.subTest(name=name, explicit=explicit), tempfile.TemporaryDirectory() as tmp:
+                    parent = Path(tmp).resolve()
+                    command = [sys.executable, str(Path(__file__).with_name(f'test-{name}.py'))]
+                    if explicit:
+                        command.append(str(parent / 'chosen output'))
+                    # Stop at the first external tool. Only the reported directory is under test.
+                    result = subprocess.run(command, text=True, capture_output=True,
+                                            env={**os.environ, 'TMPDIR': tmp, 'PATH': tmp})
+                    self.assertTrue(result.stdout.startswith('Artifacts: '), result.stderr)
+                    output = Path(result.stdout.splitlines()[0].removeprefix('Artifacts: '))
+                    self.assertTrue(output.is_dir())
+                    if explicit:
+                        self.assertEqual(output, parent / 'chosen output')
+                    else:
+                        self.assertEqual(output.parent.resolve(), parent)
+
     def test_success_retains_command_output_and_publication_boundary(self):
         with tempfile.TemporaryDirectory() as directory:
             prefix = Path(directory) / 'one'

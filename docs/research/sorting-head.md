@@ -126,10 +126,11 @@ From the pinned development environment:
 ```sh
 direnv exec . lake build Examples.SortingHead
 direnv exec . lake env lean --run scripts/run-sorting-head.lean 5
-direnv exec . python3 scripts/test-sorting-head.py /tmp/opencode/sorting-head-evidence
+direnv exec . python3 scripts/test-sorting-head.py
 ```
 
-The evidence directory must be new. The script executes both routes on empty,
+The command prints the path to a new temporary directory.
+The script executes both routes on empty,
 singleton, duplicate, equal-key distinct-record and represented inputs. It runs
 the same driver through `lean --run` and a native binary for runtime arguments `5`,
 `-2` and `-8`; the last makes the earlier key `-3` win instead. The represented

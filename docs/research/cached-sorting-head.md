@@ -126,10 +126,11 @@ optional head adds neither operation.
 
 ```sh
 direnv exec . lake build Examples.CachedSortingHead
-direnv exec . python3 scripts/test-cached-sorting-head.py /tmp/opencode/cached-head-evidence
+direnv exec . python3 scripts/test-cached-sorting-head.py
 ```
 
-Use a new artifact directory. The test records source hashes, generated C
+The command prints the path to a new temporary directory.
+The test records source hashes, generated C
 hashes, compiler/platform information, commands, results and elapsed times. It
 copies generated dependency C into the artifact directory before compiling;
 shared dependency outputs are only read.

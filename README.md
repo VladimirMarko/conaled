@@ -70,6 +70,11 @@ direnv allow
 direnv exec . lake exe cache get
 ```
 
+Clone anywhere writable. Each clone prepares its own dependencies and creates
+its [acceptance worktree](docs/development.md#build-and-audit) on first use.
+See [new host setup](docs/development.md#new-host-setup) for local state,
+GitHub access and the optional Codex warning.
+
 The flake supplies the development tools. [lean-toolchain](lean-toolchain) and
 the Lake files pin Lean and Mathlib. Initial setup needs network access.
 Use `direnv exec . <command>` for noninteractive commands, or enter `nix develop`

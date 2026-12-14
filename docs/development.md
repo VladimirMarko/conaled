@@ -12,7 +12,7 @@ root, run `direnv allow`. The checked-in `.envrc` loads the flake shell whenever
 you enter the directory. Without shell integration, use `nix develop`.
 
 `flake.nix` declares the supporting tools, and `flake.lock` pins their Nixpkgs
-revision. The shell provides elan, Python, Git, curl, direnv, and ripgrep.
+revision. The shell provides elan, Python, Node.js, Git, gh, curl, direnv and ripgrep.
 Elan selects and downloads Lean (including Lake) from `lean-toolchain` on first
 use; Lake resolves library revisions from `lake-manifest.json`. Initial setup
 and cache downloads require network access.
@@ -31,6 +31,44 @@ Before using or changing Codex's project settings, read the
 Before using OpenCode for repository work or changing its configuration, read
 the [OpenCode guide](agents/opencode.md) for delegation, isolation and compaction
 policy. The repository configuration requires OpenCode 2.4.2 or later.
+
+### New host setup
+
+Use a normal, non-sparse Git clone. No particular username, sibling checkout
+or Downloads directory is required. Follow the [README setup](../README.md#development-environment)
+in each new clone. Check the shell and offline tooling with
+`direnv exec . lean --version` and `direnv exec . ./check.sh --tooling`.
+These checks can run before downloading the Mathlib cache.
+
+- Allow each checkout's reviewed `.envrc` separately. Let Nix, Elan and Lake
+  populate their caches locally. Leave `.direnv`, `.lake`, verification receipts
+  and Git worktree metadata behind when moving to a new clone.
+- Run `direnv exec . lake exe cache get` in the checkout that will first call
+  `check-candidate.py`. Its managed worktree links back to that checkout's
+  package directory. Use a stable checkout for this step and retire the
+  workspace as described below before removing its package donor.
+- For publication, check `git remote -v`, `git config user.name` and
+  `git config user.email`. Configure Git push access and check
+  `direnv exec . gh auth status` for tracker access. Credentials stay local.
+  Follow [cross-host integration](agents/completion.md#cross-host-integration)
+  when another clone may publish.
+- Codex discovers the [optional model warning](agents/model-warning.md)
+  in trusted projects. The operator decides whether to trust the hook.
+
+### Replaying experiments
+
+Use the [regression inventory](regression-suites.md) for maintained checks.
+Recorded paths and host names in measurements describe the original run.
+Keep new results separate when the target machine changes.
+
+Some experiment scripts preserve a particular run's environment. Before
+replaying them, provision their inputs and adapt paths in an isolated copy.
+For example, [Felix comparison](../experiments/felix-caller-comparison/felix/run.py)
+uses an external Felix checkout and temporary inputs,
+[trial provisioning](../experiments/interpretation-assistance/trial/setup/provision.py)
+uses a specific checkout and its Lake packages, and
+[checkpoint 135](../experiments/relative-graph/checkpoint-135/validate-checkpoint.py)
+needs external supervision state. A clone alone cannot reproduce those runs.
 
 ## Build and audit
 

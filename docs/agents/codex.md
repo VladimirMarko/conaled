@@ -12,7 +12,8 @@ research, repository skills and delegation remain available.
 
 The configuration uses the [repository default model](../../.agents/model-policy.json)
 and leaves effort, compaction, automation and permissions to the operator.
-The optional [model warning hook](model-warning.md) is independent.
+The project also declares an optional [model warning hook](model-warning.md)
+that requires separate operator trust.
 
 ## App tools and skill listings
 

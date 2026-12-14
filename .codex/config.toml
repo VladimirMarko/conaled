@@ -17,3 +17,10 @@ enabled = false
 
 [apps.asdk_app_69c18c28f1188191bf5b8445c4ab0a2e] # Notion
 enabled = false
+
+# Operator trust and migration from local hooks.json: docs/agents/model-warning.md
+[[hooks.UserPromptSubmit]]
+[[hooks.UserPromptSubmit.hooks]]
+type = "command"
+command = 'root=$(git rev-parse --show-toplevel) && python3 "$root/scripts/model-warning.py" hook'
+timeout = 5

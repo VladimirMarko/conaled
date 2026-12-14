@@ -132,10 +132,11 @@ Run in the pinned development shell:
 
 ```sh
 direnv exec . lake build Examples.RelationalRealization
-direnv exec . python3 scripts/test-relational-realization.py /tmp/opencode/relational-artifacts
+direnv exec . python3 scripts/test-relational-realization.py
 ```
 
-The artifact directory must be new. The script:
+The command prints the path to a new temporary directory.
+The script:
 
 * checks interpreter and native results for erased, indexed and direct callers
   on two command-line inputs;

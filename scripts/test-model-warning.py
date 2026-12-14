@@ -2,6 +2,8 @@
 """Public-command regressions for the optional advisory model monitor."""
 import concurrent.futures
 import json
+import os
+import tomllib
 from pathlib import Path
 import subprocess
 import sys
@@ -13,6 +15,23 @@ POLICY = SCRIPT.parent.parent / '.agents/model-policy.json'
 
 
 class MonitorTests(unittest.TestCase):
+    def test_project_hook_runs_from_nested_directory_after_relocation(self):
+        root = self.root / 'another checkout'
+        subprocess.run(['git', 'init', '-q', root], check=True)
+        for source in (SCRIPT, POLICY):
+            dest = root / source.relative_to(SCRIPT.parent.parent)
+            dest.parent.mkdir()
+            dest.write_bytes(source.read_bytes())
+        config = tomllib.loads((SCRIPT.parent.parent / '.codex/config.toml').read_text())
+        command = config['hooks']['UserPromptSubmit'][0]['hooks'][0]['command']
+        event = self.event(model='unapproved')
+        nested = root / 'scripts'
+        event['cwd'] = str(nested)
+        result = subprocess.run(['sh', '-c', command], cwd=nested,
+                                env={**os.environ, 'XDG_CACHE_HOME': str(self.state)},
+                                input=json.dumps(event), text=True, capture_output=True, check=True)
+        self.assertIn('🟥', json.loads(result.stdout)['systemMessage'])
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

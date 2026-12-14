@@ -38,7 +38,7 @@ def main():
         art = Path(sys.argv[1]).resolve()
         art.mkdir()
     else:
-        art = Path(tempfile.mkdtemp(prefix="sorting-head-", dir="/tmp/opencode"))
+        art = Path(tempfile.mkdtemp(prefix="sorting-head-"))
     print(f"Artifacts: {art}", flush=True)
     timings = {}
 

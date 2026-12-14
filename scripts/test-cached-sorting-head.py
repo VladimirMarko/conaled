@@ -85,7 +85,7 @@ def main():
         art = Path(sys.argv[1]).resolve()
         art.mkdir()
     else:
-        art = Path(tempfile.mkdtemp(prefix="cached-head-", dir="/tmp/opencode"))
+        art = Path(tempfile.mkdtemp(prefix="cached-head-"))
     print(f"Artifacts: {art}", flush=True)
     results = {}
     results_lock = threading.Lock()
