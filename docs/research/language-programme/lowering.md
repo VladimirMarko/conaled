@@ -7,6 +7,8 @@ ordered list of successful histories and results for **every** program
 and environment. Retain the closure route for deeply nested binds when
 the target supports it. The first-order translation works on the stack,
 but even one final success can cost exponentially many primitive sites.
+[Stack sharing](continuations.md) removes the expansion for a common
+result origin. It also exhibits a one-success case that remains exponential.
 
 ## The two translations
 
@@ -64,7 +66,7 @@ success. Replacing the prefix by its first result is unsound.
 Nest d bindings of a pure false result around a public emission.
 No body uses its newest slot. Every source has just one successful
 history. Both specialized bodies are identical in this family, so a
-future sharing pass has a particularly simple opportunity.
+[shared continuation](continuations.md) now suffices.
 
 The [size proofs](../../../experiments/expressions/histories/compiler/Expansion.lean)
 cover every depth. In the expanded first-order term there are

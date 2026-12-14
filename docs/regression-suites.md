@@ -149,6 +149,8 @@ run `bash experiments/expressions/bindings/replay.sh` and the scoped replay belo
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.
+For [sharing and dynamic calls](research/language-programme/continuations.md#replay),
+run `bash experiments/expressions/histories/compiler/reuse.sh`, including the earlier comparison.
 For [branching program compilation](research/language-programme/lowering.md#replay),
 check the two compiler routes and the counterexamples in a fresh directory
 using the linked build and replay commands.
