@@ -486,6 +486,7 @@ import Applications.Parallel.Scan
 import Applications.Parallel.ScanPlan
 import Applications.Parallel.Shape
 import Applications.Stack.Machine
+import Applications.Stack.WordCode
 import Applications.Stack.Measured
 import Applications.Timing.Adders
 import Applications.Timing.Digital

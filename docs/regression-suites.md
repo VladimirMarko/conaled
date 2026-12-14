@@ -99,6 +99,10 @@ check the scoped control and its proofs in the same temporary directory.
 For [executable representatives](research/language-programme/readback.md#replay),
 recheck both normal forms, the expansion counts and the failure of
 pointwise generation to imply uniformity.
+For [two-field edits](research/language-programme/document-rows.md#replay),
+build `Applications.Stack.WordCode`, then check the six standalone modules
+and their stack outputs.
+
 For the [document control](research/language-programme/workflow-trial/pilot.md#replay),
 build `Applications.Stack.Comparison` and check the three standalone modules
 in the order given there.
