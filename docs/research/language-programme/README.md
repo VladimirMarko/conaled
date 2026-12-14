@@ -53,6 +53,8 @@ the prefix has a predictable bit and compares dynamic work.
 
 The [held-out observation change](change.md) compares a new pair of
 event handlers supplied independently through expressions and Lean.
+[Inspecting the oldest bit](front.md) goes beyond fixed edits and proves
+an update law on every tail with the same reader.
 
 The [independent payload experiment](selection.md) extends this result to a
 computed index and an input chosen freely in its fiber.

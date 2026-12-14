@@ -2,6 +2,7 @@ import Examples.AssignmentLibrary
 import Examples.BindingLibrary
 import Examples.SlotLibrary
 import Examples.EvidenceLibrary
+import Examples.FrontLibrary
 import Examples.QueueLibrary
 import Examples.WordLibrary
 import Examples.PathControls

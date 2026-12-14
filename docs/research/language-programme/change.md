@@ -125,6 +125,9 @@ a new output, or prove a new law about the updates. Neither was needed
 here. Supplying the common simulation as a library theorem could save
 the initial six-case proof but would change the task.
 
+[The inspection experiment](front.md) now checks the oldest-bit update
+and its laws, retaining both simulation proofs from this trial.
+
 ## Replay
 
 Run in Bash from the project shell. Each suffix gets a fresh directory.

@@ -1,0 +1,39 @@
+
+namespace AuthorText
+open SquareKit.Author Sequences.AbstractFIFO
+
+def user_accent : Letter := blue
+
+def user_step (Q : Type) (ops : Ops Letter Q) (b : Letter) (t : Q) : Q :=
+  if b then ops.snoc red t else ops.snoc blue (ops.snoc user_accent t)
+
+def user_inspect (Q : Type) (ops : Ops Letter Q) (z q : Q) : Q :=
+  match ops.head q with
+  | none => z
+  | some b => user_step Q ops b (ops.tail q)
+
+def user_privateUpdate := user_inspect Word (lists Letter) emptyWord
+def user_publicUpdate := user_push blue
+def user_layoutUpdate := user_inspect Layout (symmetric Letter) emptyLayout
+
+def user_expected (b : Letter) (t : Word) :=
+  snoc (byBit Word b (snoc t user_accent) t) (byBit Letter b blue red)
+
+theorem user_nonempty (b : Letter) (t : Word) :
+    user_privateUpdate (b :: t) = user_expected b t := by
+  cases b <;> rfl
+
+theorem user_empty : user_privateUpdate [] = [] := rfl
+
+theorem user_simulation (x : Layout) (y : Word) (e : Represents x y) :
+    Represents (user_layoutUpdate x) (user_privateUpdate y) := by
+  have h := symmetric_correct Letter
+  unfold user_layoutUpdate user_privateUpdate user_inspect
+  rw [h.head x y e]
+  have t := h.tail x y e
+  cases (lists Letter).head y with
+  | none => exact h.empty
+  | some i =>
+    cases i
+    · exact h.snoc blue _ _ (h.snoc user_accent _ _ t)
+    · exact h.snoc red _ _ t

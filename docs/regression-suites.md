@@ -154,6 +154,8 @@ run `bash experiments/expressions/histories/compiler/reuse.sh`, including the ea
 For [branching program compilation](research/language-programme/lowering.md#replay),
 check the two compiler routes and the counterexamples in a fresh directory
 using the linked build and replay commands.
+For [head-dependent updates](research/language-programme/front.md#replay),
+run `bash experiments/expressions/front/probe.sh` and `python3 scripts/test-forms.py`.
 For the [held-out observation change](research/language-programme/change.md#replay),
 replay both versions of each submission against the frozen contract
 and the separate update comparisons in isolated output directories.

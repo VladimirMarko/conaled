@@ -1,0 +1,36 @@
+(use QueueOn words layouts lastIn byFront byBit Layout emptyLayout Represents
+  enqueued initialized inspected bitcases appendWord snoc)
+(def accent () Letter blue)
+(def step ((Q Small) (ops (QueueOn Q)) (b Letter) (t Q)) Q
+  (byBit Q b
+    (lastIn Q ops blue (lastIn Q ops accent t))
+    (lastIn Q ops red t)))
+(def inspect ((Q Small) (ops (QueueOn Q)) (z Q)) (End Q)
+  (byFront Q Q ops z (step Q ops)))
+(def privateUpdate () (End Word) (inspect Word words emptyWord))
+(def publicUpdate () (End Word) (push blue))
+(def layoutUpdate () (End Layout) (inspect Layout layouts emptyLayout))
+
+(def expected ((b Letter) (t Word)) Word
+  (snoc (byBit Word b (snoc t accent) t) (byBit Letter b blue red)))
+(def law ((b Letter)) Truth
+  (all ((t Word)) (Equal Word
+    (privateUpdate (appendWord (snoc emptyWord b) t)) (expected b t))))
+(prove nonempty () (all ((b Letter)) (law b))
+  (bitcases law
+    (fn ((t Word)) (same Word (expected red t)))
+    (fn ((t Word)) (same Word (expected blue t)))))
+(prove empty () (Equal Word (privateUpdate emptyWord) emptyWord) (same Word emptyWord))
+
+(def follows ((b Letter)) Truth
+  (all ((x Layout) (y Word) (e (Represents x y)))
+    (Represents (step Layout layouts b x) (step Word words b y))))
+(prove simulation ((x Layout) (y Word) (e (Represents x y)))
+  (Represents (layoutUpdate x) (privateUpdate y))
+  (inspected emptyLayout emptyWord initialized (step Layout layouts) (step Word words)
+    (bitcases follows
+      (fn ((l Layout) (w Word) (h (Represents l w)))
+        (enqueued blue (lastIn Layout layouts accent l) (lastIn Word words accent w)
+          (enqueued accent l w h)))
+      (fn ((l Layout) (w Word) (h (Represents l w))) (enqueued red l w h)))
+    x y e))
