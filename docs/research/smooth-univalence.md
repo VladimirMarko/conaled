@@ -1,10 +1,10 @@
-# Univalence in the smooth mixed local universe
+# Univalence in the smooth mixed local and filled universes
 
 [Mixed.Decoding.univalence](../../SquareKit/Internal/Cubical/SmoothUnivalence.lean)
-proves that transport from code paths to internal equivalences has a vertical
-inverse. Both homotopies hold for the actual local decoder. The proof completes
-[#851](https://github.com/VladimirMarko/conaled/issues/851) by comparing
-contraction witnesses and cancelling on paths with a moving source.
+and [Mixed.Decoding.filled_univalence](../../SquareKit/Internal/Cubical/SmoothFilledUnivalence.lean)
+prove that transport from code paths to internal equivalences has a vertical
+inverse for each decoder. Both proofs compare contraction witnesses and
+cancel on paths with a moving source.
 
 ## Statement and choices
 
@@ -27,7 +27,7 @@ formed by `Vertical.Along` over the terminal object. The target is
 Its elements contain a function and, for every target, a center and a
 contraction of its homotopy fiber. These are data in the presheaf. The
 equivalence compares underlying displays without requiring a function to
-preserve either operation. The target has local operations and u-small fibers
+preserve either operation. For local endpoints the target has local operations and u-small fibers
 by `localOps` and `small`. The path display can be formed at the ambient
 level without assuming that its fibers are u-small.
 
@@ -144,18 +144,48 @@ follows that outline with its own path contraction and
 
 The mixed proof retains based contraction and comparison of whole witnesses.
 Here the maps and homotopies must also respect smooth site restriction.
-The reverse map lifts the filled Glue line to retain the prescribed endpoint
+The local reverse map lifts the filled Glue line to retain the prescribed endpoint
 patches. To change presentations we evaluate on common pullbacks and lift
 a homotopy of functions to the chosen witnesses. Cancellation then uses only
 the contraction of the based path total. It bypasses the step of contracting
 the based equivalence total in both native proofs.
 
-## Scope
+## Filled codes and forgetting patches
 
-The path comparison and contraction lemmas require lawful composition on
-the relevant displays. The cancellation argument is independent of patching.
-The witness lift used here obtains operations on the displayed homotopy
-fibers from local operations on both endpoints. The proof also uses the
-local patch lift and composition on the local code object. We make no
-univalence claim for the filled decoder or additional assumption on the
-crisp fragment in #803.
+Keep the same u and W. Now take any two maps into baseCodes and any
+pullbacks of decoderMap. These names specify composition. Their decoded
+fibers are u-small and the internal equivalence object is the same one
+on the two displays. No patch operation or lift to V is assumed.
+
+* [filled_right](../../SquareKit/Internal/Cubical/SmoothFilledUnivalence.lean)
+  reads the generic internal equivalence and uses `code_path_transport`,
+  the two-endpoint specialization of `common_code_transport`. Apply the
+  Glue computation to the forward decoder lift. This gives a path from
+  the input function to the transported function. Reverse it and apply
+  `Witness.lift_of_lawful` to obtain the right homotopy.
+* The witness lift uses only the composition part of the
+  [internal closure constructions](../../SquareKit/Internal/Cubical/SmoothInternalClosure.lean).
+  Pull the endpoint compositions to the function object. Paths and sums
+  give composition on each displayed homotopy fiber. Paths, sections and
+  sums then give composition on the contractions. Taking sections over the
+  target suffices to lift through the forgetful map to functions, with
+  both witnesses prescribed.
+* [Witness.of_right](../../SquareKit/Internal/Cubical/SmoothUnivalence.lean)
+  uses the right inverse at fixed and moving endpoints and the cancellation
+  argument above. The filled instance uses `universeComposition_lawful`
+  on baseCodes. The local instance uses `localComposition_lawful` on V.
+
+For endpoints already lifted to V, paste their squares with `forget_square`.
+The local composition is the pullback of the filled one. Finishing the empty
+box and projecting its result gives **equality of transport functions**
+(`forget_transport`). On the entire local path object, `forget_equivalence`
+projects a line by dropping patches. Evaluation on the common pullbacks
+gives equality after forgetting witnesses. The two complete equivalences
+are joined by a path over that common function. This makes no claim of
+equality between independently chosen contractions.
+
+The [examples](../../Examples/SmoothUnivalence.lean) show the projected
+scalar loop still moves zero. For arbitrary filled codes they also compare
+successive changes of smooth and cube coordinates with the composite
+on both inverse homotopies and the line returned by the inverse.
+Neither result adds a premise to the crisp fragment in #803.

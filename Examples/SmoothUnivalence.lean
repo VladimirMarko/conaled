@@ -1,4 +1,4 @@
-import SquareKit.Internal.Cubical.SmoothUnivalence
+import SquareKit.Internal.Cubical.SmoothFilledUnivalence
 import SquareKit.Internal.Cubical.SmoothInverseChange
 import Examples.SmoothTransportFiberExample
 import SquareKit.Internal.Cubical.SmoothConstantPatch
@@ -192,5 +192,51 @@ theorem twice_substitution {P Q : Ordinary.{1}}
     rw [z, Category.assoc (τ ≫ σ)]
   · change ((τ ≫ σ) ≫ H.atEnd true) ≫ _ = _
     rw [Category.assoc, o]
+
+/-- The projected loop still acts by the nonidentity involution. -/
+theorem filled_monodromy :
+    ∃ (L : Line (raise.{0,1}.obj unitContext) V) (z : L.atEnd false = code)
+      (o : L.atEnd true = code),
+      LineTransport.map (L.post drop) composition_lawful
+        ((show IsPullback encode π localMap (L.atEnd false) from z.symm ▸ square).paste_horiz forget_square)
+        ((show IsPullback encode π localMap (L.atEnd true) from o.symm ▸ square).paste_horiz forget_square)
+        = swap ∧ swap ≠ 𝟙 _ := by
+  obtain ⟨L, z, o, h, n⟩ := monodromy
+  exact ⟨L, z, o, (forget_transport L (z.symm ▸ square) (o.symm ▸ square)).symm.trans h, n⟩
+
+universe u
+variable {X Y Z : Siteᵒᵖ} {I J K : Cubeᵒᵖ}
+
+private theorem probe_comp (f : X ⟶ Y) (g : Y ⟶ Z) (k : I ⟶ J) (l : J ⟶ K) :
+    Decoding.pre.{u} g l ≫ Decoding.pre f k = Decoding.pre (f ≫ g) (k ≫ l) := by
+  unfold Decoding.pre
+  rw [← Functor.map_comp, ← Functor.map_comp]
+  congr 2
+  apply NatTrans.ext
+  funext P
+  apply ConcreteCategory.hom_ext
+  intro x
+  apply ULift.ext
+  exact Prod.ext (Category.assoc x.down.1 g.unop f.unop) (Category.assoc x.down.2 l.unop k.unop)
+
+/-- Compare the two restricted homotopies with direct restriction along
+both composite arrows, for arbitrary filled codes. -/
+theorem filled_substitution {W T A : Ordinary.{u+1}} {t : T ⟶ W} {a : A ⟶ W}
+    {α : T ⟶ Realign.codeSpace} {β : A ⟶ Realign.codeSpace}
+    (c : Bool → (W ⟶ baseCodes)) (s : IsPullback α t decoderMap (c false))
+    (q : IsPullback β a decoderMap (c true))
+    (f : X ⟶ Y) (g : Y ⟶ Z) (k : I ⟶ J) (l : J ⟶ K)
+    (x : probe X I ⟶ (paths c).total) (y : probe X I ⟶ EquivalenceSpace.total t a) :
+    let v := (filled_univalence c s q).some
+    let σ := Decoding.pre.{u} f k
+    let τ := Decoding.pre.{u} g l
+    let δ := Decoding.pre.{u} (f ≫ g) (k ≫ l)
+    (v.left.reindex (σ ≫ x)).reindex τ = v.left.reindex (δ ≫ x) ∧
+    (v.right.reindex (σ ≫ y)).reindex τ = v.right.reindex (δ ≫ y) ∧
+    ((paths c).line (σ ≫ y ≫ v.inv)).reindex τ = (paths c).line (δ ≫ y ≫ v.inv) := by
+  intro v σ τ δ
+  have e : τ ≫ σ = δ := probe_comp f g k l
+  rw [← e]
+  exact ⟨rfl, rfl, ((paths c).line_pre (σ ≫ y ≫ v.inv) τ).symm⟩
 
 end Examples.SmoothUnivalence

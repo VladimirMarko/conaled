@@ -236,21 +236,39 @@ theorem comparison {W T A : Ordinary.{u+1}} {t : T ⟶ W} {a : A ⟶ W} (X : Loc
   rw [Category.id_comp] at a
   exact a
 
+/-- Composition on the contractibility data uses paths, sections and sums.
+No patch operation is needed on the display. -/
+private theorem proof_filling {N : Ordinary.{u}} {q : N ⟶ A}
+    {F : Composition f} {G : Composition q} (hf : F.Lawful) (hq : G.Lawful) :
+    ∃ R : Composition (DisplayedFiber.isEquiv f q), R.Lawful := by
+  have paths := (ContractionSpace.family q).lawful hq
+  have sections := SectionSpace.compose_lawful (𝟙 _)
+    (Composition.pull_lawful hq (IsPullback.of_hasPullback q q).flip) paths
+  exact ⟨_, SectionSpace.compose_lawful (𝟙 _) hf (Composition.total_lawful sections hq)⟩
+
 /-- Lift a homotopy of functions with both complete equivalence witnesses prescribed. -/
-theorem lift {z z' : P ⟶ EquivalenceSpace.total t a}
-    (X : LocalOperations t) (Y : LocalOperations a)
+theorem lift_of_lawful {z z' : P ⟶ EquivalenceSpace.total t a}
+    {F : Composition t} {G : Composition a} (ht : F.Lawful) (ha : G.Lawful)
     (h : Joined (base t a) i (z ≫ EquivalenceSpace.forget t a) (z' ≫ EquivalenceSpace.forget t a)) :
     Joined (EquivalenceSpace.display t a) i z z' := by
   obtain ⟨L, l, l₀, l₁⟩ := h
-  let R : LocalOperations (EquivalenceSpace.forget t a) := DisplayedFiber.proofOps
-    (Y.pull (IsPullback.of_hasPullback (base t a) a).flip).lawful (fiberOps X Y)
-  let H := R.comp.followLine L _ l₀.symm
-  have k : H.Above (EquivalenceSpace.forget t a) L := R.comp.followLine_over R.lawful _
-  obtain ⟨K, b, x, y⟩ := witnesses X Y ((Line.Above.atEnd k true).trans l₁)
-  rw [← l₁] at b
-  obtain ⟨J, j, j₀, j₁⟩ := change_end (Composition.homogeneous_lawful R.lawful) k b x.symm
+  have x := Composition.pull_lawful ht (IsPullback.of_hasPullback (base t a) t).flip
+  have y := Composition.pull_lawful ha (IsPullback.of_hasPullback (base t a) a).flip
+  have fibers := Composition.total_lawful ((DisplayedFiber.family (FunctionGraph.over t a)).lawful y)
+    (Composition.pull_lawful x (IsPullback.of_hasPullback (domain t a) (rangeMap t a)))
+  obtain ⟨R, hR⟩ := proof_filling y fibers
+  let H := R.followLine L _ l₀.symm
+  have k : H.Above (EquivalenceSpace.forget t a) L := R.followLine_over hR _
+  obtain ⟨K, b, x, y⟩ := proofs fibers (Line.Above.atEnd k true) l₁.symm
+  obtain ⟨J, j, j₀, j₁⟩ := change_end (Composition.homogeneous_lawful hR) k b x.symm
   exact ⟨J, fun x s => (congrArg (atLabel (base t a)) (j x s)).trans (l x s),
-    j₀.trans (R.comp.followLine_start R.lawful _), j₁.trans y⟩
+    j₀.trans (R.followLine_start hR _), j₁.trans y⟩
+
+theorem lift {z z' : P ⟶ EquivalenceSpace.total t a}
+    (X : LocalOperations t) (Y : LocalOperations a)
+    (h : Joined (base t a) i (z ≫ EquivalenceSpace.forget t a) (z' ≫ EquivalenceSpace.forget t a)) :
+    Joined (EquivalenceSpace.display t a) i z z' :=
+  lift_of_lawful X.lawful Y.lawful h
 
 end Witness
 end SquareKit.Cubical.SmoothModes

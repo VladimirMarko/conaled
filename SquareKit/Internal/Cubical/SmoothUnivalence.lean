@@ -1,7 +1,7 @@
 import SquareKit.Internal.Cubical.SmoothPathCancellation
 import SquareKit.Internal.Cubical.SmoothLocalComposition
 
-/-! Univalence for the actual smooth local decoder. Compare complete
+/-! A common univalence argument for smooth decoders. Compare complete
 equivalences after changing parameters, then cancel on based paths. -/
 set_option autoImplicit false
 set_option warningAsError true
@@ -43,12 +43,12 @@ theorem maps_joined {g f : X ⟶ Y} {z z' : P ⟶ EquivalenceSpace.total t a}
   exact ⟨L, fun x s => congrArg (fun J => Line.val J x s) q, result false u s, result true v o⟩
 
 include l m in
-theorem equiv_joined (U : LocalOperations t) (V : LocalOperations a)
+theorem equiv_joined {G : Composition t} {H : Composition a} (U : G.Lawful) (V : H.Lawful)
     {g f : X ⟶ Y} {z z' : P ⟶ EquivalenceSpace.total t a}
     (u : Represents t a i z r b g j k) (v : Represents t a i z' r b f j k)
     (h : Joined b r g f) : Joined (EquivalenceSpace.display t a) i z z' := by
   obtain ⟨H, p, s, o⟩ := h
-  exact lift U V (LineTransport.functions_path l m u v H p s o)
+  exact lift_of_lawful U V (LineTransport.functions_path l m u v H p s o)
 
 open LineTransport
 variable {B M : Ordinary.{u}} {p : M ⟶ B} {F : Composition p} (hF : F.Lawful)
@@ -79,7 +79,7 @@ theorem factor {c : W ⟶ B} {e : D ⟶ B}
 include s q s' q' in
 /-- Compare the two presentations on common pullbacks. The represented
 functions coincide even when their chosen contraction data differ. -/
-theorem transfer (d : ∀ n, σ ≫ e n = c n) (U : LocalOperations t') (V : LocalOperations a')
+theorem transfer (d : ∀ n, σ ≫ e n = c n)
     {x z : P ⟶ (paths c).total}
     (hx : x ≫ (paths c).display = i) (hz : z ≫ (paths c).display = i)
     {x' z' : P ⟶ (paths e).total}
@@ -111,7 +111,8 @@ theorem transfer (d : ∀ n, σ ≫ e n = c n) (U : LocalOperations t') (V : Loc
       (by rw [Category.assoc, u]) (by rw [Category.assoc, v]) _ _
   obtain ⟨_, g, g'⟩ := pair hx hx' dx
   obtain ⟨_, f, f'⟩ := pair hz hz' dz
-  exact equiv_joined (l.paste_horiz J) (m.paste_horiz K) U V g' f' (maps_joined l m g f H)
+  exact equiv_joined (l.paste_horiz J) (m.paste_horiz K)
+    (Composition.pull_lawful hF s') (Composition.pull_lawful hF q') g' f' (maps_joined l m g f H)
 
 include s q s' q' in
 /-- The moving transport has a map back over its base. Postcompose with
@@ -120,7 +121,7 @@ theorem reflect {G : Composition (toUnit B)} (hG : G.Lawful)
     {ρ : D ⟶ B} {π : D ⟶ W} {y : W ⟶ D}
     (h : IsPullback ρ π (toUnit B) (toUnit W)) (hy : y ≫ π = 𝟙 W)
     (e₀ : e false = ρ) (e₁ : e true = π ≫ y ≫ ρ)
-    (d : ∀ n, σ ≫ e n = c n) (U : LocalOperations t') (V : LocalOperations a')
+    (d : ∀ n, σ ≫ e n = c n)
     {u : EquivalenceSpace.total t' a' ⟶ (paths e).total}
     (w : u ≫ (paths e).display = EquivalenceSpace.display t' a')
     {x z : P ⟶ (paths c).total}
@@ -139,13 +140,56 @@ theorem reflect {G : Composition (toUnit B)} (hG : G.Lawful)
     exact ⟨x', b, by rw [generic, ← Vertical.Along.line_pre, Category.comp_id, g]⟩
   obtain ⟨x', a, l⟩ := move hx
   obtain ⟨z', b, r⟩ := move hz
-  have J := Joined.post (transfer hF c s q e s' q' d U V hx hz a b l r H) w
+  have J := Joined.post (transfer hF c s q e s' q' d hx hz a b l r H) w
   have v : (pathToEquiv hF e s' q' ≫ u) ≫ (paths e).display = (paths e).display := by
     rw [Category.assoc, w, pathToEquiv_over]
   rw [Category.assoc, Category.assoc z'] at J
   exact cancel c e h hy e₀ e₁ hG hx hz a b
     (by rw [l, generic, ← Vertical.Along.line_pre, Category.comp_id])
     (by rw [r, generic, ← Vertical.Along.line_pre, Category.comp_id]) v J
+
+/-- A right inverse up to vertical homotopy for each pair of endpoint
+pullbacks. The moving-source instance supplies the map back for cancellation. -/
+def RightInverse {B M : Ordinary.{u}} {p : M ⟶ B} {F : Composition p} (hF : F.Lawful) : Prop :=
+  ∀ {W T A : Ordinary.{u}} {t : T ⟶ W} {a : A ⟶ W} {α : T ⟶ M} {β : A ⟶ M}
+    (c : Bool → (W ⟶ B)) (s : IsPullback α t p (c false)) (q : IsPullback β a p (c true)),
+    ∃ u : EquivalenceSpace.total t a ⟶ (paths c).total,
+      u ≫ (paths c).display = EquivalenceSpace.display t a ∧
+      Joined (EquivalenceSpace.display t a) (EquivalenceSpace.display t a)
+        (u ≫ pathToEquiv hF c s q) (𝟙 _)
+
+include s q in
+theorem of_right {G : Composition (toUnit B)} (hG : G.Lawful) (right : RightInverse hF) :
+    Univalent hF c s q := by
+  obtain ⟨u, w, R, hR, z, o⟩ := right c s q
+  let f := pathToEquiv hF c s q
+  have hf := pathToEquiv_over hF c s q
+  let ρ := pullback.fst (toUnit B) (toUnit W)
+  let π := pullback.snd (toUnit B) (toUnit W)
+  let y := pullback.lift (c true) (𝟙 W) (show c true ≫ toUnit B = 𝟙 W ≫ toUnit W from rfl)
+  let σ := pullback.lift (c false) (𝟙 W) (show c false ≫ toUnit B = 𝟙 W ≫ toUnit W from rfl)
+  let e : Bool → (pullback (toUnit B) (toUnit W) ⟶ B) := fun n => if n then π ≫ y ≫ ρ else ρ
+  have d (n) : σ ≫ e n = c n := by
+    cases n
+    · exact pullback.lift_fst _ _ _
+    · change σ ≫ π ≫ y ≫ ρ = _
+      rw [← Category.assoc, show σ ≫ π = 𝟙 W from pullback.lift_snd _ _ _, Category.id_comp]
+      exact pullback.lift_fst _ _ _
+  let l := IsPullback.of_hasPullback p (e false)
+  let m := IsPullback.of_hasPullback p (e true)
+  obtain ⟨v, hv, _⟩ := right e l m
+  have J : Joined (EquivalenceSpace.display t a) (paths c).display
+      ((f ≫ u) ≫ f) (𝟙 _ ≫ f) := by
+    refine ⟨R.reindex f, ?_, ?_, ?_⟩
+    · intro X I x r
+      exact (hR (atLabel f x) r).trans (congrArg (fun g => atLabel g x) hf)
+    · exact (congrArg (f ≫ ·) z).trans (Category.assoc _ _ _).symm
+    · exact (congrArg (f ≫ ·) o).trans ((Category.comp_id _).trans (Category.id_comp _).symm)
+  obtain ⟨L, hL, l₀, l₁⟩ := Witness.reflect hF c s q e l m hG
+    (IsPullback.of_hasPullback (toUnit B) (toUnit W)) (show y ≫ π = 𝟙 W from pullback.lift_snd _ _ _)
+    rfl rfl d hv
+    (by rw [Category.assoc, w]; exact hf) (Category.id_comp _) J
+  exact ⟨⟨hf, u, w, L, hL, l₀, l₁, R, hR, z, o⟩⟩
 
 end Witness
 namespace Mixed.Decoding
@@ -158,37 +202,10 @@ variable {W T A : Ordinary.{u+1}} {t : T ⟶ W} {a : A ⟶ W}
 include s q in
 /-- Transport along paths in the local code object is an internal equivalence. -/
 theorem univalence : Univalent local_lawful c s q := by
+  apply Witness.of_right local_lawful c s q localComposition_lawful
+  intro W T A t a α β c s q
   let ops : LocalOperations localMap.{u} := ⟨_, local_lawful, localPatch⟩
-  obtain ⟨u, w, R, hR, z, o⟩ :=
-    right_inverse_of_comparison c s q (comparison (ops.pull s) (ops.pull q))
-  let f := pathToEquiv local_lawful c s q
-  have hf := pathToEquiv_over local_lawful c s q
-  let ρ := pullback.fst (toUnit V) (toUnit W)
-  let π := pullback.snd (toUnit V) (toUnit W)
-  let y := pullback.lift (c true) (𝟙 W) (show c true ≫ toUnit V = 𝟙 W ≫ toUnit W from rfl)
-  let σ := pullback.lift (c false) (𝟙 W) (show c false ≫ toUnit V = 𝟙 W ≫ toUnit W from rfl)
-  let e : Bool → (pullback (toUnit V) (toUnit W) ⟶ V) := fun n => if n then π ≫ y ≫ ρ else ρ
-  have d (n) : σ ≫ e n = c n := by
-    cases n
-    · exact pullback.lift_fst _ _ _
-    · change σ ≫ π ≫ y ≫ ρ = _
-      rw [← Category.assoc, show σ ≫ π = 𝟙 W from pullback.lift_snd _ _ _, Category.id_comp]
-      exact pullback.lift_fst _ _ _
-  let l := IsPullback.of_hasPullback localMap (e false)
-  let m := IsPullback.of_hasPullback localMap (e true)
-  obtain ⟨v, hv, _⟩ := local_ua e l m
-  have J : Joined (EquivalenceSpace.display t a) (paths c).display
-      ((f ≫ u) ≫ f) (𝟙 _ ≫ f) := by
-    refine ⟨R.reindex f, ?_, ?_, ?_⟩
-    · intro X I x r
-      exact (hR (atLabel f x) r).trans (congrArg (fun g => atLabel g x) hf)
-    · exact (congrArg (f ≫ ·) z).trans (Category.assoc _ _ _).symm
-    · exact (congrArg (f ≫ ·) o).trans ((Category.comp_id _).trans (Category.id_comp _).symm)
-  obtain ⟨L, hL, l₀, l₁⟩ := Witness.reflect local_lawful c s q e l m localComposition_lawful
-    (IsPullback.of_hasPullback (toUnit V) (toUnit W)) (show y ≫ π = 𝟙 W from pullback.lift_snd _ _ _)
-    rfl rfl d (ops.pull l) (ops.pull m) hv
-    (by rw [Category.assoc, w]; exact hf) (Category.id_comp _) J
-  exact ⟨⟨hf, u, w, L, hL, l₀, l₁, R, hR, z, o⟩⟩
+  exact right_inverse_of_comparison c s q (comparison (ops.pull s) (ops.pull q))
 
 end Mixed.Decoding
 end SquareKit.Cubical.SmoothModes
