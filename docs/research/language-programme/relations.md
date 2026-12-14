@@ -176,3 +176,7 @@ then compare unseen edits and the evidence a client needs to retain.
 The [overlap trial](overlap.md) now checks this expansion against both
 files. A named group makes a broad edit convenient. Direct matrices
 remain useful when an exception must affect just one pair.
+
+For a claim that needs the particular middle input or output, use
+[trace replay](traces.md). The original command still checks the
+endpoints without binding the diagnostic witness.

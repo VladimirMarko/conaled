@@ -64,6 +64,8 @@ and distinguishes legal inputs from legal results.
 choose which values may correspond and test a route through a third model.
 [Overlapping labels](overlap.md) explain those pairs and show the effects
 of group edits and isolated exceptions.
+[Middle witnesses](traces.md) retain a particular intermediate run and
+can also check a search order or uniqueness.
 [Authored translations](translations.md) give one vocabulary a meaning
 by programs of another and run the composite through the stack compiler.
 [Authored equations](equations.md) test a law in a model, exhibit a

@@ -1,0 +1,20 @@
+op step 1
+models
+model left 2
+limit 2 2
+step 0 1
+model middle 2
+limit 2 2
+step 1 0
+model right 2
+limit 2 2
+step 0 1
+relate freeL left middle 1 1 1 1
+relate freeR middle right 1 1 1 1
+via any freeL freeR
+relate sameL left middle 1 0 0 1
+relate sameR middle right 1 0 0 1
+via hidden sameL sameR
+relate flat left right 1 0 0 1
+program go
+return step:v

@@ -786,6 +786,7 @@ import Examples.InterpretationLaws
 import Examples.AdmissionClients
 import Examples.RelationClients
 import Examples.OverlapControls
+import Examples.IntermediateControls
 import Examples.CursorLayouts
 import Examples.OccurrenceLayouts
 import Examples.PacketInteraction
