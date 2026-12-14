@@ -671,3 +671,19 @@ use. Rewrite with `String.toList_ofList` before deciding the rows.
 This worked for the #945 edits and for both #957 requests in one
 file with a separate preparation theorem. The extra character list
 increases object size.
+
+## Substituting through a proposition alias (#971)
+
+On Lean 4.35 even `subst e` can fail without a stale witness.
+For `abbrev Truth := Prop`, a predicate `P : Nat → Truth` and
+`e : n = m`, substitution in the goal `P m` reports an invalid
+motive for `Eq.ndrec`. The [minimal control](../../experiments/dependent-elaboration/Predicate.lean)
+has no project imports. Remove `fail_if_success` to see the error.
+The same substitution with codomain `Prop` succeeds.
+
+With `a : P n`, use `Eq.mp (congrArg P e) a` or give the predicate
+an explicit `Prop` result via a local abbreviation and change the goal
+to use that abbreviation. In the [author comparison](../../experiments/expressions/histories/Bridge.lean),
+`Erased` and `Generated` expose `Prop` without changing the authored
+claims. This also allowed Boolean case analysis in `erases_iff`.
+Retest the negative control on toolchain changes.

@@ -87,6 +87,9 @@ and the `Cycle.lean` control as linked.
 For [binding after elaboration](research/language-programme/binding.md#replay),
 build `Examples.SelectorSource` and run
 `lake env python3 experiments/expressions/binding/trial.py`.
+For [ordered histories](research/language-programme/observation.md#limits-and-replay),
+build `Examples.ExpressionLibrary`, regenerate the author declarations and
+check the scoped control and its proofs in the same temporary directory.
 For [equations and proof transport](research/language-programme/equations.md#replay),
 build `Examples.InterpretationLaws`, run `python3 scripts/test-check-law.py`
 and check the standalone proofs with the linked commands.

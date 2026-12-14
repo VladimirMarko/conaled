@@ -13,6 +13,9 @@ author-defined functions can already express.
 The [history experiment](histories.md) asks how much of a language
 an author can define, including its program class and preservation laws.
 
+The [ordered observation](observation.md) relates this author proof to
+a scoped grammar and recovers all event handlers from one collection.
+
 The [independent payload experiment](selection.md) extends this result to a
 computed index and an input chosen freely in its fiber.
 The [flag experiment](flag.md) computes the choice internally and identifies
