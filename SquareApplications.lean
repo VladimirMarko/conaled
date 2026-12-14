@@ -300,6 +300,7 @@ import Examples.StatefulIncremental
 import Examples.StyleRepairs
 import Examples.StyleLinkedCases
 import Examples.StylePublicationCases
+import Examples.StyleCursorCases
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
