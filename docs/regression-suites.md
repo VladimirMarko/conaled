@@ -70,6 +70,9 @@ build `Examples.PathControls` and `Examples.ScriptReplay` and run
 For [shared interpretation paths](research/language-programme/shared.md#replay),
 build `Examples.SharedReplay`, run `python3 scripts/test-shared.py` and
 check `lake env lean -EhasSorry experiments/interpretations/sharing/Direct.lean`.
+For [typed author functions](research/language-programme/expressions.md#replay),
+build `Examples.ExpressionLibrary`, run `python3 scripts/test-forms.py`
+and replay all four files and both direct controls as linked.
 For [equations and proof transport](research/language-programme/equations.md#replay),
 build `Examples.InterpretationLaws`, run `python3 scripts/test-check-law.py`
 and check the standalone proofs with the linked commands.

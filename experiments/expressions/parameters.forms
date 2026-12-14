@@ -1,0 +1,28 @@
+(use Expr Box Rational input zero plus opposite Inside image point unit wide origin)
+(use Truth Equal Different Both pair along enclose cancel)
+
+(def sum () Expr (plus input (opposite input)))
+(def literal () Expr zero)
+
+(prove common (
+    (denote (all ((a Expr) (u Rational)) Rational))
+    (run (all ((a Expr) (v Box)) Box))
+    (rel (all ((v Box) (u Rational)) Truth))
+    (sound (all ((a Expr) (v Box) (u Rational) (w (rel v u)))
+      (rel (run a v) (denote a u))))
+    (p Expr) (q Expr)
+    (agree (all ((t Rational)) (Equal Rational (denote p t) (denote q t))))
+    (b Box) (x Rational) (h (rel b x)))
+  (Both (rel (run p b) (denote q x)) (rel (run q b) (denote q x)))
+  (pair (rel (run p b) (denote q x)) (rel (run q b) (denote q x))
+    (along Rational (rel (run p b)) (denote p x) (denote q x)
+      (agree x) (sound p b x h))
+    (sound q b x h)))
+
+(prove example ((b Box) (x Rational) (h (Inside b x)))
+  (Both (Inside (image sum b) (point literal x)) (Inside (image literal b) (point literal x)))
+  (common point image Inside enclose sum literal cancel b x h))
+
+(prove first () (Equal Box (image sum unit) wide) compute)
+(prove second () (Equal Box (image literal unit) origin) compute)
+(prove separated () (Different Box (image sum unit) (image literal unit)) compute)

@@ -784,6 +784,7 @@ import Examples.CheckedSource
 import Examples.InterpretedOperations
 import Examples.PathControls
 import Examples.SharedReplay
+import Examples.ExpressionLibrary
 import Examples.InterpretationLaws
 import Examples.ScriptControls
 import Examples.AdmissionClients
