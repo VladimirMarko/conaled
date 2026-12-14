@@ -43,6 +43,7 @@ directories. Check each driver's instructions for external dependencies.
 | Contextual packet exchange | [replay.sh](../experiments/contextual-packets/replay.sh) | Run the [pinned Beluga replay](research/language-programme/exchange.md) after changes to the packet LF signature, swap or renderer. Checks both selections and three altered claims. |
 | Named packet compiler | `test-language-packet.py` | Run after `lake build Examples.LanguagePacket`. Checks [CLI resolution and evidence replay](research/language-programme/README.md). |
 | Named FIFO cursor | `test-named-cursor.py` | Run after `lake build Examples.NamedCursor`. Checks [two compiled layouts, replay and forged positions](research/language-programme/cursor.md). |
+| Named occurrence cursor | `test-named-occurrence.py` | Run after `lake build Examples.NamedOccurrence`. Checks [replay and a substituted equal-valued occurrence](research/language-programme/occurrence.md). |
 | Named finite choices | `test-named-choices.py` | Run after `lake build Examples.NamedChoices`. Checks [scope, admission and independent execution replay](research/language-programme/named-choices.md). |
 | Uniform choices | `test-choice-obligations.py` | Run after `lake build Examples.UniformChoices`. Checks [universal proofs, refutations and tampered obligations](research/language-programme/uniform.md). |
 | Relations between finite models | `test-relations.py` | Run after `lake build Examples.RelationReplay`. [Matrix checks, witness failures and exact replay](research/language-programme/relations.md) |

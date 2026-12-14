@@ -47,9 +47,8 @@ alone. The two versions have the same final queue.
 1. **Specify the position.** Reuse the
    [cursor extension](../../../Applications/Sequences/CursorExtension.lean)
    with a selected element of `Fin (size q + 1)`. Rotation preserves the
-   ordinal. It can change which element is at that ordinal. The separate
-   [occurrence question](https://github.com/VladimirMarko/conaled/issues/921)
-   asks for the same surviving occurrence across edits.
+   ordinal. It can change which element is at that ordinal. The [occurrence model](occurrence.md)
+   instead follows the selected occurrence across edits.
 2. **Supply models and laws.** The list model counts elements.
    The symmetric-list runtime counts both physical segments.
    [The original example](../../../Examples/SemanticTypeExtension.lean)

@@ -780,6 +780,7 @@ import Examples.TheoryClients
 import Examples.AdmissionClients
 import Examples.RelationClients
 import Examples.CursorLayouts
+import Examples.OccurrenceLayouts
 import Examples.PacketInteraction
 import Examples.FinalPacketComparison
 import Examples.FinalPacketLate
