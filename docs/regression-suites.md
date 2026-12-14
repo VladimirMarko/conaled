@@ -103,6 +103,9 @@ For [the splice trial](research/language-programme/splice.md#replay),
 check the two submissions together with the independent reference,
 syntax recovery and stack comparisons.
 
+For the [signature extension](research/language-programme/extend.md#replay), run
+`bash experiments/expressions/documents/extend/replay.sh`.
+
 Replay the [constructor evidence experiment](research/language-programme/once.md#replay)
 with `bash experiments/expressions/documents/once/replay.sh`. Run the quick CLI
 controls alone with `python3 experiments/expressions/documents/once/test-intro.py`.

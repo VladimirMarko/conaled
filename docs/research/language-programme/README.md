@@ -19,6 +19,8 @@ agreement through stack execution.
 the language after setup freezes.
 [Writing a program once](once.md) compares ordinary proof-carrying constructors
 with explicit expansion of an introduction rule at each node.
+[Extending a language](extend.md) retains old trees and checks the scope
+of their proofs when the language becomes more expressive.
 
 The [earlier comparison](next.md) asks authors to compare two interpretations
 that share a component. It tests what needs a reader feature and what

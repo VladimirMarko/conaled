@@ -597,6 +597,7 @@ import Examples.DerivativeNormalization
 import Examples.LocalUniversesBoundary
 import Examples.DependentComprehension
 import Examples.DependentJudgments
+import SquareKit.GuardedTheory.OperationRelation
 import Examples.GuardedContextualJudgments
 import Examples.CoherentGuardedJudgments
 import Examples.GuardedCommandComparisons
