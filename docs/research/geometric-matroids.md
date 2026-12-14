@@ -114,6 +114,37 @@ gives exactly its set of incident atoms (`Flat.reconstruction_flats`).
 For an equality back on the original ambient type, use `Flat.restore_eq`
 and `Flat.restore_observations` as before.
 
+## When a lattice isomorphism lifts
+
+[Flat lifts](../../Applications/Matroid/FlatLifts.lean) classify the ground
+bijections inducing a **specified** order isomorphism f. For each label x,
+`supportFlat` is the least flat containing x. Its value is bottom for loops
+and an atom otherwise. The fibre over an atom excludes all loops, even though
+the flat itself contains every loop. See `bottomFibre` and `atomFibre`.
+
+An equivalence of grounds carrying singleton spans along f preserves incidence
+with every flat. Consequently it transports the span of every set, and hence
+closure and independence. Conversely each lift must transport singleton spans.
+`liftEquiv` assembles and restricts the fibre bijections in both directions.
+`liftsByMultiplicity` removes the empty fibres over all other flats. For finite
+grounds, `lift_iff_card` reduces existence to equal loop counts and matching
+nonloop multiplicities at corresponding atoms. The criterion supplies no
+preferred matching of labels.
+
+`kernelEquiv` identifies the automorphisms invisible on flats with independent
+permutations of the loops and of each parallel class. `kernelEquiv_trans`
+checks composition coordinate by coordinate. The classification by bijections
+works also for infinite grounds. In particular `simpleLift` and `unique_lift`
+recover every isomorphism between simple matroids from its map on flats.
+This last result starts with matroids on both sides. Constructing a matroid
+from an arbitrary infinite lattice is a separate question.
+
+[Checked examples](../../Examples/MatroidFlatLifts.lean) duplicate one of two
+free labels. The flat order is unchanged by `comapFlats`, but swapping the two
+atoms would send two labels to one. Interchanging the duplicated labels fixes
+every flat. The examples also recover a swap on U₂,₃ and reduce the all-loop
+case to comparing the two ground sizes, including zero.
+
 ## Checked uses and limits
 
 [The examples](../../Examples/GeometricMatroids.lean) use the Boolean lattice
