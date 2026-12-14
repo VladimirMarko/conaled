@@ -297,6 +297,7 @@ import Examples.PermutationMinimum
 import Examples.PermutationOrder
 import Examples.PermutationTail
 import Examples.StatefulIncremental
+import Examples.StyleRepairs
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
