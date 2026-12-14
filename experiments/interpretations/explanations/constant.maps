@@ -1,0 +1,25 @@
+op c 0
+op step 1
+program move
+return x
+middle
+op c 0
+op step 1
+image c
+return c
+image step a
+return step:a
+target
+op c 0
+op step 1
+image c
+return c
+image step a
+return step:a
+size 3
+model first
+c 0
+step 1 1 2
+model second
+c 2
+step 0 1 2

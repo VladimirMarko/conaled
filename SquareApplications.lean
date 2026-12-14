@@ -785,6 +785,7 @@ import Examples.InterpretedOperations
 import Examples.PathControls
 import Examples.ForcedControls
 import Examples.ExplanationControls
+import Examples.ExplanationReplay
 import Examples.SharedReplay
 import Examples.AssignmentPlan
 import Examples.CharacterSource

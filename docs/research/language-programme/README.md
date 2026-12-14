@@ -111,6 +111,8 @@ required inputs and isolate extra pairs required by labels.
 and where their compiled outputs differ.
 [Executable explanations](extraction.md) recover a common typed
 source and check both compiled runs.
+[Disputed pairs](explanations.md) check extracted trees, exclusions,
+permission bounds and coverage against two actual input files.
 [Simultaneous assignments](assignments.md) separate proof choices
 from shared operation images and check which edits require new proofs.
 [Author-defined comparisons](expressions.md) use typed functions to

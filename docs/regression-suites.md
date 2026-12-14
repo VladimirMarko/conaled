@@ -73,6 +73,9 @@ modules together as linked.
 For [extracting a common program](research/language-programme/extraction.md#replay),
 build `Examples.ExplanationControls` and add the standalone ExtractTurn
 module to the least comparison replay.
+For [disputed pairs](research/language-programme/explanations.md#replay),
+build `Examples.ExplanationReplay`, run `python3 scripts/test-explain.py`
+and replay the emitted programs, corner and exclusion as linked.
 For [shared interpretation paths](research/language-programme/shared.md#replay),
 build `Examples.SharedReplay`, run `python3 scripts/test-shared.py` and
 check `lake env lean -EhasSorry experiments/interpretations/sharing/Direct.lean`.

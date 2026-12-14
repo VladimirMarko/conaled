@@ -1,0 +1,5 @@
+models basic changed
+kind arbitrary
+seeds 0:0 1:1 2:2 3:3
+allow 0:0 1:1 2:2 3:3
+pair 3 1
