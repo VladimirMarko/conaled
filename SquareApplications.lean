@@ -770,10 +770,12 @@ import Examples.FlagPacket
 import Examples.NativeBitDetour
 import Examples.NativeBitEmitted
 import Examples.NativeBitFeedCases
+import Examples.GuardCases
 import Examples.DependentPairReconstruction
 import Examples.NativeBitReflectionLimit
 import Examples.NativeBitMixed
 import Examples.NativeBitLimits
+import Examples.NativeBitMergeCases
 import Examples.FirstOrderReversal
 import Examples.FirstOrderContext
 import Examples.ChoiceSubstitution
@@ -798,6 +800,7 @@ import Examples.ProofProposals
 import Examples.SharedReplay
 import Examples.AssignmentPlan
 import Examples.CharacterSource
+import Examples.ReplayText
 import Examples.ValuePositions
 import Examples.ExpressionLibrary
 import Examples.SlotLibrary.Demand

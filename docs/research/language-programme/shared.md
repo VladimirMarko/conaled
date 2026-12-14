@@ -74,7 +74,7 @@ directory inside the shell. Use `ext=rows` to repeat with explicit
 assembly. Each file is tokenized separately in argument order.
 
 ```bash
-lake build Examples.SharedReplay Examples.PathControls
+lake build Examples.SharedReplay Examples.PathControls Examples.ReplayText Examples.CharacterSource
 dir=experiments/interpretations/sharing
 scratch=$(mktemp -d)
 ext=paths
@@ -85,7 +85,7 @@ shared_trial show forward move goal test
 claims=(forward move goal test flipBack:stopped 0:0:0:2:2:2:1:1:1
         reverse move goal test fixedBack:stopped 0:0:0:1:1:1:2:2:2)
 shared_trial expect "${claims[@]}"
-shared_trial emit "${claims[@]}" > "$scratch/Pair.lean"
+shared_trial inline "${claims[@]}" > "$scratch/Pair.lean"
 cat >> "$scratch/Pair.lean" <<'LEAN'
 theorem both : Compared inputs Case0.selected Case1.selected Case0.answer Case1.answer :=
   Case0.replay.compare Case1.replay
@@ -97,11 +97,12 @@ python3 scripts/test-shared.py
 ```
 
 `expect` checks target leaves in order (`-` for none) and row-major
-outputs with the second input varying fastest. `emit` makes the same
+outputs with the second input varying fastest. `inline` makes the same
 checks before generating Lean. Neither requests a particular spelling
 of the translated term or the cited proofs. The generated theorem
 includes these fields. Replay uses `include_str` at the resolved paths
-and proves the line witness against each whole file. Even editing the
+and checks the [inline character proof](input-cost.md) against each
+whole file. Use `emit` for the original line proof. Even editing the
 unused model can invalidate this witness while both expectations still
 pass. Regenerate after moving files. [Separating the inputs](../dependent-elaboration-cases.md#one-large-source-equation-in-a-shared-proof-957)
 made this example check at default limits. The CLI can emit larger

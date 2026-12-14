@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# From the repository root after building Examples.ProofProposals Examples.SharedReplay and Examples.CharacterSource.
+# From the repository root after building Examples.ProofProposals Examples.SharedReplay Examples.ReplayText and Examples.CharacterSource.
 set -euo pipefail
 out=$(mktemp -d)
 echo "Evidence in $out"
@@ -20,29 +20,14 @@ cmp "$out/manual" "$out/repair"
 grep -Fx 'second spinBack flipBack -> alternate' "$out/regenerate.report"
 wc -lc "$out"/{base,draft,manual,repair,regenerate}
 
-echo 'Emit both claims'
-time lake env lean --run scripts/Shared.lean "$out/repair" -- emit \
+echo 'Emit both claims and check exact input'
+time lake env lean --run scripts/Shared.lean "$out/repair" -- inline \
   forward move goal test flipBack:stopped 0:0:0:2:2:2:1:1:1 \
-  reverse move goal test fixedAgain:stopped 0:0:0:1:1:1:2:2:2 > "$out/Lines.lean"
-echo 'Inline character proof'
-time lake env lean --run scripts/Derive.lean prepare-characters theory "$out/manual" > "$out/Chars.lean"
-{
-  echo 'import Examples.SharedReplay'
-  cat "$out/Chars.lean"
-  cat <<'LEAN'
-open SquareKit.FiniteTheory.Shared
-def input := include_str "repair"
-def inputs := [input]
-def tokens := PreparedTheory.data
-theorem readInputs : inputs.flatMap rows = tokens := by
-  simp only [inputs, List.flatMap_cons, List.flatMap_nil, List.append_nil]
-  exact PreparedTheory.current input (by literal_text)
+  reverse move goal test fixedAgain:stopped 0:0:0:1:1:1:2:2:2 > "$out/Checked.lean"
+cat >>"$out/Checked.lean" <<'LEAN'
+def manual := include_str "manual"
+theorem manual_eq_file0 : manual = file0 := by literal_text
 LEAN
-  sed -n '/^namespace Case0$/,$ {
-    s/verify readInputs/@verify inputs tokens selected answer readInputs/
-    p
-  }' "$out/Lines.lean"
-} > "$out/Checked.lean"
 test "$(grep -c '^theorem replay : Evidence' "$out/Checked.lean")" = 2
 wc -lc "$out/Checked.lean"
 echo 'Kernel replay'

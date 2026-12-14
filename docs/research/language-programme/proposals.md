@@ -126,7 +126,7 @@ the generated certificates independently of the proposal command.
 
 ```bash
 set -eu
-lake build Examples.ScriptReplay Examples.ProofProposals
+lake build Examples.ScriptReplay Examples.ProofProposals Examples.ReplayText
 python3 scripts/test-suggest.py
 d=experiments/interpretations
 out=$(mktemp -d)

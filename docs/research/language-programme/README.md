@@ -50,6 +50,10 @@ The [compiler comparison](lowering.md) runs those experiments with
 two specializations per binder or a single compiled continuation.
 [Stack sharing](continuations.md) reuses the continuation result when
 the prefix has a predictable bit and compares dynamic work.
+[First-order blocks](blocks.md) store one continuation per binder,
+then compare calling it repeatedly with reusing results for equal bits.
+[Pruning](pruning.md) sends result demand back through these binders.
+One family still generates exponentially many entries for an empty answer.
 
 The [held-out observation change](change.md) compares a new pair of
 event handlers supplied independently through expressions and Lean.
@@ -68,10 +72,14 @@ of interpretations and show why the old rules alone cannot guarantee it.
 and shows when a projection model supports dependent splitting.
 [Packet execution](feeds.md) decides when the policy alone suffices
 and recovers the supplied arguments when necessary.
+[Independent guards](guards.md) separate the packet, the decisions
+and the variable read at each decision.
 [Reflection](reflection.md) recovers old proofs for four families of
 questions, even through a new intermediate term with no old substitute.
 [Independent inputs](colors.md) extend reflection to multiple variables
 in one fiber by varying a two-color interpretation.
+[Identifying inputs](merging.md) characterizes which typed name substitutions
+preserve every answer under dependent binders.
 The [compiler reversal](reversal.md) tests which local laws follow from
 correctness and separates that question from [trace compactness](compactness.md).
 The [weak arithmetic proof](subsystem.md) shows that simple monitor
@@ -83,6 +91,10 @@ in the original grammar and compares direct evaluation with expansion.
 The [sentence comparison](sentences.md) proves nonderivability of simple
 compactness. The [restricted proof transfer](restricted.md) establishes
 provability of the reversal and the fixed-width implication.
+The [rich sentences](rich-proofs.md) recover both results for bounded
+until and rule out a vacuous implication from missing evaluators.
+A [binary proof file](proof-file.md) reconstructs an explicit derivation
+for a parameterized induction instance and a set containing two given numbers.
 The [rule elimination experiment](elimination.md) checks when authors can
 introduce new proof instructions while retaining the same native judgments.
 The [context experiment](contexts.md) tests open substitution through
@@ -174,6 +186,8 @@ identify a single stale proof after an operation changes.
 while comparing each current file against the prepared version.
 [Checking characters](characters.md) compares two ways of renewing
 exact text evidence when the author edits one line.
+[Choosing an input proof](input-cost.md) compares inline and prepared
+character proofs for new requests and repeated checks.
 [Binary proof replay](structural.md) makes the structural steps between
 an image and its named proof explicit and editable.
 [Proof proposals](proposals.md) draft both proof maps, display alternative

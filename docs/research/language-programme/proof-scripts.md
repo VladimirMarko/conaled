@@ -11,7 +11,7 @@ author inputs. Both edits preserve the first sample.
 In the project shell at the repository root, run
 
 ```bash
-lake build Examples.ScriptReplay
+lake build Examples.ScriptReplay Examples.ReplayText Examples.CharacterSource
 d=experiments/interpretations
 out=$(mktemp -d)
 derive_spin() {
@@ -21,22 +21,22 @@ check_spin() {
   lake env lean -EhasSorry -j1 "$out/$1.lean"
 }
 derive_spin "$d/spin.maps" "$d/spin.proofs" check goal test
-derive_spin "$d/spin.maps" "$d/spin.proofs" emit goal test > "$out/Original.lean"
+derive_spin "$d/spin.maps" "$d/spin.proofs" inline goal test > "$out/Original.lean"
 check_spin Original
 
 sed 's/send spinBack flipped/send spinBack alternate/' "$d/spin.proofs" > "$out/other.proofs"
-derive_spin "$d/spin.maps" "$out/other.proofs" emit goal test > "$out/Other.lean"
+derive_spin "$d/spin.maps" "$out/other.proofs" inline goal test > "$out/Other.lean"
 check_spin Other
 
 sed 's/spin:a/back:a/' "$d/spin.maps" > "$out/back.maps"
 # Expect a failure on first undo and four successes.
 derive_spin "$out/back.maps" "$d/spin.proofs" check goal test || echo 'inspect first undo'
 sed 's/send undo spinBack/send undo twiceBack/' "$d/spin.proofs" > "$out/back.proofs"
-derive_spin "$out/back.maps" "$out/back.proofs" emit goal test > "$out/Repaired.lean"
+derive_spin "$out/back.maps" "$out/back.proofs" inline goal test > "$out/Repaired.lean"
 check_spin Repaired
 
 sed 's/spin:a/reset:a/' "$d/spin.maps" > "$out/reset.maps"
-derive_spin "$out/reset.maps" "$d/spin.proofs" counter undo test 1 0 > "$out/Refuted.lean"
+derive_spin "$out/reset.maps" "$d/spin.proofs" inline-counter undo test 1 0 > "$out/Refuted.lean"
 check_spin Refuted
 
 head -5 "$d/spin.proofs" > "$out/undo.laws"
@@ -113,10 +113,10 @@ target laws and model, but can ignore broken `send` references.
 
 Lean supplies binding, translation, dependent proof types, model
 semantics and the stack correctness proof. Replay uses kernel reduction.
-Line witnesses reconstruct each original file, including separators.
-A lemma for splitting at a newline checks tokenization in pieces. The
-theorem records agreement on rows, so whitespace can be recertified.
-The generated proof with its saved lines requires the original text.
+The [inline proof](input-cost.md) matches the current file to the saved
+string, including separators. For the original line proof use `emit`
+or `counter`. The theorem records agreement on rows, so whitespace can
+be recertified. Each generated proof requires the original text.
 Changing selected names, even to an alternative that works, requires
 new evidence. The [CLI tests](../../../scripts/test-derive.py) also try
 stale rows, wrong leaves, capture, missing and cyclic references and

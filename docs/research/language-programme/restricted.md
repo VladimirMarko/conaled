@@ -13,8 +13,8 @@ given by function graphs. It cannot prove unrestricted monitor compactness.
 | Compactness without a common bound | [`unprovable`](../../../experiments/monitor-rca/Sentences.lean) uses the computable countermodel and soundness. The new replay retains this negative control. |
 
 The positive monitor results use classical reasoning. They give no
-effective method to print the proof trees. [#998](https://github.com/VladimirMarko/conaled/issues/998)
-takes up a smaller proof-file experiment under #761.
+effective method to print the proof trees. The [proof-file experiment](proof-file.md)
+checks explicit restricted derivations in a smaller grammar.
 
 ## The useful language choice
 
@@ -97,5 +97,4 @@ every small RCA₀ model for any closed portable formula.
 
 Use the [isolated replay](subsystem.md#replay). The independent audit
 covers the local derivation and all the new proofs at the same pin.
-[#997](https://github.com/VladimirMarko/conaled/issues/997) concerns
-the richer language with bounded until.
+The [bounded-until proof](rich-proofs.md) reuses this transfer at the same pin.

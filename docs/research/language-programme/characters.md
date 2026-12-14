@@ -5,8 +5,8 @@ changes how the author can establish the [prepared input](prepared.md)
 equation. For the 793-byte proof file, checking the new preparation took
 102 ms after an edit, down from 7,498 ms with the line proof. The
 prepared object grew by 26,744 bytes. Use the character option for
-experiments with frequent edits. Keep measuring the full cycle before
-changing the default. Starting a fresh process for each step is now
+experiments with frequent edits. The [full comparison](input-cost.md) now recommends inline evidence
+for a fresh batch. Starting a fresh process for each step is now
 expensive relative to the proof.
 
 ## Replay
@@ -14,7 +14,7 @@ expensive relative to the proof.
 From the project shell on Linux run
 
 ```bash
-lake build Examples.CharacterSource Examples.CheckedSource Examples.SharedReplay
+lake build Examples.CharacterSource Examples.CheckedSource Examples.SharedReplay Examples.ReplayText
 python3 scripts/test-prepared.py
 lake env python3 scripts/benchmark-prepared.py --edits
 ```

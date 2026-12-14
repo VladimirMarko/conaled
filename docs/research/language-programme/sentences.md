@@ -79,5 +79,5 @@ of derivations. Effective proof checking remains separate.
 
 Run the [isolated replay](subsystem.md#replay) to check these files
 together with both model experiments. The sentence comparison covers
-the simple codes. [Bounded until](until.md) currently has a model
-comparison only.
+the simple codes. The [richer closed principles](rich-proofs.md)
+reuse these queries with direct bounded-until tables.

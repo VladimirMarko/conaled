@@ -39,7 +39,7 @@ directories. Check each driver's instructions for external dependencies.
 | Persistence | `test-closure-persistence.py EXECUTABLE DIR` | [Built executable and new artifact directory](research/closure-persistence.md) |
 | Decision and geometry clients | `test-choice-driver.py`, `test-disk-driver.py`, `test-orthographic-rendering.py`, `test-schreier-diagrams.py` | Lean drivers and rendering fixtures |
 | Numerical geometry probe | `test_lorentz_clifford_probe.py` | Python decimal arithmetic |
-| Monitor reversal in weak arithmetic, including [bounded until](research/language-programme/until.md), [closed sentences](research/language-programme/sentences.md) and [restricted proofs](research/language-programme/restricted.md) | [replay.sh](../experiments/monitor-rca/replay.sh) | Use the [pinned revmat checkout](research/language-programme/subsystem.md) for the isolated proof and audit after changes to this experiment or its two temporal imports. |
+| Monitor reversal in weak arithmetic, including [bounded until](research/language-programme/until.md), [closed sentences](research/language-programme/sentences.md), [restricted proofs](research/language-programme/restricted.md), [rich sentences](research/language-programme/rich-proofs.md) and [proof files](research/language-programme/proof-file.md) | [replay.sh](../experiments/monitor-rca/replay.sh) | Use the [pinned revmat checkout](research/language-programme/subsystem.md) for the isolated proof and audit after changes to this experiment or its two temporal imports. |
 | Contextual packet exchange | [replay.sh](../experiments/contextual-packets/replay.sh) | Run the [pinned Beluga replay](research/language-programme/exchange.md) after changes to the packet LF signature, swap or renderer. Checks both selections and three altered claims. |
 | Named packet compiler | `test-language-packet.py` | Run after `lake build Examples.LanguagePacket`. Checks [CLI resolution and evidence replay](research/language-programme/README.md). |
 | Named FIFO cursor | `test-named-cursor.py` | Run after `lake build Examples.NamedCursor`. Checks [two compiled layouts, replay and forged positions](research/language-programme/cursor.md). |
@@ -77,7 +77,7 @@ For [disputed pairs](research/language-programme/explanations.md#replay),
 build `Examples.ExplanationReplay`, run `python3 scripts/test-explain.py`
 and replay the emitted programs, corner and exclusion as linked.
 For [shared interpretation paths](research/language-programme/shared.md#replay),
-build `Examples.SharedReplay`, run `python3 scripts/test-shared.py` and
+build `Examples.SharedReplay Examples.ReplayText Examples.CharacterSource`, run `python3 scripts/test-shared.py` and
 check `lake env lean -EhasSorry experiments/interpretations/sharing/Direct.lean`.
 For [simultaneous proof choices](research/language-programme/assignments.md#replay),
 also build `Examples.AssignmentPlan` and `Examples.ExpressionLibrary`,
@@ -151,6 +151,10 @@ also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics
 Replay the expression and tree comparisons together as linked.
 For [sharing and dynamic calls](research/language-programme/continuations.md#replay),
 run `bash experiments/expressions/histories/compiler/reuse.sh`, including the earlier comparison.
+For [typed blocks](research/language-programme/blocks.md#replay), run
+`bash experiments/expressions/histories/blocks/replay.sh`. This includes the sharing replay.
+For [pruning](research/language-programme/pruning.md#replay), run
+`bash experiments/expressions/histories/pruning/replay.sh`. This includes the block replay.
 For [branching program compilation](research/language-programme/lowering.md#replay),
 check the two compiler routes and the counterexamples in a fresh directory
 using the linked build and replay commands.
@@ -163,24 +167,26 @@ For [equations and proof transport](research/language-programme/equations.md#rep
 build `Examples.InterpretationLaws`, run `python3 scripts/test-check-law.py`
 and check the standalone proofs with the linked commands.
 For [named proof scripts](research/language-programme/proof-scripts.md#replay),
-build `Examples.ScriptReplay`, then run `python3 scripts/test-derive.py`.
+build `Examples.ScriptReplay Examples.ReplayText`, then run `python3 scripts/test-derive.py`.
 The suite recompiles emitted proofs against edited files and can take several minutes.
 For [binary proof scripts](research/language-programme/structural.md#replay),
 use the same build and run `python3 scripts/test-structural.py`. The linked
 standalone comparison also needs `Examples.InterpretationLaws`.
 For [proposing image proofs](research/language-programme/proposals.md#replay),
-build `Examples.ScriptReplay Examples.ProofProposals`, run `python3 scripts/test-suggest.py` and
+build `Examples.ScriptReplay Examples.ProofProposals Examples.ReplayText`, run `python3 scripts/test-suggest.py` and
 replay the saved selections and two missing-law controls as linked.
 For [local repair](research/language-programme/repair.md#replay), build
-`Examples.ProofProposals Examples.SharedReplay Examples.CharacterSource`, run `python3 scripts/test-repair.py`
+`Examples.ProofProposals Examples.SharedReplay Examples.CharacterSource Examples.ReplayText`, run `python3 scripts/test-repair.py`
 and `bash experiments/interpretations/repair/replay.sh`.
 For [prepared inputs](research/language-programme/prepared.md#replay),
-build `Examples.CharacterSource` and `Examples.CheckedSource`. Run
+build `Examples.CharacterSource Examples.CheckedSource Examples.SharedReplay Examples.ReplayText`. Run
 `python3 scripts/test-prepared.py` and, on Linux,
 `lake env python3 scripts/benchmark-prepared.py` for the independent
 finite theory client and checking costs. For the
 [character comparison](research/language-programme/characters.md#replay)
-build `Examples.SharedReplay` and pass `--edits` to the same benchmark.
+pass `--edits` to the same benchmark. For [input proof selection](research/language-programme/input-cost.md)
+run `lake env python3 scripts/benchmark-text.py` on Linux. It compares
+new and reused inputs, including expected depth and heartbeat failures of line proofs.
 
 For [checked source reuse](research/language-programme/reuse.md#replay),
 build `Examples.CheckedSource` and follow the linked temporary module

@@ -10,7 +10,7 @@ the checked request. Neither file changes the program sent to the compiler.
 ## Replay
 
 ```bash
-lake build Examples.ScriptReplay Examples.InterpretationLaws
+lake build Examples.ScriptReplay Examples.InterpretationLaws Examples.ReplayText
 lake env bash <<'SH'
 set -eu
 out=$(mktemp -d)

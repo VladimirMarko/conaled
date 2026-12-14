@@ -28,7 +28,7 @@ until the author updates that section too.
 From the repository root in the project shell run
 
 ```bash
-lake build Examples.ProofProposals Examples.SharedReplay Examples.CharacterSource
+lake build Examples.ProofProposals Examples.SharedReplay Examples.CharacterSource Examples.ReplayText
 python3 scripts/test-repair.py
 bash experiments/interpretations/repair/replay.sh
 ```
@@ -81,8 +81,8 @@ the command reads it.
   diff and reparses to the checked rows. Review the whole file when
   moving repeated rows. The comparison is advisory. For acceptance,
   the example includes the manual and repaired files separately,
-  proves equality of the current strings, shares a [character
-  proof](characters.md) of the rows and checks both complete
+  proves equality of the current strings, shares one [inline
+  proof](input-cost.md) of the rows and checks both complete
   `Shared.Evidence` claims. This binds the accepted input, including
   unused sections. It certifies neither the edit history nor the
   search algorithm. An extra final newline breaks the agreement.
@@ -104,15 +104,15 @@ One local run after building imports, fresh processes including
 startup, with a 163-line input (1,880 bytes before editing, 1,882
 after repair) took 1.62 s for manual check, 1.63 s for repair and
 1.63 s for regeneration. These include both baseline and resulting
-requests. Emitting the two claims took 1.47 s, emitting the character
+requests. In the earlier two-generator replay, emitting the two claims took 1.47 s, emitting the character
 witness took 1.53 s and checking the combined 15,401-byte Lean module
 with one worker took 3.06 s. This sample supports a smaller edit.
 It cannot resolve a search speed advantage.
 
 [The line witness and inferred application](../dependent-elaboration-cases.md#supplying-the-token-list-to-shared-replay-981)
-hit different recursion limits. In a trial comparing the modified
+hit different recursion limits in the earlier replay. In a trial comparing the modified
 file directly against the character list, I stopped a stale replay
 after 40 s. With the explicit manual reference, Lean can compare
-two included strings first. Include negative cases in the
-[#970 comparison](https://github.com/VladimirMarko/conaled/issues/970)
-before choosing a default.
+two included strings first. The [new comparison](input-cost.md)
+times stale input rejection. The current replay uses one generator,
+retains the independent manual file and checks `manual_eq_file0`.
