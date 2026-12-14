@@ -1,0 +1,16 @@
+(use Small Large Truth Letter red blue byBit Equal same Number nilIndex nextIndex)
+(use Index firstSlot later slotIndex atStart Extended recent earlier Binding bindingSignature Raw slot operation)
+(use Children noCases moreCases Policy policy Permits Assigns replaceAll replaceable)
+(use ActionOn Inputs splitBit meaningOf substitution fitsTest admitted)
+
+(def one () Number (nextIndex nilIndex))
+(def two () Number (nextIndex one))
+(def lhs () (Index two) (firstSlot one))
+(def rhs () (Index two) (later one (firstSlot nilIndex)))
+(def twoCases ((P (all ((i (Index two))) Large)) (x (P lhs)) (y (P rhs)))
+  (all ((i (Index two))) (P i))
+  (moreCases one P x
+    (moreCases nilIndex (fn ((j (Index one))) (P (later one j))) y
+      (noCases (fn ((k (Index nilIndex))) (P (later one (later nilIndex k))))))))
+(def invert ((b Letter)) Letter (byBit Letter b blue red))
+(use beneath assigned)

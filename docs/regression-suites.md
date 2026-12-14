@@ -140,6 +140,8 @@ round trips and the duplicate and sparse controls.
 For [recovering answer laws](research/language-programme/answers.md#replay),
 add the four answer modules to the executable representative replay.
 These check the list and count criteria and their independent counterexamples.
+For [authored binding signatures](research/language-programme/bindings.md#replay),
+run `bash experiments/expressions/bindings/replay.sh` and the scoped replay below.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.

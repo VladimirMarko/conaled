@@ -96,15 +96,7 @@ theorem embedded (event : Bool → List Bool) (ρ : W → Bool)
 
 /-- A single test of each slot forces the value restriction for all programs. -/
 theorem values_iff (σ : V → Tree W) :
-    discipline.Values σ ↔ ∀ p : Tree V, Program p → Program (Expr.subst σ p) := by
-  refine ⟨fun h _ hp => hp.subst h,?_⟩
-  intro h i
-  have test := h (branch (.var i) (bit false) (bit true))
-    (program_branch trivial (value_bit false).relax (value_bit true).relax)
-  have arg := test.2 ⟨0, by decide⟩
-  have val : Value (Expr.rename (Sum.inr : W → Fin 0 ⊕ W) (σ i)) :=
-    arg.weaken (fun _ => ⟨rfl,rfl⟩)
-  have back := val.rename (Sum.elim Fin.elim0 id)
-  exact (SquareKit.DependentPairPresentations.unzero_zero (σ i)) ▸ back
+    discipline.Values σ ↔ ∀ p : Tree V, Program p → Program (Expr.subst σ p) :=
+  Discipline.values_iff (D := discipline) ⟨Op.branch,⟨0,by decide⟩,rfl,rfl⟩ σ
 
 end ScopedTrial

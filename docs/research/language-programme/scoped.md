@@ -58,8 +58,9 @@ a value. Literals are the only value-producing operations.
 The [admissibility proofs](../../../experiments/expressions/histories/Values.lean)
 also give a converse in this grammar. If substitution preserves all
 programs, apply it to a test of each free slot. The first argument
-must remain a value. Undo the weakening by zero slots to recover the
-condition on that replacement. Thus variables and literals are exactly
+must remain a value. The original proof undid weakening by zero slots.
+The [general proof](bindings.md) now reflects through any renaming,
+so the test also works below binders. Thus variables and literals are exactly
 the possible images in a substitution preserving **all** programs.
 A particular program may ignore some slots or use them only where
 computations are allowed.
@@ -97,8 +98,8 @@ embedding, admissibility proofs and tree comparison in this trial.
 The generic restriction and the pair example are separate from that
 work. The raw syntax lives in Type 1, outside the reader's `Small`
 carrier. The reader has no direct facility for defining this
-inductive syntax or its recursor. A library presentation with a
-suitable universe boundary is still an experiment to run. This trial
+inductive syntax or its recursor. The [next experiment](bindings.md)
+uses a library presentation with an explicit universe boundary. This trial
 does not measure the cost for an independent author or require a new
 core construct.
 

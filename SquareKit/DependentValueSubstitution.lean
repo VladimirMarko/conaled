@@ -54,5 +54,37 @@ theorem Values.comp {σ : V → Expr S W} {τ : W → Expr S X}
     (hσ : D.Values σ) (hτ : D.Values τ) :
     D.Values (fun v => Expr.subst τ (σ v)) := fun v => (hσ v).subst hτ
 
+theorem Fits.reflect {t : Expr S V} {f : V → W} (h : D.Fits r (Expr.rename f t)) :
+    D.Fits r t := by
+  induction t generalizing W r with
+  | var => trivial
+  | app s args ih => exact ⟨h.1,fun i => ih i (h.2 i)⟩
+
+/-- Some argument in this signature requires a value. -/
+def Demands (D : Discipline S) := ∃ s i, D.requiresValue s i
+
+private theorem conditional {t : Expr S V} (needs : r → D.Demands)
+    (h : D.Demands → D.Fits r t) : D.Fits r t := by
+  induction t generalizing r with
+  | var => trivial
+  | app s args ih =>
+    exact ⟨fun a => (h (needs a)).1 a,fun i =>
+      ih i (fun b => ⟨s,i,b⟩) (fun k => (h k).2 i)⟩
+
+/-- Any required argument can test an arbitrary free variable, even below binders. -/
+theorem preserves_iff (σ : V → Expr S W) :
+    (∀ t, D.Fits False t → D.Fits False (Expr.subst σ t)) ↔
+      (D.Demands → D.Values σ) := by
+  refine ⟨?_,fun h _ ht => conditional False.elim (fun k => ht.subst (h k))⟩
+  rintro h ⟨s,i,r⟩ v
+  have test := h (.app s (fun _ => .var (.inr v))) ⟨False.elim,fun _ => trivial⟩
+  have step : D.Fits (D.requiresValue s i)
+      (Expr.rename (Sum.inr : W → Fin (S.binds s i) ⊕ W) (σ v)) := test.2 i
+  exact step.reflect.weaken (fun _ => r)
+
+theorem values_iff (h : D.Demands) (σ : V → Expr S W) :
+    D.Values σ ↔ ∀ t, D.Fits False t → D.Fits False (Expr.subst σ t) :=
+  ⟨fun v _ ht => ht.subst v,fun k => (preserves_iff σ).mp k h⟩
+
 end Discipline
 end SquareKit.DependentTheoryMaps

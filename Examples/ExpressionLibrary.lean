@@ -1,4 +1,5 @@
 import Examples.AssignmentLibrary
+import Examples.BindingLibrary
 import Examples.EvidenceLibrary
 import Examples.QueueLibrary
 import Examples.WordLibrary
