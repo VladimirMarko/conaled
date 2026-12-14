@@ -113,6 +113,27 @@ class Forms(unittest.TestCase):
         self.invoke("(use Small Number) (def supplied ((B Small) "
                     "(read (all ((b B)) Number)) (b B)) Number (read b))")
 
+    def test_table_construction(self):
+        case = (CASES / "cycle.forms").read_text()
+        self.assertIn("user_distinct", self.invoke(case))
+        for old, new, diagnostic in [
+                ("(nextIndex n2)", "(nextIndex (nextIndex n2))", "Valid user_n3"),
+                ("(choose b c d a)", "(choose b c d)", "Application type mismatch"),
+                ("(up unary arg)", "(root constant)", "Application type mismatch"),
+                ("(choose b c d a)", "(choose b d c a)", "Tactic `decide`"),
+                ("(follow identity)) c", "(follow identity)) d", "Tactic `decide`")]:
+            with self.subTest(change=new):
+                self.assertIn(old, case)
+                self.assertIn(diagnostic, self.invoke(case.replace(old, new), ok=False))
+
+    def test_unvisited_cell(self):
+        case = (CASES / "cycle.forms").read_text()
+        changed = case.replace("choose b c d a", "choose b c d b")
+        self.assertIn("user_third", self.invoke(changed))
+        fourth = "(prove visit () (Equal Point (result cycle (after twice twice)) a) compute)\n"
+        self.assertIn("user_visit", self.invoke(case + fourth))
+        self.assertIn("Tactic `decide`", self.invoke(changed + fourth, ok=False))
+
     def test_convenience(self):
         simple = """(use Arrow Point Equal same after shift identity initial Code interpret)
 (def follow ((a Arrow)) Arrow (after a shift))

@@ -96,6 +96,8 @@ and where their compiled outputs differ.
 share a transformation and to prove joint enclosure of rational results.
 [Changing carriers](carriers.md) reuses a single proof for interval
 arithmetic and two compiled FIFO representations.
+[Constructing a model](tables.md) compares building a four-cycle
+and two operation mappings in typed expressions and table files.
 [Authored equations](equations.md) test a law in a model, exhibit a
 counterexample and transport a proof from declared axioms.
 [Proof scripts](proof-scripts.md) select image proofs by name and

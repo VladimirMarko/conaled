@@ -78,6 +78,9 @@ build `Examples.ExpressionLibrary`, run `python3 scripts/test-forms.py`
 and replay all four files and both direct controls as linked.
 For [changing carriers](research/language-programme/carriers.md#replay),
 also replay `abstract.forms` and check `Carriers.lean` as linked.
+For [constructing a model](research/language-programme/tables.md#replay),
+also build `Examples.InterpretationReplay` and replay both author formats
+and the `Cycle.lean` control as linked.
 For [equations and proof transport](research/language-programme/equations.md#replay),
 build `Examples.InterpretationLaws`, run `python3 scripts/test-check-law.py`
 and check the standalone proofs with the linked commands.

@@ -1,0 +1,29 @@
+op start 0
+op step 1
+program begin
+return start
+middle
+op start 0
+op step 1
+image start
+let a start
+let b step:a
+return step:b
+image step x
+return step:x
+target
+op start 0
+op step 1
+image start
+let a start
+return step:a
+image step x
+let b step:x
+return step:b
+size 4
+model cycle
+start 1
+step 3 2 0 1
+model changed
+start 0
+step 0 1 2 3
