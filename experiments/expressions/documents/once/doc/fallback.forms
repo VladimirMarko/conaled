@@ -1,0 +1,1 @@
+(prove viaFunctionProof () (Generated viaFunction) (scopeIntro trial trialProof))

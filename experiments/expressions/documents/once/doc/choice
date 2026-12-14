@@ -1,0 +1,6 @@
+(claims Edit Generated)
+(rule skip skipIntro)
+(rule add addIntro atom atom)
+(rule copy copyIntro atom)
+(rule scope otherIntro child)
+(rule seq seqIntro child child)

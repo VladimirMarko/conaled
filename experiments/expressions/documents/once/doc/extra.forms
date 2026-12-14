@@ -1,0 +1,3 @@
+(def sideways () Edit (seq (scope marked) (add red red)))
+(def repeated () Edit (seq trial trial))
+(def flat () Edit (seq marked (add blue red)))

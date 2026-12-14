@@ -1,0 +1,10 @@
+(def template ((nextBit Letter)) Edit (seq (scope (seq (paint nextBit) stamp)) stamp))
+(prove templateProof ((nextBit Letter)) (Generated (template nextBit))
+  (fn ((P (all ((q Edit)) Truth))
+       (z (P skip))
+       (a (all ((i Letter)) (P (paint i))))
+       (m (P stamp))
+       (s (all ((x Edit) (y Edit) (u (P x)) (v (P y))) (P (seq x y))))
+       (l (all ((x Edit) (u (P x))) (P (scope x)))))
+    (s (scope (seq (paint nextBit) stamp)) stamp
+      (l (seq (paint nextBit) stamp) (s (paint nextBit) stamp (a nextBit) m)) m)))

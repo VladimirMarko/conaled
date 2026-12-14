@@ -103,6 +103,10 @@ For [the splice trial](research/language-programme/splice.md#replay),
 check the two submissions together with the independent reference,
 syntax recovery and stack comparisons.
 
+Replay the [constructor evidence experiment](research/language-programme/once.md#replay)
+with `bash experiments/expressions/documents/once/replay.sh`. Run the quick CLI
+controls alone with `python3 experiments/expressions/documents/once/test-intro.py`.
+
 For [style restoration](research/language-programme/styles.md#replay), replay
 the author file, the observation criteria and both compiled runs.
 

@@ -1,0 +1,3 @@
+(def example () Accepted (safeSeq (safeScope (safeSeq (safePaint blue) safeStamp)) safeStamp))
+(def trial () Edit (take example))
+(prove built () (Generated trial) (ok example))

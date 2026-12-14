@@ -1,0 +1,1 @@
+(prove otherIntro ((p Edit) (g (Generated p))) (Generated (scope p)) (scopeIntro p g))

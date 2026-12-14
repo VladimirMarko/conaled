@@ -17,6 +17,8 @@ agreement through stack execution.
 [Style and restoration](styles.md) discovers the exact state forced by later edits.
 [The independent change trial](splice.md) asks both authors to extend
 the language after setup freezes.
+[Writing a program once](once.md) compares ordinary proof-carrying constructors
+with explicit expansion of an introduction rule at each node.
 
 The [earlier comparison](next.md) asks authors to compare two interpretations
 that share a component. It tests what needs a reader feature and what

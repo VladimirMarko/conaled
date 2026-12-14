@@ -1,0 +1,19 @@
+(use WithProof certify valueOf reason)
+(def Accepted () Large (WithProof Edit Generated))
+(def take () (all ((p Accepted)) Edit) (valueOf Edit Generated))
+(def certifyEdit () (all ((p Edit) (h (Generated p))) Accepted) (certify Edit Generated))
+(prove ok ((p Accepted)) (Generated (take p)) (reason Edit Generated p))
+(def safeSkip () Accepted
+  (certifyEdit skip skipIntro))
+(def safePaint ((i Letter)) Accepted
+  (certifyEdit (paint i) (paintIntro i)))
+(def safeStamp () Accepted
+  (certifyEdit stamp stampIntro))
+(prove joined ((p Accepted) (q Accepted)) (Generated (seq (take p) (take q)))
+  (seqIntro (take p) (take q) (ok p) (ok q)))
+(prove localized ((p Accepted)) (Generated (scope (take p)))
+  (scopeIntro (take p) (ok p)))
+(def safeSeq ((p Accepted) (q Accepted)) Accepted
+  (certifyEdit (seq (take p) (take q)) (joined p q)))
+(def safeScope ((p Accepted)) Accepted
+  (certifyEdit (scope (take p)) (localized p)))

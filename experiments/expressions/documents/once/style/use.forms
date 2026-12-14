@@ -1,0 +1,2 @@
+(def trial () Edit (template blue))
+(prove built () (Generated trial) (templateProof blue))

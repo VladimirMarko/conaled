@@ -1,0 +1,3 @@
+(def example () Accepted (safeSeq (safeScope (safeSeq (safeAdd red blue) (safeCopy red))) (safeAdd blue red)))
+(def trial () Edit (take example))
+(prove built () (Generated trial) (ok example))

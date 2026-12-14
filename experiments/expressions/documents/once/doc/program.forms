@@ -1,0 +1,2 @@
+(def marked () Edit (seq (add red blue) (copy red)))
+(def trial () Edit (seq (scope marked) (add blue red)))

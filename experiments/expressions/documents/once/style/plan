@@ -1,0 +1,6 @@
+(claims Edit Generated)
+(rule skip skipIntro)
+(rule paint paintIntro atom)
+(rule stamp stampIntro)
+(rule scope scopeIntro child)
+(rule seq seqIntro child child)
