@@ -99,6 +99,9 @@ check the scoped control and its proofs in the same temporary directory.
 For [executable representatives](research/language-programme/readback.md#replay),
 recheck both normal forms, the expansion counts and the failure of
 pointwise generation to imply uniformity.
+For [recovering answer laws](research/language-programme/answers.md#replay),
+add the four answer modules to the executable representative replay.
+These check the list and count criteria and their independent counterexamples.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.

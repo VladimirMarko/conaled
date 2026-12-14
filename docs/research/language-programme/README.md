@@ -19,6 +19,9 @@ a scoped grammar and recovers all event handlers from one collection.
 The [executable representatives](readback.md) compare ordered lists
 with trees that support a change of answer algebra.
 
+The [answer laws](answers.md) identify when the list or the number
+of successes determines an observation.
+
 The [scoped comparison](scoped.md) recovers the same observations
 under simultaneous substitution and tests for captured variables.
 
