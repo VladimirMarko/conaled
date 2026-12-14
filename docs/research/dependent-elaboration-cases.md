@@ -603,3 +603,19 @@ models first. Transport along `arithmetic_le` and apply
 condition on earlier offsets already uses compatible relations.
 The earlier `Bridge.arithmetic_max` handles the related maximum issue.
 Neither fix changes the bound or relies on instance priority.
+
+## Reusing the full input witness (#945)
+
+For the 791-byte script in the [replay benchmark](language-programme/prepared.md#replay),
+changing the text witness to a literal list of characters did not fix
+the cold check. On the first 12 lines, asking `rfl` to identify the
+source literal with `String.ofList` of those characters hit the default
+recursion depth. On all 60 lines, `decide +kernel` on string equality
+or equality of the byte lists took about 6.7 seconds just for the
+source equation. A separate comparison using `toList` on whole inputs
+was stopped at about 9 GB resident memory. Preserve the line witness
+and the source-indexed statement. Import the row theorem for repeated
+requests. To demand identical text, require explicit equality between
+the fresh `include_str` and the prepared input before transporting rows.
+Unifying row types alone can accept an extra space on short examples.
+Keep the original single request path.

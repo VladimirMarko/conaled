@@ -80,6 +80,8 @@ by programs of another and run the composite through the stack compiler.
 counterexample and transport a proof from declared axioms.
 [Proof scripts](proof-scripts.md) select image proofs by name and
 identify a single stale proof after an operation changes.
+[Prepared inputs](prepared.md) let several requests reuse checked text
+while comparing each current file against the prepared version.
 
 ## Try the first program
 

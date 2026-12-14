@@ -23,22 +23,47 @@ private def describe (s : Summary) :=
   s!"{s.lhs} = {s.rhs}\nsource {String.intercalate " " s.source}\n" ++
   s!"middle {String.intercalate " " s.middle}\ntarget {String.intercalate " " s.target}"
 
-private def emit (maps script source text : String) (ms rs : List Row) (label model : String) (c : Claim) :=
+private def witness (src : String) :=
+  s!"(from_lines {reprStr (src.splitOn "\n")} (by decide +kernel) (by decide +kernel))"
+
+private def prepare (role path : String) : IO UInt32 := do
+  let some moduleName := (match role with
+    | "maps" => some "PreparedMaps"
+    | "proofs" => some "PreparedProofs"
+    | "theory" => some "PreparedTheory"
+    | _ => none)
+    | IO.eprintln "expected maps, proofs or theory"; return 1
+  let src ← IO.FS.readFile path
+  let file := (← IO.FS.realPath path).toString
+  IO.println <| "import Examples.ScriptReplay\n" ++
+    "open SquareKit.FiniteTheory SquareKit.FiniteTheory.Script\n" ++
+    s!"namespace {moduleName}\n" ++
+    s!"def input := include_str {reprStr file}\n" ++
+    s!"def data : List Row := {reprStr (rows src)}\n" ++
+    s!"theorem read : rows input = data :=\n  {witness src}\n" ++
+    "theorem current (text : String) (same : text = input) : rows text = data :=\n" ++
+    "  (congrArg rows same).trans read\n" ++
+    s!"end {moduleName}"
+  return 0
+
+private def emit (reuse : Bool) (maps script source text : String) (ms rs : List Row)
+    (label model : String) (c : Claim) :=
   let result := match c with
     | .proved s =>
       s!"(.proved ⟨{reprStr s.lhs}, {reprStr s.rhs}, {reprStr s.source}, " ++
       s!"{reprStr s.middle}, {reprStr s.target}⟩)"
     | .counter x v l u => s!"(.counter {x} {v} {l} {u})"
-  "import Examples.ScriptReplay\n" ++
-  "open SquareKit.FiniteTheory SquareKit.FiniteTheory.Script\n" ++
+  let (imports, first, second, hm, hr) := if reuse then
+      ("import PreparedMaps\nimport PreparedProofs", "PreparedMaps.data", "PreparedProofs.data",
+        "(PreparedMaps.current maps rfl)", "(PreparedProofs.current script rfl)")
+    else ("import Examples.ScriptReplay", reprStr ms, reprStr rs, witness source, witness text)
+  imports ++ "\nopen SquareKit.FiniteTheory SquareKit.FiniteTheory.Script\n" ++
   s!"def maps := include_str {reprStr maps}\n" ++
   s!"def script := include_str {reprStr script}\n" ++
-  s!"def ms : List Row := {reprStr ms}\n" ++
-  s!"def rs : List Row := {reprStr rs}\n" ++
+  s!"def ms : List Row := {first}\n" ++
+  s!"def rs : List Row := {second}\n" ++
   s!"theorem replay : Verified maps script ms rs {reprStr label} {reprStr model} {result} :=\n" ++
-  s!"  verify (from_lines {reprStr (source.splitOn "\n")} (by decide +kernel) (by decide +kernel))\n" ++
-  s!"    (from_lines {reprStr (text.splitOn "\n")} (by decide +kernel) (by decide +kernel))\n" ++
-  "    (by decide +kernel)"
+  s!"  verify {hm}\n    {hr}\n    (by decide +kernel)"
 
 private def getClaim (r : Request) (mode : String) (args : List String) :
     Except String Claim := do
@@ -57,19 +82,22 @@ private def getClaim (r : Request) (mode : String) (args : List String) :
     match r.transfer with
     | .error msg => throw (explain r msg)
     | .ok t => return .proved t.describe
-  | _,_ => throw "expected check or emit without inputs, or counter with X V"
+  | _,_ => throw "expected check, emit or reuse without inputs, or counter or reuse-counter with X V"
 
 def main (args : List String) : IO UInt32 := do
+  if let ["prepare", role, path] := args then return ← prepare role path
   let maps :: script :: mode :: label :: model :: extra := args
-    | IO.eprintln "expected MAPS SCRIPT MODE PROOF MODEL [X V]"; return 1
+    | IO.eprintln "expected prepare ROLE PATH or MAPS SCRIPT MODE PROOF MODEL [X V]"; return 1
   let source ← IO.FS.readFile maps
   let text ← IO.FS.readFile script
   let ms := rows source
   let rs := rows text
-  match (resolve ms rs label model).bind (getClaim · mode extra) with
+  let reuse := mode == "reuse" || mode == "reuse-counter"
+  let request := if !reuse then mode else if mode == "reuse" then "emit" else "counter"
+  match (resolve ms rs label model).bind (getClaim · request extra) with
   | .error msg => IO.eprintln msg; return 1
   | .ok c =>
     if let ("check", .proved s) := (mode,c) then IO.println (describe s)
-    else IO.println (emit (← IO.FS.realPath maps).toString (← IO.FS.realPath script).toString
+    else IO.println (emit reuse (← IO.FS.realPath maps).toString (← IO.FS.realPath script).toString
       source text ms rs label model c)
     return 0

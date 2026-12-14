@@ -148,6 +148,6 @@ checking, the row checks 0.52 and 0.83 seconds and the proof request
 0.47 seconds. The earlier whole-file row reduction was stopped after
 exceeding 12 GB resident memory. These are local observations with
 other tests running. No speedup or incremental checking follows.
-Reusing a checked source across requests and admitting the binary
-client without hiding structural proof steps are separate open tests.
-Keep the script syntax experimental.
+The [prepared input comparison](prepared.md) measures how much of this
+work can be shared between requests. The binary client with explicit
+structural steps remains open. Keep the script syntax experimental.

@@ -109,3 +109,7 @@ tokens. The caller still pays for generating them and rerunning the
 initial check after edits. The examples group three files to exercise
 both readers. For one file retain only that file's rows. There is no
 persistent cache or additional authority for a previous successful run.
+
+The [prepared input experiment](prepared.md) supplies the same row
+theorem by checking lines separately. It tests the original comparison
+and an invalid selection with a fresh read of the whole input.
