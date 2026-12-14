@@ -37,7 +37,9 @@ scope. Creating an issue or recording a priority grants no execution authority.
    writes or missing evidence against original instructions, current owners
    and actual state. An older note cannot establish that a later hold expired.
    Resolve uncertainty for the affected action before proceeding.
-3. Compare branch, HEAD, remote tip, index and working files with the note.
+3. For an ongoing candidate check, [inspect status](../candidate-verification.md#check-status)
+   on the original host before retrying. Compare branch, HEAD, remote tip,
+   index and working files with the note.
    Preserve other writers' changes. Follow the [review reuse rules](review-loop.md#reuse-across-review-entry-points)
    for changed inputs. Give replacement reviewers the same full scope, primary
    evidence and outstanding findings. Restore missing evidence or rerun the
@@ -54,6 +56,6 @@ This is a human and agent procedure. The snapshot helper checks content and
 receipt ownership, and the verifier checks its recorded inputs. Neither
 enforces permission, writer exclusion across tasks, or exactly-once delivery.
 Keep evidence through acceptance and handoff. Afterwards retain any necessary
-recovery references, release owned snapshot refs through the helper, and
+recovery references, [release owned snapshot refs](review-snapshot.md) through the helper, and
 remove disposable logs and notes when no longer needed. Publish only the
 appropriate result summary. Local files can disappear with the clone.

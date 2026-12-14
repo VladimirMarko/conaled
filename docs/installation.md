@@ -8,11 +8,19 @@ have a checkout, start at `nix develop` in its root.
 git clone https://github.com/VladimirMarko/conaled.git
 cd conaled
 nix develop
+```
+
+Optionally check the shell before fetching Mathlib. Run `lean --version`
+and compare it with [lean-toolchain](../lean-toolchain), then check that
+`./check.sh --tooling` succeeds. The first Lean or Lake command downloads
+the pinned toolchain if needed.
+
+Fetch project dependencies and cached Mathlib builds inside the shell.
+
+```sh
 lake exe cache get
 ```
 
-The shell supplies the tools. The last command fetches the pinned Lean
-toolchain on first use, project dependencies and cached Mathlib builds.
 Run `./check.sh --quick` for a quick check of the construction index.
 For compilation and proof checks, see [build and audit](../README.md#build-and-audit).
 
@@ -26,13 +34,11 @@ You can then run individual commands with `direnv exec . <command>`.
 ## New host setup
 
 Keep caches, verification receipts and worktree metadata local to each clone.
-To check the development shell before fetching Mathlib, run `lean --version`
-and `./check.sh --tooling` inside it.
 
 - Run `lake exe cache get` in the checkout that will first call
   `check-candidate.py`. Its managed worktree links back to that checkout's
   package directory. Use a stable checkout for this step and
-  [retire the workspace](development.md#build-and-audit) before removing
+  [retire the workspace](candidate-verification.md#retire-the-workspace) before removing
   that checkout.
 - For publication, check `git remote -v`, `git config user.name` and
   `git config user.email`. Configure Git push access and check

@@ -1,7 +1,7 @@
 # Choosing regression suites
 
 Run commands from the repository root in the [development shell](development.md#development-environment).
-Use `./check.sh --quick` frequently and follow the [acceptance rules](development.md#build-and-audit)
+Use `./check.sh --quick` frequently and follow the [acceptance rules](development.md#build-modes)
 for the changed inputs. Prefer a checked specialization or application for
 a mathematical obligation. Use executable tests for observable process behavior.
 
@@ -15,10 +15,10 @@ the subsecond feedback targeted by `--quick`. Run an individual suite with
 | Suite | Run when changing |
 | --- | --- |
 | `test-check-constructions.py` | Index spelling, links, review hints |
-| `test-diagnostics.py` | Log capture, delivery or recovery |
+| `test-diagnostics.py` | [Log capture](diagnostics.md#capturing-lean-diagnostics), delivery or recovery |
 | `test-measurement.py` | Process measurements and evidence |
 | `test-model-warning.py` | Optional model configuration warnings |
-| `test-warning-summary.py` | Warning grouping and comparisons |
+| `test-warning-summary.py` | [Warning grouping and comparisons](diagnostics.md#warning-summaries) |
 | `test-review-snapshot.py` | Review candidate capture, comparison or retention |
 
 ## Verification and specialized tests
@@ -30,8 +30,8 @@ directories. Check each driver's instructions for external dependencies.
 
 | Changed behavior | Suites under `scripts/` | Additional requirements |
 | --- | --- | --- |
-| Verification CLI and isolated acceptance | `test-check.py`, `test-check-candidate.py` | Real Lean fixture projects, cached dependencies and Git. Includes quick mode, invalidation and failure exits. |
-| Proof audit and coverage | `test-proof-audit.py`, `test-proof-audit-roots.py` | Lean fixture projects and cached dependencies |
+| Verification CLI and isolated acceptance | `test-check.py`, `test-check-candidate.py` | Real Lean fixture projects, cached dependencies and Git. Covers quick mode, incremental reuse and invalidation, clean retention, repeated audits, fresh compilation, concurrency, ordering, stale artifacts, coverage and failure exits. The workspace suite exercises retained compilation, exact receipts, real signal interruption, process-group cleanup, status, refusal and recovery. |
+| Proof audit and coverage | `test-proof-audit.py`, `test-proof-audit-roots.py` | Lean fixtures and cached dependencies. Compile the real audit independently of project builds. Check rejection of private forbidden dependencies, admissions and unsafe declarations, acceptance of unused external axioms, and exact roots including private, generated and current-module declarations against an exhaustive scan. |
 | Classification profiling | `test-benchmark-classification-clients.py`, `test-benchmark-classification-complete.py`, `test-benchmark-representable-classification.py` | Real Lean runs and measurement budgets |
 | Interpretation assistance | `test-interpretation-assist.py --out DIR` | Lean checker and fresh evidence directory |
 | Reactive execution | `test-bounded-fold.py`, `test-frp-driver.py`, `test-reactive-service.py`, `test-static-function-reactive.py` | Lean process clients |

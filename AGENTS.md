@@ -12,6 +12,8 @@ preserve useful mathematics and validation, and prune incidental history.
 
 - Before undertaking or delegating work, read
   [task authority and capability](docs/agents/task-authority.md).
+- Before using or changing Codex project settings, read the [Codex guide](docs/agents/codex.md).
+  Before using or configuring OpenCode, read the [OpenCode guide](docs/agents/opencode.md).
 - Before editing `AGENTS.md`, read
   [writing-for-agents](.agents/skills/writing-for-agents/SKILL.md). Keep this file
   compact: universal rules and pointers with explicit reading triggers. Put
@@ -29,9 +31,7 @@ preserve useful mathematics and validation, and prune incidental history.
 - Before running project commands, read the
   [development environment](README.md#development-environment); before changing
   tooling, read the [toolchain guidance](docs/development.md#development-environment).
-- Before choosing validation, read [which command to run](README.md#build-and-audit)
-  for index feedback, documentation checks, tooling regressions, Lean builds
-  and candidate acceptance.
+- Before choosing validation, use the [command table](README.md#build-and-audit).
 - For unexpected Lake integrity invalidation, failed integrity checks or suspected
   stale artifacts, follow the [incident runbook](docs/agents/lake-integrity-incidents.md).
 - Before writing or reviewing Lean code, or using historical formalizations,
@@ -40,11 +40,11 @@ preserve useful mathematics and validation, and prune incidental history.
 
 ## Implementation and completion
 
-For implementation, including documentation, tooling and skill changes, use
-[implement](.agents/skills/implement/SKILL.md). Independent Standards and Spec
-review is required unless the user changes that requirement. Continue an assigned
-implementation/review loop rather than starting another; planning and read-only
-investigation do not start a loop.
+Use [implement](.agents/skills/implement/SKILL.md) for all implementation,
+including documentation, tooling and skills. Account for the pre-edit baseline,
+review snapshot and independent Standards and Spec reviews in implementation
+plans. Reviews are required unless the user changes that requirement.
+Continue an assigned loop. Planning and read-only investigation do not start one.
 
 Before committing, publishing or finishing an implementation turn, follow
 [completion and publication](docs/agents/completion.md).

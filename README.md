@@ -68,40 +68,28 @@ See [installation](docs/installation.md) for a new checkout and the
 
 ## Build and audit
 
-Before selecting validation, read the [full build and audit procedure](docs/development.md#build-and-audit).
-Choose checks by the inputs you changed. Run these commands from the repository
-root in the development shell. For noninteractive use, prefix each command
-with `direnv exec .`.
+Use all rows that apply to the changed inputs. Run commands from the repository
+root in the development shell, or prefix them with `direnv exec .`.
+For long Lean or Lake commands follow [diagnostic capture](docs/diagnostics.md#capturing-lean-diagnostics).
+For `check.sh` and `check-candidate.py` follow [managed logging](docs/diagnostics.md#managed-validation).
 
 | When | Command and scope |
 |---|---|
 | Editing or reviewing construction routes | Run `./check.sh --quick` for local links and Lean entry point spellings. Before review, check [index maintenance](docs/constructions.md#maintenance-and-review) for affected constructions. |
 | Finding routes that may need attention | Use `./check.sh --quick --since HEAD` for uncommitted changes. Substitute the task's base commit for `HEAD` to include commits. Review the diff for applicability and omissions. |
-| Changing documentation only | Check the affected content, links and anchors directly. The quick check covers the index and its incoming routes. No Lean rebuild is needed. |
-| Changing tooling | Use `./check.sh --tooling` for the six offline infrastructure suites. Select additional [regression suites](docs/regression-suites.md) and any required build mode by changed behavior. |
+| Changing documentation only | Check the affected content, links and anchors directly. The quick check covers the index and its incoming routes. No Lean rebuild is needed. If documenting verification wrappers, record that compiler, dependency, scheduling, source-policy, integrity and audit inputs are unchanged. |
+| Changing tooling | Run `./check.sh --tooling`. Select [additional regressions](docs/regression-suites.md#verification-and-specialized-tests) and check [build modes](docs/development.md#build-modes) for affected verification inputs. |
+| Replaying isolated experiments | Check [inputs and reproduction requirements](docs/experiments.md) and use the experiment’s own validation. |
 | Iterating on Lean | Build the affected module, for example `lake build Examples.MappedAggregate`. |
 | Checking the integrated working tree | Run `./check.sh` for the quick check, source policy, public-entrypoint coverage, incremental compilation and exhaustive proof audit. |
 
 ### Accepting a Lean candidate
 
-Quick checks, tooling tests, focused builds and working-tree checks cannot
-certify a specific commit. Use the wrapper below to validate the
-exact candidate SHA in the persistent isolated workspace, then verify its
-receipt immediately before acceptance.
-Replace `SHA` in both commands with the same immutable commit ID.
-
-```sh
-direnv exec . python3 scripts/check-candidate.py SHA
-direnv exec . python3 scripts/check-candidate.py SHA --verify
-```
-
-The first command retains private Lake outputs and reruns the full audit.
-Use the [validation table](docs/development.md#build-and-audit) to choose
-the build mode for that command. Audit-only changes normally use guarded
-incremental acceptance. Use `--clean` for compiler or dependency pin changes
-and `--fresh` for scheduler or source-policy changes. The former rebuilds and
-retains project outputs. The latter uses independent direct Lean compilation
-with temporary outputs. Omit build flags when verifying the receipt.
+For integrated Lean acceptance, select the [build mode](docs/development.md#build-modes)
+and follow [candidate verification](docs/candidate-verification.md) for the
+exact commit and its receipt. Focused tests and working-tree builds cannot
+certify a commit. For an existing run, [check status](docs/candidate-verification.md#check-status)
+before starting another.
 
 ### Applications and audit scope
 
@@ -115,7 +103,7 @@ The integrated proof audit allows `propext`, `Classical.choice`, and `Quot.sound
 It rejects admissions, application-specific axioms, and native-evaluation axiom
 shortcuts, including through private declarations. See
 [ProofAudit.lean](ProofAudit.lean) and the
-[audit details](docs/development.md#proof-audit-details).
+[audit details](docs/proof-audit.md).
 
 A theorem establishes its stated contract under its assumptions. Cost theorems
 use explicit execution models and tariffs; they are not wall-clock benchmarks.
@@ -174,7 +162,8 @@ Alternative implementations can coexist when their contracts and purpose are
 clear. Integrated experimental code meets the same proof and validation standard
 as the rest of the library; label its evolving interface and unresolved questions
 in its module or application documentation. Isolated experiments need their own
-validation and are outside the main build.
+validation and are outside the main build. See [replaying experiments](docs/experiments.md)
+for historical inputs and host assumptions.
 
 Use checked specializations alongside formal claims and review statements
 against their intended mathematics. [AGENTS.md](AGENTS.md) gives the repository's

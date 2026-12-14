@@ -49,12 +49,8 @@ to avoid spending agent attention on unchanged work.
    If task changes already exist, construct the base snapshot with those task
    changes removed only in the temporary snapshot, so review includes them.
    Record inclusions and exclusions; ask when ownership cannot be established.
-   Use the shared procedure's `review_snapshot.py baseline` (or committed
-   `validate`) before editing, then `candidate`/`validate` before each review
-   and `compare` before acceptance. Save each helper receipt with the review
-   record; the shared procedure owns manifests and command details.
-   A supplied earlier baseline must likewise cover all task changes while
-   excluding unrelated edits. Keep this base fixed through corrections.
+   Capture the baseline with the [snapshot helper](../../../docs/agents/review-snapshot.md)
+   and retain receipts as specified in the shared procedure.
 
 ## Implement and review
 
@@ -63,11 +59,8 @@ conventions. Apply the relevant skills, including example-driven development
 for Lean claims and TDD when executable behavior needs runtime tests. Record
 validation results and any limitations for the reviewer.
 
-When implementation is ready, use the shared procedure's current-checkout
-capture rules. Keep unrelated content at its baseline version in the snapshot;
-preserve its live contents. Validate the captured candidate under the shared
-procedure's validation rules before presenting it for approval; live-checkout
-results alone may describe a different tree.
+Capture the candidate and [validate it in isolation](../../../docs/agents/review-loop.md#validation-of-the-candidate)
+before review.
 
 Start the reviewer subagent with the shared
 [review scope and handoff](../../../docs/agents/review-loop.md#review-scope-and-handoff).
@@ -77,8 +70,8 @@ The main agent implements each correction
 and supplies a new candidate and validation evidence; it does not recursively
 invoke this workflow. Reuse the reviewer and finding record across rounds.
 
-Apply the shared procedure's passing criteria and blocked outcome to this
-whole-task loop.
+Follow [repeat until passing](../../../docs/agents/review-loop.md#repeat-until-passing)
+for corrections, approval and blockers.
 
 ## Finish
 

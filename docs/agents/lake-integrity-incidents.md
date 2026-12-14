@@ -1,7 +1,7 @@
 # Lake integrity incidents
 
-Use `./check.sh` for routine integrated acceptance and the candidate commands
-in [README.md](../../README.md#build-and-audit) for committed acceptance.
+Use `./check.sh` for routine integrated acceptance and the
+[candidate verification procedure](../candidate-verification.md) for committed acceptance.
 Focused Lake builds remain useful during development but bypass the guard.
 
 This is temporary guidance while [#272](https://github.com/VladimirMarko/conaled/issues/272)
@@ -51,12 +51,16 @@ stronger reuse contract; recovering one incident does not complete it.
    it through the normal implementation and review workflow. Preserve the
    guard: bypassing it or changing its expected hashes is not a repair.
 4. After correcting the cause or stabilizing the checkout, rerun the guarded
-   command. For committed acceptance, use `./check.sh --candidate HEAD`, then
-   `./check.sh --verify-candidate HEAD`. If rejection or unexplained invalidation
+   command. For committed acceptance in a clean isolated checkout, substitute
+   the same immutable commit ID for `SHA` throughout. Run
+   `./check.sh --candidate SHA` and verify the approved commit immediately
+   before acceptance with `./check.sh --verify-candidate SHA`.
+   If rejection or unexplained invalidation
    recurs, record the unresolved evidence and alert the coordinating agent or
    owner rather than repeatedly cleaning and retrying.
-5. Use `./check.sh --fresh` when stale outputs are suspected, as required by the
-   README; include `--candidate HEAD` when validating a committed candidate.
+5. Use `./check.sh --fresh` when stale outputs are suspected, as required by
+   the [build mode table](../development.md#build-modes). Include
+   `--candidate SHA` when validating a committed candidate.
    Record its result separately. Fresh mode bypasses project outputs and leaves
    the incremental cache unrepaired. Use `./check.sh --clean` to regenerate project
    outputs and Lake traces, retaining them for reuse. Claim incremental recovery

@@ -19,14 +19,10 @@ spec requires no tracker setup.
 Establish whether scope includes committed, staged, unstaged, and relevant
 untracked task changes. A supplied immutable candidate defines scope when the
 caller has already captured it. For committed-only review, resolve the candidate
-once, defaulting to HEAD. For work-in-progress review, use the snapshot rules in
-[the shared review procedure](../../../docs/agents/review-loop.md), preserving
-the real index and checkout and recording unrelated exclusions. Require the
-caller's `review_snapshot.py candidate`/`validate` receipt, or obtain it under
-the shared procedure before dispatch. Inspect its pinned IDs, scope, projections
-and diff command; a receipt establishes Git inputs, not review or validation
-success. Ask when task
-ownership or scope is ambiguous; never silently omit requested uncommitted work.
+once, defaulting to HEAD. Follow the [shared capture rules](../../../docs/agents/review-loop.md#candidate-and-record)
+for committed and work-in-progress reviews. Require the caller's snapshot
+receipt or obtain it before dispatch. Inspect pinned IDs, scope, projections
+and diff command. Resolve ambiguous ownership with the caller.
 
 Resolve the supplied fixed point to a base SHA; ask if neither user nor caller
 supplies one. Record the candidate and merge-base SHAs. Normally capture
@@ -71,13 +67,10 @@ methodology and architecture; Spec checks intended mathematics, assumptions,
 definitions, vacuity, and coverage. Investigate or report missing handoff
 evidence rather than treating it as compliance.
 
-Collect applicable validation commands, results, scope, and candidate identity.
-Rely on successful checks only where their coverage and inputs match the exact
-reviewed candidate. Missing, failed, stale, or incomplete required validation
-prevents passing until resolved. Reviewers may run checks in an isolated
-snapshot using the documented environment. Avoid repeating successful
-mechanical checks manually; assess semantics outside their coverage. Report
-validation status separately from code findings.
+Assess [candidate validation](../../../docs/agents/review-loop.md#validation-of-the-candidate)
+against the reviewed inputs. Report its status separately from findings.
+Reviewers may run missing checks in isolation. Reuse matching evidence and
+inspect semantics outside its coverage.
 
 Use [review heuristics](heuristics.md) as a baseline, subordinate to repository
 standards. Each heuristic finding must identify a concrete consequence and a
