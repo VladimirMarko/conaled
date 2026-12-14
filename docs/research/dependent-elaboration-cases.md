@@ -743,16 +743,33 @@ the same proof construction before and after the change.
 
 ## Supplying the token list to shared replay (#981)
 
-Run the [repair example](language-programme/repair.md#replay). Its
-1,882-byte input is one file. In the output directory, checking
-`./Lines.lean` reached kernel recursion depth at the line witness.
-The inline [character proof](language-programme/characters.md) checked
-the same input. This still left a second failure at both replay theorems.
+The [repair example](language-programme/repair.md#replay) checks a
+1,882-byte file. Run `lake env python3 scripts/benchmark-text.py --case one`
+after the [benchmark build](language-programme/input-cost.md#commands)
+to compare the proofs. The line witness reached kernel recursion depth.
+Both character routes checked the same input.
 
-In a copy of `Checked.lean`, replace
+The earlier two-generator replay had a second problem. To reproduce
+it in the project shell, extract the previous driver from the repository
+root and run it with the same imports built.
+
+```bash
+driver=$(mktemp)
+git show ac7076901c9280b63599c117ac3aa147e392a7d8:experiments/interpretations/repair/replay.sh > "$driver"
+bash "$driver"
+```
+
+In the printed evidence directory, copy `Checked.lean` to
+`Implicit.lean` and replace both occurrences of
 `@verify inputs tokens selected answer readInputs` with
 `verify readInputs`, keeping the final `(by decide +kernel)`.
-The shorter application reached maximum recursion depth on this example.
-Giving all four implicit arguments explicitly checked the original
-`Evidence inputs selected answer` twice with unchanged limits.
-This comparison does not isolate which inference step was expensive.
+From the repository root run `lake env lean -EhasSorry -j1` on the
+copy. The shorter application reached maximum recursion depth twice.
+Giving the four implicit arguments explicitly checked both original
+`Evidence inputs selected answer` theorems with unchanged limits.
+
+In the current single-generator replay the analogous change from
+`@Shared.verify inputs tokens selected answer readInputs` to
+`Shared.verify readInputs` checked successfully. The two drivers
+construct their input evidence differently. This comparison does
+not isolate the cause of the earlier failure.

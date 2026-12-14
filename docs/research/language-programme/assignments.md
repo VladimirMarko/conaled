@@ -131,15 +131,18 @@ implementer measurements, without a new independent author trial.
 
 ## Replay
 
+The commands use [inline exact text](input-cost.md). Use `emit` in
+place of `inline` to reproduce the original line proof.
+
 From the project shell run
 
 ```bash
 set -eu
-lake build Examples.AssignmentPlan Examples.ExpressionLibrary
+lake build Examples.AssignmentPlan Examples.ExpressionLibrary Examples.ReplayText Examples.CharacterSource
 python3 scripts/test-shared.py
 d=experiments/interpretations/sharing
 out=$(mktemp -d)
-lake env lean --run scripts/Shared.lean "$d"/{source,routes,target,models,alternate}.rows -- emit \
+lake env lean --run scripts/Shared.lean "$d"/{source,routes,target,models,alternate}.rows -- inline \
   forward move goal test flipBack:stopped 0:0:0:2:2:2:1:1:1 \
   reverse move goal test fixedBack:stopped 0:0:0:1:1:1:2:2:2 \
   third move goal test alternate:stopped 0:0:0:2:2:2:1:1:1 >"$out/Rows.lean"

@@ -800,6 +800,7 @@ import Examples.ProofProposals
 import Examples.SharedReplay
 import Examples.AssignmentPlan
 import Examples.CharacterSource
+import Examples.ReplayText
 import Examples.ValuePositions
 import Examples.ExpressionLibrary
 import Examples.SlotLibrary.Demand

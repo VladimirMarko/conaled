@@ -26,6 +26,26 @@ def invoke(paths, *args, ok=True):
 
 
 class Shared(unittest.TestCase):
+    def test_inline_reports(self):
+        paths = files("rows") + [ROOT / "alternate.rows"]
+        paths = self.change(paths, "models", "stop 0 0 0", "stop 0 1 2")
+        source = invoke(paths, "inline", *LEFT, *RIGHT, *THIRD)
+        proof = self.root / "Batch.lean"
+        cmd = ["lake", "env", "lean", "-EhasSorry", "-j1", proof]
+        proof.write_text(source)
+        subprocess.run(cmd, check=True)
+        # Only change the last client's proof reference. Its table agrees with the first.
+        before, case = source.split("namespace Case2\n")
+        self.assertIn('"spinBack", "alternate"', case)
+        proof.write_text(before + "namespace Case2\n" +
+                         case.replace('"spinBack", "alternate"', '"spinBack", "flipped"'))
+        self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 1)
+        proof.write_text(source)
+        paths[3].write_bytes(files("rows")[3].read_bytes())
+        stale = subprocess.run(cmd, text=True, capture_output=True)
+        self.assertEqual(stale.returncode, 1)
+        self.assertIn("string literal does not match", stale.stdout + stale.stderr)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

@@ -184,6 +184,8 @@ identify a single stale proof after an operation changes.
 while comparing each current file against the prepared version.
 [Checking characters](characters.md) compares two ways of renewing
 exact text evidence when the author edits one line.
+[Choosing an input proof](input-cost.md) compares inline and prepared
+character proofs for new requests and repeated checks.
 [Binary proof replay](structural.md) makes the structural steps between
 an image and its named proof explicit and editable.
 [Proof proposals](proposals.md) draft both proof maps, display alternative

@@ -4,7 +4,8 @@
 keeps the [single-file replay](proof-scripts.md#replay) for a one-off
 request. For two separate requests on the same pair of files, it was
 cheaper here to prepare each input once. Editing just the script
-leaves the evidence about the map file usable.
+leaves the evidence about the map file usable. The [new comparison](input-cost.md)
+includes inline character proofs and the cost of starting each process.
 
 ## Replay
 
@@ -12,7 +13,7 @@ From the project shell, build the imports. Use a private output
 directory to avoid mixing different runs of the same module names.
 
 ```bash
-lake build Examples.CharacterSource Examples.CheckedSource
+lake build Examples.CharacterSource Examples.CheckedSource Examples.ReplayText Examples.SharedReplay
 lake env bash <<'SH'
 set -eu
 out=$(mktemp -d)

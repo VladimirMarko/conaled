@@ -1,4 +1,5 @@
 import Examples.ScriptReplay
+import Examples.ReplayText
 
 open SquareKit.FiniteTheory SquareKit.FiniteTheory.Script
 
@@ -35,14 +36,11 @@ private def prepare (role path : String) (characters : Bool) : IO UInt32 := do
     | IO.eprintln "expected maps, proofs or theory"; return 1
   let src ← IO.FS.readFile path
   let file := (← IO.FS.realPath path).toString
-  let (header, proof) := if characters then
-      ("import Examples.CharacterSource\n",
-       s!"noncomputable def characters : List Char := {reprStr src.toList}\n" ++
-       "theorem literal : input = String.ofList characters := by literal_text\n" ++
-       "theorem read : rows input = data := by\n" ++
-       "  rw [literal]\n  unfold rows\n  rw [String.toList_ofList]\n  decide +kernel\n")
-    else
-      ("import Examples.ScriptReplay\n", s!"theorem read : rows input = data :=\n  {witness src}\n")
+  if characters then
+    IO.println (ReplayText.header ++ ReplayText.block moduleName src (some file))
+    return 0
+  let header := "import Examples.ScriptReplay\n"
+  let proof := s!"theorem read : rows input = data :=\n  {witness src}\n"
   IO.println <| header ++
     "open SquareKit.FiniteTheory SquareKit.FiniteTheory.Script\n" ++
     s!"namespace {moduleName}\n" ++
@@ -54,14 +52,18 @@ private def prepare (role path : String) (characters : Bool) : IO UInt32 := do
     s!"end {moduleName}"
   return 0
 
-private def emit (reuse : Bool) (maps script source text : String) (ms rs : List Row)
+private def emit (route : ReplayText.Mode) (maps script source text : String) (ms rs : List Row)
     (label model : String) (c : Claim) :=
   let result := match c with
     | .proved s =>
       s!"(.proved ⟨{reprStr s.lhs}, {reprStr s.rhs}, {reprStr s.source}, " ++
       s!"{reprStr s.middle}, {reprStr s.target}⟩)"
     | .counter x v l u => s!"(.counter {x} {v} {l} {u})"
-  let (imports, first, second, hm, hr) := if reuse then
+  let (imports, first, second, hm, hr) := if route == .inlineText then
+      (ReplayText.header ++ ReplayText.block "InlineMaps" source ++ "\n" ++
+        ReplayText.block "InlineProofs" text, "InlineMaps.data", "InlineProofs.data",
+        ReplayText.agreement "InlineMaps" "maps", ReplayText.agreement "InlineProofs" "script")
+    else if route == .reuse then
       ("import PreparedMaps\nimport PreparedProofs", "PreparedMaps.data", "PreparedProofs.data",
         "(PreparedMaps.current maps rfl)", "(PreparedProofs.current script rfl)")
     else ("import Examples.ScriptReplay", reprStr ms, reprStr rs, witness source, witness text)
@@ -90,7 +92,7 @@ private def getClaim (r : Request) (mode : String) (args : List String) :
     match r.transfer with
     | .error msg => throw (explain r msg)
     | .ok t => return .proved t.describe
-  | _,_ => throw "expected check, emit or reuse without inputs, or counter or reuse-counter with X V"
+  | _,_ => throw "expected check, emit, inline or reuse without inputs, or counter, inline-counter or reuse-counter with X V"
 
 def main (args : List String) : IO UInt32 := do
   if let ["expand", maps, script, count] := args then
@@ -112,12 +114,16 @@ def main (args : List String) : IO UInt32 := do
   let text ← IO.FS.readFile script
   let ms := rows source
   let rs := rows text
-  let reuse := mode == "reuse" || mode == "reuse-counter"
-  let request := if !reuse then mode else if mode == "reuse" then "emit" else "counter"
+  let (route, request) := match mode with
+    | "inline" => (ReplayText.Mode.inlineText, "emit")
+    | "inline-counter" => (.inlineText, "counter")
+    | "reuse" => (.reuse, "emit")
+    | "reuse-counter" => (.reuse, "counter")
+    | other => (.lines, other)
   match (resolve ms rs label model).bind (getClaim · request extra) with
   | .error msg => IO.eprintln msg; return 1
   | .ok c =>
     if let ("check", .proved s) := (mode,c) then IO.println (describe s)
-    else IO.println (emit reuse (← IO.FS.realPath maps).toString (← IO.FS.realPath script).toString
+    else IO.println (emit route (← IO.FS.realPath maps).toString (← IO.FS.realPath script).toString
       source text ms rs label model c)
     return 0

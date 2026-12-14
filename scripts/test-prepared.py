@@ -8,6 +8,39 @@ FIXTURES = Path("experiments/interpretations")
 
 
 class Prepared(unittest.TestCase):
+    def test_shared_prepared(self):
+        combined = self.root / "all"
+        files = ("source", "routes", "target", "models")
+        data = b"".join((FIXTURES / "sharing" / (n + ".paths")).read_bytes() for n in files)
+        combined.write_bytes(data)
+        cmd = ["lake", "env", "lean", "--run", "scripts/Shared.lean", combined, "--"]
+        prepared = subprocess.check_output([*cmd, "prepare", "0"], text=True)
+        self.check("PreparedInput0", prepared)
+        args = ["forward", "move", "goal", "test", "flipBack:stopped", "0:0:0:2:2:2:1:1:1"]
+        request = subprocess.check_output([*cmd, "reuse", *args], text=True)
+        self.check("Reused", request)
+        combined.write_bytes(data + b"\n")
+        self.assertIn("string literal does not match", self.check("Changed", request, False))
+
+    def test_inline(self):
+        replay = self.emit(self.maps, self.proofs, "inline", "goal", "test")
+        self.check("Inline", replay)
+        self.check("WrongProof", replay.replace('"flipBack", "stopped"', '"alternate", "stopped"'), False)
+        original = self.proofs.read_bytes()
+        for name, change in [
+            ("Whitespace", original + b"\n"),
+            ("Earlier", original.replace(b"let w start", b"let w step:x", 1)),
+            ("Selected", original.replace(b"spinBack flipped", b"spinBack alternate")),
+        ]:
+            self.assertNotEqual(change, original)
+            self.proofs.write_bytes(change)
+            self.assertIn("string literal does not match", self.check(name, replay, False))
+        self.proofs.write_bytes(original)
+        self.maps.write_text(self.maps.read_text().replace("spin:a", "reset:a"))
+        counter = self.emit(self.maps, self.proofs, "inline-counter", "undo", "test", "1", "0")
+        self.check("Refute", counter)
+        self.check("BadRefutation", counter.replace("(.counter 1 0", "(.counter 0 0"), False)
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

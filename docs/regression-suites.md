@@ -77,7 +77,7 @@ For [disputed pairs](research/language-programme/explanations.md#replay),
 build `Examples.ExplanationReplay`, run `python3 scripts/test-explain.py`
 and replay the emitted programs, corner and exclusion as linked.
 For [shared interpretation paths](research/language-programme/shared.md#replay),
-build `Examples.SharedReplay`, run `python3 scripts/test-shared.py` and
+build `Examples.SharedReplay Examples.ReplayText Examples.CharacterSource`, run `python3 scripts/test-shared.py` and
 check `lake env lean -EhasSorry experiments/interpretations/sharing/Direct.lean`.
 For [simultaneous proof choices](research/language-programme/assignments.md#replay),
 also build `Examples.AssignmentPlan` and `Examples.ExpressionLibrary`,
@@ -165,24 +165,26 @@ For [equations and proof transport](research/language-programme/equations.md#rep
 build `Examples.InterpretationLaws`, run `python3 scripts/test-check-law.py`
 and check the standalone proofs with the linked commands.
 For [named proof scripts](research/language-programme/proof-scripts.md#replay),
-build `Examples.ScriptReplay`, then run `python3 scripts/test-derive.py`.
+build `Examples.ScriptReplay Examples.ReplayText`, then run `python3 scripts/test-derive.py`.
 The suite recompiles emitted proofs against edited files and can take several minutes.
 For [binary proof scripts](research/language-programme/structural.md#replay),
 use the same build and run `python3 scripts/test-structural.py`. The linked
 standalone comparison also needs `Examples.InterpretationLaws`.
 For [proposing image proofs](research/language-programme/proposals.md#replay),
-build `Examples.ScriptReplay Examples.ProofProposals`, run `python3 scripts/test-suggest.py` and
+build `Examples.ScriptReplay Examples.ProofProposals Examples.ReplayText`, run `python3 scripts/test-suggest.py` and
 replay the saved selections and two missing-law controls as linked.
 For [local repair](research/language-programme/repair.md#replay), build
-`Examples.ProofProposals Examples.SharedReplay Examples.CharacterSource`, run `python3 scripts/test-repair.py`
+`Examples.ProofProposals Examples.SharedReplay Examples.CharacterSource Examples.ReplayText`, run `python3 scripts/test-repair.py`
 and `bash experiments/interpretations/repair/replay.sh`.
 For [prepared inputs](research/language-programme/prepared.md#replay),
-build `Examples.CharacterSource` and `Examples.CheckedSource`. Run
+build `Examples.CharacterSource Examples.CheckedSource Examples.SharedReplay Examples.ReplayText`. Run
 `python3 scripts/test-prepared.py` and, on Linux,
 `lake env python3 scripts/benchmark-prepared.py` for the independent
 finite theory client and checking costs. For the
 [character comparison](research/language-programme/characters.md#replay)
-build `Examples.SharedReplay` and pass `--edits` to the same benchmark.
+pass `--edits` to the same benchmark. For [input proof selection](research/language-programme/input-cost.md)
+run `lake env python3 scripts/benchmark-text.py` on Linux. It compares
+new and reused inputs, including expected depth and heartbeat failures of line proofs.
 
 For [checked source reuse](research/language-programme/reuse.md#replay),
 build `Examples.CheckedSource` and follow the linked temporary module
