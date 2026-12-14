@@ -7,6 +7,9 @@ implementation of each operation when it is important to evaluate each
 argument once on the stack. Both are library constructions over the
 existing pure first-order compiler.
 
+To compare two routes on every open program, see
+[comparing compiled interpretations](comparison.md).
+
 ## Replay
 
 Use the project environment from the root. For the

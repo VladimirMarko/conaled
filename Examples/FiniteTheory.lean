@@ -81,6 +81,28 @@ variable {m k : Nat}
 
 def representation (r : Link n m) : Relational.RelRep := ⟨Value n, Value m, r⟩
 
+/-- The arity determines which related arguments to check, independently
+of whether an operation comes from a table or an interpreted program. -/
+def Respects (r : Link n m) (a : Arity)
+    (f : Val (Value n) a.input → Value n) (g : Val (Value m) a.input → Value m) : Prop :=
+  ∀ x y, FirstOrderRelations.Related (representation r) a.input x y → r (f x) (g y)
+
+instance (r : Link n m) [d : DecidableRel r] (a : Arity)
+    (f : Val (Value n) a.input → Value n) (g : Val (Value m) a.input → Value m) :
+    Decidable (Respects r a f g) := by
+  cases a with
+  | nullary =>
+    exact decidable_of_iff (r (f ()) (g ()))
+      ⟨fun e _ _ _ => e, fun e => e () () trivial⟩
+  | unary =>
+    let test := fun (x : Value n) (y : Value m) => r (f x) (g y)
+    letI : DecidableRel test := fun _ _ => d _ _
+    exact inferInstanceAs (Decidable (∀ x y, r x y → test x y))
+  | binary =>
+    exact decidable_of_iff
+      (∀ (a b : Value n) (x y : Value m), r a x → r b y → r (f (a,b)) (g (x,y)))
+      ⟨fun e u v p => e u.1 u.2 v.1 v.2 p.1 p.2, fun e a b x y k l => e (a,b) (x,y) ⟨k,l⟩⟩
+
 /-- Test each operation on related arguments. Binary inputs are
 related componentwise, with potentially different carriers. -/
 def Law (r : Link n m) (L : Model n) (R : Model m) (s : Symbol) : Prop :=
@@ -89,22 +111,7 @@ def Law (r : Link n m) (L : Model n) (R : Model m) (s : Symbol) : Prop :=
 
 instance (r : Link n m) [d : DecidableRel r] (L : Model n) (R : Model m)
     (s : Symbol) : Decidable (Law r L R s) := by
-  rcases s with ⟨name, a⟩
-  cases a with
-  | nullary =>
-    exact decidable_of_iff
-      (r (applyTable L ⟨name, .nullary⟩ ()) (applyTable R ⟨name, .nullary⟩ ()))
-      ⟨fun h _ _ _ => h, fun h => h () () trivial⟩
-  | unary =>
-    let next := fun (x : Value n) (y : Value m) =>
-      r (applyTable L ⟨name, .unary⟩ x) (applyTable R ⟨name, .unary⟩ y)
-    letI : DecidableRel next := fun x y => d _ _
-    exact inferInstanceAs (Decidable (∀ x y, r x y → next x y))
-  | binary =>
-    exact decidable_of_iff
-      (∀ (a b : Value n) (c d : Value m), r a c → r b d →
-        r (applyTable L ⟨name, .binary⟩ (a, b)) (applyTable R ⟨name, .binary⟩ (c, d)))
-      ⟨fun h x y e => h x.1 x.2 y.1 y.2 e.1 e.2, fun h a b c d i j => h (a,b) (c,d) ⟨i,j⟩⟩
+  exact inferInstanceAs (Decidable (Respects r s.arity (applyTable L s) (applyTable R s)))
 
 def Laws (σ : Vocabulary) (r : Link n m) (L : Model n) (R : Model m) : Prop :=
   ∀ s ∈ σ, Law r L R s
@@ -136,6 +143,29 @@ pair to fill the two unused variables. -/
 def HasConstantPair (σ : Vocabulary) (r : Link n m) : Prop :=
   ∀ name, ⟨name, .nullary⟩ ∈ σ → ∃ x y, r x y
 
+/-- Testing all two-input programs recovers the local obligations for
+arbitrary primitive meanings if the unused slots of constants can be filled. -/
+theorem compatible_of_programs {f : {a b : Ty} → Op σ a b → Val (Value n) a → Val (Value n) b}
+    {g : {a b : Ty} → Op σ a b → Val (Value m) a → Val (Value m) b}
+    (h : ∀ (t : Program σ) x v y w, r x y → r v w →
+      r (eval f t (((),x),v)) (eval g t (((),y),w))) (seed : HasConstantPair σ r) :
+    FirstOrderRelations.Compatible (representation r) f g := by
+  intro a b op x y e
+  cases op with
+  | call s mem =>
+    rcases s with ⟨name,arity⟩
+    cases arity with
+    | nullary =>
+      obtain ⟨u,v,d⟩ := seed name mem
+      cases x
+      cases y
+      exact h (.prim (.call ⟨name,.nullary⟩ mem) .unit) u u v v d d
+    | unary =>
+      exact h (.prim (.call ⟨name,.unary⟩ mem) (.var .here)) x x y y e e
+    | binary =>
+      exact h (.prim (.call ⟨name,.binary⟩ mem)
+        (.pair (.var (.there .here)) (.var .here))) x.1 x.2 y.1 y.2 e.1 e.2
+
 theorem laws_iff : Laws σ r L M ↔ Preserves σ r L M ∧ HasConstantPair σ r := by
   constructor
   · intro h
@@ -143,21 +173,8 @@ theorem laws_iff : Laws σ r L M ↔ Preserves σ r L M ∧ HasConstantPair σ r
     exact ⟨_, _, h ⟨name, .nullary⟩ mem () () trivial⟩
   rintro ⟨h, seed⟩
   simp only [Preserves, run_eq] at h
-  rintro ⟨name, a⟩ mem
-  cases a with
-  | nullary =>
-    intro x y _
-    cases x
-    cases y
-    obtain ⟨i, j, e⟩ := seed name mem
-    exact h (.prim (.call ⟨name, .nullary⟩ mem) .unit) i i j j e e
-  | unary =>
-    intro x y e
-    exact h (.prim (.call ⟨name, .unary⟩ mem) (.var .here)) x x y y e e
-  | binary =>
-    intro x y e
-    exact h (.prim (.call ⟨name, .binary⟩ mem)
-      (.pair (.var (.there .here)) (.var .here))) x.1 x.2 y.1 y.2 e.1 e.2
+  exact fun s mem x y e =>
+    compatible_of_programs (f := meaning L) (g := meaning M) h seed (.call s mem) e
 
 def Preserves.square (h : Preserves σ r L M) (t : Program σ) :
     Relational.RelSquare (Relational.product (representation r) (representation r))

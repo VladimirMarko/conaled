@@ -86,6 +86,8 @@ while keeping both original reasons for it.
 can also check a search order or uniqueness.
 [Authored translations](translations.md) give one vocabulary a meaning
 by programs of another and run the composite through the stack compiler.
+[Comparing paths](comparison.md) checks agreement up to labels across
+different models and interpretations, or replays a separating input.
 [Authored equations](equations.md) test a law in a model, exhibit a
 counterexample and transport a proof from declared axioms.
 [Proof scripts](proof-scripts.md) select image proofs by name and

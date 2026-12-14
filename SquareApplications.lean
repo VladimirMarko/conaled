@@ -782,7 +782,7 @@ import Examples.TheoryClients
 import Examples.FactoredQuery
 import Examples.CheckedSource
 import Examples.InterpretedOperations
-import Examples.InterpretationReplay
+import Examples.PathControls
 import Examples.InterpretationLaws
 import Examples.ScriptControls
 import Examples.AdmissionClients
