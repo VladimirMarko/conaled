@@ -9,7 +9,8 @@ widths. It cannot prove unrestricted compactness.
 The [closed principles](../../../experiments/monitor-rca/RichPrinciples.lean)
 use the old formula and proof types. The four positive theorems give
 inhabited proof types via the [classical transfer](restricted.md).
-Printing or checking a proof file is a [separate question](https://github.com/VladimirMarko/conaled/issues/998).
+A [small proof file](proof-file.md) exercises an explicit induction instance
+and a set witness. Export of the classical proofs here remains open.
 
 | Theorem | What has a derivation |
 | --- | --- |

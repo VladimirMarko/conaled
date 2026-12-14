@@ -91,6 +91,8 @@ compactness. The [restricted proof transfer](restricted.md) establishes
 provability of the reversal and the fixed-width implication.
 The [rich sentences](rich-proofs.md) recover both results for bounded
 until and rule out a vacuous implication from missing evaluators.
+A [binary proof file](proof-file.md) reconstructs an explicit derivation
+for a parameterized induction instance and a set containing two given numbers.
 The [rule elimination experiment](elimination.md) checks when authors can
 introduce new proof instructions while retaining the same native judgments.
 The [context experiment](contexts.md) tests open substitution through

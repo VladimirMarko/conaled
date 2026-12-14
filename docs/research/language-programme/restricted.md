@@ -13,8 +13,8 @@ given by function graphs. It cannot prove unrestricted monitor compactness.
 | Compactness without a common bound | [`unprovable`](../../../experiments/monitor-rca/Sentences.lean) uses the computable countermodel and soundness. The new replay retains this negative control. |
 
 The positive monitor results use classical reasoning. They give no
-effective method to print the proof trees. [#998](https://github.com/VladimirMarko/conaled/issues/998)
-takes up a smaller proof-file experiment under #761.
+effective method to print the proof trees. The [proof-file experiment](proof-file.md)
+checks explicit restricted derivations in a smaller grammar.
 
 ## The useful language choice
 
