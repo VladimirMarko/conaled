@@ -774,6 +774,7 @@ import Examples.DependentPairReconstruction
 import Examples.NativeBitReflectionLimit
 import Examples.NativeBitMixed
 import Examples.NativeBitLimits
+import Examples.NativeBitMergeCases
 import Examples.FirstOrderReversal
 import Examples.FirstOrderContext
 import Examples.ChoiceSubstitution

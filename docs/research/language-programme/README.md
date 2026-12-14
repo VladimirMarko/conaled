@@ -72,6 +72,8 @@ and recovers the supplied arguments when necessary.
 questions, even through a new intermediate term with no old substitute.
 [Independent inputs](colors.md) extend reflection to multiple variables
 in one fiber by varying a two-color interpretation.
+[Identifying inputs](merging.md) characterizes which typed name substitutions
+preserve every answer under dependent binders.
 The [compiler reversal](reversal.md) tests which local laws follow from
 correctness and separates that question from [trace compactness](compactness.md).
 The [weak arithmetic proof](subsystem.md) shows that simple monitor

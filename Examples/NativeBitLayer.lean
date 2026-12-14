@@ -1,9 +1,8 @@
-import Examples.NativeBitSlots
+import Examples.NativeBitPairAt
 
 namespace SquareKit.NativeBit.Reflection.OpenInput
 open DependentTheoryMaps DependentPairPresentations DependentPairJudgments Judgment
 open DependentPairTheoryTransport Semantics
-open DependentPairTypedClient (pairRule typeN)
 variable {V : Type} (G : Scope V)
 
 /-- A chosen declaration value is determined by the word at its index.
@@ -57,39 +56,29 @@ def input (u : Slot G) : Payload G where
 
 variable (p : Payload G)
 
-def components : ∀ i, Old ((ProjectionRule.components G.ctx N familyB
-    (G.atBase p.key.raw) p.raw).get i) := by
-  refine Fin.cases G.wf (Fin.cases (typeN _ G.wf) (Fin.cases (familyWF G)
-    (Fin.cases (G.typed p.key) (Fin.cases ?_ fun i => Fin.elim0 i))))
-  change Old (term _ _ (Elimination.instantiate familyB (G.atBase p.key.raw)))
-  simpa [Elimination.instantiate, familyB, B, Expr.subst] using p.typed
+def packet : PairAt G.ctx (G.atBase p.key.raw) p.raw :=
+  ⟨G.wf, familyWF G, G.typed p.key, p.typed⟩
+
+def components := p.packet.components
 
 def pair := Projection.pair N familyB (G.atBase p.key.raw) p.raw
 
-def packed : Old (term G.ctx p.pair (Projection.P N familyB)) :=
-  pairRule (.pair G.ctx N familyB _ _) p.components
+def packed : Old (term G.ctx p.pair (Projection.P N familyB)) := p.packet.packed
 
 def arguments : ∀ i, Old ((ProjectionRule.argument G.ctx N familyB p.pair).get i) :=
-  Fin.cases G.wf (Fin.cases (typeN _ G.wf) (Fin.cases (familyWF G)
-    (Fin.cases p.packed fun i => Fin.elim0 i)))
+  p.packet.arguments
 
 def firstLaw : Old (termEq G.ctx (Projection.fst N familyB p.pair) (G.atBase p.key.raw) N) :=
-  pairRule (.firstBeta G.ctx N familyB _ _) p.components
+  p.packet.firstLaw
 
 def secondLaw : Old (termEq G.ctx (Projection.snd N familyB p.pair) p.raw
-    (B (G.atBase p.key.raw))) := by
-  have h := pairRule (.secondBeta G.ctx N familyB (G.atBase p.key.raw) p.raw) p.components
-  simpa [pair, ProjectionRule.schema, Elimination.instantiate, familyB, B, Expr.subst] using h
+    (B (G.atBase p.key.raw))) := p.packet.secondLaw
 
 def layer : Payload G where
   raw := Projection.snd N familyB p.pair
   key := p.key
   origin := p.origin
-  typed := by
-    have h := pairRule (.second G.ctx N familyB p.pair) p.arguments
-    apply convertTerm _ (family G p.firstLaw)
-    change Old (term G.ctx _ (Elimination.instantiate familyB (Projection.fst N familyB p.pair))) at h
-    simpa [Elimination.instantiate, familyB, B, Expr.subst] using h
+  typed := convertTerm p.packet.second (family G p.firstLaw)
   law := chain p.secondLaw p.law
   value f := (prior_valid two (fun _ h => h.elim) p.secondLaw _ (G.fits f)).2.trans (p.value f)
 
