@@ -12,6 +12,8 @@ two interpretations and a checked executable. It includes three independent
 assessments and a compiled control with explicit saved values.
 [Two-field edits](document-rows.md) establish the direct baseline and
 show exactly which summaries can be expressed by the edit language.
+[One author file](edit-language.md) defines that language and proves
+agreement through stack execution.
 
 The [earlier comparison](next.md) asks authors to compare two interpretations
 that share a component. It tests what needs a reader feature and what

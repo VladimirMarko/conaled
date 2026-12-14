@@ -99,6 +99,10 @@ check the scoped control and its proofs in the same temporary directory.
 For [executable representatives](research/language-programme/readback.md#replay),
 recheck both normal forms, the expansion counts and the failure of
 pointwise generation to imply uniformity.
+For the [author project](research/language-programme/edit-language.md#run-it),
+run `bash experiments/expressions/documents/author/replay.sh` and
+`bash experiments/expressions/documents/author/test-copy.sh` for the shared fault.
+
 For [two-field edits](research/language-programme/document-rows.md#replay),
 build `Applications.Stack.WordCode`, then check the six standalone modules
 and their stack outputs.

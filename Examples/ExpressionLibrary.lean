@@ -1,5 +1,6 @@
 import Examples.AssignmentLibrary
 import Examples.QueueLibrary
+import Examples.WordLibrary
 import Examples.PathControls
 import Applications.Intervals.Arithmetic
 
