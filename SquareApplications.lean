@@ -812,7 +812,7 @@ import Examples.FinalPacketComparison
 import Examples.FinalPacketLate
 import Examples.FinalPacketControls
 import Examples.PacketRequested
-import Examples.PacketBranchControls
+import Examples.PacketControlTests
 import Examples.ContextualExchange
 import Examples.IncrementalDependentTrialSpec
 import Examples.IncrementalDependentCompositionalTrial

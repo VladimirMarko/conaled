@@ -111,3 +111,6 @@ The policy answer equals the executed mark for every such tree,
 while the selected code always erases to the same extra selection.
 This compares decisions only. The native policy can change a dependent
 payload, whereas this control deliberately holds it fixed.
+
+[Explicit control flow](dispatch.md) replaces the host dispatcher in a
+separate experiment while retaining these packet and request guarantees.
