@@ -69,6 +69,8 @@ the prefix has a predictable bit and compares dynamic work.
 then compare calling it repeatedly with reusing results for equal bits.
 [Pruning](pruning.md) sends result demand back through these binders.
 One family still generates exponentially many entries for an empty answer.
+[Correlated guards](correlation.md) remove that prefix and expose a harder
+case involving two slots that hold the same value.
 
 The [held-out observation change](change.md) compares a new pair of
 event handlers supplied independently through expressions and Lean.

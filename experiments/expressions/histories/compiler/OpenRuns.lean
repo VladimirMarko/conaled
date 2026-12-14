@@ -8,9 +8,12 @@ def ctx : Nat → Ctx
   | 0 => []
   | n+1 => .base :: ctx n
 
+/-- Match the address directly. Building a function at each depth
+made the older-slot control costly under the Lean interpreter. -/
 def slot : (n : Nat) → Fin n → Var (ctx n) .base
-  | 0 => Fin.elim0
-  | n+1 => Fin.cases .here (fun i => .there (slot n i))
+  | 0, i => Fin.elim0 i
+  | _+1, ⟨0, _⟩ => .here
+  | n+1, ⟨i+1, h⟩ => .there (slot n ⟨i, Nat.lt_of_succ_lt_succ h⟩)
 
 def env : {n : Nat} → (Fin n → Bool) → Val Runs (context (ctx n))
   | 0, _ => ()

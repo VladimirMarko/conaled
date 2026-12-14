@@ -170,6 +170,9 @@ For [typed blocks](research/language-programme/blocks.md#replay), run
 `bash experiments/expressions/histories/blocks/replay.sh`. This includes the sharing replay.
 For [pruning](research/language-programme/pruning.md#replay), run
 `bash experiments/expressions/histories/pruning/replay.sh`. This includes the block replay.
+For [correlated guards](research/language-programme/correlation.md#replay) or changes to
+open slot compilation, run `bash experiments/expressions/histories/correlation/replay.sh`.
+This includes pruning and the previous compiler controls.
 For [branching program compilation](research/language-programme/lowering.md#replay),
 check the two compiler routes and the counterexamples in a fresh directory
 using the linked build and replay commands.
