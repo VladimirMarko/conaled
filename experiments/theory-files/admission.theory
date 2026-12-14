@@ -1,0 +1,21 @@
+size 3
+op step 1
+op reset 0
+limit 1 2 3
+model dawn
+step 1 2 2
+reset 0
+model day
+step 2 2 2
+reset 0
+model dusk
+step 1 1 2
+reset 0
+observe awake 0 1 1
+compare first dawn day awake
+compare last day dusk awake
+via all first last
+program keep
+return v
+subst grow keep step:x step:x
+subst lower keep x reset

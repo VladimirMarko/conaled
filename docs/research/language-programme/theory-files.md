@@ -4,7 +4,7 @@ From the root in the project shell, use Bash to run the
 [signals file](../../../experiments/theory-files/signals.theory).
 
 ```bash
-lake build Examples.TheoryReplay
+lake build Examples.TheoryAdmission
 theory() { lake env lean --run scripts/Theory.lean "$@"; }
 file=experiments/theory-files/signals.theory
 theory "$file" run gold blink 0 2
@@ -66,6 +66,10 @@ to propose a refutation from two legal, distinguishable answers. Each
 requires separate Lean checking as above. Save output to a file so that
 Lean can resolve the embedded path. Replaying after moving the source
 requires updating that path. Check the file name, route and program.
+
+For a legal selection at every intermediate model or a check that
+substitution carries legal inputs to legal inputs, use the separate
+[admission commands](admission.md).
 
 ## What survives a change of model?
 
@@ -187,8 +191,8 @@ lake env lean -EhasSorry experiments/theory-files/Counterexample.lean
 lake env lean -EhasSorry experiments/theory-files/Factor.lean
 ```
 
-**Keep the file interface as a bounded experiment.** Prioritize explicit
-[domain and intermediate checks](https://github.com/VladimirMarko/conaled/issues/926)
+**Keep the file interface as a bounded experiment.** Use the explicit
+[domain and intermediate checks](admission.md)
 when an author needs a legal pipeline. Then try
 [different carriers and relations](https://github.com/VladimirMarko/conaled/issues/928)
 to challenge the restriction to shared labels. Independently

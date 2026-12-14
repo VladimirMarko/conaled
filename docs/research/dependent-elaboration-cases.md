@@ -502,7 +502,7 @@ predicts the result. No timeout or compiler performance claim follows.
 
 ## Replaying a file through an indexed certificate (#924)
 
-Build `Examples.TheoryReplay`. In the [signals example](language-programme/theory-files.md)
+Build `Examples.TheoryAdmission`. In the [signals example](language-programme/theory-files.md)
 run `theory "$file" emit first blink > "$out/First.lean"` and check
 with `lake env lean -EhasSorry -j1 -Dprofiler=true "$out/First.lean"`.
 The generated theorem retains the source, comparison name and program

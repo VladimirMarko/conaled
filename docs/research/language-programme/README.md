@@ -33,6 +33,8 @@ The [held-out weaving trial](held-out.md) asks a fresh author to
 choose an extension and define its interpretations after the freeze.
 [Finite theory files](theory-files.md) let an author supply a vocabulary,
 models, observations and comparisons without editing Lean.
+[Admission under substitution](admission.md) checks the entire route
+and distinguishes legal inputs from legal results.
 
 ## Try the first program
 

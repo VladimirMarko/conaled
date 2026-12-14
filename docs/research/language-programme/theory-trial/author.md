@@ -33,7 +33,7 @@ I entered 24 operation cells, including duplicated other rows. Binary Law quanti
 
 Base 75473bc8, snapshot 236a2e73. I compared the seven named checkout files with snapshot bytes. Lean 4.35.0, prebuilt modules, no rebuild or integrated audit. I had the shared brief and existing examples, no other assessments or assistance with this file. Configuration, token attribution and complete independence are unverified. No productivity comparison.
 
-Run in the project shell at the root with Examples.TheoryReplay built.
+Run in the project shell at the root with Examples.TheoryAdmission built.
 The original timing samples include shell setup. Each CLI call took
 roughly 1.6–1.7 seconds and separate replays 6.7–6.8 seconds, one run
 each with default Lean budgets. Each process had a 45 second limit.

@@ -15,12 +15,17 @@ structure Route where
   middle : List String
   finish : String
 
+structure Change (σ : Vocabulary) where
+  state : Program σ
+  pick : Program σ
+
 structure Book (n : Nat) (σ : Vocabulary) where
   limits : List Nat
   models : Entries (Model n) := []
   views : Entries (List Nat) := []
   routes : Entries Route := []
   programs : Entries (Program σ) := []
+  changes : Entries (Change σ) := []
 
 variable {n : Nat} {σ : Vocabulary} {Γ : Ctx} {α : Type}
 
@@ -114,8 +119,11 @@ private def add (book : Book n σ) : Row → List Row → Except String (Book n 
     return ({book with programs := ← insert book.programs name t}, rest)
   | ["subst", name, orig, x, v], rows => do
     let t ← fetch book.programs orig
-    let p := substitute t (← expression inputs x) (← expression inputs v)
-    return ({book with programs := ← insert book.programs name p}, rows)
+    let s : Change σ := ⟨← expression inputs x, ← expression inputs v⟩
+    let p := substitute t s.state s.pick
+    return ({book with
+      programs := ← insert book.programs name p
+      changes := (name, s) :: book.changes}, rows)
   | row, _ => .error s!"unexpected declaration {row}"
 
 /-- Each declaration consumes at least one row. -/
