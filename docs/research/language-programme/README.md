@@ -21,6 +21,8 @@ Some computable sequences of monitors have no computable common trace
 even though every finite group has a satisfying window.
 [Bounded until](until.md) extends the reversal to every Boolean monitor
 in the original grammar and compares direct evaluation with expansion.
+The [sentence comparison](sentences.md) proves nonderivability of simple
+compactness and isolates the missing positive proof transfer.
 The [rule elimination experiment](elimination.md) checks when authors can
 introduce new proof instructions while retaining the same native judgments.
 The [context experiment](contexts.md) tests open substitution through

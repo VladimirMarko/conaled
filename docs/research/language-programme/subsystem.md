@@ -17,6 +17,8 @@ quantify over arbitrary RCA₀ models, including those with nonstandard
 numbers. We have no derivation of the equivalence in a deep proof
 calculus. The [host comparison](../../../experiments/monitor-rca/Bridge.lean)
 separately specializes to the natural numbers with every set available.
+The [closed sentences](sentences.md) now give a concrete instance of the
+soundness obstruction below and both positive validity statements.
 
 ## What the checker accepts
 
@@ -41,10 +43,10 @@ of the sentence. The failure of compactness itself is unconditional
 in that model, using the upstream
 [separation theorem](https://github.com/flgrubm/revmat/blob/5e25cc92773cd1e54ceca1b32a0372769a763bfa/ReverseMath/OmegaModel/Separation.lean).
 
-For positive syntactic claims, a first missing step is a closed sentence
-and a proof that its interpretation agrees with the model property.
-Then construct a derivation or justify a completeness transfer for
-that calculus. Checking an external proof file and representing its
+For simple codes the [sentence comparison](sentences.md) proves the
+interpretations and rules out a proof of unrestricted compactness.
+The positive reversal and fixed-width claims still need derivations
+or a completeness transfer for this calculus. Checking an external proof file and representing its
 checker by arithmetic formulas are further obligations for
 [#761](https://github.com/VladimirMarko/conaled/issues/761).
 
