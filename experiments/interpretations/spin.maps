@@ -1,0 +1,46 @@
+op step 1
+op pin 1
+op start 0
+program move
+return step:x
+middle
+op spin 1
+op back 1
+op reset 1
+op rest 1
+op seed 0
+image step a
+return spin:a
+image pin a
+return rest:a
+image start
+return seed
+target
+op flip 1
+op fixed 1
+op clear 1
+op stop 1
+op zero 0
+image spin a
+return flip:a
+image back a
+return fixed:a
+image reset a
+return clear:a
+image rest a
+return stop:a
+image seed
+return zero
+size 3
+model test
+flip 0 2 1
+fixed 0 1 2
+clear 0 0 0
+stop 0 2 1
+zero 0
+model simple
+flip 0 1 2
+fixed 0 1 2
+clear 0 0 0
+stop 0 0 0
+zero 0

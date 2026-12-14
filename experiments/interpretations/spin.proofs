@@ -1,0 +1,60 @@
+law undo
+let w start
+let z step:x
+return step:z
+return x
+law point
+let z start
+return pin:z
+return start
+instantiate exchanged undo
+return v
+return x
+instantiate twice undo
+let x start
+return pin:x
+return v
+chain goal twice point
+middle
+law spinBack
+let w seed
+let z spin:x
+return spin:z
+return x
+law twiceBack
+let w seed
+let z back:x
+return back:z
+return x
+law resting
+let z seed
+return rest:z
+return seed
+target
+law flipBack
+return x
+let w zero
+let z flip:x
+return flip:z
+law alternate
+let w zero
+let z flip:x
+return flip:z
+return x
+law fixedBack
+let w zero
+let z fixed:x
+return fixed:z
+return x
+law stopped
+let z zero
+return stop:z
+return zero
+reverse flipped flipBack
+first
+send undo spinBack
+send point resting
+second
+send spinBack flipped
+send twiceBack fixedBack
+send resting stopped

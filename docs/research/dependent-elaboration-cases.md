@@ -570,3 +570,19 @@ equation introduces each local, which can occur in many later guards.
 This conversion and the subsequent proof succeed at the default limits.
 This repair changes the intermediate proposition with a proved equivalence.
 Splitting all the resulting conditionals can still create many goals.
+
+## Checking longer source files (#943)
+
+In the [proof script replay](language-programme/proof-scripts.md#replay),
+the direct #940 check of both whole files with `decide +kernel` was
+stopped above 12 GB resident memory. In a copy of `Original.lean`,
+replace the proof by `verify rfl rfl (by decide +kernel)` to see the
+separate recursion depth failure in Lean 4.35.0. Checking the derivation
+on the literal rows alone succeeds.
+
+Keep the full input and the same statement. [`rows_join` and
+`from_lines`](../../Examples/ScriptReplay.lean) split the proof at
+newlines. Check that the lines reconstruct the file and that their
+concatenated token rows agree with the supplied rows. Both checks
+succeed at the default limits. Text reconstruction still takes most
+of the replay time. Track continued scaling work under #834.

@@ -783,6 +783,7 @@ import Examples.CheckedSource
 import Examples.InterpretedOperations
 import Examples.InterpretationReplay
 import Examples.InterpretationLaws
+import Examples.ScriptControls
 import Examples.AdmissionClients
 import Examples.RelationClients
 import Examples.OverlapControls

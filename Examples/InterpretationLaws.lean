@@ -12,12 +12,16 @@ structure Law (σ : Vocabulary) where
 
 def Law.equation (l : Law σ) := Equation.equate l.lhs l.rhs
 
-def read (σ : Vocabulary) (rs : List Row) : Except String (Law σ) := do
+def readOne (σ : Vocabulary) (rs : List Row) : Except String (Law σ × List Row) := do
   let ["law", name] :: rest := rs | throw "expected law"
   NamedChoices.checkName 2 name
   let (lhs, rest) ← readProgram σ rest
-  let (rhs, []) ← readProgram σ rest | throw "unexpected rows after right side"
-  return ⟨name, lhs, rhs⟩
+  let (rhs, rest) ← readProgram σ rest
+  return (⟨name, lhs, rhs⟩, rest)
+
+def read (σ : Vocabulary) (rs : List Row) : Except String (Law σ) := do
+  let (law, []) ← readOne σ rs | throw "unexpected rows after right side"
+  return law
 
 structure Trial where
   j : Job

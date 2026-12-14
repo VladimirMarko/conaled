@@ -67,6 +67,9 @@ then run `python3 scripts/test-interpret.py` and
 For [equations and proof transport](research/language-programme/equations.md#replay),
 build `Examples.InterpretationLaws`, run `python3 scripts/test-check-law.py`
 and check the standalone proofs with the linked commands.
+For [named proof scripts](research/language-programme/proof-scripts.md#replay),
+build `Examples.ScriptReplay`, then run `python3 scripts/test-derive.py`.
+The suite recompiles emitted proofs against edited files and can take several minutes.
 
 For [checked source reuse](research/language-programme/reuse.md#replay),
 build `Examples.CheckedSource` and follow the linked temporary module

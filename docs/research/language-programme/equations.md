@@ -132,8 +132,8 @@ vocabulary, four axiom image certificates, a substitution and a
 transitivity step. The first map also needs explicit work on syntax
 under projections. The host supplies binding machinery, indexing,
 recursion, proof checking and the connection to model semantics.
-The file author currently has to repeat definitions in Lean to obtain
-the reusable proof. A useful next test is whether an author can select
-proof steps by name in the file, see obligations after changing one
-image and reuse an unaffected certificate. Keep both model checks and
-direct proofs as controls before deciding on a surface language.
+In this binary example the author still has to repeat definitions
+in Lean to obtain the reusable proof. The [named proof experiment](proof-scripts.md)
+moves substitution, chaining and explicit image certificates into a file
+for unary operations. The projections and replacements above remain a
+test for extending that approach.

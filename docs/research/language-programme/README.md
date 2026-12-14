@@ -70,6 +70,8 @@ can also check a search order or uniqueness.
 by programs of another and run the composite through the stack compiler.
 [Authored equations](equations.md) test a law in a model, exhibit a
 counterexample and transport a proof from declared axioms.
+[Proof scripts](proof-scripts.md) select image proofs by name and
+identify a single stale proof after an operation changes.
 
 ## Try the first program
 
