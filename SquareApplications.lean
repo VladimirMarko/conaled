@@ -765,6 +765,8 @@ import Examples.DoubleSubstitution
 import Examples.LanguagePacket
 import Examples.IndependentPacket
 import Examples.FlagPacket
+import Examples.NativeBitPacket
+import Examples.NativeBitSetting
 import Examples.FirstOrderReversal
 import Examples.FirstOrderContext
 import Examples.ChoiceSubstitution

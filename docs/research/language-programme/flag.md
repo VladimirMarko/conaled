@@ -97,6 +97,6 @@ combined program takes only x and the bit.
 The original [native signature](../../../SquareKit/DependentPairPresentations.lean)
 has no declaration for this control. Bringing it inside requires an account
 of its type and computation rules, substitution and translation certificates.
-[#909](https://github.com/VladimirMarko/conaled/issues/909) will test whether
-these can be supplied as an ordinary theory extension. The argument here
-leaves the design of a shared language core open.
+The [native extension in #909](native-bit.md) supplies them with local
+declarations and recovers the entire ordered policy from the translated
+projection. The shared language core remains open.

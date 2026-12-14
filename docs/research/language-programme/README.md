@@ -11,6 +11,8 @@ The [independent payload experiment](selection.md) extends this result to a
 computed index and an input chosen freely in its fiber.
 The [flag experiment](flag.md) computes the choice internally and identifies
 a limit of the original primitive operations.
+The [native branch](native-bit.md) puts that choice inside the dependent
+projection and recovers its ordered tests from the translated term.
 The [compiler reversal](reversal.md) tests which local laws follow from
 correctness and separates that question from [trace compactness](compactness.md).
 The [weak arithmetic proof](subsystem.md) shows that simple monitor
