@@ -37,6 +37,8 @@ second choices, with an optional table representation.
 models, observations and comparisons without editing Lean.
 [Admission under substitution](admission.md) checks the entire route
 and distinguishes legal inputs from legal results.
+[Relations between different carriers](relations.md) let a file author
+choose which values may correspond and test a route through a third model.
 
 ## Try the first program
 

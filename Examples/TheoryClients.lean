@@ -58,24 +58,8 @@ end SquareKit.FiniteTheory.Signals
 namespace SquareKit.FiniteTheory
 variable {n : Nat} {σ : Vocabulary} {o : View n} {L R : Model n}
 
-theorem preserves_iff_laws : Preserves σ o L R ↔ Laws σ o L R := by
-  refine ⟨?_, Laws.preserves⟩
-  intro h
-  simp only [Preserves, run_eq] at h
-  rintro ⟨name, a⟩ mem
-  cases a with
-  | nullary =>
-    intro x y _
-    cases x
-    cases y
-    exact h (.prim (.call ⟨name, .nullary⟩ mem) .unit) 0 0 0 0 rfl rfl
-  | unary =>
-    intro x y e
-    exact h (.prim (.call ⟨name, .unary⟩ mem) (.var .here)) 0 x 0 y rfl e
-  | binary =>
-    intro x y e
-    exact h (.prim (.call ⟨name, .binary⟩ mem)
-      (.pair (.var (.there .here)) (.var .here))) x.1 x.2 y.1 y.2 e.1 e.2
+theorem preserves_iff_laws : Preserves σ o L R ↔ Laws σ o L R :=
+  ⟨fun h => Link.laws_iff.mpr ⟨h, fun _ _ => ⟨0, 0, rfl⟩⟩, Laws.preserves⟩
 
 theorem related_legal (q : Query n σ) (h : q.Guarantee)
     (x v y w : Value n) (hv : v.val < q.limit x) (hw : w.val < q.limit y)

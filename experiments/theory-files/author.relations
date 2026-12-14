@@ -1,0 +1,20 @@
+op peak 2
+models
+model summary 2
+limit 2 2
+peak 0 1 1 1
+model shelf 3
+limit 1 2 3
+peak 0 1 2 1 1 2 2 2 2
+model warehouse 4
+limit 4 4 4 4
+peak 0 1 2 3 1 1 2 3 2 2 2 3 3 3 3 3
+
+relate unpack summary shelf 1 1 0 0 1 1
+relate expand shelf warehouse 1 1 0 0 0 1 1 0 0 0 1 1
+via cascade unpack expand
+relate span summary warehouse 1 1 1 0 0 1 1 1
+relate gap summary warehouse 1 1 1 0 0 1 0 1
+
+program dashboard
+return peak:x:v

@@ -1,0 +1,21 @@
+op reflect 1
+models
+model bit 2
+limit 2 2
+reflect 1 0
+model tone 3
+limit 0 3 3
+reflect 2 1 0
+model shade 4
+limit 4 4 4 4
+reflect 3 2 1 0
+
+relate blur bit tone 1 1 0 0 1 1
+relate split tone shade 1 0 0 0 0 1 1 0 0 0 0 1
+via path blur split
+relate direct bit shade 1 1 1 0 0 1 1 1
+relate strict bit shade 1 1 1 0 0 1 0 1
+
+program negative
+let x reflect:v
+return x

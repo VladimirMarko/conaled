@@ -34,17 +34,17 @@ def fetch (table : Entries α) (key : String) : Except String α :=
   | none => .error s!"unknown name {key}"
   | some value => .ok value
 
-private def insert (table : Entries α) (key : String) (value : α) : Except String (Entries α) := do
+def insert (table : Entries α) (key : String) (value : α) : Except String (Entries α) := do
   NamedChoices.checkName 2 key
   if (table.lookup key).isSome then throw s!"duplicate name {key}"
   return (key, value) :: table
 
-private def number (s : String) : Except String Nat :=
+def number (s : String) : Except String Nat :=
   match NamedChoices.natural s with
   | some k => .ok k
   | none => .error s!"expected natural number, got {s}"
 
-private def vector (size : Nat) (row : Row) : Except String (List Nat) := do
+def vector (size : Nat) (row : Row) : Except String (List Nat) := do
   unless row.length = size do throw s!"expected {size} entries, got {row.length}"
   row.mapM number
 
@@ -53,7 +53,7 @@ def Book.limit (book : Book n σ) (x : Value n) := book.limits[x.val]?.getD 0
 def value (n k : Nat) : Except String (Value n) :=
   if h : k < n + 1 then .ok ⟨k, h⟩ else .error s!"{k} outside carrier of size {n+1}"
 
-private def readModel (n : Nat) : Vocabulary → List Row → Except String (Model n × List Row)
+def readModel (n : Nat) : Vocabulary → List Row → Except String (Model n × List Row)
   | [], rows => .ok ([], rows)
   | op :: ops, (name :: entries) :: rows => do
     unless name = op.name do throw s!"expected table for {op.name}, got {name}"
@@ -94,6 +94,14 @@ private def body {Γ : Ctx} (env : Entries (Expr σ Γ)) :
 private def inputs : Entries (Program σ) :=
   [("x", .var (.there .here)), ("v", .var .here)]
 
+def readProgram (σ : Vocabulary) (rows : List Row) : Except String (Program σ × List Row) :=
+  body inputs rows
+
+def readLimits (n : Nat) (bounds : Row) : Except String (List Nat) := do
+  let limits ← vector (n+1) bounds
+  unless limits.all (· ≤ n + 1) do throw "limit larger than carrier"
+  return limits
+
 private def add (book : Book n σ) : Row → List Row → Except String (Book n σ × List Row)
   | ["model", name], rows => do
     let (m, rest) ← readModel n σ rows
@@ -115,7 +123,7 @@ private def add (book : Book n σ) : Row → List Row → Except String (Book n 
     let route := Route.mk a.observation a.start (a.middle ++ a.finish :: b.middle) b.finish
     return ({book with routes := ← insert book.routes name route}, rows)
   | ["program", name], rows => do
-    let (t, rest) ← body inputs rows
+    let (t, rest) ← readProgram σ rows
     return ({book with programs := ← insert book.programs name t}, rest)
   | ["subst", name, orig, x, v], rows => do
     let t ← fetch book.programs orig
@@ -134,8 +142,7 @@ private def declarations : Nat → Book n σ → List Row → Except String (Boo
     declarations fuel next rest
   | 0, _, _ => .error "too many declarations"
 
-private def header (ops : Vocabulary) :
-    List Row → Except String (Vocabulary × Row × List Row)
+def readOps (ops : Vocabulary) : List Row → Except String (Vocabulary × List Row)
   | ["op", name, arity] :: rest => do
     NamedChoices.checkName 2 name
     if ops.any (fun s => s.name == name) then throw s!"duplicate operation {name}"
@@ -144,9 +151,8 @@ private def header (ops : Vocabulary) :
       | "1" => pure Arity.unary
       | "2" => pure Arity.binary
       | _ => throw "expected arity 0, 1 or 2"
-    header (⟨name, a⟩ :: ops) rest
-  | ("limit" :: bounds) :: rest => .ok (ops.reverse, bounds, rest)
-  | _ => .error "expected op NAME ARITY or limit BOUNDS"
+    readOps (⟨name, a⟩ :: ops) rest
+  | rows => .ok (ops.reverse, rows)
 
 def rows (src : String) : List Row :=
   ((src.toList.splitOn '\n').map fun line =>
@@ -155,9 +161,9 @@ def rows (src : String) : List Row :=
 def parse (src : String) : Except String (Σ n σ, Book n σ) := do
   let ["size", size] :: rest := rows src | throw "expected size N"
   let n + 1 ← number size | throw "empty carrier"
-  let (σ, bounds, rest) ← header [] rest
-  let limits ← vector (n+1) bounds
-  unless limits.all (· ≤ n + 1) do throw "limit larger than carrier"
+  let (σ, ("limit" :: bounds) :: rest) ← readOps [] rest
+    | throw "expected op NAME ARITY or limit BOUNDS"
+  let limits ← readLimits n bounds
   return ⟨n, σ, ← declarations rest.length {limits} rest⟩
 
 end SquareKit.FiniteTheory

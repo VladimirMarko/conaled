@@ -773,6 +773,7 @@ import Examples.NamedChoices
 import Examples.ChoiceCertificates
 import Examples.TheoryClients
 import Examples.AdmissionClients
+import Examples.RelationClients
 import Examples.CursorLayouts
 import Examples.PacketInteraction
 import Examples.IncrementalDependentTrialSpec

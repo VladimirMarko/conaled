@@ -1,3 +1,4 @@
+import SquareKit.RelationComposition
 import SquareKit.FirstOrderComparison
 import Applications.Stack.Machine
 import SquareKit.FirstOrderContext
@@ -73,30 +74,115 @@ abbrev View (n : Nat) := Value n → Nat
 
 def view (labels : List Nat) : View n := fun x => labels[x.val]?.getD 0
 
-def representation (o : View n) : Relational.RelRep :=
-  ⟨Value n, Value n, fun x y => o x = o y⟩
+abbrev Link (n m : Nat) := Value n → Value m → Prop
 
-/-- Test the two tables at *related* arguments, even when their
-representatives differ. The binary inputs are related componentwise. -/
-def Law (o : View n) (L R : Model n) (s : Symbol) : Prop :=
-  ∀ x y, FirstOrderRelations.Related (representation o) s.arity.input x y →
-    o (applyTable L s x) = o (applyTable R s y)
+namespace Link
+variable {m k : Nat}
 
-instance (o : View n) (L R : Model n) (s : Symbol) : Decidable (Law o L R s) := by
+def representation (r : Link n m) : Relational.RelRep := ⟨Value n, Value m, r⟩
+
+/-- Test each operation on related arguments. Binary inputs are
+related componentwise, with potentially different carriers. -/
+def Law (r : Link n m) (L : Model n) (R : Model m) (s : Symbol) : Prop :=
+  ∀ x y, FirstOrderRelations.Related (representation r) s.arity.input x y →
+    r (applyTable L s x) (applyTable R s y)
+
+instance (r : Link n m) [d : DecidableRel r] (L : Model n) (R : Model m)
+    (s : Symbol) : Decidable (Law r L R s) := by
   rcases s with ⟨name, a⟩
   cases a with
   | nullary =>
     exact decidable_of_iff
-      (o (applyTable L ⟨name, .nullary⟩ ()) = o (applyTable R ⟨name, .nullary⟩ ()))
+      (r (applyTable L ⟨name, .nullary⟩ ()) (applyTable R ⟨name, .nullary⟩ ()))
       ⟨fun h _ _ _ => h, fun h => h () () trivial⟩
   | unary =>
-    exact inferInstanceAs (Decidable (∀ x y : Value n, o x = o y →
-      o (applyTable L ⟨name, .unary⟩ x) = o (applyTable R ⟨name, .unary⟩ y)))
+    let next := fun (x : Value n) (y : Value m) =>
+      r (applyTable L ⟨name, .unary⟩ x) (applyTable R ⟨name, .unary⟩ y)
+    letI : DecidableRel next := fun x y => d _ _
+    exact inferInstanceAs (Decidable (∀ x y, r x y → next x y))
   | binary =>
     exact decidable_of_iff
-      (∀ a b c d : Value n, o a = o c → o b = o d →
-        o (applyTable L ⟨name, .binary⟩ (a, b)) = o (applyTable R ⟨name, .binary⟩ (c, d)))
+      (∀ (a b : Value n) (c d : Value m), r a c → r b d →
+        r (applyTable L ⟨name, .binary⟩ (a, b)) (applyTable R ⟨name, .binary⟩ (c, d)))
       ⟨fun h x y e => h x.1 x.2 y.1 y.2 e.1 e.2, fun h a b c d i j => h (a,b) (c,d) ⟨i,j⟩⟩
+
+def Laws (σ : Vocabulary) (r : Link n m) (L : Model n) (R : Model m) : Prop :=
+  ∀ s ∈ σ, Law r L R s
+
+instance (σ : Vocabulary) (r : Link n m) [DecidableRel r] (L : Model n) (R : Model m) :
+    Decidable (Laws σ r L R) := by
+  unfold Laws
+  infer_instance
+
+def Preserves (σ : Vocabulary) (r : Link n m) (L : Model n) (R : Model m) : Prop :=
+  ∀ (t : Program σ) x v y w, r x y → r v w → r (run L t x v) (run R t y w)
+
+variable {r : Link n m} {L : Model n} {M : Model m}
+
+theorem Laws.preserves (h : Laws σ r L M) : Preserves σ r L M := by
+  have localLaw : FirstOrderRelations.Compatible (representation r)
+      (meaning (σ := σ) L) (meaning M) := by
+    intro a b p x y hxy
+    cases p with
+    | call s mem => exact h s mem x y hxy
+  intro t x v y w hx hv
+  rw [run_eq, run_eq]
+  exact FirstOrderRelations.eval_related _ _ _ localLaw t
+    (x := (((), x), v)) (y := (((), y), w)) ⟨⟨trivial, hx⟩, hv⟩
+
+/-- A nullary symbol lets us produce related values even with no
+related input. Conversely, testing its open term needs a related
+pair to fill the two unused variables. -/
+def HasConstantPair (σ : Vocabulary) (r : Link n m) : Prop :=
+  ∀ name, ⟨name, .nullary⟩ ∈ σ → ∃ x y, r x y
+
+theorem laws_iff : Laws σ r L M ↔ Preserves σ r L M ∧ HasConstantPair σ r := by
+  constructor
+  · intro h
+    refine ⟨h.preserves, fun name mem => ?_⟩
+    exact ⟨_, _, h ⟨name, .nullary⟩ mem () () trivial⟩
+  rintro ⟨h, seed⟩
+  simp only [Preserves, run_eq] at h
+  rintro ⟨name, a⟩ mem
+  cases a with
+  | nullary =>
+    intro x y _
+    cases x
+    cases y
+    obtain ⟨i, j, e⟩ := seed name mem
+    exact h (.prim (.call ⟨name, .nullary⟩ mem) .unit) i i j j e e
+  | unary =>
+    intro x y e
+    exact h (.prim (.call ⟨name, .unary⟩ mem) (.var .here)) x x y y e e
+  | binary =>
+    intro x y e
+    exact h (.prim (.call ⟨name, .binary⟩ mem)
+      (.pair (.var (.there .here)) (.var .here))) x.1 x.2 y.1 y.2 e.1 e.2
+
+def Preserves.square (h : Preserves σ r L M) (t : Program σ) :
+    Relational.RelSquare (Relational.product (representation r) (representation r))
+      (representation r) where
+  impl x := run L t x.1 x.2
+  spec y := run M t y.1 y.2
+  preserves e := h t _ _ _ _ e.1 e.2
+
+theorem Preserves.via {R : Model k} {s : Link m k}
+    (h : Preserves σ r L M) (g : Preserves σ s M R) :
+    Preserves σ (Relational.CompRel r s) L R := by
+  rintro t x v z u ⟨y, a, b⟩ ⟨w, c, d⟩
+  let pasted := Relational.existentialSquare (h.square t) (g.square t) (fun _ => rfl)
+  exact pasted.preserves (r := (x, v)) (s := (z, u)) ⟨(y, w), ⟨a, c⟩, b, d⟩
+
+end Link
+
+def labelsAgree (o : View n) : Link n n := fun x y => o x = o y
+
+instance (o : View n) : DecidableRel (labelsAgree o) :=
+  fun x y => inferInstanceAs (Decidable (o x = o y))
+
+def representation (o : View n) : Relational.RelRep := Link.representation (labelsAgree o)
+
+abbrev Law (o : View n) (L R : Model n) (s : Symbol) := Link.Law (labelsAgree o) L R s
 
 def Laws (σ : Vocabulary) (o : View n) (L R : Model n) : Prop :=
   ∀ s ∈ σ, Law o L R s
@@ -112,16 +198,8 @@ def Preserves (σ : Vocabulary) (o : View n) (L R : Model n) : Prop :=
 
 variable {o : View n} {L R M : Model n}
 
-theorem Laws.preserves (h : Laws σ o L R) : Preserves σ o L R := by
-  have localLaw : FirstOrderRelations.Compatible (representation o)
-      (meaning (σ := σ) L) (meaning R) := by
-    intro a b p x y hxy
-    cases p with
-    | call s mem => exact h s mem x y hxy
-  intro t x v y w hx hv
-  rw [run_eq, run_eq]
-  exact FirstOrderRelations.eval_related _ _ _ localLaw t
-    (x := (((), x), v)) (y := (((), y), w)) ⟨⟨trivial, hx⟩, hv⟩
+theorem Laws.preserves (h : Laws σ o L R) : Preserves σ o L R :=
+  Link.Laws.preserves (r := labelsAgree o) h
 
 theorem Preserves.trans (f : Preserves σ o L M) (g : Preserves σ o M R) :
     Preserves σ o L R := by
