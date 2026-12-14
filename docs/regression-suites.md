@@ -111,6 +111,9 @@ The suite recompiles emitted proofs against edited files and can take several mi
 For [binary proof scripts](research/language-programme/structural.md#replay),
 use the same build and run `python3 scripts/test-structural.py`. The linked
 standalone comparison also needs `Examples.InterpretationLaws`.
+For [proposing image proofs](research/language-programme/proposals.md#replay),
+build `Examples.ScriptReplay`, run `python3 scripts/test-suggest.py` and
+replay the saved selections and two missing-law controls as linked.
 For [prepared inputs](research/language-programme/prepared.md#replay),
 build `Examples.CharacterSource` and `Examples.CheckedSource`. Run
 `python3 scripts/test-prepared.py` and, on Linux,
