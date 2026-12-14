@@ -740,3 +740,19 @@ had the same problem. Binding each projection before applying
 `Prod.ext` worked. The [first attempt](../../experiments/expressions/documents/splice/lean/first.patch)
 reconstructs the failure from the checked version. Both examples use
 the same proof construction before and after the change.
+
+## Supplying the token list to shared replay (#981)
+
+Run the [repair example](language-programme/repair.md#replay). Its
+1,882-byte input is one file. In the output directory, checking
+`./Lines.lean` reached kernel recursion depth at the line witness.
+The inline [character proof](language-programme/characters.md) checked
+the same input. This still left a second failure at both replay theorems.
+
+In a copy of `Checked.lean`, replace
+`@verify inputs tokens selected answer readInputs` with
+`verify readInputs`, keeping the final `(by decide +kernel)`.
+The shorter application reached maximum recursion depth on this example.
+Giving all four implicit arguments explicitly checked the original
+`Evidence inputs selected answer` twice with unchanged limits.
+This comparison does not isolate which inference step was expensive.

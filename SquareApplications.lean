@@ -794,6 +794,7 @@ import Examples.ForcedControls
 import Examples.ExplanationControls
 import Examples.ExplanationReplay
 import Examples.AssignmentControls
+import Examples.ProofProposals
 import Examples.SharedReplay
 import Examples.AssignmentPlan
 import Examples.CharacterSource

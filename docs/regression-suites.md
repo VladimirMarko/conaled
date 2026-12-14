@@ -169,8 +169,11 @@ For [binary proof scripts](research/language-programme/structural.md#replay),
 use the same build and run `python3 scripts/test-structural.py`. The linked
 standalone comparison also needs `Examples.InterpretationLaws`.
 For [proposing image proofs](research/language-programme/proposals.md#replay),
-build `Examples.ScriptReplay`, run `python3 scripts/test-suggest.py` and
+build `Examples.ScriptReplay Examples.ProofProposals`, run `python3 scripts/test-suggest.py` and
 replay the saved selections and two missing-law controls as linked.
+For [local repair](research/language-programme/repair.md#replay), build
+`Examples.ProofProposals Examples.SharedReplay Examples.CharacterSource`, run `python3 scripts/test-repair.py`
+and `bash experiments/interpretations/repair/replay.sh`.
 For [prepared inputs](research/language-programme/prepared.md#replay),
 build `Examples.CharacterSource` and `Examples.CheckedSource`. Run
 `python3 scripts/test-prepared.py` and, on Linux,

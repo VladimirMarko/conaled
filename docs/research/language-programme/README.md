@@ -178,6 +178,8 @@ exact text evidence when the author edits one line.
 an image and its named proof explicit and editable.
 [Proof proposals](proposals.md) draft both proof maps, display alternative
 dependencies and check whether two cited laws are necessary.
+[Local repair](repair.md) keeps valid proof choices and compares assumption
+use across affected clients before replay.
 
 ## Try the first program
 
