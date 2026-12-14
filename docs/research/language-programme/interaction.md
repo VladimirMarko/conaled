@@ -137,6 +137,8 @@ element, arithmetic or machine. Lean's frozen arithmetic vocabulary
 also lacks the LF trial's zero. There is no verified translation between
 these checkers. Changing only the interpretation of a constructor would
 leave the LF substitution checks untouched.
+The [subsequent exchange](exchange.md) connects both tests through a
+common grammar and checks the generated claims on a nested swap.
 
 ## Replay and costs
 

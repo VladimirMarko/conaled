@@ -39,6 +39,7 @@ directories. Check each driver's instructions for external dependencies.
 | Persistence | `test-closure-persistence.py EXECUTABLE DIR` | [Built executable and new artifact directory](research/closure-persistence.md) |
 | Decision and geometry clients | `test-choice-driver.py`, `test-disk-driver.py`, `test-orthographic-rendering.py`, `test-schreier-diagrams.py` | Lean drivers and rendering fixtures |
 | Numerical geometry probe | `test_lorentz_clifford_probe.py` | Python decimal arithmetic |
+| Contextual packet exchange | [replay.sh](../experiments/contextual-packets/replay.sh) | Run the [pinned Beluga replay](research/language-programme/exchange.md) after changes to the packet LF signature, swap or renderer. Checks both selections and three altered claims. |
 | Named packet compiler | `test-language-packet.py` | Run after `lake build Examples.LanguagePacket`. Checks [CLI resolution and evidence replay](research/language-programme/README.md). |
 | Named FIFO cursor | `test-named-cursor.py` | Run after `lake build Examples.NamedCursor`. Checks [two compiled layouts, replay and forged positions](research/language-programme/cursor.md). |
 | Named finite choices | `test-named-choices.py` | Run after `lake build Examples.NamedChoices`. Checks [scope, admission and independent execution replay](research/language-programme/named-choices.md). |

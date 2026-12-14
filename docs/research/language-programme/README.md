@@ -25,6 +25,8 @@ with replayable evidence for every admitted intermediate value.
 or exhibit a failing argument and the choices preceding it.
 The [independent extension trial](interaction.md) tests whether proofs
 about binding and a new selection survive when the changes meet.
+The [LF exchange](exchange.md) checks exact substitution independently,
+including a lost binding that execution cannot detect.
 The [late interpreter](final-packets.md) records the values of retained
 packet bindings without changing the existing programs.
 The [proof recovery trial](inference.md) compares user-defined proof
