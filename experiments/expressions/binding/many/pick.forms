@@ -1,0 +1,2 @@
+(use Number Valid checked evenOdd)
+(def pick ((aa Number) (ha (Valid aa)) (bb Number) (hb (Valid bb)) (cc Number) (hc (Valid cc))) Number (evenOdd (checked bb hb)))

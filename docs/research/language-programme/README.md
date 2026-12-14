@@ -130,6 +130,8 @@ for complete tables of arbitrary supported signatures.
 direct Lean, including an image that exchanges its arguments.
 [Checking binding](binding.md) detects an incorrect translator that
 passes its own replay and separates the selected syntax from the result.
+[Variable depth](probes.md) gives the sharp observation bound and
+checks actual binding across fresh names.
 [Authored equations](equations.md) test a law in a model, exhibit a
 counterexample and transport a proof from declared axioms.
 [Proof scripts](proof-scripts.md) select image proofs by name and

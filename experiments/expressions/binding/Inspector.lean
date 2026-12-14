@@ -34,14 +34,23 @@ def unproject (p : Lean.Expr) : Nat → Lean.Expr → Option Lean.Expr
   | 0, .app f a => if f.equal p then some a else none
   | _, _ => none
 
+def checkImports : Elab.Command.CommandElabM Unit := do
+  for (n, ref) in [(``Number,``plain),(``Point,``smallPoint),(``evenOdd,``parity),
+                    (``SquareKit.Author.Valid,``validBound),(``checked,``checkPoint)] do
+    unless ← compareDefs n ref do throwError "import changed {n}"
+
+def projectionArgument (depth : Nat) (value : Lean.Expr) : Elab.Command.CommandElabM Lean.Expr := do
+  let .defnInfo ref ← getConstInfo ``project | throwError "missing projection"
+  let .lam _ _ (.app p (.bvar 0)) _ := ref.value | throwError "projection shape"
+  let some inner := unproject p depth value | throwError "expected Fin.val"
+  return inner
+
 def inspect (src : String) (source target : Name) (permit : Bool) :
     Elab.Command.CommandElabM Unit := do
   let some r := recognize src | throwError "outside selector language"
   let .defnInfo bytes ← getConstInfo source | throwError "missing source"
   unless bytes.value.equal (.lit (.strVal (hex src))) do throwError "source mismatch"
-  for (n, ref) in [(``Number,``plain),(``Point,``smallPoint),(``evenOdd,``parity),
-                    (``SquareKit.Author.Valid,``validBound),(``checked,``checkPoint)] do
-    unless ← compareDefs n ref do throwError "import changed {n}"
+  checkImports
   let .defnInfo d ← getConstInfo target | throwError "expected definition"
   unless d.levelParams.isEmpty && agrees d.type statement do throwError "statement mismatch"
   match r.observation with
@@ -49,9 +58,7 @@ def inspect (src : String) (source target : Name) (permit : Bool) :
     unless agrees d.value r.side.parityBody do throwError "parity body mismatch"
   | .value =>
     unless permit do throwError "projection unavailable"
-    let .defnInfo ref ← getConstInfo ``project | throwError "missing projection"
-    let .lam _ _ (.app p (.bvar 0)) _ := ref.value | throwError "projection shape"
-    let some inner := unproject p 4 d.value | throwError "expected Fin.val"
+    let inner ← projectionArgument 4 d.value
     unless agrees inner (twice .lam r.side.argument) do throwError "value body mismatch"
   logInfo "selector matches"
 end SelectionTrial
