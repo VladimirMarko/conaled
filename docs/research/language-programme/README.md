@@ -7,6 +7,11 @@ identifies existing implementations. This first experiment connects two of
 them without changing either. **Keep the categorical compiler for this
 fragment. Leave the choice of a common language core open.**
 
+[Compile two nested scopes](scopes.md) starts with one author-defined
+language, its direct and symbolic interpretations and an executable
+that accepts two words at runtime. It compares direct Lean and
+higher-order authoring and tests an independent change.
+
 [The next workflow](workflow.md) asks one author to define an edit language,
 two interpretations and a checked executable. It includes three independent
 assessments and a compiled control with explicit saved values.

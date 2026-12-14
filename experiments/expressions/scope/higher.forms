@@ -1,0 +1,15 @@
+(use Small Word appendWord nilIndex Equal)
+(use BinaryCode firstArg secondArg binarySig binaryCall declared binaryRun executes)
+(use Tail StackOf Product make)
+(def Method ((A Small)) Small (all ((p A) (body (all ((z A)) A))) A))
+(def bind ((A Small) (p A) (body (all ((z A)) A))) A (body p))
+(def program ((A Small) (f (all ((p A) (q A)) A)) (letIn (Method A)) (x A) (y A)) A
+  (letIn (f x y) (fn ((t A)) (letIn (f t x) (fn ((u A)) (f u t))))))
+(def code () BinaryCode
+  (program BinaryCode (binaryCall binarySig nilIndex declared) (bind BinaryCode)
+    (firstArg binarySig) (secondArg binarySig)))
+(def value ((x Word) (y Word)) Word (program Word appendWord (bind Word) x y))
+(prove selected ((s Tail) (x Word) (y Word) (z (StackOf s)))
+  (Equal (Product Word (StackOf s)) (binaryRun Word appendWord s code x y z)
+    (make Word (StackOf s) (value x y) z))
+  (executes Word appendWord s code x y z))

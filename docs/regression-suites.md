@@ -146,6 +146,9 @@ For [local slot requirements](research/language-programme/slots.md#replay),
 run `bash experiments/expressions/bindings/slots.sh`.
 For [authored binding signatures](research/language-programme/bindings.md#replay),
 run `bash experiments/expressions/bindings/replay.sh` and the scoped replay below.
+For [open compilation](research/language-programme/scopes.md#replay), run
+`bash experiments/expressions/scope/replay.sh`,
+`bash experiments/expressions/scope/challenge/replay.sh` and `python3 scripts/test-forms.py`.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.

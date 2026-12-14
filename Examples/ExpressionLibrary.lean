@@ -1,6 +1,7 @@
 import Examples.AssignmentLibrary
 import Examples.BindingLibrary
 import Examples.SlotLibrary
+import Examples.ScopeLibrary
 import Examples.EvidenceLibrary
 import Examples.FrontLibrary
 import Examples.QueueLibrary
