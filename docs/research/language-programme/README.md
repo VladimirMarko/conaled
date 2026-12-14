@@ -10,6 +10,8 @@ fragment. Leave the choice of a common language core open.**
 The [next experiment](next.md) asks authors to compare two interpretations
 that share a component. It tests what needs a reader feature and what
 author-defined functions can already express.
+The [history experiment](histories.md) asks how much of a language
+an author can define, including its program class and preservation laws.
 
 The [independent payload experiment](selection.md) extends this result to a
 computed index and an input chosen freely in its fiber.
