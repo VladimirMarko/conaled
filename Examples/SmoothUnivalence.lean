@@ -239,4 +239,31 @@ theorem filled_substitution {W T A : Ordinary.{u+1}} {t : T ⟶ W} {a : A ⟶ W}
   rw [← e]
   exact ⟨rfl, rfl, ((paths c).line_pre (σ ≫ y ≫ v.inv) τ).symm⟩
 
+/-- Restrict the chosen section, its strict projection law and the relative
+homotopy along successive site and cube maps. -/
+theorem patch_substitution {W : Ordinary.{u+1}} (c : Bool → (W ⟶ V))
+    (f : X ⟶ Y) (g : Y ⟶ Z) (k : I ⟶ J) (l : J ⟶ K)
+    (x : probe X I ⟶ (paths c).total) (y : probe X I ⟶ (paths (dropped c)).total) :
+    let v := (path_equivalence c).choose
+    let σ := Decoding.pre.{u} f k
+    let τ := Decoding.pre.{u} g l
+    let δ := Decoding.pre.{u} (f ≫ g) (k ≫ l)
+    ((paths c).line (σ ≫ y ≫ v.inv)).reindex τ = (paths c).line (δ ≫ y ≫ v.inv) ∧
+    (((paths c).line (σ ≫ y ≫ v.inv)).reindex τ).post drop =
+      (paths (dropped c)).line (δ ≫ y) ∧
+    (v.left.reindex (σ ≫ x)).reindex τ = v.left.reindex (δ ≫ x) ∧
+    ((v.left.reindex (σ ≫ x)).reindex τ).atEnd false =
+      (δ ≫ x) ≫ pathProjection c ≫ v.inv ∧
+    ((v.left.reindex (σ ≫ x)).reindex τ).atEnd true = δ ≫ x := by
+  intro v σ τ δ
+  have e : τ ≫ σ = δ := probe_comp f g k l
+  have h : v.inv ≫ pathProjection c = 𝟙 _ := (path_equivalence c).choose_spec
+  rw [← e]
+  have a : ((paths c).line (σ ≫ y ≫ v.inv)).reindex τ =
+      (paths c).line ((τ ≫ σ) ≫ y ≫ v.inv) :=
+    ((paths c).line_pre (σ ≫ y ≫ v.inv) τ).symm
+  refine ⟨a, ?_, rfl, congrArg (((τ ≫ σ) ≫ x) ≫ ·) v.left_start,
+    (congrArg (((τ ≫ σ) ≫ x) ≫ ·) v.left_finish).trans (Category.comp_id _)⟩
+  rw [a, ← PatchCode.project, Category.assoc, Category.assoc y, h, Category.comp_id]
+
 end Examples.SmoothUnivalence

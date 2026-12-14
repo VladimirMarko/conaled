@@ -1,3 +1,4 @@
+import SquareKit.Internal.Cubical.SmoothPatchPaths
 import SquareKit.Internal.Cubical.SmoothUnivalence
 
 /-! Transport for the filled decoder, including comparison with local transport. -/
@@ -96,10 +97,9 @@ theorem forget_equivalence (c : Bool → (W ⟶ V))
       Joined (EquivalenceSpace.forget t a) (z' ≫ EquivalenceSpace.forget t a) z z' := by
   intro d
   let L := LineTransport.generic c
-  obtain ⟨f, w, h⟩ := (paths d).line_exists (paths c).display (L.post drop)
-    (fun _ _ => rfl) (by
-      intro n
-      exact (congrArg (· ≫ drop) (end_eq c n)).trans (Category.assoc _ _ _))
+  let f := pathProjection c
+  have w : f ≫ (paths d).display = (paths c).display := projection_over c
+  have h : (paths d).line f = L.post drop := projection_line c
   refine ⟨f, w, h, ?_⟩
   intro z z'
   have e : (LineTransport.generic d).reindex f = L.post drop := by

@@ -189,3 +189,44 @@ scalar loop still moves zero. For arbitrary filled codes they also compare
 successive changes of smooth and cube coordinates with the composite
 on both inverse homotopies and the line returned by the inverse.
 Neither result adds a premise to the crisp fragment in #803.
+
+## Forgetting patches on fixed-endpoint paths
+
+Fix two **local** codes c₀ and c₁ over W. The projection
+[PatchCode.pathProjection](../../SquareKit/Internal/Cubical/SmoothPatchPaths.lean)
+takes a path between them to its underlying filled path. It is the map
+used in `forget_equivalence`. The theorem `path_equivalence` gives a
+vertical inverse over W whose composite in the filled path display is
+identity by equality. This only concerns paths between the two specified
+lifts. It supplies no patch on an arbitrary filled code.
+
+The proof compares lifts directly.
+
+1. Apply [lift_line](../../SquareKit/Internal/Cubical/SmoothPatchConnection.lean)
+   to the generic filled path. The lifted line has the prescribed local
+   endpoints and projects to that filled path at every coordinate.
+   Encoding it once gives a section. Equality of the base and the decoded
+   line proves the strict section law by `Vertical.Along.line_ext`.
+2. Given two local paths x and y with the same projection, deform x to y
+   pointwise by `vertical`. In parallel deform y to itself by the same
+   construction. A self-deformation could move. But the two endpoints of
+   x match those of y, so `vertical_pre` makes their endpoint histories
+   agree exactly. Both deformations end at y.
+3. [Witness.parallel](../../SquareKit/Internal/Cubical/SmoothWitnessComparison.lean)
+   compares the starting paths relative to both endpoints. Encoding that
+   square gives a path in the local path display over W. Apply this to the
+   lift of the projection of x and x itself. In fact any strict section
+   gives such an inverse.
+
+Lifting and joining patch choices use composition of the forgetful map
+`drop` and its homogeneous part for changing endpoints. The relative
+comparison uses composition on the local code object V through the
+induced path display. There is no need to paste inverse homotopies on
+the internal equivalence object. The comparison fixes the endpoints and
+the parameter in W. It does not assert that the entire projected filled
+path stays fixed during the comparison.
+
+[patch_substitution](../../Examples/SmoothUnivalence.lean) checks that
+restricting the chosen lift and the local homotopy along successive smooth
+and cube maps agrees with direct restriction along the composite. It also
+checks the projected lift and both ends of the restricted homotopy.
