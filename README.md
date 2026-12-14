@@ -62,26 +62,9 @@ and remaining work.
 
 ## Development environment
 
-Install Nix with `nix-command` and `flakes` enabled, and direnv with its
-[shell hook](https://direnv.net/docs/hook.html). From the repository root:
-
-```sh
-direnv allow
-direnv exec . lake exe cache get
-```
-
-Clone anywhere writable. Each clone prepares its own dependencies and creates
-its [acceptance worktree](docs/development.md#build-and-audit) on first use.
-See [new host setup](docs/development.md#new-host-setup) for local state,
-GitHub access and the optional Codex warning.
-
-The flake supplies the development tools. [lean-toolchain](lean-toolchain) and
-the Lake files pin Lean and Mathlib. Initial setup needs network access.
-Use `direnv exec . <command>` for noninteractive commands, or enter `nix develop`
-for an interactive shell.
-
-The [development guide](docs/development.md#development-environment) covers
-toolchain changes and their required checks.
+From the repository root, use `direnv exec . <command>` or enter `nix develop`.
+See [installation](docs/installation.md) for a new checkout and the
+[development guide](docs/development.md#development-environment) for toolchain changes.
 
 ## Build and audit
 

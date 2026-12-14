@@ -6,10 +6,7 @@ working on verification tooling. For library entry points, see the
 
 ## Development environment
 
-Install Nix with `nix-command` and `flakes` enabled, and install direnv with
-its [shell hook](https://direnv.net/docs/hook.html) enabled. From the repository
-root, run `direnv allow`. The checked-in `.envrc` loads the flake shell whenever
-you enter the directory. Without shell integration, use `nix develop`.
+For a new checkout, follow the [installation guide](installation.md).
 
 `flake.nix` declares the supporting tools, and `flake.lock` pins their Nixpkgs
 revision. The shell provides elan, Python, Node.js, Git, gh, curl, direnv and ripgrep.
@@ -34,22 +31,18 @@ policy. The repository configuration requires OpenCode 2.4.2 or later.
 
 ### New host setup
 
-Use a normal, non-sparse Git clone. No particular username, sibling checkout
-or Downloads directory is required. Follow the [README setup](../README.md#development-environment)
-in each new clone. Check the shell and offline tooling with
-`direnv exec . lean --version` and `direnv exec . ./check.sh --tooling`.
-These checks can run before downloading the Mathlib cache.
+[Installation](installation.md) covers the shell, dependency cache and optional
+direnv setup. Keep caches, verification receipts and worktree metadata local
+to each clone. To check the development shell before fetching Mathlib,
+run `lean --version` and `./check.sh --tooling` inside it.
 
-- Allow each checkout's reviewed `.envrc` separately. Let Nix, Elan and Lake
-  populate their caches locally. Leave `.direnv`, `.lake`, verification receipts
-  and Git worktree metadata behind when moving to a new clone.
-- Run `direnv exec . lake exe cache get` in the checkout that will first call
+- Run `lake exe cache get` in the checkout that will first call
   `check-candidate.py`. Its managed worktree links back to that checkout's
   package directory. Use a stable checkout for this step and retire the
   workspace as described below before removing its package donor.
 - For publication, check `git remote -v`, `git config user.name` and
   `git config user.email`. Configure Git push access and check
-  `direnv exec . gh auth status` for tracker access. Credentials stay local.
+  `gh auth status` for tracker access. Credentials stay local.
   Follow [cross-host integration](agents/completion.md#cross-host-integration)
   when another clone may publish.
 - Codex discovers the [optional model warning](agents/model-warning.md)
