@@ -586,3 +586,20 @@ newlines. Check that the lines reconstruct the file and that their
 concatenated token rows agree with the supplied rows. Both checks
 succeed at the default limits. Text reconstruction still takes most
 of the replay time. Track continued scaling work under #834.
+
+## Comparing order instances in the isolated arithmetic environment (#936)
+
+Use the [pinned replay](language-programme/subsystem.md#replay) with
+Lean 4.36.0. In the until case of
+[`Original.sat`](../../experiments/monitor-rca/RichBridge.lean), the
+model and the host both print the endpoint condition as `d ≤ n`.
+They use different instances of `LE ℕ`. Passing the witness unchanged
+fails. An `omega` proof using the unconverted hypothesis also failed
+kernel checking in a private reproduction.
+
+Prove the model comparison equivalent to `d < n + 1` in arbitrary
+models first. Transport along `arithmetic_le` and apply
+`Nat.lt_succ_iff` explicitly to cross the boundary. The strict waiting
+condition on earlier offsets already uses compatible relations.
+The earlier `Bridge.arithmetic_max` handles the related maximum issue.
+Neither fix changes the bound or relies on instance priority.

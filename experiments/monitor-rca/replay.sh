@@ -18,12 +18,12 @@ cp "$root"/experiments/monitor-rca/*.lean "$out/"
 cp "$root"/SquareKit/Temporal/{Monitor,Compactness}.lean "$out/SquareKit/Temporal/"
 cp "$root"/scripts/project_sources.py "$out/scripts/"
 cp "$root"/ProofAudit.lean "$out/"
-printf 'import Bridge\nimport Countermodel\n' >"$out/SquareApplications.lean"
+printf 'import RichBridge\n' >"$out/SquareApplications.lean"
 lake env bash -eu -c '
   cd "$1"
   export LEAN_PATH="$PWD:$LEAN_PATH"
   for name in SquareKit/Temporal/{Monitor,Compactness} Monitor Syntax Instances Dense \
-      Reversal Bridge Countermodel SquareApplications; do
+      Reversal Bridge Countermodel Until RichCodes Direct RichReversal RichBridge SquareApplications; do
     echo "Checking $name"
     lean -EhasSorry -R "$PWD" -o "$name.olean" "$name.lean"
   done

@@ -144,10 +144,9 @@ strength required. Keep the distinction visible when presenting
 proofs and compilation requests. A common satisfying trace is an
 existence result with no uniform executable selector.
 
-Two-bit truth tables for atoms and bounded until remain separate work.
-They need code operations and a comparison preserving the exact horizon,
-including the strict bound on the earlier operands of until. An
-expansion into the simple fragment would need a size analysis as well.
+[The full Boolean monitor experiment](until.md) extends these results
+to two-bit predicates and bounded until. It proves agreement of direct
+and expanded evaluation and counts the repeated syntax.
 
 ## Replay
 
