@@ -22,5 +22,6 @@ enabled = false
 [[hooks.UserPromptSubmit]]
 [[hooks.UserPromptSubmit.hooks]]
 type = "command"
+statusMessage = "Check conaled model and reasoning effort"
 command = 'root=$(git rev-parse --show-toplevel) && python3 "$root/scripts/model-warning.py" hook'
 timeout = 5
