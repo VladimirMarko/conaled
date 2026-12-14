@@ -90,6 +90,9 @@ build `Examples.SelectorSource` and run
 For [ordered histories](research/language-programme/observation.md#limits-and-replay),
 build `Examples.ExpressionLibrary`, regenerate the author declarations and
 check the scoped control and its proofs in the same temporary directory.
+For [executable representatives](research/language-programme/readback.md#replay),
+recheck both normal forms, the expansion counts and the failure of
+pointwise generation to imply uniformity.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.

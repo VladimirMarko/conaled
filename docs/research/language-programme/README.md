@@ -16,6 +16,9 @@ an author can define, including its program class and preservation laws.
 The [ordered observation](observation.md) relates this author proof to
 a scoped grammar and recovers all event handlers from one collection.
 
+The [executable representatives](readback.md) compare ordered lists
+with trees that support a change of answer algebra.
+
 The [scoped comparison](scoped.md) recovers the same observations
 under simultaneous substitution and tests for captured variables.
 
