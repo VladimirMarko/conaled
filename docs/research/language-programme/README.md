@@ -7,6 +7,10 @@ identifies existing implementations. This first experiment connects two of
 them without changing either. **Keep the categorical compiler for this
 fragment. Leave the choice of a common language core open.**
 
+The [next experiment](next.md) asks authors to compare two interpretations
+that share a component. It tests what needs a reader feature and what
+author-defined functions can already express.
+
 The [independent payload experiment](selection.md) extends this result to a
 computed index and an input chosen freely in its fiber.
 The [flag experiment](flag.md) computes the choice internally and identifies
