@@ -103,6 +103,9 @@ For [the splice trial](research/language-programme/splice.md#replay),
 check the two submissions together with the independent reference,
 syntax recovery and stack comparisons.
 
+For [style restoration](research/language-programme/styles.md#replay), replay
+the author file, the observation criteria and both compiled runs.
+
 For the [author project](research/language-programme/edit-language.md#run-it),
 run `bash experiments/expressions/documents/author/replay.sh` and
 `bash experiments/expressions/documents/author/test-copy.sh` for the shared fault.

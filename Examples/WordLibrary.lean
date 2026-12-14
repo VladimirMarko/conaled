@@ -57,4 +57,15 @@ theorem execution (env a : Ty) (s : Tail) (t : Build env a) (d : DataOf env) (z 
     stack env a s t d z = make (DataOf a) (StackOf s) (evalAt env a t d) z :=
   StackMachine.WordCode.execute_eq t ((),d) z
 
+def reverseWord (w : Word) := w.reverse
+
+theorem turn (x : Word) (i : Letter) :
+    reverseWord (appendWord (snoc emptyWord i) x) = snoc (reverseWord x) i := by
+  simp [reverseWord,appendWord,emptyWord,snoc]
+
+theorem unsnoc (x y : Word) (i j : Letter) (h : snoc x i = snoc y j) :
+    make Word Letter x i = make Word Letter y j := by
+  obtain ⟨a,b⟩ := List.append_inj' h rfl
+  exact Prod.ext a (List.singleton_inj.mp b)
+
 end SquareKit.Author

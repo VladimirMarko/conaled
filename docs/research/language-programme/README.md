@@ -14,6 +14,7 @@ assessments and a compiled control with explicit saved values.
 show exactly which summaries can be expressed by the edit language.
 [One author file](edit-language.md) defines that language and proves
 agreement through stack execution.
+[Style and restoration](styles.md) discovers the exact state forced by later edits.
 [The independent change trial](splice.md) asks both authors to extend
 the language after setup freezes.
 

@@ -121,6 +121,8 @@ other files, or recover a unique spelling or proof from a tree.
 
 ## Costs and remaining host work
 
+Figures refer to the [original author library](https://github.com/VladimirMarko/conaled/blob/414c2f899b238a3c910224db5aa8e1f6cad5ba9f/Examples/WordLibrary.lean). The later [style experiment](styles.md) adds three exports.
+
 Count physical lines including imports, comments and blanks. There
 are 54 definitions and 16 proofs in the author file. The other
 figures describe different responsibilities, so adding the columns

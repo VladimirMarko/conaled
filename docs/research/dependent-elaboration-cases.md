@@ -696,3 +696,47 @@ to use that abbreviation. In the [author comparison](../../experiments/expressio
 `Erased` and `Generated` expose `Prop` without changing the authored
 claims. This also allowed Boolean case analysis in `erases_iff`.
 Retest the negative control on toolchain changes.
+
+## Function composition under a wrapper (#989)
+
+The [style comparison](../../experiments/expressions/documents/style/LinkStyle.lean)
+uses an equality between functions obtained from a polymorphic program
+and from its recovered syntax. The sequence case applies binary
+congruence to two induction hypotheses. Here is a smaller check
+on Lean 4.35.0. It needs neither a dependent index nor the compiler.
+
+```lean
+import Applications.Stack.Machine
+
+def chain {A : Type} (p q : A → A) := fun x => q (p x)
+def wrapped {A : Type} (p q : A → A) := chain p q
+
+example {A : Type} {p q f g : A → A} (u : p = f) (v : q = g) : wrapped p q = g ∘ f := by
+  fail_if_success exact congrArg₂ (fun x y : A → A => y ∘ x) u v
+  have joined := congrArg₂ (fun x y : A → A => y ∘ x) u v
+  exact joined
+
+example {A : Type} {p q f g : A → A} (u : p = f) (v : q = g) : chain p q = g ∘ f := by
+  exact congrArg₂ (fun x y : A → A => y ∘ x) u v
+```
+
+Save as a Lean file and run `lake env lean -EhasSorry -j1` on it
+after building the import. Removing `fail_if_success` exposes an
+application type mismatch on `u`. Lean expects `(fun x => x) = f`
+where the proof gives `p = f`. Without the wrapper the same direct
+application succeeds. Keeping the wrapped statement and inferring the
+proof before supplying it to the goal also succeeds, as in the style
+comparison. This is a type mismatch at the application, distinct from
+the [triangle timeout](#triangle-conversion-848). No resource changes
+were needed. The example isolates a difference in elaboration. It
+does not establish a cause inside the unifier.
+
+In the preceding [splice trial](language-programme/splice.md),
+the direct author independently used the same repair for a different
+projection problem. Inside a pair equality,
+`congrArg Prod.fst (ih p)` expected the induction hypothesis to
+establish the equation for the whole splice. The second projection
+had the same problem. Binding each projection before applying
+`Prod.ext` worked. The [first attempt](../../experiments/expressions/documents/splice/lean/first.patch)
+reconstructs the failure from the checked version. Both examples use
+the same proof construction before and after the change.
