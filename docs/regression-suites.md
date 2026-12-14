@@ -93,6 +93,9 @@ check the scoped control and its proofs in the same temporary directory.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.
+For [branching program compilation](research/language-programme/lowering.md#replay),
+check the two compiler routes and the counterexamples in a fresh directory
+using the linked build and replay commands.
 For [equations and proof transport](research/language-programme/equations.md#replay),
 build `Examples.InterpretationLaws`, run `python3 scripts/test-check-law.py`
 and check the standalone proofs with the linked commands.
