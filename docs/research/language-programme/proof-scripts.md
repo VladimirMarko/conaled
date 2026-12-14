@@ -149,5 +149,5 @@ checking, the row checks 0.52 and 0.83 seconds and the proof request
 exceeding 12 GB resident memory. These are local observations with
 other tests running. No speedup or incremental checking follows.
 The [prepared input comparison](prepared.md) measures how much of this
-work can be shared between requests. The binary client with explicit
-structural steps remains open. Keep the script syntax experimental.
+work can be shared between requests. The [binary client](structural.md) adds
+explicit structural steps and a bounded recipe for proposing them. Keep the script syntax experimental.

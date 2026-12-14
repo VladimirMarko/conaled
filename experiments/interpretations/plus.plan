@@ -1,0 +1,18 @@
+law zeroRight
+let z lit
+return add:x:z
+return x
+middle
+law zeroLeft
+let z null
+return merge:z:x
+return x
+target
+law evenLeft
+let z even
+return paritySum:z:x
+return x
+first
+derive zeroRight zeroLeft
+second
+derive zeroLeft evenLeft

@@ -1,0 +1,35 @@
+law undo
+let w turn:x:v
+return turn:w:v
+return x
+law origin
+let z start
+return turn:z:z
+return start
+instantiate twice undo
+let z start
+return turn:z:z
+return v
+chain goal twice origin
+middle
+law back
+let z mix:v:x
+return mix:v:z
+return x
+law base
+let z seed
+return mix:z:z
+return seed
+target
+law recover
+return x
+let t diff:v:x
+let u shift:t
+let w diff:v:u
+return shift:w
+reverse undoMix recover
+first
+align undo back b pls prf prpls prprf / / b /
+align origin base b pls prf / / b /
+second
+align back undoMix b b pplf pprs pprb pprpplf pprpprs / / b b b /

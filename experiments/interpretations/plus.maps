@@ -1,0 +1,25 @@
+op add 2
+op lit 0
+program line
+return add:x:v
+middle
+op merge 2
+op null 0
+image add a b
+return merge:b:a
+image lit
+return null
+target
+op paritySum 2
+op even 0
+image merge a b
+return paritySum:a:b
+image null
+return even
+size 2
+model bits
+paritySum 0 1 1 0
+even 0
+model union
+paritySum 0 1 1 1
+even 0

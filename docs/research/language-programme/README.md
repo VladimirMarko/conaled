@@ -82,6 +82,8 @@ counterexample and transport a proof from declared axioms.
 identify a single stale proof after an operation changes.
 [Prepared inputs](prepared.md) let several requests reuse checked text
 while comparing each current file against the prepared version.
+[Binary proof replay](structural.md) makes the structural steps between
+an image and its named proof explicit and editable.
 
 ## Try the first program
 

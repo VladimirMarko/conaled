@@ -1,3 +1,4 @@
+import SquareKit.FirstOrderReduction
 import Examples.ScriptSyntax
 
 /-! A named proof has two endpoints and a derivation in the original equational
@@ -99,19 +100,63 @@ def stage (σ : Vocabulary) (rs : List Row) : Except String (Stage σ × List Ro
   let (env,rs) ← steps rs.length (initial a) rs
   return (⟨a,env⟩,rs)
 
-def references (a : Axioms σ) : List Row → Except String (Entries String)
+/-- Two paths from the requested image and two from the cited equation.
+Each pair of corresponding endpoints must reach the same typed term. -/
+structure Plan where
+  lhs : List String
+  rhs : List String
+  fromLeft : List String
+  fromRight : List String
+
+def Plan.tokens (p : Plan) : List String :=
+  p.lhs ++ ["/"] ++ p.rhs ++ ["/"] ++ p.fromLeft ++ ["/"] ++ p.fromRight
+
+/-- Compose the structural steps and the original proof, keeping the
+requested equation as the conclusion. -/
+def Done.align (d : Done a) (u w : Program σ) (p : Plan) :
+    Except String (Proof (theory a) (equate u w)) := do
+  let l ← Reduction.replay (theory a) u p.lhs
+  let r ← Reduction.replay (theory a) w p.rhs
+  let x ← Reduction.replay (theory a) d.lhs p.fromLeft
+  let y ← Reduction.replay (theory a) d.rhs p.fromRight
+  let mid : Done a := ⟨x.out, y.out, two (.trans _ d.rhs _)
+    (two (.trans _ d.lhs _) (one (.symm _ _) x.proof) d.proof) y.proof⟩
+  let k ← mid.asProof l.out r.out
+  return two (.trans u r.out w)
+    (two (.trans u l.out r.out) l.proof k) (one (.symm _ _) r.proof)
+
+def Done.suggest (d : Done a) (u w : Program σ) (fuel : Nat) : Except String Plan := do
+  let plan : Plan := ⟨← Reduction.suggest (theory a) u fuel,
+    ← Reduction.suggest (theory a) w fuel, ← Reduction.suggest (theory a) d.lhs fuel,
+    ← Reduction.suggest (theory a) d.rhs fuel⟩
+  let _ ← d.align u w plan
+  return plan
+
+abbrev Selection := String × Option Plan
+
+def references (a : Axioms σ) : List Row → Except String (Entries Selection)
   | [] => pure []
-  | ["send",name,proof] :: rs => do
+  | row :: rs => do
+    let (name, proof, plan) ← match row with
+      | ["send", name, proof] => pure (name, proof, none)
+      | "align" :: name :: proof :: steps => do
+        let [l, r, x, y] := steps.splitOn "/" | throw "expected four routes"
+        pure (name, proof, some (Plan.mk l r x y))
+      | _ => throw "expected send AXIOM PROOF or align with four routes"
     unless a.any (·.name == name) do throw s!"undeclared axiom {name}"
-    FiniteTheory.insert (← references a rs) name proof
-  | _ => throw "expected send AXIOM PROOF"
+    FiniteTheory.insert (← references a rs) name (proof, plan)
 
 def certifyOne (a : Axioms σ) (b : Stage τ) (i : Translation.MapOf σ τ)
-    (refs : Entries String) (k : Key a) :
+    (refs : Entries Selection) (k : Key a) :
     Except String (Proof (theory b.axioms) (image i (theory a k))) := do
   let law := a.get k
-  let d ← fetch b.proofs (← fetch refs law.name)
-  d.asProof (Interpretation.translate i law.lhs) (Interpretation.translate i law.rhs)
+  let (name, p) ← fetch refs law.name
+  let d ← fetch b.proofs name
+  let u := Interpretation.translate i law.lhs
+  let w := Interpretation.translate i law.rhs
+  match p with
+  | none => d.asProof u w
+  | some plan => d.align u w plan
 
 def certifyAll (a : Axioms σ) (b : Stage τ) (i : Translation.MapOf σ τ) (rs : List Row) :
     Except String (MapProof a b.axioms i) := do
@@ -131,5 +176,25 @@ def read (j : Translation.Job) (rs : List Row) : Except String (Chain j) := do
   let (c,["first"] :: rs) ← stage j.target rs | throw "expected first"
   let [f,g] := rs.splitOn ["second"] | throw "expected second"
   return ⟨a,b,c,f,g⟩
+
+def propose (a : Axioms σ) (b : Stage τ) (i : Translation.MapOf σ τ)
+    (fuel : Nat) (row : Row) : Except String Row := do
+  let ["derive", name, proof] := row | return row
+  let some law := a.find? (·.name == name) | throw s!"undeclared axiom {name}"
+  let d ← fetch b.proofs proof
+  let plan ← d.suggest (Interpretation.translate i law.lhs)
+    (Interpretation.translate i law.rhs) fuel
+  return "align" :: name :: proof :: plan.tokens
+
+/-- Expand only image requests. Check the two proof maps before printing
+any rows. A later replay still checks the selected goal and model. -/
+def expand (maps script : List Row) (fuel : Nat) : Except String (List Row) := do
+  let j ← Translation.read maps
+  let c ← read j script
+  let f ← c.first.mapM (propose c.source.axioms c.middle j.first fuel)
+  let g ← c.second.mapM (propose c.middle.axioms c.target j.second fuel)
+  let _ ← certifyAll c.source.axioms c.middle j.first f
+  let _ ← certifyAll c.middle.axioms c.target j.second g
+  return script.takeWhile (· != ["first"]) ++ [["first"]] ++ f ++ [["second"]] ++ g
 
 end SquareKit.FiniteTheory.Script

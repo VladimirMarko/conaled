@@ -85,9 +85,18 @@ private def getClaim (r : Request) (mode : String) (args : List String) :
   | _,_ => throw "expected check, emit or reuse without inputs, or counter or reuse-counter with X V"
 
 def main (args : List String) : IO UInt32 := do
+  if let ["expand", maps, script, count] := args then
+    let some fuel := count.toNat? | IO.eprintln "expected step bound"; return 1
+    let ms := rows (← IO.FS.readFile maps)
+    let rs := rows (← IO.FS.readFile script)
+    match expand ms rs fuel with
+    | .error msg => IO.eprintln msg; return 1
+    | .ok out =>
+      for row in out do IO.println (String.intercalate " " row)
+      return 0
   if let ["prepare", role, path] := args then return ← prepare role path
   let maps :: script :: mode :: label :: model :: extra := args
-    | IO.eprintln "expected prepare ROLE PATH or MAPS SCRIPT MODE PROOF MODEL [X V]"; return 1
+    | IO.eprintln "expected prepare ROLE PATH, expand MAPS SCRIPT STEPS or MAPS SCRIPT MODE PROOF MODEL [X V]"; return 1
   let source ← IO.FS.readFile maps
   let text ← IO.FS.readFile script
   let ms := rows source
