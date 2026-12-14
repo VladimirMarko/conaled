@@ -787,6 +787,7 @@ import Examples.ForcedControls
 import Examples.SharedReplay
 import Examples.AssignmentPlan
 import Examples.CharacterSource
+import Examples.ValuePositions
 import Examples.ExpressionLibrary
 import Examples.SelectorSource
 import Examples.InterpretationLaws

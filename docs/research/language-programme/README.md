@@ -16,6 +16,9 @@ an author can define, including its program class and preservation laws.
 The [ordered observation](observation.md) relates this author proof to
 a scoped grammar and recovers all event handlers from one collection.
 
+The [scoped comparison](scoped.md) recovers the same observations
+under simultaneous substitution and tests for captured variables.
+
 The [independent payload experiment](selection.md) extends this result to a
 computed index and an input chosen freely in its fiber.
 The [flag experiment](flag.md) computes the choice internally and identifies

@@ -90,6 +90,9 @@ build `Examples.SelectorSource` and run
 For [ordered histories](research/language-programme/observation.md#limits-and-replay),
 build `Examples.ExpressionLibrary`, regenerate the author declarations and
 check the scoped control and its proofs in the same temporary directory.
+For [scoped substitution](research/language-programme/scoped.md#replay),
+also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
+Replay the expression and tree comparisons together as linked.
 For [equations and proof transport](research/language-programme/equations.md#replay),
 build `Examples.InterpretationLaws`, run `python3 scripts/test-check-law.py`
 and check the standalone proofs with the linked commands.
