@@ -15,6 +15,8 @@ The [native branch](native-bit.md) puts that choice inside the dependent
 projection and recovers its ordered tests from the translated term.
 [Branch models](branch-model.md) characterize expansion in a family
 of interpretations and show why the old rules alone cannot guarantee it.
+[Reflection](reflection.md) recovers old proofs for four families of
+questions, even through a new intermediate term with no old substitute.
 The [compiler reversal](reversal.md) tests which local laws follow from
 correctness and separates that question from [trace compactness](compactness.md).
 The [weak arithmetic proof](subsystem.md) shows that simple monitor

@@ -114,8 +114,8 @@ syntax. `agreement` compares the semantic fields with execution after
 every stack tail. No evaluator for arbitrary eliminator syntax is assumed.
 
 The counterexample rules out universal expansion already within these
-models. It does not give an old judgment with a new proof. The reverse
-direction for derivations remains a separate question. Other semantics
+models. It does not give an old judgment with a new proof. The [reverse direction for derivations](reflection.md)
+holds for a fragment by using a different model. Other semantics
 may also need more than a section, for instance a compatibility law
 with reindexing beyond ordinary substitution.
 

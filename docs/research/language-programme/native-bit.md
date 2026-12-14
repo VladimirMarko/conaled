@@ -133,8 +133,9 @@ and had prior exposure to the example. This is separate from the
   theory admits a model that cannot expand, even though the packet
   model does expand.
 
-Test reflection separately on a fragment admitting intermediate new
-terms, or give an old conclusion witnessing failure. Before adopting the
+[A reflection test](reflection.md) recovers old conclusions in a
+fragment with mixed intermediate expressions and a checked obstruction
+to translating the entire extension back. Before adopting the
 table as an author interface, try a fresh declaration whose premises
 change context and compare the remaining handwritten obligations.
 

@@ -1,7 +1,7 @@
 import Examples.NativeBitValues
 
 /-! Soundness of the entire old projection theory with declarations
-and congruences. This presentation Has no eta rule. -/
+and congruences. This presentation has no eta rule. -/
 namespace SquareKit.NativeBit.Semantics
 open DependentTheoryMaps DependentPairPresentations DependentPairJudgments Contextual
 open Projection
