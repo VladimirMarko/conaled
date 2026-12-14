@@ -302,6 +302,7 @@ import Examples.StyleLinkedCases
 import Examples.StylePublicationCases
 import Examples.StyleCursorCases
 import Examples.StyleBatchCases
+import Examples.StyleRetryCases
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
