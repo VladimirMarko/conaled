@@ -79,14 +79,15 @@ private def expression (env : Entries (Expr σ Γ)) (word : String) : Except Str
   let op := Op.call s.val s.property
   return .prim op (← arguments env name s.val.arity args)
 
-private def body {Γ : Ctx} (env : Entries (Expr σ Γ)) :
+/-- Read a body over exactly the supplied lexical environment. -/
+def readBody {Γ : Ctx} (env : Entries (Expr σ Γ)) :
     List Row → Except String (Expr σ Γ × List Row)
   | ["let", name, word] :: rest => do
     NamedChoices.checkName 2 name
     let rhs ← expression env word
     let next : Entries (Expr σ (.base :: Γ)) :=
       (name, .var .here) :: env.map fun (k, e) => (k, Term.rename (fun v => .there v) e)
-    let (t, rows) ← body next rest
+    let (t, rows) ← readBody next rest
     return (.letE rhs t, rows)
   | ["return", word] :: rest => do return (← expression env word, rest)
   | _ => .error "expected let NAME EXPR or return EXPR"
@@ -95,7 +96,7 @@ private def inputs : Entries (Program σ) :=
   [("x", .var (.there .here)), ("v", .var .here)]
 
 def readProgram (σ : Vocabulary) (rows : List Row) : Except String (Program σ × List Row) :=
-  body inputs rows
+  readBody inputs rows
 
 def readLimits (n : Nat) (bounds : Row) : Except String (List Nat) := do
   let limits ← vector (n+1) bounds

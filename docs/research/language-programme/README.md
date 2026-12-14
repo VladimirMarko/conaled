@@ -60,6 +60,8 @@ proofs while preserving the original file and request indices.
 and distinguishes legal inputs from legal results.
 [Relations between different carriers](relations.md) let a file author
 choose which values may correspond and test a route through a third model.
+[Authored translations](translations.md) give one vocabulary a meaning
+by programs of another and run the composite through the stack compiler.
 
 ## Try the first program
 

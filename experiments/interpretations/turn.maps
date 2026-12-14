@@ -1,0 +1,31 @@
+op turn 2
+op start 0
+program move
+let z start
+let x turn:x:v
+return x
+middle
+op mix 2
+op seed 0
+image turn a b
+return mix:b:a
+image start
+return seed
+target
+op diff 2
+op shift 1
+op zero 0
+image mix a b
+let t diff:a:b
+return shift:t
+image seed
+return zero
+size 4
+model basic
+diff 0 3 2 1 1 0 3 2 2 1 0 3 3 2 1 0
+shift 2 3 0 1
+zero 0
+model changed
+diff 2 1 0 3 3 2 1 0 0 3 2 1 1 0 3 2
+shift 2 3 0 1
+zero 0

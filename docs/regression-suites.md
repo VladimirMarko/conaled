@@ -58,6 +58,11 @@ For the experimental recovery rules, run
 [building the fixtures](research/language-programme/inference.md#replay).
 This checks generated proofs and the two deliberately rejected projections.
 
+For [authored interpretations](research/language-programme/translations.md#replay),
+build `Examples.InterpretedOperations` and `Examples.InterpretationReplay`,
+then run `python3 scripts/test-interpret.py` and
+`lake env lean -EhasSorry experiments/interpretations/Turn.lean`.
+
 For [checked source reuse](research/language-programme/reuse.md#replay),
 build `Examples.CheckedSource` and follow the linked temporary module
 replay. This covers both file readers, invalidation and refreshed answers.
