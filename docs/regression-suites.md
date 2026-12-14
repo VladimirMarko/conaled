@@ -67,6 +67,9 @@ then run `python3 scripts/test-interpret.py` and
 For [comparing compiled paths](research/language-programme/comparison.md#replay),
 build `Examples.PathControls` and `Examples.ScriptReplay` and run
 `python3 scripts/test-compare-paths.py`.
+For [least comparisons](research/language-programme/forced.md#replay),
+build `Examples.ForcedControls` and check the standalone Turn and Forced
+modules together as linked.
 For [shared interpretation paths](research/language-programme/shared.md#replay),
 build `Examples.SharedReplay`, run `python3 scripts/test-shared.py` and
 check `lake env lean -EhasSorry experiments/interpretations/sharing/Direct.lean`.

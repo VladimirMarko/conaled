@@ -639,3 +639,20 @@ the exact contents and order of the new files and permits two requests
 to share one tokenization proof. It changes the input interface. There
 is no proof about concatenation into the old single file or general
 bound on a safe section size.
+
+## Turning a witness into a forced pair (#961)
+
+In the [turn example](../../experiments/interpretations/Forced.lean),
+checking the equality of the folded operation tree with (3,1) worked.
+Specializing `forced_by` directly to prove membership in the computed
+closure reached the default maximum recursion depth. Even binding
+the specialized `FiniteGeneration.mem_iff` with `have` first left a
+recursion failure in the final application.
+
+Prove the implication from a replayed tree to membership in **any**
+compatible extension while the destinations and input set are still
+variables. Then specialize [`unavoidable`](../../Examples/ForcedPairs.lean)
+to the same concrete tree. For the concrete membership question,
+rewrite the computed set by `inferred` before checking membership.
+This preserves both the universal explanation and the concrete pair.
+The example does not isolate the kernel reduction responsible.

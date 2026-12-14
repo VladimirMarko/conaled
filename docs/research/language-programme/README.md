@@ -88,6 +88,8 @@ can also check a search order or uniqueness.
 by programs of another and run the composite through the stack compiler.
 [Comparing paths](comparison.md) checks agreement up to labels across
 different models and interpretations, or replays a separating input.
+[Least comparisons](forced.md) derive the output pairs forced by the
+required inputs and isolate extra pairs required by labels.
 [Sharing a suffix](shared.md) checks which proofs two routes select
 and where their compiled outputs differ.
 [Author-defined comparisons](expressions.md) use typed functions to
