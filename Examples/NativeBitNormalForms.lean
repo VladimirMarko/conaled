@@ -9,23 +9,28 @@ open DependentPairTypedClient (structural declaration contextN typeN pairRule de
 open DependentPairComputedTyping (familyTyped indexTyped)
 abbrev RawIndex := PExpr SingleV
 
-variable {a b w A B' : RawIndex}
+section
+variable {V : Type} {Δ : Context projectionSignature V} {a b w A B' : PExpr V}
 
-def refl (h : Old (term Γ a A)) : Old (termEq Γ a a A) :=
+def refl (h : Old (term Δ a A)) : Old (termEq Δ a a A) :=
   structural (.termRefl _ _ _) (Fin.cases h fun i => Fin.elim0 i)
 
-def reverse (h : Old (termEq Γ a b A)) : Old (termEq Γ b a A) :=
+def reverse (h : Old (termEq Δ a b A)) : Old (termEq Δ b a A) :=
   structural (.termSymm _ _ _ _) (Fin.cases h fun i => Fin.elim0 i)
 
-def chain (h : Old (termEq Γ a b A)) (k : Old (termEq Γ b w A)) : Old (termEq Γ a w A) :=
+def chain (h : Old (termEq Δ a b A)) (k : Old (termEq Δ b w A)) : Old (termEq Δ a w A) :=
   structural (.termTrans _ _ _ _ _) (Fin.cases h (Fin.cases k fun i => Fin.elim0 i))
 
-def convertTerm (h : Old (term Γ a A)) (e : Old (typeEq Γ A B')) : Old (term Γ a B') :=
+def convertTerm (h : Old (term Δ a A)) (e : Old (typeEq Δ A B')) : Old (term Δ a B') :=
   structural (.convert _ _ _ _) (Fin.cases h (Fin.cases e fun i => Fin.elim0 i))
 
-def convertLaw (h : Old (termEq Γ a b A)) (e : Old (typeEq Γ A B')) :
-    Old (termEq Γ a b B') :=
+def convertLaw (h : Old (termEq Δ a b A)) (e : Old (typeEq Δ A B')) :
+    Old (termEq Δ a b B') :=
   structural (.convertEq _ _ _ _ _) (Fin.cases h (Fin.cases e fun i => Fin.elim0 i))
+
+end
+
+variable {a b : RawIndex}
 
 def overB (e : Old (termEq Γ a b N)) : Old (typeEq Γ (B a) (B b)) :=
   declarationCongruence (.B Γ a b) (Fin.cases contextN (Fin.cases e fun i => Fin.elim0 i))

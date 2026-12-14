@@ -771,6 +771,8 @@ import Examples.NativeBitDetour
 import Examples.NativeBitEmitted
 import Examples.DependentPairReconstruction
 import Examples.NativeBitReflectionLimit
+import Examples.NativeBitMixed
+import Examples.NativeBitLimits
 import Examples.FirstOrderReversal
 import Examples.FirstOrderContext
 import Examples.ChoiceSubstitution

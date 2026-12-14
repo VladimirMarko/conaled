@@ -62,6 +62,8 @@ of interpretations and show why the old rules alone cannot guarantee it.
 and shows when a projection model supports dependent splitting.
 [Reflection](reflection.md) recovers old proofs for four families of
 questions, even through a new intermediate term with no old substitute.
+[Independent inputs](colors.md) extend reflection to multiple variables
+in one fiber by varying a two-color interpretation.
 The [compiler reversal](reversal.md) tests which local laws follow from
 correctness and separates that question from [trace compactness](compactness.md).
 The [weak arithmetic proof](subsystem.md) shows that simple monitor

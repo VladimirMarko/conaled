@@ -21,6 +21,9 @@ Three distinctions matter.
   old conclusions. The intermediate terms may have no possible old image.
   Recovering the conclusion need not reproduce the way it was proved.
 
+The [independent input comparison](colors.md) extends this test to membership and
+equality of payloads supplied separately at the same index.
+
 ## Ask a question
 
 A `Request` contains syntax and natural numbers. Each question lives in

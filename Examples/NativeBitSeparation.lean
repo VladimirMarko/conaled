@@ -56,20 +56,22 @@ theorem separates : Function.Injective code := by
 
 abbrev read (e : PExpr SingleV) := (prior tagged).eval (index 0) e
 
-theorem reads (e : Word) : read e.expression = val (.number (code e)) := by
+theorem reads_with (F : Family) (step : F.step = tagged.step) (other : F.other = tagged.other)
+    (e : Word) : (prior F).eval (index 0) e.expression = val (.number (code e)) := by
   induction e with
   | var v =>
     rcases v with i | i
     · rfl
     · exact i.elim
   | successor e ih =>
-    unfold read at *
-    rw [IndexTerm.expression, eval_s, ih]
+    rw [IndexTerm.expression, eval_s, ih, step]
     rfl
   | double e ih =>
-    unfold read at *
-    rw [IndexTerm.expression, eval_d, ih]
+    rw [IndexTerm.expression, eval_d, ih, other]
     rfl
+
+theorem reads (e : Word) : read e.expression = val (.number (code e)) :=
+  reads_with tagged rfl rfl e
 
 theorem fits : (prior tagged).Fits Γ (index 0) :=
   (prior tagged).extend (fun v => v.elim) (show Has (val (.number 0)) natural from rfl)
