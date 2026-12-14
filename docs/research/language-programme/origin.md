@@ -119,6 +119,6 @@ migration. The separate extension changes zero of them. An author
 who wants the new distinction has to carry it through both binds in
 the new nested helper. Calling the old helper after erasure loses it.
 For this reviewer keep the old language available and record the
-distinction only where it is needed. A packet operation combining two
-independently selectable bodies would invalidate the single-leaf argument.
+distinction only where it is needed. [Packet branches](branches.md)
+test a two-body operation where one saved bit can fail.
 This trial gives no reason to put a tag on every compiled value.
