@@ -499,3 +499,42 @@ needs `run_fields` for arbitrary sections and its specialization `run_eq`.
 Keep execution as a separate observation. Converting a large closed
 example by reflexivity repeats work even when a checked theorem already
 predicts the result. No timeout or compiler performance claim follows.
+
+## Replaying a file through an indexed certificate (#924)
+
+Build `Examples.TheoryReplay`. In the [signals example](language-programme/theory-files.md)
+run `theory "$file" emit first blink > "$out/First.lean"` and check
+with `lake env lean -EhasSorry -j1 -Dprofiler=true "$out/First.lean"`.
+The generated theorem retains the source, comparison name and program
+name as indices of [Certified](../../Examples/TheoryReplay.lean).
+Its first field retains the obligations. Its other field gives the
+guarantee by matching the result of parsing and resolving the request.
+
+To isolate a conversion, keep the import, open, source and file equality
+from First.lean. Replace the theorem with
+
+```lean
+def Expanded (src route program : String) : Prop :=
+  match request src route program with
+  | .error _ => False
+  | .ok ⟨_, _, q⟩ => q.Guarantee
+
+example : Expanded source "first" "blink" :=
+  (certify source "first" "blink" (by decide +kernel)).guarantee
+```
+
+This example projects the existing field into a separately written
+statement. It hits the default recursion limit on Lean 4.35.0.
+Adding `set_option maxRecDepth 2000 in` immediately before this example
+reached the default 200,000 heartbeat limit during weak head normalization.
+The generated theorem passes at default settings. A sample attributed
+8.97 seconds to type checking. Keeping the indexed result spares the
+elaborator this conversion. It still costs the kernel work to check the
+file. For clients that need the expanded guarantee, consume the field
+generically before specializing to a large source.
+
+An earlier attempt to construct a computable decision instance by
+simplifying the goal introduced equality transport that stopped reduction.
+The [finite table laws](../../Examples/FiniteTheory.lean) now use
+`decidable_of_iff` for the nullary and binary cases and reuse the unary
+decision directly. This is a separate issue from converting the result.

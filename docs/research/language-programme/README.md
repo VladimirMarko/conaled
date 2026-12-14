@@ -31,6 +31,8 @@ The [named FIFO cursor](cursor.md) tests these ideas on two physical
 layouts where different positions can contain the same value.
 The [held-out weaving trial](held-out.md) asks a fresh author to
 choose an extension and define its interpretations after the freeze.
+[Finite theory files](theory-files.md) let an author supply a vocabulary,
+models, observations and comparisons without editing Lean.
 
 ## Try the first program
 

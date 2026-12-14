@@ -1,0 +1,21 @@
+size 3
+op f 1
+limit 1 2 3
+model A
+f 0 0 0
+model B
+f 1 1 1
+model C
+f 0 0 0
+observe coarse 0 0 1
+observe exact 0 1 2
+compare ab A B coarse
+compare bc B C coarse
+via ac ab bc
+compare strict A B exact
+program pick
+return f:x
+program old
+let x f:x
+return v
+subst new old f:v x

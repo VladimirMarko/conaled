@@ -1,0 +1,22 @@
+size 3
+op other 1
+op resolve 2
+limit 1 3 3
+
+model borrower
+other 0 2 1
+resolve 0 1 2 1 1 1 2 2 2
+model library
+other 0 2 1
+resolve 0 1 2 1 1 2 2 1 2
+
+observe supplied 0 1 1
+observe edition 0 1 2
+compare supply borrower library supplied
+compare format borrower library edition
+
+program loan
+let x other:x
+return resolve:v:x
+
+subst swapped loan v x

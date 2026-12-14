@@ -1,0 +1,18 @@
+size 3
+op get 2
+limit 3 1 1
+model L
+get 0 1 2 0 1 2 0 1 2
+model R
+get 0 2 1 0 2 1 0 2 1
+model B
+get 0 1 0 0 1 0 0 1 0
+observe coarse 0 1 1
+observe exact 0 1 2
+compare pass L R coarse
+compare fail B B coarse
+compare strict L R exact
+program prior
+let z get:v:x
+return get:z:x
+subst client prior v x

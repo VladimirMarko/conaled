@@ -1,0 +1,38 @@
+size 3
+op rest 0
+op flip 1
+op tint 1
+limit 3 1 1
+
+model gold
+rest 0
+flip 1 0 0
+tint 2 0 0
+model blue
+rest 0
+flip 2 0 0
+tint 2 0 0
+model green
+rest 0
+flip 2 0 0
+tint 2 0 0
+
+observe lit 0 1 1
+observe exact 0 1 2
+compare first gold blue lit
+compare second blue green lit
+via lamps first second
+compare strict gold blue exact
+
+program blink
+let y flip:x
+let x flip:y
+return flip:x
+
+program keep
+return v
+
+subst exchanged blink v x
+
+program flash
+return tint:x
