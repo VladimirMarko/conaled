@@ -52,6 +52,8 @@ two specializations per binder or a single compiled continuation.
 the prefix has a predictable bit and compares dynamic work.
 [First-order blocks](blocks.md) store one continuation per binder,
 then compare calling it repeatedly with reusing results for equal bits.
+[Pruning](pruning.md) sends result demand back through these binders.
+One family still generates exponentially many entries for an empty answer.
 
 The [held-out observation change](change.md) compares a new pair of
 event handlers supplied independently through expressions and Lean.

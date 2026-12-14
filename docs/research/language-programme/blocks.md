@@ -105,6 +105,8 @@ The live example must produce 2^d successes. In the last row, however,
 the final body rejects every prefix result. Exponential intermediate
 work remains even with an empty final answer. Choosing whether to
 construct the prefix is a separate compiler problem.
+[The pruning experiment](pruning.md) removes all that work on rejection
+and isolates a harder case with correlated tests.
 
 ## Replay
 

@@ -153,6 +153,8 @@ For [sharing and dynamic calls](research/language-programme/continuations.md#rep
 run `bash experiments/expressions/histories/compiler/reuse.sh`, including the earlier comparison.
 For [typed blocks](research/language-programme/blocks.md#replay), run
 `bash experiments/expressions/histories/blocks/replay.sh`. This includes the sharing replay.
+For [pruning](research/language-programme/pruning.md#replay), run
+`bash experiments/expressions/histories/pruning/replay.sh`. This includes the block replay.
 For [branching program compilation](research/language-programme/lowering.md#replay),
 check the two compiler routes and the counterexamples in a fresh directory
 using the linked build and replay commands.
