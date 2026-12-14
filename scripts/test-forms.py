@@ -94,6 +94,25 @@ class Forms(unittest.TestCase):
                        check=True, capture_output=True)
         self.assertIn("stale", self.invoke(GOOD, "replay", ok=False))
 
+    def test_abstract_carriers(self):
+        case = (CASES / "abstract.forms").read_text()
+        report = self.invoke(case)
+        for proof in ("common", "example", "layouts", "lists", "split", "coincide"):
+            self.assertIn("user_" + proof, report)
+        for bad in (case.replace("Represents represented", "Represents"),
+                    case.replace("Represents represented", "Represents identical"),
+                    case.replace("Different Layout", "Equal Layout")):
+            self.assertNotEqual(case, bad)
+            self.assertIn("error", self.invoke(bad, ok=False))
+
+    def test_representation_boundary(self):
+        for text in ("(use Small Number) (def leak ((B Small) (b B)) Number b)",
+                     "(use Layout Number) (def leak ((b Layout)) Number b)",
+                     "(use Small) (def tooLarge () Small Small)"):
+            self.assertIn("error", self.invoke(text, ok=False, explicit=True))
+        self.invoke("(use Small Number) (def supplied ((B Small) "
+                    "(read (all ((b B)) Number)) (b B)) Number (read b))")
+
     def test_convenience(self):
         simple = """(use Arrow Point Equal same after shift identity initial Code interpret)
 (def follow ((a Arrow)) Arrow (after a shift))

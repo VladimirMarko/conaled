@@ -1,0 +1,51 @@
+(use Small Truth Equal Both pair along)
+
+(prove common ((T Small) (B Small) (X Small)
+    (denote (all ((a T) (u X)) X))
+    (run (all ((a T) (v B)) B))
+    (rel (all ((v B) (u X)) Truth))
+    (sound (all ((a T) (v B) (u X) (w (rel v u)))
+      (rel (run a v) (denote a u))))
+    (p T) (q T)
+    (agree (all ((t X)) (Equal X (denote p t) (denote q t))))
+    (b B) (x X) (h (rel b x)))
+  (Both (rel (run p b) (denote q x)) (rel (run q b) (denote q x)))
+  (pair (rel (run p b) (denote q x)) (rel (run q b) (denote q x))
+    (along X (rel (run p b)) (denote p x) (denote q x)
+      (agree x) (sound p b x h))
+    (sound q b x h)))
+
+(use Expr Box Rational input zero plus opposite Inside image point unit wide origin)
+(use Different enclose cancel)
+
+(def sum () Expr (plus input (opposite input)))
+(def literal () Expr zero)
+
+(prove example ((b Box) (x Rational) (h (Inside b x)))
+  (Both (Inside (image sum b) (point literal x)) (Inside (image literal b) (point literal x)))
+  (common Expr Box Rational point image Inside enclose sum literal cancel b x h))
+
+(prove first () (Equal Box (image sum unit) wide) compute)
+(prove second () (Equal Box (image literal unit) origin) compute)
+(prove separated () (Different Box (image sum unit) (image literal unit)) compute)
+
+(use Letter Word Layout Edits red blue done put pop emptyWord emptyLayout)
+(use Represents Identical reference layoutRun listRun represented identical slide)
+
+(def early () Edits (put red (put blue (pop done))))
+(def late () Edits (put red (pop (put blue done))))
+
+(prove layouts ((b Layout) (x Word) (h (Represents b x)))
+  (Both (Represents (layoutRun early b) (reference late x))
+        (Represents (layoutRun late b) (reference late x)))
+  (common Edits Layout Word reference layoutRun Represents represented
+    early late (slide red blue done) b x h))
+
+(prove lists ((b Word) (x Word) (h (Identical b x)))
+  (Both (Identical (listRun early b) (reference late x))
+        (Identical (listRun late b) (reference late x)))
+  (common Edits Word Word reference listRun Identical identical
+    early late (slide red blue done) b x h))
+
+(prove split () (Different Layout (layoutRun early emptyLayout) (layoutRun late emptyLayout)) compute)
+(prove coincide () (Equal Word (listRun early emptyWord) (listRun late emptyWord)) compute)

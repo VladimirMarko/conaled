@@ -94,6 +94,8 @@ required inputs and isolate extra pairs required by labels.
 and where their compiled outputs differ.
 [Author-defined comparisons](expressions.md) use typed functions to
 share a transformation and to prove joint enclosure of rational results.
+[Changing carriers](carriers.md) reuses a single proof for interval
+arithmetic and two compiled FIFO representations.
 [Authored equations](equations.md) test a law in a model, exhibit a
 counterexample and transport a proof from declared axioms.
 [Proof scripts](proof-scripts.md) select image proofs by name and

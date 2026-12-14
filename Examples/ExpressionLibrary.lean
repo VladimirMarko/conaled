@@ -1,3 +1,4 @@
+import Examples.QueueLibrary
 import Examples.PathControls
 import Applications.Intervals.Arithmetic
 
@@ -5,6 +6,9 @@ import Applications.Intervals.Arithmetic
 the author inspect every intermediate value, proposition and proof. -/
 namespace SquareKit.Author
 open FirstOrderCompiler
+
+/-- Small carrier types. The universe of these types itself lives one level higher. -/
+abbrev Small := Type
 
 abbrev Truth := Prop
 abbrev Equal (A : Type) (x y : A) := x = y
