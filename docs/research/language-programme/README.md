@@ -19,6 +19,8 @@ for the single-pass file on captured records.
 local action separately and transfers the result to free algebras.
 [Semigroup identities](semigroups.md) uses the reader to prove a
 completeness theorem, decide equations and transport them under binders.
+[Finite countermodels](finite.md) give small, independently testable witnesses
+and characterize the principle needed when variables lack an equality test.
 
 [The next workflow](workflow.md) asks one author to define an edit language,
 two interpretations and a checked executable. It includes three independent

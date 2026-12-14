@@ -151,6 +151,9 @@ For [open compilation](research/language-programme/scopes.md#replay), run
 `bash experiments/expressions/scope/challenge/replay.sh` and `python3 scripts/test-forms.py`.
 For [semigroup identities](research/language-programme/semigroups.md#replay),
 run `bash experiments/expressions/semigroups/replay.sh` both with and without `--mirror`.
+For [finite countermodels](research/language-programme/finite.md#replay),
+run `bash experiments/expressions/finite/replay.sh` after changes to the factors,
+the semigroup author project or their comparison with Lean.
 For [source correspondence](research/language-programme/correspondence.md#faults-and-costs),
 run `bash experiments/expressions/correspondence/replay.sh`.
 For [kernel acceptance](research/language-programme/materialize.md#replay), run

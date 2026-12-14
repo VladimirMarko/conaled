@@ -1,0 +1,77 @@
+(use Enumeration Covers FactorsOf factorTest factorList coverage factorProduct associative factorMap preserves reflects)
+
+(def FiniteLaw ((X Small) (p (Trees X)) (q (Trees X))) Truth
+  (all ((A Small) (operation (Op A)) (assoc (Assoc A operation))
+        (check (EqualityTest A)) (es (Enumeration A)) (total (Covers A es)) (env (Map X A)))
+    (Equal A (foldTree X A operation env p) (foldTree X A operation env q))))
+
+(def Detects ((X Small) (A Small) (obs (Map (NonemptyWord X) A)) (s (NonemptyWord X))) Truth
+  (all ((v (NonemptyWord X)) (h (Equal A (obs s) (obs v)))) (Equal (NonemptyWord X) s v)))
+
+(def TryAt ((X Small) (A Small) (operation (Op A)) (obs (Map (NonemptyWord X) A))
+    (p (Trees X)) (q (Trees X))) Truth
+  (Equal A
+    (foldTree X A operation (afterMap X (NonemptyWord X) A obs (singletonOf X)) p)
+    (foldTree X A operation (afterMap X (NonemptyWord X) A obs (singletonOf X)) q)))
+
+(prove recover ((X Small) (A Small) (operation (Op A)) (obs (Map (NonemptyWord X) A))
+    (keep (Preserves (NonemptyWord X) A (glue X) operation obs))
+    (p (Trees X)) (q (Trees X)) (pin (Detects X A obs (normal X p)))
+    (test (TryAt X A operation obs p q)))
+  (Agrees X p q)
+  (pin (normal X q)
+    (chain A (obs (normal X p))
+      (foldTree X A operation (afterMap X (NonemptyWord X) A obs (singletonOf X)) p)
+      (obs (normal X q))
+      (fusion X (NonemptyWord X) A (glue X) operation obs (singletonOf X) keep p)
+      (chain A
+        (foldTree X A operation (afterMap X (NonemptyWord X) A obs (singletonOf X)) p)
+        (foldTree X A operation (afterMap X (NonemptyWord X) A obs (singletonOf X)) q)
+        (obs (normal X q)) test
+        (symmetry A (obs (normal X q))
+          (foldTree X A operation (afterMap X (NonemptyWord X) A obs (singletonOf X)) q)
+          (fusion X (NonemptyWord X) A (glue X) operation obs (singletonOf X) keep q))))))
+
+(prove finiteComplete ((X Small) (check (EqualityTest X)) (p (Trees X)) (q (Trees X))
+    (h (FiniteLaw X p q))) (ValidInAll X p q)
+  (sound X p q
+    (recover X (FactorsOf X (normal X p)) (factorProduct X check (normal X p))
+      (factorMap X check (normal X p)) (preserves X check (normal X p))
+      p q (reflects X check (normal X p))
+      (h (FactorsOf X (normal X p)) (factorProduct X check (normal X p))
+        (associative X check (normal X p)) (factorTest X check (normal X p))
+        (factorList X check (normal X p)) (coverage X check (normal X p))
+        (afterMap X (NonemptyWord X) (FactorsOf X (normal X p))
+          (factorMap X check (normal X p)) (singletonOf X))))))
+
+(prove finiteSound ((X Small) (p (Trees X)) (q (Trees X)) (h (ValidInAll X p q))
+    (A Small) (operation (Op A)) (assoc (Assoc A operation)) (test (EqualityTest A))
+    (es (Enumeration A)) (total (Covers A es)) (env (Map X A)))
+  (Equal A (foldTree X A operation env p) (foldTree X A operation env q))
+  (h A operation assoc env))
+
+(def decideFinite ((X Small) (check (EqualityTest X)) (p (Trees X)) (q (Trees X)))
+  (Test (FiniteLaw X p q))
+  (transportTest (ValidInAll X p q) (FiniteLaw X p q)
+    (solve X check p q) (finiteSound X p q) (finiteComplete X check p q)))
+
+(def finiteVerdict ((X Small) (check (EqualityTest X)) (p (Trees X)) (q (Trees X))) Letter
+  (resultOf (FiniteLaw X p q) (decideFinite X check p q)))
+
+(prove finiteAccept () (Equal Letter (finiteVerdict Letter bitTest left right) blue) compute)
+(prove finiteReject () (Equal Letter (finiteVerdict Letter bitTest left swapped) red) compute)
+(prove finiteCapture () (Equal Letter (finiteVerdict Letter bitTest program captured) red) compute)
+
+(def matchesAt ((X Small) (check (EqualityTest X)) (p (Trees X)) (q (Trees X))
+    (s (NonemptyWord X))) Letter
+  (resultOf (TryAt X (FactorsOf X s) (factorProduct X check s) (factorMap X check s) p q)
+    (factorTest X check s
+      (foldTree X (FactorsOf X s) (factorProduct X check s)
+        (afterMap X (NonemptyWord X) (FactorsOf X s) (factorMap X check s) (singletonOf X)) p)
+      (foldTree X (FactorsOf X s) (factorProduct X check s)
+        (afterMap X (NonemptyWord X) (FactorsOf X s) (factorMap X check s) (singletonOf X)) q))))
+
+(prove factorHit () (Equal Letter (matchesAt Letter bitTest left swapped (normal Letter left)) red)
+  compute)
+(prove miss () (Equal Letter (matchesAt Letter bitTest left swapped (singletonOf Letter red)) blue)
+  compute)
