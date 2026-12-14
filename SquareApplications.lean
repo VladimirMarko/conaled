@@ -768,6 +768,8 @@ import Examples.LanguagePacket
 import Examples.IndependentPacket
 import Examples.FlagPacket
 import Examples.NativeBitDetour
+import Examples.NativeBitEmitted
+import Examples.DependentPairReconstruction
 import Examples.NativeBitReflectionLimit
 import Examples.FirstOrderReversal
 import Examples.FirstOrderContext

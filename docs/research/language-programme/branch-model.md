@@ -112,6 +112,9 @@ syntax. `agreement` compares the semantic fields with execution after
 [readback](../../../Examples/NativeBitPacket.lean) and with the original
 [packet machine](../../../Examples/IndependentPacket.lean), preserving
 every stack tail. No evaluator for arbitrary eliminator syntax is assumed.
+The [eliminator comparison](split-semantics.md) now evaluates that entire
+target independently, including programs with the same readback and
+different results.
 
 The counterexample rules out universal expansion already within these
 models. It does not give an old judgment with a new proof. The [reverse direction for derivations](reflection.md)

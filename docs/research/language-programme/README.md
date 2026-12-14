@@ -58,6 +58,8 @@ The [native branch](native-bit.md) puts that choice inside the dependent
 projection and recovers its ordered tests from the translated term.
 [Branch models](branch-model.md) characterize expansion in a family
 of interpretations and show why the old rules alone cannot guarantee it.
+[Split semantics](split-semantics.md) compares all translated terms before readback
+and shows when a projection model supports dependent splitting.
 [Reflection](reflection.md) recovers old proofs for four families of
 questions, even through a new intermediate term with no old substitute.
 The [compiler reversal](reversal.md) tests which local laws follow from
