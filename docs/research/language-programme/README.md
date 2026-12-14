@@ -124,6 +124,8 @@ share a transformation and to prove joint enclosure of rational results.
 arithmetic and two compiled FIFO representations.
 [Constructing a model](tables.md) compares building a four-cycle
 and two operation mappings in typed expressions and table files.
+[Recovering the cells](lookup.md) proves lookup and both round trips
+for complete tables of arbitrary supported signatures.
 [Checking binding](binding.md) detects an incorrect translator that
 passes its own replay and separates the selected syntax from the result.
 [Authored equations](equations.md) test a law in a model, exhibit a

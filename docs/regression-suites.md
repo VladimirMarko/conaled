@@ -99,6 +99,10 @@ check the scoped control and its proofs in the same temporary directory.
 For [executable representatives](research/language-programme/readback.md#replay),
 recheck both normal forms, the expansion counts and the failure of
 pointwise generation to imply uniformity.
+For [finite table lookup](research/language-programme/lookup.md#replay),
+build `Examples.AssignmentControls` to exercise both reader stages, table
+round trips and the duplicate and sparse controls.
+
 For [recovering answer laws](research/language-programme/answers.md#replay),
 add the four answer modules to the executable representative replay.
 These check the list and count criteria and their independent counterexamples.
