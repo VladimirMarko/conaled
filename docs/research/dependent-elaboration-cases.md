@@ -555,3 +555,18 @@ reflexivity. Combine the equalities using the generic
 applies congruence to `parseRows` before specializing to the actual
 source. The reader and the book agree at the default limits. The
 first check still costs seconds but unrelated requests can reuse it.
+
+## Expanding bindings before checking a guard (#925)
+
+Build `Examples.SharedChoices` and run the [repeated mux](language-programme/sharing.md#replay)
+with six bindings. In Lean 4.35.0 the original `emit` proof reaches the
+default heartbeat limit at `isDefEq` in `change`. Its final inequality
+contains 729 references to one input. Replacing the tactics after
+`change` with `grind` leaves the timeout in place.
+
+Keep the same tokens, domain and `Uniform` theorem. Use `shared` to
+apply [`shared_iff`](../../Examples/SharedChoices.lean) instead. One
+equation introduces each local, which can occur in many later guards.
+This conversion and the subsequent proof succeed at the default limits.
+This repair changes the intermediate proposition with a proved equivalence.
+Splitting all the resulting conditionals can still create many goals.

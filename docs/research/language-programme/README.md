@@ -29,6 +29,8 @@ slots and compare two presentations through stack execution.
 with replayable evidence for every admitted intermediate value.
 [Uniform choices](uniform.md) admit the same body at every legal input
 or exhibit a failing argument and the choices preceding it.
+[Local equations](sharing.md) let the proof refer to a binding repeatedly
+without reprinting the expression each time.
 The [independent extension trial](interaction.md) tests whether proofs
 about binding and a new selection survive when the changes meet.
 The [LF exchange](exchange.md) checks exact substitution independently,

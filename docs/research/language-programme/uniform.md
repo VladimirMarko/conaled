@@ -12,7 +12,7 @@ the existing judgment is already a good direct interface.
 From the development shell at the root, use Bash to run
 
 ```bash
-lake build Examples.ChoiceCertificates
+lake build Examples.ChoiceCertificates Examples.SharedChoices
 choices() { lake env lean --run scripts/ChoiceObligations.lean "$@"; }
 src=(family n given v below succ:n take a succ:n v take b succ:n n
      let upper succ:b take c mux:a:1:upper a let k double:n return succ:k c)
@@ -120,3 +120,7 @@ Every step triples the references despite preserving the value. Keep
 shared bindings before attempting larger clients. This sample measures
 printed size only. It establishes no resource bound for arbitrary source
 effects or for proof search.
+
+The [shared replay experiment](sharing.md) now offers `shared` and
+`refute-shared` on the same inputs. Try these when substitution duplicates
+earlier expressions across branches or later guards.

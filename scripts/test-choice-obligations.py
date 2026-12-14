@@ -1,4 +1,4 @@
-"""Run with Examples.UniformChoices built in the project shell."""
+"""Run with Examples.SharedChoices built in the project shell."""
 import subprocess
 import unittest
 
@@ -64,6 +64,40 @@ class Obligations(unittest.TestCase):
         )
         self.assertIn("accepted a = 3 : Fin 4", msg)
         self.assertIn("token 14: b = 3 outside Fin 3", msg)
+
+    def test_shared_shadow(self):
+        src = "family n given v below succ:n let saved v let v succ:v return v saved"
+        proof = self.invoke("shared " + src)
+        self.assertIn("u0 = v", proof)
+        self.assertIn("u1 = (v + 1)", proof)
+        self.assertIn("u0 < u1", proof)
+        self.replay(proof)
+        self.replay(proof.replace("u0 < u1", "u1 < u1"), succeeds=False)
+        self.replay(proof.replace('"v", "saved"]', '"v", "v"]'), succeeds=False)
+
+    def test_shared_guards(self):
+        src = ("family n given v below succ:n let w mux:v:n:v "
+               "take a succ:n w take b succ:w a take c succ:a w return succ:w c")
+        proof = self.invoke("shared " + src)
+        self.assertEqual(proof.count("if v = 0 then n else v"), 1)
+        self.assertIn("u3 = u0", proof)
+        self.replay(proof)
+
+    def test_shared_mux(self):
+        src = "family n given v below succ:n " + 6 * "let v mux:v:v:v " + "return succ:n v"
+        proof = self.invoke("shared " + src)
+        self.assertEqual(proof.count("if "), 6)
+        self.assertIn("u5 < (n + 1)", proof)
+        self.replay(proof)
+
+    def test_shared_counterexample(self):
+        src = "family n given v below succ:n take a succ:n v let v succ:a return v v"
+        proof = self.invoke("refute-shared 3 1 " + src)
+        self.assertIn('("a", 4, 1)', proof)
+        self.assertIn("16 (none) 2 2", proof)
+        self.replay(proof)
+        self.replay(proof.replace("16 (none)", "15 (none)"), succeeds=False)
+        self.assertIn("token 6", self.invoke("refute-shared 3 4 " + src, 1))
 
 
 if __name__ == "__main__":

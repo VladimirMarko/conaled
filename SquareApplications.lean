@@ -776,6 +776,7 @@ import Applications.Stack.PeriodicRows
 import Applications.Stack.PrimitiveCalls
 import Examples.NamedChoices
 import Examples.ChoiceCertificates
+import Examples.SharedChoiceReplay
 import Examples.TheoryClients
 import Examples.FactoredQuery
 import Examples.CheckedSource
