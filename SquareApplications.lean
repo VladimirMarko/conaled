@@ -1351,6 +1351,7 @@ import Examples.CircuitElimination
 import Examples.GeometricMatroids
 import Examples.GeometricEquivalence
 import Examples.MatroidFlatLifts
+import Examples.MatroidColumns
 
 import Examples.NonCubicalClassification
 import Examples.RepresentableClassificationUniverses
