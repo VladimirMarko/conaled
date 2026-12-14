@@ -13,6 +13,8 @@ that accepts two words at runtime. It compares direct Lean and
 higher-order authoring and tests an independent change.
 [Independent source correspondence](correspondence.md) checks the selected
 references and actual lowering in both versions.
+[Semigroup identities](semigroups.md) uses the reader to prove a
+completeness theorem, decide equations and transport them under binders.
 
 [The next workflow](workflow.md) asks one author to define an edit language,
 two interpretations and a checked executable. It includes three independent

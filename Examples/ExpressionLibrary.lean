@@ -4,6 +4,7 @@ import Examples.SlotLibrary
 import Examples.ScopeLibrary
 import Examples.EvidenceLibrary
 import Examples.FrontLibrary
+import Examples.FreeAlgebraLibrary
 import Examples.QueueLibrary
 import Examples.WordLibrary
 import Examples.PathControls
