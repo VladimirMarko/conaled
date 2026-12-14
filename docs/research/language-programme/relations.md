@@ -172,3 +172,7 @@ two-argument rows. Check the cheaper shared-label case separately in
 [#927](https://github.com/VladimirMarko/conaled/issues/927). For general
 relations, first test a checked bridge from an alternative presentation,
 then compare unseen edits and the evidence a client needs to retain.
+
+The [overlap trial](overlap.md) now checks this expansion against both
+files. A named group makes a broad edit convenient. Direct matrices
+remain useful when an exception must affect just one pair.
