@@ -96,6 +96,9 @@ Replay the expression and tree comparisons together as linked.
 For [branching program compilation](research/language-programme/lowering.md#replay),
 check the two compiler routes and the counterexamples in a fresh directory
 using the linked build and replay commands.
+For the [held-out observation change](research/language-programme/change.md#replay),
+replay both versions of each submission against the frozen contract
+and the separate update comparisons in isolated output directories.
 For [equations and proof transport](research/language-programme/equations.md#replay),
 build `Examples.InterpretationLaws`, run `python3 scripts/test-check-law.py`
 and check the standalone proofs with the linked commands.

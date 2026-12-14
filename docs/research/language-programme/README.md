@@ -22,6 +22,9 @@ under simultaneous substitution and tests for captured variables.
 The [compiler comparison](lowering.md) runs those experiments with
 two specializations per binder or a single compiled continuation.
 
+The [held-out observation change](change.md) compares a new pair of
+event handlers supplied independently through expressions and Lean.
+
 The [independent payload experiment](selection.md) extends this result to a
 computed index and an input chosen freely in its fiber.
 The [flag experiment](flag.md) computes the choice internally and identifies

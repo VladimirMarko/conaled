@@ -1,0 +1,28 @@
+
+namespace AuthorText
+open SquareKit.Author
+
+def user_privateUpdate : Word → Word := user_push blue
+def user_publicUpdate : Word → Word := user_push red
+
+def user_firstWord : Word := [red, blue]
+def user_secondWord : Word := [blue]
+
+theorem user_respect :
+    ∀ (R : Small) (z : R) (j : user_Join R) (p : user_Term R)
+      (_ : user_Generated R z j p) (h : user_H)
+      (_ : ∀ u v, h u v → h (user_push red u) (user_privateUpdate v))
+      (_ : ∀ u v, h u v → h (user_push blue u) (user_publicUpdate v)),
+      user_sim R h (p (user_push red) (user_push blue)) (p user_privateUpdate user_publicUpdate) := by
+  intro R z j p generated h priv pub
+  let raw := fun q : user_Term R => q (user_push red) (user_push blue)
+  let mapped := fun q : user_Term R => q user_privateUpdate user_publicUpdate
+  exact generated (fun q => user_sim R h (raw q) (mapped q))
+    (fun x _ _ close => close x)
+    (fun x _ _ close u v e => close x _ _ (priv u v e))
+    (fun x _ _ close u v e => close x _ _ (pub u v e))
+    (fun _ _ _ _ _ _ => rfl)
+    (fun q r => user_branch R j h (raw q) (mapped q) (raw r) (mapped r))
+    (fun q f => user_compose R h (raw q) (mapped q) (fun x => raw (f x)) (fun x => mapped (f x)))
+
+end AuthorText

@@ -1,0 +1,3 @@
+(use pop)
+(def probePrivate ((w Word)) Word (reference (pop (put red done)) w))
+(def probePublic ((w Word)) Word (reference (put red (put blue done)) w))
