@@ -26,7 +26,7 @@ jobs:
       - name: Fetch pinned dependency cache
         run: nix develop --command lake exe cache get
       - name: Fresh project compilation and exhaustive audit
-        run: nix develop --command ./check.sh --fresh --jobs 2 --candidate HEAD
+        run: nix develop --command ./check.sh --fresh --jobs 4 --candidate HEAD
       - name: Verification command and audit-root regressions
         run: |
           nix develop --command python3 scripts/test-check.py
