@@ -43,6 +43,8 @@ under simultaneous substitution and tests for captured variables.
 the value restrictions and the meaning of a scope.
 [Per-variable requirements](slots.md) determine which replacements
 are admissible in one program.
+[Shared checks](diagnostics.md) retain the position of the first failure
+even when a name has both ordinary and value requests.
 
 The [compiler comparison](lowering.md) runs those experiments with
 two specializations per binder or a single compiled continuation.

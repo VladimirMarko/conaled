@@ -799,6 +799,9 @@ import Examples.AssignmentPlan
 import Examples.CharacterSource
 import Examples.ValuePositions
 import Examples.ExpressionLibrary
+import Examples.SlotLibrary.Demand
+import Examples.SlotLibrary.Necessary
+import Examples.SlotLibrary.Splice
 import Examples.SelectorSource
 import Examples.InterpretationLaws
 import Examples.ScriptControls

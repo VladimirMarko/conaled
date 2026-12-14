@@ -76,6 +76,8 @@ passing occurrences followed by the failed test. This requires no
 comparison of names. The separate source check is still required.
 The report names the variable and gives the requested status.
 It does not return a path to the occurrence.
+[Shared checks](diagnostics.md) add the original free-occurrence ordinal
+and show which requests can be dropped safely.
 
 [Controls](../../../experiments/expressions/bindings/Details.lean)
 check a repeated use of red in ordinary and value positions. The

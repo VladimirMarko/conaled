@@ -140,6 +140,8 @@ round trips and the duplicate and sparse controls.
 For [recovering answer laws](research/language-programme/answers.md#replay),
 add the four answer modules to the executable representative replay.
 These check the list and count criteria and their independent counterexamples.
+For [sharing and first errors](research/language-programme/diagnostics.md#replay),
+run `bash experiments/expressions/bindings/shared.sh`. This includes the local slot replay.
 For [local slot requirements](research/language-programme/slots.md#replay),
 run `bash experiments/expressions/bindings/slots.sh`.
 For [authored binding signatures](research/language-programme/bindings.md#replay),
