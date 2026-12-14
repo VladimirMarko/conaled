@@ -68,6 +68,8 @@ of interpretations and show why the old rules alone cannot guarantee it.
 and shows when a projection model supports dependent splitting.
 [Packet execution](feeds.md) decides when the policy alone suffices
 and recovers the supplied arguments when necessary.
+[Independent guards](guards.md) separate the packet, the decisions
+and the variable read at each decision.
 [Reflection](reflection.md) recovers old proofs for four families of
 questions, even through a new intermediate term with no old substitute.
 [Independent inputs](colors.md) extend reflection to multiple variables

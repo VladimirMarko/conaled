@@ -770,6 +770,7 @@ import Examples.FlagPacket
 import Examples.NativeBitDetour
 import Examples.NativeBitEmitted
 import Examples.NativeBitFeedCases
+import Examples.GuardCases
 import Examples.DependentPairReconstruction
 import Examples.NativeBitReflectionLimit
 import Examples.NativeBitMixed
