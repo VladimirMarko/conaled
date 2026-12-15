@@ -12,7 +12,7 @@ bash "$family/check.sh" "$family/trial.forms" "$out/base" >"$out/support.log" 2>
   { tail -15 "$out/support.log"; exit 1; }
 lake build SquareKit.FirstOrderComparison Applications.Stack.PrimitiveCalls >"$out/build.log" 2>&1 ||
   { tail -15 "$out/build.log"; exit 1; }
-cp "$d/Separation.lean" "$out/base/support"
+cp "$d"/{Separation,Repeated}.lean "$out/base/support"
 
 # Independent finite spelling. Omit the author's law and execution proof.
 unroll() {
@@ -69,6 +69,7 @@ reject() {
   grep -F "$pattern" "$log" || { tail -12 "$log"; exit 1; }
 }
 compile Separation
+compile Repeated
 for name in nested1 nested2 duplicate1 duplicate2; do
   for route in finite- ""; do
     target=$route$name
@@ -79,7 +80,7 @@ for name in nested1 nested2 duplicate1 duplicate2; do
       cp "$d/Client.lean" "$out/$target"
     else
       time check "$target" "$target" --law
-      cp "$d"/{Recovered,LawClient,Compare,Dispatch}.lean "$out/$target"
+      cp "$d"/{Recovered,LawClient,Compare,Iteration,Dispatch}.lean "$out/$target"
       sed 's/def selected /def unrolled /' "$out/finite-$name/Selected.lean" >"$out/$target/Unrolled.lean"
     fi
     time (
@@ -96,7 +97,7 @@ for name in nested1 nested2 duplicate1 duplicate2; do
     )
     if [[ ! $route ]]; then
       (cd "$out/$target"; export LEAN_PATH="$PWD:$LEAN_PATH"
-        compile Unrolled; compile Compare; compile Dispatch
+        compile Unrolled; compile Compare; compile Iteration; compile Dispatch
         cat Dispatch.log)
     fi
   done

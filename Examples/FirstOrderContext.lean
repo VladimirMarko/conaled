@@ -1,3 +1,4 @@
+import SquareKit.FirstOrderRestriction
 import SquareKit.FirstOrderContext
 import Examples.LanguagePacket
 
@@ -62,4 +63,17 @@ theorem same_observation (n : Nat) :
 example : (Term.letE (.var .here) (.var .here) : Term Op one .base) ≠
     Term.var .here := by intro h; cases h
 
+/-- Inserting and then removing a spare outer slot passes the inner binder
+without changing either reference. -/
+theorem recover_program :
+    Term.restrict Term.forget (Term.rename (fun v => .there (b := .base) v) program) =
+      some program :=
+  (Term.forget_iff _ _).mpr rfl
+
+/-- The original input occurs under the let and in its right-hand side. -/
+theorem needs_input : Term.restrict Term.forget program = none := rfl
+
+/-- Even a reference exclusively under a let is detected. -/
+example : Term.restrict Term.forget
+    (Term.letE .unit (.var (.there .here)) : Term Op one .base) = none := rfl
 end SquareKit.FirstOrderContext

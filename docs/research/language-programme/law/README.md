@@ -159,12 +159,12 @@ This excludes support compilation, the optional comparison, cost
 proofs, audit and fault controls. The replay prints all three stage
 times. These local observations are not a speed guarantee.
 
-The [cost proof](../../../../experiments/expressions/law/Dispatch.lean)
+The [iteration proof](../../../../experiments/expressions/law/Iteration.lean)
 identifies the unique recipe of the iterator for every tree. Quotation
 has one body node per leaf plus the starting pair and its two seeds.
 The duplicate body copies the preceding open term at each application.
-The resulting stack code dispatches the binary primitive 2^(n+1) − 1
-times, counting the initial pair, at every tail shape. Dropping the slot
+The [stack cost proof](../../../../experiments/expressions/law/Dispatch.lean) counts binary dispatches. The duplicate case takes 2^(n+1) − 1 calls,
+counting the initial pair, at every tail shape. Dropping the slot
 for the second input instead costs zero calls after one or more iterations.
 These counts exclude structural instructions, append work and physical
 allocation. A shared source name, sharing of a host value, and sharing

@@ -52,4 +52,33 @@ theorem uniform_code (e : Term P Γ a) (s t : List Ty) :
     (compileCode e s).instructions = (compileCode e t).instructions :=
   uniform_compile unitMeaning e s t
 
+/-- A pair adds duplication, two push/pop pairs and two swaps. -/
+theorem Certified.Uniform.pair_instructions {x : Certified P op a b} {y : Certified P op a c}
+    (ux : x.Uniform) (uy : y.Uniform) (s : List Ty) :
+    ((Certified.pair x y).code s).instructions =
+      (x.code s).instructions + (y.code s).instructions + 7 := by
+  simp only [Certified.comp, Certified.pair, Certified.first, Certified.second,
+    Certified.dup, Certified.swap, Program.instructions_append,
+    Program.instructions, ux (c :: s) s, uy (a :: s) s]
+  omega
+
+theorem instructions_letE (op : {i j : Ty} → P i j → Val B i → Val B j)
+    (p : Term P Γ a) (b : Term P (a :: Γ) c) (s : List Ty) :
+    ((compile (target P op) (.letE p b)).code s).instructions =
+      ((compile (target P op) p).code s).instructions + 7 +
+      ((compile (target P op) b).code s).instructions := by
+  have h := Certified.Uniform.pair_instructions
+    (x := Certified.ident (context Γ)) (fun _ _ => rfl) (uniform_compile op p) s
+  exact (Program.instructions_append _ _).trans
+    (congrArg (· + ((compile (target P op) b).code s).instructions)
+      (h.trans (congrArg (· + 7) (Nat.zero_add _))))
+
+theorem instructions_binary (op : {i j : Ty} → P i j → Val B i → Val B j)
+    (p : P (.prod a b) c) (x : Term P Γ a) (y : Term P Γ b) (s : List Ty) :
+    ((compile (target P op) (.prim p (.pair x y))).code s).instructions =
+      ((compile (target P op) x).code s).instructions +
+      ((compile (target P op) y).code s).instructions + 8 := by
+  have h := (uniform_compile op x).pair_instructions (uniform_compile op y) s
+  exact (Program.instructions_append _ _).trans
+    ((congrArg (· + 1) h).trans (Nat.add_assoc _ 7 1))
 end StackMachine

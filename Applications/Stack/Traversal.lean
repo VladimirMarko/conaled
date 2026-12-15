@@ -22,22 +22,27 @@ def calls : Program P a s c t → Nat
   | .nil => 0
   | .cons i p => charge i + calls p
 
-variable (op : Meaning P)
+section Dispatch
+variable {B : Type} (op : {i j : Ty} → P i j → Val B i → Val B j)
 
 /-- Count only primitive dispatches. The ordinary measured runner also
 charges the structural instructions. -/
-def dispatch : Program P a s c t → Val Nat a × Stack Nat s →
-    Measured (Val Nat c × Stack Nat t) Nat
+def dispatch : Program P a s c t → Val B a × Stack B s →
+    Measured (Val B c × Stack B t) Nat
   | .nil, x => (x, 0)
   | .cons i p, x =>
     let r := dispatch p (runInstr op i x)
     (r.1, charge i + r.2)
 
-theorem dispatch_eq (p : Program P a s c t) (x : Val Nat a × Stack Nat s) :
+theorem dispatch_eq (p : Program P a s c t) (x : Val B a × Stack B s) :
     dispatch op p x = (run op p x, calls p) := by
   induction p with
   | nil => rfl
   | cons i p ih => rw [dispatch, ih]; rfl
+
+end Dispatch
+
+variable (op : Meaning P)
 
 def lower (u : Term P Γ b) : Block P Γ b :=
   (compile (target P op) u).code []

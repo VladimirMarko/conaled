@@ -167,6 +167,10 @@ For [compositional reading](research/language-programme/family.md#replay), run
 Also run `bash experiments/expressions/law/replay.sh` for changes to that reader,
 its installed clients, the [handler law](research/language-programme/law/README.md)
 or its cost and expressibility controls. This includes the frozen family trial.
+For changes to recovery, the iteration count, sharing or stack tariffs,
+run `bash experiments/expressions/sharing/replay.sh` and the independent
+[counter](research/language-programme/sharing/README.md#reproduce).
+This separate route exercises a large count without direct expansion.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.
