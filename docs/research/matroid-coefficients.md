@@ -183,6 +183,39 @@ swapping labels 0 and 1 also fixes the orbit at −1. The configurations at
 2 and −1 become equivalent after forgetting labels, while 2 and 3 remain
 distinct.
 
+### A single field invariant
+
+[FourPointInvariant](../../Applications/Matroid/FourPointInvariant.lean)
+separates the unlabelled orbits in every characteristic by
+
+$$
+J(x) = \frac{(x^2-x+1)^3}{x^2(1-x)^2}.
+$$
+
+After clearing denominators in J(x) − J(y), the numerator factors as
+
+$$
+(y-x)(y-(1-x))(yx-1)(y(1-x)-1)(yx-(x-1))(y(x-1)-x).
+$$
+
+This polynomial identity holds over commutative rings. Over a field with
+both parameters different from 0 and 1, vanishing is exactly the
+six-value test. The argument allows repeated factors. Both weak and
+strong quotients give the same invariant, and field maps preserve it.
+
+[FourPointImage](../../Applications/Matroid/FourPointImage.lean) shows
+that a value a occurs precisely when the sextic
+$(T^2-T+1)^3-a(T^2-T)^2$ has a root in the field. Neither 0 nor 1 can be
+a root. Over an algebraically closed field J gives a bijection. Over a
+finite field surjectivity would give an injection of the field into itself
+missing zero.
+
+[Examples](../../Examples/MatroidFourPointInvariant.lean) give J(−1) =
+J(2) = 27/4 over the rationals and image {0} over the three-element field.
+Scaling by 256 retains separation when 2 is nonzero. Over the algebraic
+closure of the two-element field the orbits with J = 0 and J = 1 both
+exist and the scaled expression identifies them.
+
 ### Field orderings and signs
 
 [FieldOrder](../../Applications/Matroid/FieldOrder.lean) identifies coefficient
