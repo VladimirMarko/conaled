@@ -1,3 +1,6 @@
+import Examples.MixedFamilies
+import Examples.DualTower
+import Examples.MixedTransport
 import Examples.MixedEvaluation
 import Examples.MixedProbe
 import Examples.WeilProbes

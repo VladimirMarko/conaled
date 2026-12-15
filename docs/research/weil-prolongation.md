@@ -79,8 +79,46 @@ uses x = 3, u = v = 1 and w = 2. The mixed output is 2 + 12 = 14.
 At zero with w = 0 it is 2, while multiplying independent coordinates
 ε and η yields 1 in that slot. A nullary constant yields zero.
 
-These are second-order results. [The comparison over opens](https://github.com/VladimirMarko/conaled/issues/897)
-also requires both injections, restriction to overlaps and substitutions
-mixing ordinary and nilpotent coordinates. The calculation here is over
-a point. It establishes neither the comparison over opens nor
-[quotient descent or the stronger Myers assumptions](../history/myers/bridge.md).
+## Independent directions at every order
+
+[DualTower](../../Applications/AD/DualTower.lean) starts with ℝ and takes
+one smooth dual extension per label. A cube of order n has one real
+coefficient for each subset of Fin n. The newest label separates the
+two halves. A subset that contains it reads the slope, otherwise it
+reads the base. The inverse assembles the cube from these two tables.
+Setting omitted generators to zero commutes with every smooth operation.
+It kills exactly the slots whose label sets extend outside the retained
+set and acts as the identity on the other slots.
+
+For arbitrary input, including nonzero coefficients on larger subsets,
+`slope_run` evaluates the differential over the previous algebra.
+For a pure seed the newest slope is a real direction v included as a
+scalar. The differential therefore evaluates the smooth operation
+y ↦ Df(y)v at the previous seed. Induction and evaluation of a continuous
+linear map at fixed v give the full iterated Fréchet derivative.
+The independent coefficient on n copies of u is Dⁿf(x)[u,…,u].
+Divide by n! for the coefficient of tⁿ in the diagonal Taylor polynomial.
+This uses only finite derivatives and requires no convergent series.
+
+For a composite, smooth substitution and Mathlib's `iteratedFDeriv_comp`
+give a sum over ordered partitions of the direction labels. Theorem
+`block_runs` evaluates each term with the same probes. Run the inner
+components once per block, then feed those results as directions to
+the outer operation. Block j reads the original directions through
+`c.emb j`. The [address calculation](../../Applications/Containers/Blocks.lean)
+uses precisely the inverse convention `c.index (c.emb j k) = j`.
+Blocks there group labels visiting a common address. Here they group
+differentiations of the inner map. Distinct blocks can use the same
+coordinate, as in the [multilinear expansion](../../Applications/AD/RepeatedSensitivity.lean).
+
+Run `lake build Examples.DualTower`. [Cubing twice](../../Examples/DualTower.lean)
+at one with three unit directions on one coordinate gives 504. The
+three singleton blocks contribute 162, the three pair and singleton
+partitions together contribute 324, and the triple contributes 18.
+The direct run and the partition sum agree. With only a third-order
+coefficient of 2 added to one, a single cube returns 6 in that slot.
+All proper faces lose the slot.
+
+Independent duals give one family of probes. The calculation over a
+point leaves [parameters over opens](https://github.com/VladimirMarko/conaled/issues/897)
+and [quotient descent](../history/myers/bridge.md) separate.
