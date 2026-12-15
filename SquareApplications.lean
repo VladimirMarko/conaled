@@ -626,6 +626,8 @@ import Examples.RecursiveFusion
 import Examples.RetainedHistory
 import Examples.MeasuredScan
 import Examples.ScanSearch
+import Examples.ScanDerivative
+import Examples.ScanJunction
 import Examples.ScanOptimality
 import SquareKit.HigherOrderComparison
 import SquareKit.WeakHigherOrder
