@@ -151,6 +151,10 @@ run `bash experiments/expressions/scope/projects.sh` and then
 `python3 scripts/test-forms-project.py` when changing the driver, inspector,
 shared translator, imported libraries or example sources. Also run the
 open compilation suite below for shared translator changes.
+For [repeated project requests](research/language-programme/projects/session.md),
+run `bash experiments/expressions/session/replay.sh` on Linux after
+changes to selection, the project driver or the session. It uses the
+baseline draw providers and compares outputs across three modes.
 For [resumable parsing](research/language-programme/projects/stream.md),
 run both replays in that guide after changing the indexed parser, memory
 policies, answer representation or author tools. The challenge replay
