@@ -1441,6 +1441,7 @@ import Examples.MatroidStabilizer
 import Examples.MatroidFourPoint
 import Examples.MatroidFourPointTract
 import Examples.MatroidFieldOrder
+import Examples.MatroidTropical
 import Examples.MatroidUniversalTract
 import Examples.MatroidFourPointSymmetry
 import Examples.MatroidFourPointRelabel

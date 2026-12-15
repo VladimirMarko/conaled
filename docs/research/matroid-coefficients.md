@@ -294,6 +294,34 @@ two witnesses to the configurations above, recover support by composing
 with the Krasner map, and rule out sign maps in characteristic two.
 The general comparison with oriented matroids remains open.
 
+### Tropical coefficients and valuations
+
+[`TropicalValue Γ`](../../Applications/Matroid/Tropical.lean) takes a
+linearly ordered commutative group with zero and uses the multiplicative
+maximum convention of the [framework comparison](f1-framework-comparison.md).
+The empty maximum is zero. A multiset is null when each occurrence is
+bounded by the maximum of the remaining terms. Equivalently all entries
+are zero or the maximum occurs at least twice. Counting multiplicity
+matters even for a pair, which is null precisely when its entries agree.
+These coefficients satisfy the band and tract laws.
+
+For any commutative ring R,
+[`valuationEquiv`](../../Applications/Matroid/TropicalValuation.lean)
+identifies Mathlib valuations from R into Γ with coefficient maps from R
+into these tropical coefficients. It keeps the actual values in the
+specified target and commutes with precomposition by ring homomorphisms.
+For a zero sum, any term is the negative of the sum of the remaining
+terms. Applying the valuation inequality repeatedly proves tropical
+nullity. In reverse, null pairs identify the images of x and −x.
+The bound on the first term of the image of (−(x+y), x, y) then gives
+the valuation inequality.
+
+[Examples](../../Examples/MatroidTropical.lean) push a rational four-point
+representation through a valuation and check that the native matroid stays
+uniform. For parameter p and the p-adic valuation, the first cross ratio
+maps to exp(−1) in the multiplicative copy of the integers with zero.
+Thus increasing additive p-adic order decreases the multiplicative value.
+
 ## Stabilizers of the label action
 
 For a projective coefficient matroid on a finite label type, a family of units
@@ -392,7 +420,7 @@ The five substantive #737 components remain owned here:
 | Generalized circuits | Exact primitive weak/strong predicates, support construction, GP/circuit cryptomorphisms, fundamental ratios and unit-saturated coefficient change. Include rank-zero and empty/full-rank boundaries. |
 | Coefficient comparison | Ordinary-ring Hom recovery and the actual universal null-equation quotient, its Hom universal property and natural ring recovery are proved. Free pointed sums, positive embedding/extraction, the Hom adjunction/full faithfulness, finite null/GP reflection, coefficient round trips and independent natural ring-route comparison are now proved. Initiality for the signed tract and initial band, their additive-closure comparison, and an actual ordinary-null-ideal/fusion counterexample are now proved. No general reversible recovery or recovery of arbitrary ambient blueprint data is claimed. |
 
-The explicitly permitted sign/oriented and tropical/valuated successors also retain their full model, correspondence and pushforward obligations. Sign nullity must admit the all-zero relation for a nonzero loop-containing Plücker vector. Tropical work must fix multiplicative-max versus additive-min conventions. Neither successor is discharged by the present coefficient records. Scheme geometry is not a prerequisite for any of this algebraic work.
+The explicitly permitted sign/oriented and tropical/valuated successors also retain their full model, correspondence and pushforward obligations. Sign nullity must admit the all-zero relation for a nonzero loop-containing Plücker vector. The tropical model above uses multiplicative maxima. Its valuation maps supply field pushforwards. A general comparison with valuated matroid axioms remains open. Neither successor is discharged by the present coefficient records. Scheme geometry is not a prerequisite for any of this algebraic work.
 
 ## Validation boundary
 
