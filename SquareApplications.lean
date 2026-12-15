@@ -311,6 +311,7 @@ import Examples.StyleReparseCases
 import Examples.StyleEvidenceCases
 import Examples.StyleBalanceCases
 import Examples.StyleSwitchCases
+import Examples.StyleJoinCases
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
