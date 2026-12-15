@@ -63,11 +63,25 @@ private theorem same_cut (m : Layout A D) (l r L R : List A) (a b : A) (i j : Na
       simp only [extent, Nat.add_assoc, Nat.add_left_cancel_iff] at pos
       simpa using ih ys rows pos
 
+/-- Layouts may cache unrelated events over differently balanced trees.
+Ordered items and their widths determine the same covering cut. -/
+theorem Covers.view_eq_of_width {E : Type} {m : Layout A D} {n : Layout A E}
+    {t : Tree A D} {u : Tree A E} {k : Nat} {s : Split A D} {z : Split A E}
+    (h : Covers m t k s) (g : Covers n u k z) (rows : t.items = u.items)
+    (width : m.width = n.width) : s.view = z.view := by
+  have ext (xs : List A) : extent m xs = extent n xs := by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih => rw [extent,extent,width,ih]
+  refine same_cut m _ _ _ _ _ _ _ _ (h.rows.symm.trans (rows.trans g.rows))
+    ?_ h.inside ?_
+  · rw [← h.position,ext,g.position]
+  · rw [width]; exact g.inside
+
 theorem Covers.view_eq {m : Layout A D} {t u : Tree A D} {k : Nat} {s z : Split A D}
     (h : Covers m t k s) (g : Covers m u k z) (rows : t.items = u.items) :
     s.view = z.view :=
-  same_cut m _ _ _ _ _ _ _ _ (h.rows.symm.trans (rows.trans g.rows))
-    (h.position.symm.trans g.position) h.inside g.inside
+  h.view_eq_of_width g rows rfl
 
 end Incremental.Cursor.Tree
 
