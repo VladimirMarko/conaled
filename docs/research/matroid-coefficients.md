@@ -110,6 +110,34 @@ with the rational examples by definition. Swapping labels 1 and 3 sends
 In characteristic two the second ratio is 1 + x. Over the two-element
 field the parameter type and both orbit spaces are empty.
 
+### Field orderings and signs
+
+[FieldOrder](../../Applications/Matroid/FieldOrder.lean) identifies coefficient
+maps from a field to signs with Mathlib ring preorderings satisfying
+`IsOrdering`. The nonnegative cone consists of elements whose image differs
+from −1. Applied to a, b and −(a + b), preservation of nullity forces
+closure under addition. Conversely, if all terms of a zero sum lie in the
+cone, the negative of any term is the sum of the remaining terms. Both
+the term and its negative belong to the cone, so the term vanishes.
+Applying this also to the negated sum proves sign nullity with the
+all-zero case included. Composition with a field map pulls the cone back
+by inverse image.
+
+[FourPointSign](../../Applications/Matroid/FourPointSign.lean) computes
+the resulting weak and strong orbit maps. The signs of x and 1 − x give
+the complete list of fibers over a linearly ordered field.
+
+| Parameter | Ordered signs | Rational witness |
+|---|---|---|
+| x < 0 | (−, +) | −1 |
+| 0 < x < 1 | (+, +) | 1/2 |
+| 1 < x | (+, −) | 2 |
+
+[Checked examples](../../Examples/MatroidFieldOrder.lean) connect the last
+two witnesses to the configurations above, recover support by composing
+with the Krasner map, and rule out sign maps in characteristic two.
+The general comparison with oriented matroids remains open.
+
 ## Stabilizers of the label action
 
 For a projective coefficient matroid on a finite label type, a family of units
