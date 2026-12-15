@@ -17,6 +17,8 @@ references and actual lowering in both versions.
 for the single-pass file on captured records.
 [Checking a supplied argument](frontier/README.md) compares agreement on
 reachable declarations with the exact behavior a caller needs.
+[Recovering a selected proof](auxiliary/README.md) compares named proofs
+with checking one extracted helper at a specified occurrence.
 [Reading a family of programs](family.md) recovers the scoped tree and
 local action separately and transfers the result to free algebras.
 [Semigroup identities](semigroups.md) uses the reader to prove a

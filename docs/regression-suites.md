@@ -177,6 +177,9 @@ Replay the expression and tree comparisons together as linked.
 For a change to [supplier evidence](research/language-programme/frontier/README.md#replay),
 run the materialized replay, then the frontier replay and proof control in order.
 Keep fresh directories for the independently captured reference and changed imports.
+For [proof extraction](research/language-programme/auxiliary/README.md#replay),
+run `bash experiments/expressions/auxiliary/replay.sh` for changes to permitted
+expansion, source capture or the installed proof comparisons.
 
 For [operation requirements](research/language-programme/capability/README.md#replay),
 run `bash experiments/expressions/capability/replay.sh` after changing

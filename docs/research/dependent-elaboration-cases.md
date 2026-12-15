@@ -681,6 +681,17 @@ This worked for the #945 edits and for both #957 requests in one
 file with a separate preparation theorem. The extra character list
 increases object size.
 
+The same tactic reached **kernel** recursion depth on the 9,039-byte
+[inline program](language-programme/auxiliary/README.md#replay) under
+Lean 4.35.0, even with a flattened list of short character blocks.
+Separate the literal comparisons. Split the ASCII input into three files
+of at most 4,600 bytes, verify the concatenation with `cmp`, and use
+`include_str` and `literal_text` on each. Then rewrite `String.toList_append`
+and `String.toList_ofList` before scanning the entire character stream.
+The [proof](../../experiments/expressions/auxiliary/Run.lean) covers
+the concatenated text. The association with the unsplit file now uses
+the external comparison. The byte boundary is specific to these fixtures.
+
 ## Substituting through a proposition alias (#971)
 
 On Lean 4.35 even `subst e` can fail without a stale witness.
