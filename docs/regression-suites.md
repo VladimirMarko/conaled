@@ -244,6 +244,10 @@ Replay the expression and tree comparisons together as linked.
 For a change to [supplier evidence](research/language-programme/frontier/README.md#replay),
 run the materialized replay, then the frontier replay and proof control in order.
 Keep fresh directories for the independently captured reference and changed imports.
+For [joint source and execution evidence](research/language-programme/joint/README.md#replay),
+use both fresh directories in the joint replay after changes to record capture,
+projection, graph checking or the selected programs. Run the resource comparison
+separately when measuring costs.
 For [proof extraction](research/language-programme/auxiliary/README.md#replay),
 run `bash experiments/expressions/auxiliary/replay.sh` for changes to permitted
 expansion, source capture or the installed proof comparisons.
