@@ -146,6 +146,9 @@ For [local slot requirements](research/language-programme/slots.md#replay),
 run `bash experiments/expressions/bindings/slots.sh`.
 For [authored binding signatures](research/language-programme/bindings.md#replay),
 run `bash experiments/expressions/bindings/replay.sh` and the scoped replay below.
+For [independent binding languages](research/language-programme/fresh/README.md#replay),
+run the starter check and both stages after changes to binding library exports,
+project imports, the entry inspector or these standalone clients.
 For [project imports and checked entries](research/language-programme/projects/entries.md),
 run `bash experiments/expressions/scope/projects.sh` and then
 `python3 scripts/test-forms-project.py` when changing the driver, inspector,

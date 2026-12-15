@@ -1,0 +1,9 @@
+# Two peels
+
+Make a small language of Boolean words. Its terms are variables, concatenation in written order and a case operation called peel. Terms may be open. In peel, evaluate the subject in the current context. The empty branch sees the original context. For a nonempty word the success branch additionally receives its first bit as a singleton word and its remaining tail as a word. These two names are local to that branch. All earlier variables remain available. The value of the selected branch is the whole result. There is no implicit output of the subject.
+
+Give the operation on arbitrary open terms, including nesting. State a meaning independent of the chosen executable realization. Prove agreement for arbitrary well-scoped terms under arbitrary valuations, and connect it to the actual entry. A specialized function of two inputs alone does not implement the language. A second name for the same evaluator does not give an independent specification.
+
+Select an open term with free words x and y. Peel x, returning y followed by y on empty. Otherwise call its head h and its tail t. Peel t in that scope. On empty return y followed by h. Otherwise call the inner head k and inner tail u. Return, in this order, u, h, k, y and the entire outer tail t concatenated. In particular the inner branch can see both its own tail and the tail it inspected.
+
+Use the supplied pair parser and word display in a typed entry from a pair of words to a word. The entry must run the selected term. Its specification must require the stated answer for every pair. Supply the source term, the proof and a way to replay it. On arguments 01 and 1 expect 0111. On 10 and 1 expect 1010. The lengths and numbers of set bits in the respective inputs are identical, but the answers distinguish the binding order. On - and 01 expect 0101.

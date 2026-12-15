@@ -1,0 +1,32 @@
+# Ordinary Lean assessment of Two peels
+
+Retain the small starting library for this class of open, finite binding syntax on a single carrier. Keep ordinary Lean as a route in its own right. The strongest evidence is a two-way proof for every raw expression, followed by a substitution result and a theorem about the selected executable. This trial gives no reason to require a new core operation or to promise the same costs or capabilities on another surface.
+
+## What is derived
+
+* Peel.lean defines the author's signature and independent big-step judgment Gives. Only the third peel child gains two variables. The nonempty rule assigns slot zero the singleton head and slot one the entire tail. All outer variables remain in the right summand. The empty and nonempty rules require just the chosen branch, with its result unchanged. Concatenation uses left then right. The judgment mentions neither the executable nor its algebra.
+* The executable action supplies child inputs to the existing meaningOf fold. Its success case uses Fin.cases. The rule uses a test against zero. eval_peel proves these agree. Gives.sound inducts on a derivation. complete inducts on raw syntax at varying valuation types, including both extensions. agreement (lines 97–99) states for every small V, valuation, raw term and word that the judgment holds iff evaluation yields that word. This entails totality and uniqueness. There is no assumed correspondence on primitives or restriction to terms reachable from selected.
+* gives_subst (101–105) transports the library substitution law through agreement. Checks.substitution_case replaces both free variables by arbitrary expressions under the nested binders. cat and peel use moreCases, noCases and beneath to hide empty extensions. eval_beneath, cat_apply and peel_apply discharge the administrative renamings via the existing Algebra.rename.
+* selected (144–152) is the open syntax. Free.x and Free.y are independent. The inner success reads u, h, k, y and t. The last three cases of answer (158–161) directly specify the result from the two inputs, including the entire outer tail k :: u. selected_meaning checks this by the three possible shapes of x. checked applies soundness. installed (183–187) checks the actual specification for every proposed output, ties actual execution to Gives and proves the exact answer for every pair. observed (189–192) proves the display equation conditional on a successful supplied parse.
+
+## What still depends on the author
+
+The signature stipulates which child introduces names. The meaning of those names comes from the semantic rules and must match the intended operation. Algebra.eval supplies a scoped interpretation and substitution, with no guarantee of the chosen word order by itself. The representation still charges the author for finite indices, injections through multiple parent contexts, and lifting terms through an empty extension. The first obstacle was numeral elaboration at an opaque-to-instance-search arity. Explicit Fin annotations solved it. The separate constructor and evaluation equations made the selected proof short. I would document the index annotation and the no-binding lift equation before adding another core feature. A public specialization of Algebra.rename for beneath would remove the one direct lookup under the author-facing API.
+
+The strongest concern is confusing a proof relative to the author's spec with a proof of the requested behavior. The temporary projection in attempts/red.txt typechecks with its own spec and fails the first execution. Even with the intended signature, Checks.omitted drops u at the front and retains t at the end. Checks.samples_insufficient proves that it passes all three stated examples and fails the actual entry specification at 011 and 0. The intended result is 101011 and the omitted version gives 01011. This concern applies to assessment and installation. It does not invalidate Entry as a packaging interface.
+
+The smallest correction is to require the consuming check to pin an independently specified observation for all inputs and inspect the selected fields. Use the longer input above and a singleton input as quick discriminators. Keep specification ownership with the author. Changing the chosen action should force a fresh agreement proof even if the syntax, substitution theorem and field types survive.
+
+## Replay and limits
+
+From the repository root run
+
+```sh
+D="$PWD/.git/conaled/tasks/1149-smaller/ordinary-work"
+bash "$D/replay.sh"
+direnv exec . lake env bash -c 'cd "$1" && export LEAN_PATH="$PWD:$LEAN_PATH" && lean -j1 -EhasSorry --run Runner.lean 011 0' _ "$D"
+```
+
+The second command after replay is a single invocation for new inputs. Runner.lean uses AuthorProject.run. selection lists Peel.entry followed by Peel.execute, Peel.expected, Peel.checked, Starter.parsePair and Starter.display. InspectEntry checked those names. test.sh asserts six text pairs through the runner. Checks.lean contains the separating example, substitution application, concrete display proof, statement inspection and selected axiom reports. replay.log records the successful checks and expected outputs. initial.sha256 pins the seven supplied files. inputs.log records the 16 local transitive sources compared bytewise to dcf1aa82b4ee92a67a595fc6f17e5eb01cc59177. The actual checkout was newer. This was private compilation with existing dependency artifacts. Selected axiom reports stayed within propext, Quot.sound and Classical.choice. There was no shared build, exhaustive integrated audit, independent acceptance review or compiler correctness proof. The parser, display and IO runtime are trusted at their boundaries. No performance claim follows.
+
+I received earlier session coordination messages, including a description of a different staged binding task with two slots, discussion of scope and substitution work, and the setter's three hashes. The supplied decision mentioned potential later assistance and the risk of a trivial spec. I saw no other submission, undisclosed task text or probe, and sought no assistance. No time limit was imposed. Model and effort metadata were not independently collected. attempts.md records development failures and the retained drafts. This is one construction by one author with Lean induction available. It leaves general expressiveness, accessibility to other authors, alternate carriers and project-author effort unresolved.
