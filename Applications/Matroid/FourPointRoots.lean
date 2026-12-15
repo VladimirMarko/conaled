@@ -70,12 +70,14 @@ theorem splits_of_root {a y : K} (h : (fiberPolynomial a).IsRoot y) :
   exact fiber_splits t
 
 /-- Use the inverse to turn substitution into a left action. -/
-local instance : MulAction (Perm (Fin 3)) (Parameter K) where
+@[instance_reducible] def parameterAction : MulAction (Perm (Fin 3)) (Parameter K) where
   smul σ x := transform σ⁻¹ x
   one_smul x := by change transform (1 : Perm (Fin 3))⁻¹ x = x; simp
   mul_smul σ τ x := by
     change transform (σ * τ)⁻¹ x = transform σ⁻¹ (transform τ⁻¹ x)
     rw [mul_inv_rev, transform_mul]
+
+attribute [local instance] parameterAction
 
 local instance : MulAction (Perm (Fin 4)) (Parameter K) :=
   MulAction.compHom _ matchingHom

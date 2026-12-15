@@ -245,6 +245,27 @@ characteristic three the two exceptional conditions meet at −1.
 over the rationals, the algebraic closure of the binary field or the
 three-element field.
 
+### Finite fields
+
+Over a field of order q, let N count the configurations defined over
+that field up to rescaling and relabelling. Equivalently N counts the
+distinct values of J attained there.
+[Burnside's lemma](../../Applications/Matroid/FourPointFinite.lean) gives
+
+$$6N = q - 2 + 3h + 2e.$$
+
+The identity fixes all q − 2 allowed parameters. Each of the three
+transpositions fixes h parameters and each three-cycle fixes e.
+[Reciprocation](../../Applications/Matroid/FourPointFixed.lean) fixes
+only −1 when it is allowed, so h is zero in characteristic two and one
+otherwise. In characteristic three e is one. Elsewhere e counts units of
+order three in the cyclic group of order q − 1, giving two if q ≡ 1
+modulo three and zero otherwise.
+
+[Examples](../../Examples/MatroidFourPointFinite.lean) give N = 0, 1, 1,
+2 and 3 for q = 2, 3, 4, 11 and 13 respectively. In particular the two
+allowed parameters over the field of four elements form a single orbit.
+
 ### Field orderings and signs
 
 [FieldOrder](../../Applications/Matroid/FieldOrder.lean) identifies coefficient

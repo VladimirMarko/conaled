@@ -1445,6 +1445,7 @@ import Examples.MatroidFourPointSymmetry
 import Examples.MatroidFourPointRelabel
 import Examples.MatroidFourPointInvariant
 import Examples.MatroidFourPointStrata
+import Examples.MatroidFourPointFinite
 
 import Examples.NonCubicalClassification
 import Examples.RepresentableClassificationUniverses
