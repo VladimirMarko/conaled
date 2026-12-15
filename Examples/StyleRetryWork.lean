@@ -13,18 +13,24 @@ structure Work where
   rowBindings : Nat := 0
   deriving Repr, DecidableEq
 
-def find (k : Nat × Nat) : Log → Option (Record Saved) × Nat
+def countedFind {P : Type} (k : Nat × Nat) : List (Record P) → Option (Record P) × Nat
   | [] => (none, 0)
   | e :: es =>
     if e.key = k then (some e, 1)
     else
-      let r := find k es
+      let r := countedFind k es
       (r.1, r.2 + 1)
 
-theorem find_eq (k : Nat × Nat) (h : Log) : (find k h).1 = lookup k h := by
+theorem countedFind_eq {P : Type} (k : Nat × Nat) (h : List (Record P)) :
+    (countedFind k h).1 = lookup k h := by
   induction h with
   | nil => rfl
-  | cons e h ih => by_cases he : e.key = k <;> simp [find, lookup, he, ih]
+  | cons e h ih => by_cases he : e.key = k <;> simp [countedFind, lookup, he, ih]
+
+abbrev find (k : Nat × Nat) (h : Log) := countedFind k h
+
+theorem find_eq (k : Nat × Nat) (h : Log) : (find k h).1 = lookup k h :=
+  countedFind_eq k h
 
 def compareInput (p q : Program) : Bool × Nat :=
   if p.lines = q.lines then
