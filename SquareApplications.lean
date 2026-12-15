@@ -163,6 +163,7 @@ import Examples.MappedAggregate
 import Examples.MatchingWork
 import Examples.RecognitionWork
 import Examples.ReachWork
+import Examples.Coordinates
 import Examples.UnivalentAuthorTrial.DirectOracle
 import Examples.UnivalentAuthorTrial.FacadeOracle
 import Examples.CircuitWords
