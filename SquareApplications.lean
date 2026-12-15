@@ -320,6 +320,7 @@ import Examples.StyleAppendCases
 import Examples.StyleGroupCases
 import Examples.StyleDiagnosticCases
 import Examples.StyleWarmCases
+import Examples.StyleRestartCases
 import Examples.WordRefreshCases
 import Examples.WordSparseCases
 import Examples.ExternalInteraction
