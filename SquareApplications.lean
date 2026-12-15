@@ -1,3 +1,4 @@
+import Examples.MixedQuotient
 import Examples.MixedFamilies
 import Examples.DualTower
 import Examples.MixedTransport

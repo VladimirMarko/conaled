@@ -93,14 +93,61 @@ restrict an arbitrary mixed input along a principal inclusion. Opening
 `Orbifolds.MixedFamilies` selects the scoped ring, scalar and smooth
 instances for the double extension to keep instance search local.
 
+## Torsors on two infinitesimal lines
+
+Write D for the infinitesimal line on the smooth open site. Let M be a
+finite power of the scalar sheaf and H the sheafification of a constant
+group acting by smooth coordinate maps. Write C for the four tuples
+with their mixed action. For every sheaf parameter X,
+[quotientEquivalence](../../Applications/Orbifolds/MixedQuotient.lean)
+gives an equivalence of groupoids
+
+    [C/H] (X) ≃ [M/H] (D × (D × X)).
+
+An object on either side is a locally trivial H-torsor with an
+equivariant map to the indicated target. The forward functor commutes
+with arbitrary changes of X. It pulls back the torsor and its arrows
+along the projection and evaluates the coefficient family at the two
+infinitesimals. In particular a change of trivialization on an overlap
+uses its original label. To see why fixed labels suffice for the
+coordinate computation, restrict along the covering sieve on which a
+locally constant label is represented by constants. Separatedness of
+the coefficient sheaf gives the equality before restriction.
+
+The [one-direction argument](../../SquareKit/SmoothQuotientProbe.lean)
+works for any target sheaf with an action of H. Sections of the
+[dual-stage sheaf](../../SquareKit/SmoothDualSheaf.lean) are maps
+out of D with parameters. The
+[torsor equivalence](../../SquareKit/SmoothTorsorParameters.lean)
+identifies a torsor on D × X with the pullback of its restriction at
+zero. Read its equivariant map at the universal epsilon on the total
+sheaf of this restricted torsor. Substitution of any square-zero
+section recovers the given map. Conversely evaluating a coefficient
+family at the universal epsilon recovers its value. Thus an arrow of
+pulled-back torsors preserves the evaluated maps precisely when its
+unique lift preserves the original coefficient maps.
+
+For a split display, `onCocycles` evaluates the local family and
+pulls the actual transition maps back to the thickened display. When
+the display is locally surjective, `gluing` identifies the two orders
+of gluing and evaluation by a natural isomorphism on compatible maps.
+The [display presentation](../../SquareKit/SheafActionQuotientDescentDisplay.lean)
+also presents an arbitrary locally surjective sheaf map by its fibers.
+The example enables `Action.projectCover` locally to supply the cover
+proof for the pulled-back display.
+
+Run `lake build Examples.MixedQuotient`. The
+[checks](../../Examples/MixedQuotient.lean) use a quarter-turn clutching
+torsor for a trivial C₄ action. Its mixed coefficient is one. A section
+after thickening would restrict at both zeros to a forbidden section
+on the base. The nonlinear example above still distinguishes the
+ineffective loop from the identity after evaluation.
+
 ## Boundary of the comparison
 
-This constructs the action quotient of the coefficient sheaf and
-checks arrows between its regular charts. It does not identify this
-quotient with the mapping stack from a Weil probe into the original
-quotient. That would require a comparison for torsors on the thickened
-parameter, compatible with restriction and all changes of trivialization.
-The [first-order comparison](finite-quotient-tangents.md) and the
-[reduced Myers programme](../history/myers/bridge.md) record the
-relevant distinctions. No global trivialization of arbitrary torsors,
-higher descent, or stronger Myers properness follows here.
+This proves the comparison on the groupoids of the action quotient
+for this particular probe. It leaves the higher sheaf adjunctions and
+presentation independence in [#888](https://github.com/VladimirMarko/conaled/issues/888)
+open. The [reduced Myers programme](../history/myers/bridge.md) also
+requires general proper étale groupoids. No properness hypothesis is
+needed for the torsor calculation here.
