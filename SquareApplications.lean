@@ -300,6 +300,7 @@ import Examples.StatefulIncremental
 import Examples.StyleRepairs
 import Examples.StyleLinkedCases
 import Examples.StylePublicationCases
+import Examples.NarrowComparison
 import Examples.StyleCursorCases
 import Examples.StyleBatchCases
 import Examples.StyleRetryCases

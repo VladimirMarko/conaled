@@ -286,6 +286,10 @@ separate interface with its own hypotheses.
 
 ## Next experiment for the durability programme
 
+The [two-key journal experiment](narrow-journal.md) now implements this
+proposal. It checks the signed conversion, a race at each switch, the
+selected image after recovery and an independent finite comparison.
+
 Under [#225](https://github.com/VladimirMarko/conaled/issues/225),
 implement one finite, executable reference and a checked narrowing
 of a two-entry measurement journal. Keep the interaction and
