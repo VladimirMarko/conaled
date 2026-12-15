@@ -37,6 +37,8 @@ same compiled programs without writing out every letter.
 implementations from preservation and tests what a binary target can express.
 [Recovery under equations](relative/README.md) separates a semantic class
 from the executable choice of a representative.
+[Inversion](inverse.md) gives an exact condition for implementing an
+implicitly determined operation using the remaining signature.
 [Author recovery](rules.md) derives preservation from agreement and
 installs a second algorithm using a two-sided unit.
 [Missing operations](partial.md) tests which symbols a handler really needs

@@ -200,27 +200,59 @@ def denote (E : I → Equation P) (t : Term P [a] b) : Demand E a b :=
 def recoverClass (r : Demand E a b) : Val (Free E [a]) b :=
   r (model E [a]) (pack (agreement E [a]) a (expose (.var .here)))
 
-theorem recoverClass_sound (r : Demand E a b) (h : Uniform r) (M : Equation.Model E)
-    (x : Val M.carrier a) :
-    mapVal (run E M.meaning M.valid (Γ := [a]) ((), x)) b (recoverClass r) = r M x := by
-  refine (h (model E [a]) M _ (preserves_run E M.meaning M.valid (Γ := [a]) ((), x)) _).trans ?_
-  apply congrArg (r M)
+variable {X : Equation.Model E → Type}
+
+/-- X records possible expansions. An empty fibre excludes the reduct. -/
+abbrev Request (X : Equation.Model E → Type) (a b : Ty) :=
+  (M : Equation.Model E) → X M → Val M.carrier a → Val M.carrier b
+
+def Stable (r : Request X a b) : Prop :=
+  ∀ (M N : Equation.Model E) (u : X M) (v : X N) (f : M.carrier → N.carrier),
+    Preserves M.meaning N.meaning f → ∀ x,
+      mapVal f b (r M u x) = r N v (mapVal f a x)
+
+theorem Stable.specialize {r : Request X a b} (h : Stable r) (u : X (model E [a]))
+    (M : Equation.Model E) (w : X M) (x : Val M.carrier a) :
+    mapVal (run E M.meaning M.valid (Γ := [a]) ((), x)) b
+      (r (model E [a]) u (pack (agreement E [a]) a (expose (.var .here)))) = r M w x := by
+  refine (h (model E [a]) M u w _ (preserves_run E M.meaning M.valid (Γ := [a]) ((), x)) _).trans ?_
+  apply congrArg (r M w)
   exact (run_pack E M.meaning M.valid (Γ := [a]) ((), x) a (expose (.var .here))).trans
     (map_expose M.meaning (Γ := [a]) ((), x) (.var .here))
 
-/-- For a single request the proof only needs to select finitely many
-representatives inside a proposition. -/
-theorem representable (r : Demand E a b) :
-    Uniform r ↔ ∃ t : Term P [a] b, denote E t = r := by
+theorem recoverClass_sound (r : Demand E a b) (h : Uniform r) (M : Equation.Model E)
+    (x : Val M.carrier a) :
+    mapVal (run E M.meaning M.valid (Γ := [a]) ((), x)) b (recoverClass r) = r M x := by
+  let q : Request (E := E) (fun _ => Unit) a b := fun M _ => r M
+  exact Stable.specialize (r := q) (fun M N _ _ => h M N) () M () x
+
+/-- It suffices to expand the free model on the input. Representability
+only asserts existence and does not choose an implementation. -/
+theorem on_expansions (r : Request X a b) (free : Nonempty (X (model E [a]))) :
+    Stable r ↔ ∃ t : Term P [a] b, ∀ M u, denote E t M = r M u := by
   constructor
   · intro h
-    obtain ⟨v, hv⟩ := onto (agreement E [a]) b (recoverClass r)
-    refine ⟨assemble b v, ?_⟩
-    funext M x
+    obtain ⟨u⟩ := free
+    let generic := pack (agreement E [a]) a (expose (.var .here))
+    obtain ⟨v, hv⟩ := onto (agreement E [a]) b (r (model E [a]) u generic)
+    refine ⟨assemble b v, fun M w => ?_⟩
+    funext x
+    let f := run E M.meaning M.valid (Γ := [a]) ((), x)
     exact (eval_assemble M.meaning ((), x) b v).trans
       ((run_pack E M.meaning M.valid ((), x) b v).symm.trans
-        ((congrArg (mapVal (run E M.meaning M.valid (Γ := [a]) ((), x)) b) hv).trans
-          (recoverClass_sound r h M x)))
+        ((congrArg (mapVal f b) hv).trans (h.specialize u M w x)))
+  · rintro ⟨t, ht⟩ M N u v f hf x
+    rw [← ht M u, ← ht N v]
+    exact natural_realize t _ _ _ _ f hf x
+
+/-- This specialization takes the trivial expansion of every reduct. -/
+theorem representable (r : Demand E a b) :
+    Uniform r ↔ ∃ t : Term P [a] b, denote E t = r := by
+  let q : Request (E := E) (fun _ => Unit) a b := fun M _ => r M
+  constructor
+  · intro h
+    obtain ⟨t, ht⟩ := (on_expansions q ⟨()⟩).mp (fun M N _ _ => h M N)
+    exact ⟨t, funext fun M => ht M ()⟩
   · rintro ⟨t, rfl⟩ M N f hf x
     exact natural_realize t _ _ _ _ f hf x
 

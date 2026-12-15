@@ -199,6 +199,10 @@ first-order recovery, the arity adapter or the scoped author installation.
 For [equational recovery](research/language-programme/relative/README.md#replay),
 run that trial and `bash experiments/expressions/relative/replay.sh` for
 changes to the shared action, representative selection or scoped agreement.
+For [inversion](research/language-programme/inverse.md#replay), run
+`bash experiments/expressions/inverse/replay.sh` after changes to recovery
+on expansions or the power implementation of the unary handler. This
+includes the missing operations replay.
 For [author recovery](research/language-programme/rules.md#replay), run
 `bash experiments/expressions/rules/replay.sh` after changes to the rule
 parameters, empty elimination or recovery by adjoining a unit.
