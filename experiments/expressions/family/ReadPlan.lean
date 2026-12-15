@@ -106,7 +106,7 @@ private def recipe (ds : Table) (stage : Definition) :
       return .body (← recipe ds stage fuel arg (path ++ "/body") x)
     | _ => throw s!"{path} expected seed, body, pair or helper argument"
 
-def select (es : List Entry) : Except String Plan := do
+private def interface (es : List Entry) : Except String (Table × Table × E) := do
   let some frozen := readFile interfaceText.toUTF8 | throw "interface syntax"
   let ref ← collect [] frozen
   let ds ← collect [] es
@@ -118,26 +118,55 @@ def select (es : List Entry) : Except String Plan := do
         else pure found.body
       unless d.type = found.type ∧ d.body = head do throw s!"interface {d.name}"
   let (_, e) ← actionParts (← getDef ds `AuthorText.user_action).body
+  return (ds, ref, e)
+
+def select (es : List Entry) : Except String Plan := do
+  let (ds, ref, e) ← interface es
   let r ← recipe ds (← getDef ref `AuthorText.user_stage) 128 none "action/blue" e
   let t ← program ds 128 0 "root" (user "example")
   return ⟨t, r⟩
 
-def check (base live : Snapshot) (bytes : ByteArray) : Except String Plan :=
+/-- In the blue branch the indices refer to p, a, f and A. The body
+function introduces one more slot for its argument. -/
+private def invocation : E :=
+  let seed : E := .app (.app (.bvar 0) (user "lhs")) (.app (.app (user "ignore") (.bvar 3)) (.bvar 1))
+  let body : E := .lam (.bvar 3) (.app (.app (.bvar 1) (user "rhs"))
+    (.app (.app (user "newSlot") (.bvar 4)) (.bvar 0)))
+  .app (.app (.app (.app (user "active") (.bvar 3)) (.bvar 2)) seed) body
+
+def selectProgram (es : List Entry) : Except String (Tree 0) := do
+  let (ds, _, e) ← interface es
+  unless e = invocation do throw "action/blue expected active handler"
+  unless es.any fun
+    | .declare "activeLaw" true (.app (.ref "Natural") (.ref "active")) (some _) => true
+    | _ => false
+    do throw "expected explicit activeLaw"
+  program ds 128 0 "root" (user "example")
+
+def checkWith (pick : List Entry → Except String α) (base live : Snapshot)
+    (bytes : ByteArray) : Except String α :=
   match readFile bytes with
   | none => .error "input"
   | some es =>
     match firstError base live [] es with
     | some x => .error ("declaration " ++ x)
-    | none => select es
+    | none => pick es
 
-theorem check_sound {base live bytes p} (h : check base live bytes = .ok p) :
-    ∃ es, readFile bytes = some es ∧ Corresponds base live [] es ∧ select es = .ok p := by
-  unfold check at h
+theorem checkWith_sound {pick : List Entry → Except String α} {base live bytes p}
+    (h : checkWith pick base live bytes = .ok p) :
+    ∃ es, readFile bytes = some es ∧ Corresponds base live [] es ∧ pick es = .ok p := by
+  unfold checkWith at h
   split at h
   · contradiction
   next es src =>
     split at h
     · contradiction
     next ok => exact ⟨es, src, firstError_sound ok, h⟩
+
+def check := checkWith select
+
+theorem check_sound {base live bytes p} (h : check base live bytes = .ok p) :
+    ∃ es, readFile bytes = some es ∧ Corresponds base live [] es ∧ select es = .ok p :=
+  checkWith_sound h
 
 end ScopedFamily

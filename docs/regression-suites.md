@@ -164,6 +164,9 @@ For [kernel acceptance](research/language-programme/materialize.md#replay), run
 `controls.sh` with the printed directory.
 For [compositional reading](research/language-programme/family.md#replay), run
 `bash experiments/expressions/family/replay.sh` and the separate frozen trial linked there.
+Also run `bash experiments/expressions/law/replay.sh` for changes to that reader,
+its installed clients, the [handler law](research/language-programme/law/README.md)
+or its cost and expressibility controls. This includes the frozen family trial.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.

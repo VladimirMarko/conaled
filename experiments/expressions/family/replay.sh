@@ -32,7 +32,7 @@ cp "$out/single.forms" "$out/stale.forms"
 for n in forward repeat single reversed alpha hidden filler stale; do
   mkdir "$out/$n"
   python3 scripts/forms.py emit "$out/$n.forms" >"$out/$n/Project.lean"
-  cp "$d/Client.lean" "$out/$n/"
+  cp "$d"/{Client,Installation}.lean "$out/$n/"
 done
 cp "$words" "$out/stale.forms"
 
@@ -50,7 +50,7 @@ trial() {
   if lean -EhasSorry -j1 --run Check.lean "$dir.forms" "$dir" >"$log" 2>&1; then
     cat "$log"
     test "$#" = 1
-    (cd "$dir"; export LEAN_PATH="$PWD:$LEAN_PATH"; compile Selected; compile Client)
+    (cd "$dir"; export LEAN_PATH="$PWD:$LEAN_PATH"; compile Selected; compile Installation; compile Client)
   else
     cat "$log"
     test "$#" = 2

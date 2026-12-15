@@ -30,7 +30,7 @@ theorem invalid : ¬ Agree selected forward := by
 theorem reversed (s : Tail) (z : StackOf s) :
     AuthorText.user_run AuthorText.user_example s [false] [true] z ≠
       (observe forward true, z) := by
-  rw [Installed.execution]
+  rw [Installed.execution Installed.installed]
   exact fun h => visible (congrArg Prod.fst h)
 
 end Emission

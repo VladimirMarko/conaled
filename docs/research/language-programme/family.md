@@ -87,8 +87,9 @@ Two specializations give independently useful observations.
    before the runtime inputs. The [installed client](../../../experiments/expressions/family/Client.lean)
    checks both branches of the actual action on arbitrary children and
    compares the installed program to a re-encoding of the selected tree.
-   Its induction `encoding` works for **every** such tree at this
-   selected action. Renaming under a binder uses the existing contextual
+   The [shared installation proof](../../../experiments/expressions/family/Installation.lean)
+   uses `encoding` for **every** such tree given the local action equation
+   at the requested interpretation. Renaming under a binder uses the existing contextual
    algebra theorem. This yields the actual named lowering and direct and
    compiled answers, without using any answer supplied by the author.
 2. Relate a free magma tree to its evaluation by a fold. The [second
@@ -109,8 +110,9 @@ the other, each evaluation is itself such a map. This statement is
 about the interface with a seed, unary body and binary operation.
 An arbitrary authored action on all children may inspect other
 arguments. Even on the smaller interface a polymorphic type supplies
-no preservation evidence to this reader. Leave room for user-supplied
-laws and other presentations.
+no preservation evidence to this reader. The [law experiment](law/README.md)
+checks an explicit preservation proof and reuses the same program reader
+and installation theorem without extending the finite recipe grammar.
 
 ## Counterexamples and frozen trial
 
@@ -166,8 +168,8 @@ captured `input.forms`, installed `live/Project.lean`, `live/Selected.lean`
 and `live/Client.log`. The complete trial is 70 lines and 4,066 bytes,
 including the repeated interface. Emission produced 23,798 bytes
 including the hex source. The additional selection was 236 bytes.
-The fixed client is 124 lines. Across the seven new Lean files there
-are 542 lines including 65 of interface text and its wrapper, 143 for
+At the original #1025 checkpoint the fixed client was 124 lines.
+Across its seven new Lean files there were 542 lines including 65 of interface text and its wrapper, 143 for
 the reading rules and 36 for emission controls. This charges the
 library implementation separately from an author's proof by conversion.
 The direct indexed alternative avoids the host binding and interface

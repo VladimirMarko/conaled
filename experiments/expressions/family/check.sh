@@ -14,7 +14,7 @@ cp "$1" "$out/input.forms"
 cp "$d/../correspondence"/{Source,Reader}.lean "$out/support/"
 cp "$d/../semigroups/Direct.lean" "$out/support/"
 cp "$d"/{Family,Wiring,ReadPlan,Check,Expansion}.lean "$out/support/"
-cp "$d/Client.lean" "$out/live/"
+cp "$d"/{Client,Installation}.lean "$out/live/"
 if (( $# == 3 )); then
   cp "$3" "$out/live/Project.lean"
 else
@@ -35,6 +35,7 @@ lake env bash -eu -c '
   cd ../live
   export LEAN_PATH="$PWD:$LEAN_PATH"
   compile Selected
+  compile Installation
   compile Client
   cat Client.log
 ' _ "$out"
