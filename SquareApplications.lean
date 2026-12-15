@@ -169,6 +169,7 @@ import Examples.CodeWork
 import Examples.DirectWork
 import Examples.ReachWork
 import Examples.CutWork
+import Examples.BranchWork
 import Examples.Coordinates
 import Examples.UnivalentAuthorTrial.DirectOracle
 import Examples.UnivalentAuthorTrial.FacadeOracle
