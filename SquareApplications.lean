@@ -509,6 +509,8 @@ import Applications.Linear.Matrix
 import Examples.StructuredLinear
 import Examples.StructuredLinearCosts
 import Applications.Parallel.ComplexFFT
+import Examples.Dissection
+import Examples.ScopedSites
 import Applications.Parallel.Examples
 import Applications.Parallel.FFT
 import Applications.Parallel.Polynomial

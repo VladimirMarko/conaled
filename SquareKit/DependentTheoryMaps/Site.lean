@@ -1,10 +1,9 @@
-import Occurrences
+import SquareKit.DependentTheoryMaps.Occurrences
 import Mathlib.Logic.Function.Basic
 
 /-! A path witnesses a single free leaf, even when renaming merges its label
 with that of a sibling. The local Fin slots cannot be selected from outside. -/
-namespace Focus
-open SquareKit.DependentTheoryMaps
+namespace SquareKit.DependentTheoryMaps
 
 inductive Site (S : Signature) : {V : Type} → Expr S V → V → Type 1 where
   | here {V : Type} (x : V) : Site S (.var x) x
@@ -93,8 +92,6 @@ theorem uses_edit {R : Type} (p : Site S t x) (a : Labels S R) (r : R) :
   obtain ⟨l,b,u,h⟩ := p.collect_edit a r (fun v k => [(v,k)])
   exact ⟨l,b,u,by simpa [uses, restore] using h x, fun y => by simpa [uses] using h y⟩
 
-#print axioms uses_edit
-
 private theorem locate_block {I X : Type} (f : I → List X) (is : List I)
     (l : List X) (x : X) (u : List X) (h : is.flatMap f = l ++ x :: u) :
     ∃ ps i qs a b, is = ps ++ i :: qs ∧ f i = a ++ x :: b ∧
@@ -167,25 +164,6 @@ theorem locate {R : Type} (a : Labels S R) (r b : R) (l u : List (V × R))
   rcases e with ⟨⟨rfl,rfl⟩,rfl⟩
   simp
 
-#print axioms locate
-
-private abbrev binary : Signature := ⟨Unit, fun _ => 2, fun _ _ => 1⟩
-
-private def children (a b : Bool) (i : Fin 2) : Expr binary (Fin 1 ⊕ Bool) :=
-  .var (.inr (if i.val = 0 then a else b))
-
-private def pair (a b : Bool) : Expr binary Bool := .app () (children a b)
-
-private def second : Site binary (pair false false) false :=
-  .child (S := binary) (s := ()) (xs := children false false) 1 (.here (Sum.inr false))
-
-example : second.edit true = pair false true := by
-  apply congrArg (Expr.app (S := binary) (V := Bool) ())
-  funext i
-  match i with
-  | ⟨0, _⟩ => rfl
-  | ⟨1, _⟩ => rfl
-
 /-- Even if V has just one inhabitant, the selected address can be observed
 by tagging it with a fresh value after weakening into Option V. -/
 theorem mark {R : Type} (a : Labels S R) (r b : R) (l u : List (V × R))
@@ -205,14 +183,6 @@ theorem mark {R : Type} (a : Labels S R) (r b : R) (l u : List (V × R))
   obtain ⟨p,hp⟩ := locate a r b _ _ e
   exact ⟨p,hp none⟩
 
-private def labels : Labels binary Nat := fun _ _ => 7
-
-example : ∃ p : Site binary (Expr.subst (fun _ => pair false false) (pair false false)) false,
-    uses labels 0 (p.edit true) = [(false,7),(false,7),(true,7),(false,7)] := by
-  obtain ⟨p,hp⟩ := locate (t := Expr.subst (fun _ => pair false false) (pair false false))
-    (x := false) labels 0 7 [(false,7),(false,7)] [(false,7)] rfl
-  exact ⟨p,hp true⟩
-
 /-- Supply a source and image index. All replacements realize that exact
 split in the substituted term, without a search by variable name. -/
 theorem edit_origin {R : Type} (a : Labels S R) (r : R) (σ : V → Expr S W) (w : W) (b : R)
@@ -223,34 +193,5 @@ theorem edit_origin {R : Type} (a : Labels S R) (r : R) (σ : V → Expr S W) (w
   locate a r b _ _ (Occurrences.split (w,b) _
     ((Occurrences.substitution a r t σ (w,b)).invFun o)).property
 
-example : (second.rename (fun _ => ())).edit () =
-    Expr.rename (fun _ => ()) (second.edit true) :=
-  second.natural (fun _ => ()) true
-
-example : ∃ l b u, uses labels 0 (pair false false) = l ++ (false,b) :: u ∧
-    uses labels 0 (second.edit true) = l ++ (true,b) :: u := by
-  obtain ⟨l,b,u,h,k⟩ := second.uses_edit labels 0
-  exact ⟨l,b,u,h,k true⟩
-
-/-- Find the origin of the third output and edit via that origin. -/
-example : ∃ p : Site binary (Expr.subst (fun _ => pair false false) (pair false false)) false,
-    uses labels 0 (p.edit true) = [(false,7),(false,7),(true,7),(false,7)] := by
-  let t := pair false false
-  let σ := fun _ : Bool => t
-  let j : Occurrences.Slot (false,7) (uses labels 0 (Expr.subst σ t)) :=
-    .inr (.inr (.inl ⟨rfl⟩))
-  have h := edit_origin (t := t) labels 0 σ false 7
-    ((Occurrences.substitution labels 0 t σ (false,7)).toFun j)
-  dsimp only at h
-  rw [Equiv.left_inv] at h
-  obtain ⟨p,hp⟩ := h
-  exact ⟨p,hp true⟩
-
-#print axioms edit_origin
-
-#print axioms mark
-#print axioms restore
-#print axioms natural
-#print axioms sibling
 end Site
-end Focus
+end SquareKit.DependentTheoryMaps

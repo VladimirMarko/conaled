@@ -2,9 +2,8 @@ import SquareKit.DependentTheoryMaps.Positions
 import Mathlib.Logic.Equiv.Sum
 
 /-! Free occurrences indexed by their observed variable and label. -/
-namespace Occurrences
-open SquareKit.DependentTheoryMaps
-open SquareKit.DependentTheoryMaps.Positions
+namespace SquareKit.DependentTheoryMaps.Occurrences
+open Positions
 
 variable {A B : Type}
 
@@ -21,8 +20,6 @@ def split (a : A) : (xs : List A) → Slot a xs →
   | x :: xs, .inr h =>
     let q := split a xs h
     ⟨(x :: q.val.1, q.val.2), congrArg (x :: ·) q.property⟩
-
-example (a : A) : (split a [a,a] (.inr (.inl ⟨rfl⟩))).val = ([a],[]) := rfl
 
 def append (a : A) (ys : List A) :
     (xs : List A) → Slot a (xs ++ ys) ≃ Slot a xs ⊕ Slot a ys
@@ -56,29 +53,4 @@ def substitution (a : Labels S R) (r : R) (t : Expr S V) (σ : V → Expr S W) (
   rw [uses_subst]
   exact flatten _ _ _
 
-/-- Empty images cannot supply a selected site. -/
-example (b : B) (x : A) (c : Origin (fun _ => []) b [x]) : False := by
-  rcases c with h|h <;> cases h
-
-private def binary : Signature := ⟨Unit, fun _ => 2, fun _ _ => 1⟩
-private def twice : Expr binary Unit := .app () fun _ => .var (.inr ())
-private def labels : Labels binary Nat := fun _ _ => 7
-
-example : uses labels 0 (Expr.subst (fun _ => twice) twice) =
-    [((),7), ((),7), ((),7), ((),7)] := by rfl
-
-example : uses labels 0 (.app () fun _ => .var (.inl ⟨0, by decide +revert⟩) : Expr binary Unit) = [] := by rfl
-
-example : uses labels 0 (Expr.subst (fun x => .var x) twice) =
-    [((),7), ((),7)] := by rfl
-
-/-- The third equal output came from the first use at the second site. -/
-example : (flatten (fun _ : Unit => [7,7]) 7 [(),()]).toFun
-    (.inr (.inr (.inl ⟨rfl⟩))) = .inr (.inl (.inl ⟨rfl⟩)) := rfl
-
-example : Nonempty (Slot ((), 7) (uses labels 0 (Expr.subst (fun _ => twice) twice))) :=
-  ⟨(substitution labels 0 twice (fun _ => twice) ((), 7)).invFun
-    (.inr (.inl (.inl ⟨rfl⟩)))⟩
-
-#print axioms substitution
-end Occurrences
+end SquareKit.DependentTheoryMaps.Occurrences

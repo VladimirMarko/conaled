@@ -2,8 +2,7 @@ import Applications.Parallel.Shape
 import Mathlib.Logic.Equiv.Defs
 
 /-! Dissections of fixed product shapes, with processed leaves on the left. -/
-namespace Dissection
-open Applications.Parallel
+namespace Applications.Parallel.Dissection
 
 variable {A B C : Type}
 
@@ -19,6 +18,7 @@ def plug (f : A → C) (g : B → C) (x : C) : (s : Shape) → Cut s A B → s.D
   | .prod s t, .inl (c, y) => (plug f g x s c, t.map g y)
   | .prod s t, .inr (y, c) => (s.map f y, plug f g x t c)
 
+/-- Replace the chosen inner block by a dissection of that block. -/
 def assemble (t : Shape) (i : Cut t A B) :
     (s : Shape) → Cut s (t.Data A) (t.Data B) → Cut (s.subst t) A B
   | .empty, c => nomatch c
@@ -37,6 +37,7 @@ def separate (t : Shape) : (s : Shape) → Cut (s.subst t) A B →
     let p := separate t r c
     (.inr (s.split t y, p.1), p.2)
 
+/-- Chain rule for a context with two different element types. -/
 def chain (s t : Shape) :
     Cut s (t.Data A) (t.Data B) × Cut t A B ≃ Cut (s.subst t) A B where
   toFun p := assemble t p.2 s p.1
@@ -73,16 +74,6 @@ theorem plug_chain (f : A → C) (g : B → C) (x : C) (s t : Shape)
     rcases c with ⟨c,y⟩ | ⟨y,c⟩ <;>
       simp [assemble, Shape.subst, plug, Shape.join, map_join, hs, hr]
 
-example (s : Shape) (c : Cut (s.subst .empty) A B) : False :=
-  Empty.elim ((chain (A := A) (B := B) s .empty).invFun c).2
-
-example (x : Nat) :
-    plug id id x Shape.pairShape (.inl ((), x)) =
-    plug id id x Shape.pairShape (.inr (x, ())) := rfl
-
-example (x : Nat) : (.inl ((), x) : Cut Shape.pairShape Nat Nat) ≠ .inr (x, ()) :=
-  Sum.inl_ne_inr
-
 def sides : (s : Shape) → Cut s A B → List A × List B
   | .empty, c => nomatch c
   | .leaf, _ => ([], [])
@@ -108,16 +99,6 @@ theorem advance (f : A → C) (g : B → C) (step : B → A)
     ((sides s c).1 ++ [step x]).map f ++ (sides s c).2.map g =
       s.flatten (plug f g (g x) s c) := by
   simp [ordered, ok]
-
-example (n m : Nat) (b : Bool) :
-    [(n, b), (m, true)].map Prod.fst =
-      Shape.pairShape.flatten
-        (plug Prod.fst id m Shape.pairShape (.inr ((n,b), ()))) :=
-  advance Prod.fst id (fun k => (k, true)) (fun _ => rfl) m Shape.pairShape (.inr ((n,b), ()))
-
-#print axioms chain
-#print axioms plug_chain
-#print axioms advance
 
 /-- An input can start the traversal or resume it with a processed item. -/
 abbrev State (s : Shape) (A B X Y : Type) := s.Data X ⊕ (Y × Cut s A B)
@@ -185,6 +166,7 @@ private theorem next_backward (l : In s A B ≃ Out s A B) (r : In t A B ≃ Out
   · rw [next_leftIn, forward, l.right_inv, ← h, r.right_inv]
   · rw [next, ← h, r.right_inv]
 
+/-- Resume with a processed item or start on new data. Either finish or expose the next input. -/
 def step : (s : Shape) → In s A B ≃ Out s A B
   | .empty => {
       toFun := fun | .inl _ => .inl PUnit.unit | .inr (_,c) => nomatch c
@@ -243,32 +225,4 @@ theorem step_correct (f : A → C) (g : B → C) (s : Shape) (x : In s A B) :
     · exact (after_rightOut f g x ((step t).toFun (.inr (a,c)))).trans
         (congrArg (fun z => (s.map f x,z)) (ht (.inr (a,c))))
 
-example (y : Nat) (a : Bool) :
-    (step (A := Bool) (B := Nat) Shape.pairShape).toFun (.inr (a,.inl ((),y))) =
-      .inr (y,.inr (a,())) := rfl
-
-open Shape (pairShape)
-
-private def side {X : Type} (x : X) : Bool → Cut pairShape X X
-  | false => .inl ((),x)
-  | true => .inr (x,())
-
-/-- All four addresses rebuild the same data, retaining both choices in the cut. -/
-example (x : Nat) (outer inner : Bool) :
-    let e := chain (A := Nat) (B := Nat) pairShape pairShape
-    let p := (side (x,x) outer, side x inner)
-    e.invFun (e.toFun p) = p ∧
-      plug id id x (pairShape.subst pairShape) (e.toFun p) = ((x,x),(x,x)) := by
-  refine ⟨Equiv.left_inv _ _, ?_⟩
-  refine (plug_chain (A := Nat) (B := Nat) id id x pairShape pairShape
-    (side (x,x) outer) (side x inner)).trans ?_
-  cases outer <;> cases inner <;> rfl
-
-example (y : Nat) (a : Bool) :
-    after Bool.toNat id pairShape
-      ((step pairShape).toFun (.inr (a,.inl ((),y)))) = (a.toNat,y) :=
-  step_correct Bool.toNat id pairShape (.inr (a,.inl ((),y)))
-
-#print axioms step
-#print axioms step_correct
-end Dissection
+end Applications.Parallel.Dissection

@@ -31,12 +31,13 @@ suffix. A tail context keeps only a prefix.
   should recover that equation, the constructor tags and the outermost-first
   order. The search bounds in `mem_contexts` remain separate.
 * [Shape.Data](../../Applications/Parallel/Shape.lean) asks about data
-  leaves instead. For Dₛ(X) = s.Data X, the [experiment](#checking-the-experiments) proves the following equivalence as a special case.
+  leaves instead. For Dₛ(X) = s.Data X, the [chain rule](#processing-a-shape-from-left-to-right)
+  specializes to the equivalence below.
   ∂D₍ₛ.subst t₎(X) ≃ (∂Dₛ)(Dₜ(X)) × ∂Dₜ(X).
-  Its correctness test is that plugging directly agrees with plugging
-  inside, plugging outside, then applying `join`. Require both inverses
-  on contexts. Test an empty inner shape and a pair of pairs with equal
-  entries. The latter has four addresses even when all values agree.
+  Plugging directly agrees with plugging inside, plugging outside,
+  then applying `join`. Both inverses hold on contexts. An empty inner
+  shape has no addresses. A pair of pairs has four addresses even when
+  all values agree.
 
 ## From positions to other derivatives
 
@@ -56,7 +57,7 @@ contexts gives the formal derivative of Σₛ x^|P(s)| evaluated at n.
 A shape with k+1 slots contributes (k+1)nᵏ. Empty shapes contribute
 zero. One shape of each size 0 through m gives precisely the shifted
 sum in [derivative_geom_eval](../../SquareKit/FiniteSums.lean).
-The [counting experiment](#counting-the-two-sides) proves this connection. General
+The [counting theorem](#counting-the-two-sides) proves this connection. General
 recursive types may have infinitely many shapes.
 
 Iterate the construction to select **ordered distinct** slots. In a product,
@@ -132,7 +133,7 @@ proposals for this repository.
 
 [Positions.uses_subst](../../SquareKit/DependentTheoryMaps/Positions.lean)
 already expands each free occurrence into the ordered uses of its image.
-The [experiments below](#which-reference-changed) refine this equation
+The [scoped editing laws](#which-reference-changed) refine this equation
 to an equivalence on labelled occurrences and prove existence of an edit
 at each selected position. They use the original finite binding syntax.
 Testing the cost of opening and reclosing names in an author transformation
@@ -173,30 +174,33 @@ still applies.
   recipe and agreement of the index with its shape. The shape alone
   cannot recover all the recipe choices.
 
-## Checking the experiments
+## Library boundaries and checks
 
-Run from the repository root in the development shell.
+All four [original experiments](https://github.com/VladimirMarko/conaled/tree/fd860767126dba83a476f2fae34a7332c557ed75/experiments/derivatives)
+now have integrated clients. The dissection module depends on the shape
+operations. Counting uses its traversal equivalence and imports polynomial
+machinery separately. The finite binding library keeps ordered occurrence
+indices independent of syntax paths. The path library consumes those indices
+in `edit_origin`. These two uses of a position require different observations.
+A dissection stores the remaining data. A free-use index refers back to an
+existing term and skips locally bound slots.
 
-```sh
-set -eu
-lake build Applications.Parallel.Shape SquareKit.DependentTheoryMaps.Positions SquareKit.FiniteSums
-out=$(mktemp -d)
-trap 'rm -f "$out/Occurrences.olean" "$out/Dissection.olean"; rmdir "$out"' EXIT
-src=experiments/derivatives
-lake env lean -R "$src" -o "$out/Dissection.olean" "$src/Dissection.lean"
-LEAN_PATH="$out" lake env lean "$src/Counting.lean"
-lake env lean -R "$src" -o "$out/Occurrences.olean" "$src/Occurrences.lean"
-LEAN_PATH="$out" lake env lean "$src/Site.lean"
-```
+From the repository root in the development shell, build both clients
+with `lake build Examples.Dissection Examples.ScopedSites`. Run
+`./check.sh` for the integrated build and exhaustive proof audit.
+The cases are [named private theorems](retained-examples.md) so they
+remain visible to the audit. There is no separate experiment to replay.
 
-These are standalone Lean experiments. Each file prints the axiom
-dependencies of the main results. The observed union was `propext`,
-`Classical.choice` and `Quot.sound`. They do not change the integrated
-library or its audit coverage.
+| Original file | Checked client | Retained cases |
+|---|---|---|
+| Dissection | [Shape cases](../../Examples/Dissection.lean) | Seven cover the empty inner shape, equal fillings, distinct sides, annotation, crossing a product, four nested choices and the interpreted step. |
+| Counting | [Cardinalities](../../Examples/Dissection.lean) | Three cover an empty alphabet, a singleton pair and three heterogeneous cuts. |
+| Occurrences | [Indices](../../Examples/ScopedSites.lean) | Seven cover skipping an equal entry, an empty image, repeated uses, hidden locals, inherited labels, the third origin and the inverse index. |
+| Site | [Edits](../../Examples/ScopedSites.lean) | Five cover editing the second child, editing at a specified split, merging names, preserving neighbors and finding the third use via its origin. |
 
 ### Processing a shape from left to right
 
-[Dissection](../../experiments/derivatives/Dissection.lean) checks the
+[Dissection](../../Applications/Parallel/Dissection.lean) checks the
 shape proposal above for two different element types. The prefix can already contain outputs while the suffix still
 contains inputs. The equivalence `chain` works before interpreting either.
 The law `plug_chain` accepts two arbitrary maps into a common result type.
@@ -223,7 +227,7 @@ boundary. This gives no bound on the cost of crossing that boundary.
 
 ### Counting the two sides
 
-[Counting](../../experiments/derivatives/Counting.lean) derives `balance`
+[Counting](../../Applications/Parallel/DissectionCounting.lean) derives `balance`
 by counting that equivalence over finite alphabets of sizes a and b.
 With n leaves and k contexts this gives
 
@@ -248,7 +252,7 @@ can distinguish interchangeable witnesses. Two different questions arise
 even for the simpler binding signature used here.
 
 1. Where did an output occurrence come from?
-   [Occurrences](../../experiments/derivatives/Occurrences.lean) represents
+   [Occurrences](../../SquareKit/DependentTheoryMaps/Occurrences.lean) represents
    an index by skipping list heads until selecting one with the requested
    variable and label. The equivalence `substitution` splits this index
    into a source site and an index within its image, inheriting the label
@@ -256,7 +260,7 @@ even for the simpler binding signature used here.
    example the third equal output is the first use at the second site.
    Empty images contribute no choices.
 2. What may change at a specified syntax path?
-   [Site](../../experiments/derivatives/Site.lean) selects a child at each
+   [Site](../../SquareKit/DependentTheoryMaps/Site.lean) selects a child at each
    application, lifting the free variable past that child's bound slots.
    `restore` puts the original variable back. `sibling` leaves every other
    child alone. `natural` commutes with arbitrary renaming, including
@@ -272,6 +276,6 @@ only one value, `mark` makes a chosen index visible by first embedding
 all names into `Option` and using `none` at the focus.
 
 These existence proofs do not give an executable path selector or prove
-path uniqueness. Neither experiment validates a source parser or retypes
-a dependent body. Keep the independent reader and the proof selection
+path uniqueness. Validating the parser and retyping a dependent
+body are separate obligations. Keep the independent reader and the proof selection
 checks in place.

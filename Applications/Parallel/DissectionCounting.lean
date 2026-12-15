@@ -1,10 +1,10 @@
-import Dissection
+import Applications.Parallel.Dissection
 import SquareKit.FiniteSums
 import Mathlib.SetTheory.Cardinal.Finite
 
 /-! Count actual cuts before interpreting the count in a coefficient ring. -/
-namespace Dissection
-open Applications.Parallel Polynomial
+namespace Applications.Parallel.Dissection
+open Polynomial
 
 variable (A : Type) [Finite A]
 
@@ -51,11 +51,6 @@ theorem geometric (n : ℕ) (s : Fin (n+1) → Shape) (size : ∀ i, (s i).size 
     ← Fin.sum_univ_eq_sum_range, derivative_sum, eval_finsetSum]
   exact Finset.sum_congr rfl fun i _ => by rw [count_cut, size]
 
-example : Nat.card (Cut .leaf Empty Empty) = 1 := by simp [Cut]
-
-example : Nat.card (Cut Shape.pairShape Unit Unit) = 2 := by
-  simp [Shape.pairShape, Cut, Shape.Data]
-
 /-- Count both sides before cancellation so even equal cardinalities work. -/
 theorem balance (B : Type) [Finite B] (s : Shape) :
     Nat.card B ^ s.size + Nat.card A * Nat.card (Cut s A B) =
@@ -63,14 +58,4 @@ theorem balance (B : Type) [Finite B] (s : Shape) :
   have h := Nat.card_congr (step (A := A) (B := B) s)
   simpa only [In, Out, State, Nat.card_sum, Nat.card_prod, count_data] using h
 
-example : Nat.card (Cut Shape.pairShape Unit Bool) = 3 := by
-  have h := balance Unit Bool Shape.pairShape
-  have n : Shape.pairShape.size = 2 := rfl
-  rw [n, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card (α := Unit)] at h
-  norm_num at h
-  omega
-
-#print axioms balance
-#print axioms count_cut
-#print axioms geometric
-end Dissection
+end Applications.Parallel.Dissection
