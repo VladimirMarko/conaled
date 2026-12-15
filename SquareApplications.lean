@@ -316,6 +316,7 @@ import Examples.StyleHandoffCases
 import Examples.StyleRangeCases
 import Examples.StyleBankCases
 import Examples.StyleDirectCases
+import Examples.StyleAppendCases
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
