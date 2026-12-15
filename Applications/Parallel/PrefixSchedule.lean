@@ -96,8 +96,13 @@ def schedules (g : Graph) :=
   Policy.static (plan d g.size true false) (plan d g.size false true)
     (plan d g.size true true)
 
+/-- Dynamic policies need exactly the consumer relation. The order
+of neighbors and multiplicity may affect work. -/
 def Valid (g : Graph) (p : Policy) :=
-  p = .dynamic (directory g) ∨ p = schedules g
+  (∃ d, p = .dynamic d ∧ Exact g d) ∨ p = schedules g
+
+theorem Ranked.dynamic (h : Ranked g) : Valid g (.dynamic (directory g)) :=
+  .inl ⟨_,rfl,h.exact⟩
 
 def repair (g : Graph) (p : Policy) (a b x y : Measure M) (t : Store M) :=
   let l := changed a x
@@ -116,10 +121,9 @@ theorem Fixed.repair {p : Policy} (h : Fixed (seeds a b) t g) (hg : Ranked g)
     (hp : Valid g p) :
     let u := (Sparse.repair g p a b x y t).1
     Fixed (seeds x y) u.1 g ∧ u.2.length ≤ g.size := by
-  have init := h.ready x y hg hg.exact
-  rcases hp with rfl|rfl
-  · exact init.finish hg hg.exact false
-  · have stat := init.finish hg hg.exact true
+  rcases hp with ⟨d,rfl,hd⟩|rfl
+  · exact (h.ready x y hg hd).finish hg hd false
+  · have stat := (h.ready x y hg hg.exact).finish hg hg.exact true
     have eq := play_eq g (seeds x y) (directory g) g.size
       (pending (directory g) (changed a x) (changed b y)).1 t
     dsimp only at stat eq ⊢

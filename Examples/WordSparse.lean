@@ -2,7 +2,7 @@ import Applications.Parallel.PrefixSchedule
 import Examples.WordRefresh
 
 /-! Retain a sparse store and a policy private to one compiled plan.
-Replacing the plan discards the old routing information. -/
+An explicit replace edit starts fresh. WordRewire adds checked plan changes. -/
 namespace Applications.Parallel.PrefixDAG.Sparse
 
 variable {A M : Type} [Monoid M] (xs : Nat → List A) (seed : Nat → Measure M)
@@ -87,9 +87,11 @@ structure Matches (s : Session A M) (b : Binding A) : Prop where
   x : s.x = b.left
   y : s.y = b.right
 
-theorem initial (precompute : Bool) (b : Binding A) : Matches μ (start μ precompute b) b :=
-  ⟨rfl,rfl,by cases precompute <;> first | exact .inl rfl | exact .inr rfl,
-    fixed_load _ _,rfl,rfl,rfl,rfl⟩
+theorem initial (precompute : Bool) (b : Binding A) : Matches μ (start μ precompute b) b := by
+  refine ⟨rfl,rfl,?_,fixed_load _ _,rfl,rfl,rfl,rfl⟩
+  cases precompute
+  · exact Ranked.dynamic (ranked b.plan.graph)
+  · exact .inr rfl
 
 variable {μ} {s : Session A M} {b : Binding A}
 

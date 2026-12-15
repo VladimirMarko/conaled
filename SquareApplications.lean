@@ -324,6 +324,7 @@ import Examples.StyleWarmCases
 import Examples.StyleRestartCases
 import Examples.WordRefreshCases
 import Examples.WordSparseCases
+import Examples.WordRewireWork
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
