@@ -49,6 +49,49 @@ The round trips have different result types: the lattice round trip is an
 order isomorphism, while the matroid round trip is equality after the specified
 relabelling and embedding.
 
+## Compact atoms and finitary matroids
+
+[The finitary comparison](../../Applications/Matroid/FinitaryGeometry.lean)
+keeps completeness, atomisticity and upper semimodularity. Under these
+hypotheses, `Geometric.compact_atoms_iff_flats` shows that the order is the
+flat lattice of a simple finitary matroid exactly when each atom is compact.
+Mathlib's `IsCompactElement` has the finite subjoin criterion. If the element
+lies below a join, it already lies below the join of a finite subfamily.
+For an atom it suffices to check joins of atoms. Expand each member of the
+family as a join of atoms below it, then collect finitely many members
+covering the witnessing atoms.
+
+[ExchangeClosure](../../Applications/Matroid/Closure.lean) separates exchange
+from finite character. A dependence has a finite witness when the membership
+of one element in the closure of the others does. This supplies compactness of
+independence for `IndepMatroid.ofFinitary`. The resulting closure agrees on
+every ambient subset. The finite presentation supplies the witness by
+intersecting with the ground.
+
+`Geometric.ofFiniteCharacter` uses this constructor on the atoms.
+`incidenceIso` sends each element to the atoms below it and takes their join
+in the reverse direction. On finite lattices the constructed matroid equals
+`Geometric.matroid` by definition. For a simple finitary matroid,
+`Flat.reconstruct_of_finiteCharacter` recovers its ground restriction via
+the singleton-flat bijection. With another identification of its flats,
+`Geometric.unique_incidence_lift` recovers the unique corresponding ground
+isomorphism.
+
+`Flat.finitary_iff_compact_atoms` detects finitarity for **every** matroid.
+If the matroid is finitary, membership in the closure of a union of flats
+uses finitely many labels and hence finitely many flats. Thus each singleton
+span is compact. Conversely, write a span as a join of singleton spans.
+For a nonloop in the span, compactness of its atom gives a finite witness.
+A loop has the empty witness.
+
+[The examples](../../Examples/FinitaryGeometry.lean) compute identity closure
+on the atoms of the power set of the natural numbers and reconstruct the
+nondistributive three-point line. For the obstruction, dualize the rank-one
+matroid on the natural numbers with every singleton a basis. Every proper
+subset is independent in the dual and the entire ground is a circuit.
+Finite sets are closed, so this matroid is simple. Its flat order cannot
+come from any finitary matroid, even allowing loops or parallel copies.
+
 ## Simplifying a finite matroid
 
 [Flat.simplify](../../Applications/Matroid/Simplification.lean) uses the atom

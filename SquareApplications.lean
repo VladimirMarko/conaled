@@ -1418,6 +1418,7 @@ import Examples.CircuitElimination
 import Examples.GeometricMatroids
 import Examples.GeometricEquivalence
 import Examples.MatroidFlatLifts
+import Examples.FinitaryGeometry
 import Examples.MatroidColumns
 import Examples.MatroidRescaling
 import Examples.MatroidStabilizer
