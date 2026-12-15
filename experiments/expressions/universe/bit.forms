@@ -1,0 +1,3 @@
+(use Small Letter splitBit)
+(def split ((A Small) (x A) (y A)) (all ((i Letter)) A)
+  (splitBit (fn ((i Letter)) A) x y))

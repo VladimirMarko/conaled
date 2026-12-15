@@ -209,6 +209,9 @@ includes the missing operations replay.
 For [author recovery](research/language-programme/rules.md#replay), run
 `bash experiments/expressions/rules/replay.sh` after changes to the rule
 parameters, empty elimination or recovery by adjoining a unit.
+For [universe arguments](research/language-programme/universe/README.md#replay),
+run `bash experiments/expressions/universe/replay.sh` after changing level
+selection, core symbol substitution or the shared term reader.
 For [missing operations](research/language-programme/partial.md#replay), run
 `bash experiments/expressions/partial/replay.sh` after changes to availability,
 reification or the unary target. It includes the capability replay.

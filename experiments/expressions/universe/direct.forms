@@ -1,0 +1,11 @@
+(use Small Large Index nilIndex noCases noneAtS noneAtL pairAtSL pairAtLS pickAtSL pickAtLS)
+(def atSmall ((A Small)) (all ((i (Index nilIndex))) A)
+  (noneAtS (fn ((i (Index nilIndex))) A)))
+(def atLarge ((A Large)) (all ((i (Index nilIndex))) A)
+  (noneAtL (fn ((i (Index nilIndex))) A)))
+(def prior ((A Large)) (all ((i (Index nilIndex))) A)
+  (noCases (fn ((i (Index nilIndex))) A)))
+(def carry ((A Small) (B Large) (x (pairAtSL A B))) (pairAtSL A B) x)
+(def move ((A Small) (B Large) (z A) (x (pairAtLS B A))) (pairAtLS B A) x)
+(def nested ((A Small) (B Large) (x A) (y B)) A
+  (pickAtSL A B x (pickAtLS B A y x)))

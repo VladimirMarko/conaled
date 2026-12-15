@@ -842,6 +842,7 @@ import Examples.SlotLibrary.Demand
 import Examples.SlotLibrary.Necessary
 import Examples.SlotLibrary.Splice
 import Examples.SelectorSource
+import Examples.LevelChoices
 import Examples.InterpretationLaws
 import Examples.ScriptControls
 import Examples.AdmissionClients

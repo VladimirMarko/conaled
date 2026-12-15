@@ -1,0 +1,3 @@
+(use Small liftAtSS liftAtSL)
+(def first ((A Small) (x A)) A (liftAtSS A x))
+(def second ((A Small) (x A)) A (liftAtSL A x))

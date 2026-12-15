@@ -41,6 +41,8 @@ from the executable choice of a representative.
 implicitly determined operation using the remaining signature.
 [Author recovery](rules.md) derives preservation from agreement and
 installs a second algorithm using a two-sided unit.
+[Universe choices](universe/README.md) checks how each selected
+operation is instantiated, including two uses at different levels.
 [Missing operations](partial.md) tests which symbols a handler really needs
 and measures the cost of removing the others.
 [Keeping shared bindings](compact.md) bounds the extra stack work

@@ -1,0 +1,21 @@
+# Author assessment for #1077
+
+I recommend a separate occurrence list as a checkable experiment. Generate the paths from source occurrences when possible. Keep explicit choices available when reconstruction is ambiguous. Defer a new author syntax. I assume fixed library imports and closed monomorphic client declarations as in `experiments/expressions/correspondence/Source.lean:88–116`. References below use 490749c21fe1006f0c09dde3e8e3f35b1f7ee534.
+
+## Evidence and caller work
+
+* **Explicit choices.** In `experiments/expressions/rules/levels.forms:2–7` the two bodies have identical text. Their binders give different families. Two entries can select `eliminateNone` at [0] and [1] without changing either source reference. Keep `prior` at `noCases` with [] and the existing `splitBit` default [0]. The current resolver fixes each vector by name (`Source.lean:17–48`). A separate list can check Lean’s inferred choice. It cannot direct the unchanged emitter or resolve a host ambiguity. Even `--explicit` only changes pretty printing (`scripts/forms.py:64–105,136–139`).
+* **Named adapters.** `noneSmall` specializes the general operation. `noCases` independently eliminates by empty matching (`Examples/ExpressionLibrary.lean:19–26`, `Examples/BindingLibrary.lean:30`). They are convenient for callers who only need those interfaces. One choice in `rules/lib.forms:1–3` supports repeated uses of `emptyAt` in lines 54–73. The author must import and select each name. Substituting either changes the selected reference even when Lean accepts the result. A large wrapper delegating to the same operation would require a separate library definition and examination of its body.
+* **Bounded reconstruction.** For a constant family returning a bound A, look up A’s declared Small or Large type through the added index binder. The original two calls require no further choices. Charge the library or reader for the rule, parameter order and recognized type aliases. Require an explicit choice or an unsupported result outside that fragment. Never derive the prediction from the installed call being checked. Host elaboration and type checking remain necessary.
+
+## Edit that distinguishes the routes
+
+`Reader.lean:44–67` folds applications left and wraps each parameter domain into both type and value. A hypothetical explicit two-level product `PairAt` in a trial library lets one write
+`(def keep ((A Small) (B Large) (x (PairAt A B))) (PairAt A B) x)`.
+Two source occurrences require three installed comparisons. One author choice for the domain must feed both copies. Insert another unused parameter before x, then reverse A and B in both applications. Count manual path repairs and vector changes separately. Require [0,1] then [1,0]. A stale vector passes arity and maximum-level checks. The existing `Product` is specialized at [0,0] (`Examples/WordLibrary.lean:8–9`), so account for trial library setup. The risk is silent retargeting when a path still names the same head. Generate a fresh occurrence inventory and report declaration, source role, expected name and ordered arguments, and actual occurrence for mismatches. Check every generated target even if presented as one choice.
+
+## Boundaries
+
+Distinguish wrong source typing (`rules/large.forms` applies monomorphic `noCases` to a small family), unavailable reconstruction, changed reference, differing level syntax, and a generated proof auxiliary (`rules/replay.sh:15–48`, `docs/research/language-programme/rules.md:101–109`). Current `Reader.lean:154–164` reports a declaration name and separately demands a recognized program. Test correspondence independently so that unrelated program selection cannot veto a valid universe trial. `CoreSyntax.Expr.ofLean` retains level expressions and binder indices but discards binder names. Its substitution carries constants intact (`SquareKit/Internal/CoreSyntax.lean:24–32,72–78`). Compare at that precision separately from semantic level equivalence and whether a client type checks.
+
+This is static inspection and a proposed trial. I ran no builds or author timing. I saw the brief, issue, inherited coordination context and pinned evidence, with no other assessors’ drafts or prior involvement in this design.
