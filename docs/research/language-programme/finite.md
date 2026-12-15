@@ -1,5 +1,8 @@
 # Finite countermodels for semigroup identities
 
+For the distinction between refuting universal agreement and supplying
+a finite witness, see [positive separation](positive.md).
+
 [Project #1027](https://github.com/VladimirMarko/conaled/issues/1027)
 extends [semigroup identities](semigroups.md). Keep the fast decision by
 word equality. When a reader wants to check a negative result, send the

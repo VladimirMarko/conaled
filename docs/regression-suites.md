@@ -154,6 +154,8 @@ run `bash experiments/expressions/semigroups/replay.sh` both with and without `-
 For [finite countermodels](research/language-programme/finite.md#replay),
 run `bash experiments/expressions/finite/replay.sh` after changes to the factors,
 the semigroup author project or their comparison with Lean.
+This also checks [positive separation](research/language-programme/positive.md#replay),
+the stream examples and the selected proof dependencies.
 For [fold uniqueness and proof arguments](research/language-programme/reuse/README.md),
 run `bash experiments/expressions/reuse/replay.sh` after changes to the reader,
 semigroup and finite proofs, or the optional reconstruction experiment.

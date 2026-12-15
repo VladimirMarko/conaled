@@ -31,6 +31,8 @@ open code and derives sharp dispatch bounds for two installed programs.
 implementations from preservation and tests what a binary target can express.
 [Finite countermodels](finite.md) give small, independently testable witnesses
 and characterize the principle needed when variables lack an equality test.
+[Producing a witness](positive.md) distinguishes positive separation, a
+checked observation and the principle needed to find a differing bit.
 [Reusing proofs](reuse/README.md) separates the effect of fold uniqueness
 from optional reconstruction of repeated arguments.
 
