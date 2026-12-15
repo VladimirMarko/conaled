@@ -1424,6 +1424,7 @@ import Examples.GeometricEquivalence
 import Examples.MatroidFlatLifts
 import Examples.FinitaryGeometry
 import Examples.InfiniteGeometry
+import Examples.DistributiveFlats
 import Examples.MatroidColumns
 import Examples.MatroidRescaling
 import Examples.MatroidStabilizer

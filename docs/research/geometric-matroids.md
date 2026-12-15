@@ -132,6 +132,40 @@ subset is independent in the dual and the entire ground is a circuit.
 Finite sets are closed, so this matroid is simple. Its flat order cannot
 come from any finitary matroid, even allowing loops or parallel copies.
 
+## Distributive flat lattices
+
+[The distributivity comparison](../../Applications/Matroid/Distributive.lean)
+proves three equivalent conditions for any matroid, including infinite ones.
+
+- Binary meets distribute over binary joins of flats.
+- Every circuit has at most two elements.
+- Closure preserves binary unions of ambient sets.
+
+Suppose a circuit contains distinct x, y and z. Remove x and y to form one
+span, then x and z to form a second. Each misses x by independence after
+deleting one circuit member. Their join contains x because together the
+generators cover the circuit except for x. Meeting with the atom of x
+therefore contradicts distributivity. This argument includes infinite
+circuits.
+
+Conversely, if circuits have size at most two, each nonloop in the closure of
+a set belongs to a parallel class already present in that set. A circuit
+witness for a new nonloop must contain exactly one other element.
+`Flat.powersetIso` sends a flat to its incident atoms and sends a set of
+atoms back to their join. The span of X corresponds precisely to
+`Flat.classes M X`, which drops outside labels and loops and identifies
+parallel copies. Such a matroid is finitary. If simple, it equals the free
+matroid on its ground.
+
+In a complete atomistic distributive lattice, `Geometric.flats_iff_inf_sSup`
+characterizes realizability by the frame law. Meets must distribute over
+arbitrary joins. A realization gives the power-set description above. In the
+other direction the frame law makes each atom compact, so the finitary
+construction applies. [Checked examples](../../Examples/DistributiveFlats.lean)
+include the power set of the natural numbers and the lattice of finite
+subsets with top. Both satisfy binary distributivity. Only the former
+satisfies the frame law.
+
 ## Simplifying a finite matroid
 
 [Flat.simplify](../../Applications/Matroid/Simplification.lean) uses the atom
