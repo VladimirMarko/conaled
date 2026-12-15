@@ -43,7 +43,7 @@ preserves agreement as follows.
 
 * Build the trie in reverse journal order. In the batched variant,
   consult the trie first and reverse the newest-first short tail only
-  on a miss. At the threshold fold those entries into the trie in
+  on a miss. At the threshold the result equals folding entries into the trie in
   chronological order, skipping keys already present. The first match
   survives duplicates in either part. The residual length after adding
   is at most the period minus one, truncated at zero.
@@ -66,6 +66,11 @@ histories, and check a successful switch, old and new meanings,
 same-length stale directories and retry conflicts.
 
 ## Logical traffic
+
+This is the sequential staging baseline. The current
+[grouped implementation](grouped-flush.md) produces the same
+directory tree at each flush. The observer below retains the
+original price of writing every intermediate path.
 
 The [observer](../../Examples/StyleRestartWork.lean) starts with one
 saved record. Full recovery reconstructs the ordered owner before

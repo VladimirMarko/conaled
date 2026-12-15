@@ -1,7 +1,8 @@
 import Examples.StyleRestart
 import Examples.StyleWarmWork
 
-/-! Logical traffic on valid roots. Observe the complete command even
+/-! Sequential staging costs on valid roots. Use the structural equality
+`Directory.flush_eq` to price the older staging policy. Observe the complete command even
 for an interrupted publication. The observer's own reloads are free. -/
 namespace StyleRepair.Publication.Restart
 open Durability Durability.Publication Journal Handoff Suffix

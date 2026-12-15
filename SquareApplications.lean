@@ -322,6 +322,7 @@ import Examples.StyleDiagnosticCases
 import Examples.StyleNameCases
 import Examples.StyleWarmCases
 import Examples.StyleRestartCases
+import Examples.StyleFlushCases
 import Examples.WordRefreshCases
 import Examples.WordSparseCases
 import Examples.WordRewireWork
