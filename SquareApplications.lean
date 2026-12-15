@@ -308,6 +308,7 @@ import Examples.StyleEvolutionCases
 import Examples.StyleTextEditCases
 import Examples.StyleRemoteCases
 import Examples.StyleReparseCases
+import Examples.StyleEvidenceCases
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
