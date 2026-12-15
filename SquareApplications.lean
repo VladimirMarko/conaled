@@ -318,6 +318,7 @@ import Examples.StyleBankCases
 import Examples.StyleDirectCases
 import Examples.StyleAppendCases
 import Examples.StyleGroupCases
+import Examples.StyleWarmCases
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
