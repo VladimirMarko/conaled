@@ -174,6 +174,10 @@ This separate route exercises a large count without direct expansion.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.
+For a change to [supplier evidence](research/language-programme/frontier/README.md#replay),
+run the materialized replay, then the frontier replay and proof control in order.
+Keep fresh directories for the independently captured reference and changed imports.
+
 For [operation requirements](research/language-programme/capability/README.md#replay),
 run `bash experiments/expressions/capability/replay.sh` after changing
 first-order recovery, the arity adapter or the scoped author installation.
