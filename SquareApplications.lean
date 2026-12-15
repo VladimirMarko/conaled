@@ -347,6 +347,7 @@ import Examples.WordRefreshCases
 import Examples.WordSparseCases
 import Examples.WordRewireWork
 import Examples.WordLocalWork
+import Examples.WordRouteWork
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
