@@ -151,6 +151,10 @@ run `bash experiments/expressions/scope/projects.sh` and then
 `python3 scripts/test-forms-project.py` when changing the driver, inspector,
 shared translator, imported libraries or example sources. Also run the
 open compilation suite below for shared translator changes.
+For [native scoped execution](research/language-programme/runtime/README.md)
+after changes to translation, word compilation, the pinned toolchain or
+the proof bridge, run `bash experiments/expressions/runtime/replay.sh`
+on Linux. The suite builds rejected replacements as controls too.
 To check [compiled callers](research/language-programme/projects/closure.md)
 after changes to the pinned toolchain or session experiment, run
 `bash experiments/expressions/closure/replay.sh` on Linux. The deliberate
