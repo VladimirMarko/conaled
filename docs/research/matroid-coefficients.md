@@ -157,9 +157,31 @@ generate all six substitutions. Over a field their first coordinates are
 
 [Over the rationals](../../Examples/MatroidFourPointSymmetry.lean), −1 is
 fixed by inversion and the image consists of −1, 2 and 1/2. Over signs,
-the same substitution takes (+,+) to (+,−). This calculation concerns
-permutations of the three terms. Comparing them to permutations of the
-four ground labels is a separate question.
+the same substitution takes (+,+) to (+,−). These permutations of the three terms also describe ground relabelling.
+
+### Forgetting the four labels
+
+[FourPointMatching](../../Applications/Matroid/FourPointMatching.lean)
+encodes a perfect matching by its partner involution. The order is
+03|12, 01|23, 02|13. Conjugation by a ground permutation e yields a
+permutation m(e) of these three matchings. The homomorphism is onto,
+with kernel the identity and the three double transpositions.
+
+[FourPointRelabel](../../Applications/Matroid/FourPointRelabel.lean)
+uses the signed products [03][12], [01][23], ε[02][13]. Coordinates
+pull back along e⁻¹, so the index in the old triple is m(e)⁻¹ applied to
+the new index. Every adjacent transposition contributes the same unit ε
+to all three products. The common factor cancels in normalization.
+This also works when ε = 1.
+
+[FourPointUnlabelled](../../Applications/Matroid/FourPointUnlabelled.lean)
+identifies the resulting weak and strong quotients with the substitution
+orbits of admissible pairs. Coefficient change descends through this
+identification. The kernel above is the exact stabilizer of the universal
+rescaling orbit. [Over the rationals](../../Examples/MatroidFourPointRelabel.lean),
+swapping labels 0 and 1 also fixes the orbit at −1. The configurations at
+2 and −1 become equivalent after forgetting labels, while 2 and 3 remain
+distinct.
 
 ### Field orderings and signs
 
