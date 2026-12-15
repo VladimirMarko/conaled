@@ -1,0 +1,4 @@
+(use Letter red blue byBit)
+(def start () Letter red)
+(def choose ((state Letter)) Letter state)
+(def move ((state Letter) (bit Letter)) Letter (byBit Letter state blue red))

@@ -1,6 +1,7 @@
 # A project that another author can use
 
 [Run the checked projects](entries.md) for the scoped and sensor examples.
+[Resume a parser](stream.md) and compare policies across chunk boundaries.
 [Draw once](draw.md) and inspect the proof for a new binding operation.
 
 **Build a runnable project interface now. Let libraries define what
@@ -102,40 +103,55 @@ and its stronger hypotheses.
 
 ## What to build and how to decide
 
-The [brief](brief.md) and three assessments concern the
-[forty-sixth checkpoint](../tariff/README.md). They used static
-inspection and predated the checked variant result. They agree on
-the next deliverable but suggest different ways to test it.
+**Ship the checked project command as an experimental author interface
+alongside direct Lean. Keep both mathematical presentations in the
+library.** Start with [the two small entries](entries.md). Project
+names, imports, typed application, evidence and execution carried
+over to a language with finite state and a parser with dependent
+residuals. Neither required a change to the common driver after
+the freeze. Keep its trust conditions visible, including disjoint
+library names and the executable implementations of imports.
 
-1. Follow the [contract assessment](contract.md) by letting authors
-   compose program theorems directly. An optional library can derive
-   these from stronger local obligations. Use the variant language to
-   test both options. A model record requiring local composition by
-   default would miss this example.
-2. Start [the project interface](https://github.com/VladimirMarko/conaled/issues/1107)
-   with explicit imports, ordinary declarations and typed entry points.
-   Run the same program with no inspector or optimizer. Separately
-   check the selected name and evidence, including an equal-valued
-   redirect. Record how Lean supplies universes, conversion, induction
-   and proof checking. An admitted declaration still leaves questions
-   about the selected runtime implementation.
-3. Use the [author assessment](author.md) to set up
-   [a tape trial](https://github.com/VladimirMarko/conaled/issues/1108).
-   It distinguishes sharing from consumption in an ordinary compiled
-   program. Freeze the toolchain before the new operation is chosen.
-   Require both authors to run, check and extend the language with
-   the same assistance. Record every host adapter. If only the direct
-   Lean project succeeds, ship that route while isolating the failed
-   author step.
-4. Keep the [alternative assessment](alternatives.md) as a separate
-   [streaming trial](https://github.com/VladimirMarko/conaled/issues/1109).
-   A language presented by observations and transitions tests whether
-   a common project interface silently requires a particular syntax
-   tree or a fixed carrier for every successor. Equal acceptance
-   can hide a different parse. Require a selected witness.
+The [brief](brief.md) and three independent assessments preceded
+the variant result. The [contract assessment](contract.md) suggested
+testing composition on programs themselves. The counterexample above
+and the [finite test](unary.md) show why a model interface should
+allow that choice. Authors can supply their own comparison relation
+and preservation theorem.
 
-Use the tape trial first. It adds a new observable to working compiler
-machinery. The parser trial changes both the presentation and the
-observation. A failure there alone would leave the cause ambiguous.
-If both need recurring theory-specific host changes, revisit the import
-and evidence interface before standardizing either mathematical route.
+The [author assessment](author.md) motivated the [draw trial](draw.md).
+An author supplied a new scoped symbol, chose the order of effects
+independently of argument order, gave a local law and proved that
+all old programs still work. The existing stack compiler theorem
+covered the extension. The old-language embedding cost more source
+than the new operation. A reusable inclusion and preservation library
+is the first place to try reducing that burden.
+
+The [alternative assessment](alternatives.md) motivated the
+[streaming trial](stream.md). A second author changed a transition
+policy without changing the repeated local grammar. A caller can
+ask about any legal continuation. Even complete parse observations
+cannot force every transition in the specification. The client
+must say when direct inspection of a transition matters. Keep the
+policy available independently of its use by one parser.
+
+### Where Lean is still necessary
+
+The author files use Lean declarations for data types, dependent
+elimination, recursion, substitution, semantic proofs, translation
+and execution. Lean elaborates the applications and checks their
+proofs. The coordinator wrote substantial Lean support before the
+changes were chosen, then related the installed clients to the
+independently chosen specifications in Lean. The paired successes
+establish that authors could *extend* both prepared systems. They
+leave open how much support an author could build from a smaller
+starting library.
+
+These clients give no reason to give the core a fixed meaning of
+language, interpretation or model. They do give a reason to improve
+explicit library imports, proof reuse and inspectable evidence.
+Keep the ordinary route runnable independently. Check translation,
+selected declarations, mathematical behavior and actual execution
+as separate claims. A stronger account of installed evidence and
+runtime trust remains open under [#1088](https://github.com/VladimirMarko/conaled/issues/1088)
+and [#1056](https://github.com/VladimirMarko/conaled/issues/1056).
