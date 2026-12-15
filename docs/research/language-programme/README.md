@@ -29,6 +29,8 @@ and a preservation theorem. It compares the resulting code with finite recipes.
 check one length without expanding every reference.
 [Sharing scoped iteration](sharing/README.md) keeps computed slots in
 open code and derives sharp dispatch bounds for two installed programs.
+[Sharing an argument](tariff/README.md) compares keeping a computed seed
+with substituting it at each use in a repeated call.
 [Associative iteration](addition.md) uses an explicit law to reduce binary
 calls and bounds every competitor on the same signature.
 [Compressed results](compressed/README.md) support queries on the

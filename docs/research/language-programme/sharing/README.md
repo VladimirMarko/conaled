@@ -107,14 +107,14 @@ in Bounds and the two policy comparisons in Controls.
   from the actual quotation. The separate large run loads the iteration
   proof without importing the direct benchmark. Exact selection,
   preservation and growth are distinct obligations.
-* Retain the broader [ordinary interpretation](../../../../experiments/expressions/sharing/Ordinary.lean)
+* Retain the broader [ordinary interpretation](../../../../experiments/expressions/sharing/OrdinaryCore.lean)
   as a checked comparison. It binds the seed, then interprets the author's
   handler directly on open code, translating a body application to a let.
   The existing law transports evaluation and costs. At two iterations
   this route matches 53 instructions on duplication but takes 56 instead
   of 54 when reading an older slot. Keeping the seed adds a projection.
-  A fork can still compute the same body twice. Try demand analysis and
-  sharing that result before adopting the general route.
+  A fork can still compute the same body twice. The [fork comparison](../tariff/README.md) tests
+  demand analysis and shares the repeated result.
 * Keep preparation and execution separate. The
   [independent transcription](work/cost/count.py) reconstructs the
   instruction sequences, checks output lengths on two unequal lengths

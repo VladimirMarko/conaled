@@ -1,0 +1,39 @@
+# Alternatives for #1048
+
+**Keep ordinary open interpretation as the reference. Try a small stack schedule for a recognized repeated fork before investing in general search.** The existing author law and selected application can stay unchanged. At a fork whose two operands are the very same body application in the same environment, compute that application once, then execute DUP and the primitive. Decide separately how to supply its argument. This can remove a decision about retaining the *result* while leaving a genuine tariff choice about retaining the *seed*. Offer the schedule explicitly alongside the ordinary route.
+
+## What the existing comparison buys
+
+At bfb3ffb051f27e2db0983de9bfaa7a75abc14236, `experiments/expressions/law/author.forms` lines 9–17 and 127–151 give the law and direct word and stack clients. `law/Recovered.lean` lines 13–39 checks the chosen proof application and provides recovery. Instantiate it at the very same open algebra in `sharing/Ordinary.lean` lines 15–18. Equality of that open term transports even its ordinary compilation costs. `Ordinary.value`, `price` and `local_steps` already relate interpretations, with the last stated for addition. An alternative schedule needs a new execution and cost calculation. No further user law follows as a requirement. Retain the selected source and proof check and compare the changed program to the old result at every assignment and saved tail.
+
+The established limitation is the four-call example in Ordinary lines 43–53. A one-call seed, two duplicating body applications and the final call cost four. Computing the body once needs three calls in that example. There is no need to decide equality of arbitrary handlers. Recognize the recovered shape `pair (body seed) (body seed)` or require its equation and preserve fallback. Match at the recipe before open expansion. A finite pattern test only bounds the work after obtaining its input. Quotation, reading and checking the author are separate costs.
+
+## Small discriminator on the same machine
+
+The following are paper counts for pure, total straight-line programs. `Applications/Stack/Machine.lean` lines 47–57 and 83–109 show that a compiled result can feed DUP then the primitive at any tail. That suffix costs two instructions and one call. For the same producer, ordinary source sharing via a let with two newest-variable reads costs 7 + 1 + 1 + 8 = 17 beyond the producer, also one call. See `Applications/Stack/Uniform.lean` lines 65–82 and `AssemblyCost.lean` lines 162–180. A let is still useful for other consumers. In the old one-step duplication control (`sharing/Controls.lean` lines 11–36 and the sharing README), the source schedules take 32 versus 36 instructions. Computing xref then twice executing DUP and the primitive would take 2 + 2 + 2 = 6 with two calls. Keep the old reversal as a control. It cannot justify choosing recomputation against this particular stack schedule.
+
+Here is a different reversal that survives the final DUP. In a context with eight base locals let x₁ through x₈ be newest to oldest. The seed p is f(x₁,x₂), costing 1 + 2 + 8 = 11 instructions and one call. Form a right-associated binary body with leaves in order
+
+    t, x₃, x₄, t, x₅, x₆, x₇, x₈
+
+For the fork f(b(p),b(p)), finish both policies with the same DUP and primitive. Inline p twice *within one body*, or run `retain p` once and compile b in the extended environment. `SquareKit/FirstOrderSubstitution.lean` lines 94–98 gives `eval_single` for the first. `Applications/Stack/Retain.lean` lines 9–26 gives execution and four extra instructions for the second. Both can then use `compile_correct` and `run_append`.
+
+| Policy | Instructions I | Calls C | I + 2C |
+|---|---:|---:|---:|
+| Inline | 22 + 33 + 56 + 2 = 113 | 10 | 133 |
+| Retain | 11 + 4 + 2 + 39 + 56 + 2 = 114 | 9 | 132 |
+| Ordinary source let for p | 11 + 7 + 2 + 39 + 56 + 2 = 117 | 9 | 135 |
+
+Six reads move one projection deeper. The two tariffs prefer different winners among these three. Removing one older read gives an instruction tie between the first two, a useful tie-breaking test. Keeping six reads but changing p to x₁ gives inline the advantage with equal calls. These are execution tariffs. Report discovery and assembly separately and count repeated runs if claiming amortization. No claim of global optimality.
+
+For this flat body a single walk can accumulate the number m of t reads, number d of outer reads, sum of their original lookup lengths and number of binary applications. The variable part of each instruction score is m times the seed length for inline versus seed length + 4 + m + d for retain, after removing common work. Count visits along variable paths, seed analysis, arithmetic, comparisons, and chosen emission. This finite comparison avoids constructing losing terms. Under nested lets track binder depth and the cost of shifting p at each substitution site. A flat count alone fails there. A constant body at a pure repeated fork can omit p via `Term.forget_iff`, as used by `sharing/Emit.lean` lines 53–69. For f(b(p),p) with b constantly y, p remains live. Try distinct singleton words x and y with p = x to reject returning yy. Report extra stack cells above the supplied tail separately from the number or sizes of fields in the accumulator and saved environments.
+
+## Competing representation
+
+Try a graph with named values and ordered inputs if reuse extends beyond a local duplicate. For f(f(b(s),s),b(s)), take s = f(x,y) and b(t) = f(t,y). With a fresh identifier per input slot and an intern table indexed by ordered operand identifiers for the single primitive, the graph has four distinct binary gates. An emitter that holds s but recomputes the nonadjacent b(s) has five calls. The final operands differ, so a rule matching only identical siblings misses this opportunity. An evaluator that reads already calculated gates by address pays no extra projection for old slots under a unit address tariff. This changes the six-read comparison. It also incurs address lookups, table construction, result storage and possibly a later stack scheduling problem. A graph with no slot reclamation can retain every intermediate. Gate count alone gives no peak-memory advantage.
+
+Use unequal x,y and also replace the second b(s) by b(f(y,x)). A cache keyed only by the body site can return an incorrect result. Include captured slot identities, with ordered inputs and a fixed operation interpretation. Never infer interchangeability from one evaluation. For a graph trial, `Applications/Parallel/PrefixDAG.lean` lines 13–60 supplies typed earlier references and ordered gate semantics. `Examples/WordNetwork.lean` lines 27–58 and 113–165 supplies a persistence argument and exact reference-tail controls, but its builder allocates one gate per compiled call. It does no interning. Prove that a hit denotes the requested operation and survives extension, and check a concrete forward evaluator if charging each gate once. A denotational recursive lookup does not establish that charge. To compete at the existing stack boundary also produce a schedule with exact arbitrary-tail preservation, or label the graph as a different target. Defer this extra interface until nonadjacent reuse justifies it. It requires no syntax changes for authors.
+
+## Scope and exposure
+
+Inspected the pinned files and supplied issue only, including the historical #1042 alternatives report. Inherited coordination history concerned other work. No previous implementation role in this assessment, peer drafts or peer discussion. No builds, benchmarks, or new Lean checks. The proposed counts, graph comparison and proof routes are hand analyses. How often the shapes arise, physical storage, host execution costs and the break-even for general discovery remain open. Effects, partiality, branching and observation of evaluation traces are outside the comparison.

@@ -178,6 +178,9 @@ program rows, the selected links or the length interpretation.
 For changes to recovery, the iteration count, sharing or stack tariffs,
 run `bash experiments/expressions/sharing/replay.sh` and the independent
 [counter](research/language-programme/sharing/README.md#reproduce).
+For [sharing an argument](research/language-programme/tariff/README.md#design-and-replay),
+run `bash experiments/expressions/tariff/replay.sh` when changing the ordinary
+handler interpretation, fork policies or their cost predictions.
 For changes to [associative iteration](research/language-programme/addition.md#replay),
 run `bash experiments/expressions/addition/replay.sh`. It includes the sharing replay.
 For [compressed word queries](research/language-programme/compressed/README.md#replay),

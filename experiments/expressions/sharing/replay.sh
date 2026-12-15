@@ -35,7 +35,7 @@ for input in "$out"/*.forms; do
   python3 scripts/forms.py emit "$input" >"$dir/Project.lean"
   cp "$law"/{Recovered,LawClient,Iteration}.lean "$family/Installation.lean" "$here/InstalledShare.lean" "$dir/"
 done
-cp "$here/Ordinary.lean" "$out/nested2/"
+cp "$here"/{Ordinary,OrdinaryCore}.lean "$out/nested2/"
 
 lake env bash -eu -s "$out" "$support" <<'BASH'
 out=$1
@@ -68,7 +68,7 @@ run() (
   time compile InstalledShare
   grep -Fx "cost $2" InstalledShare.log || { cat InstalledShare.log; exit 1; }
   if [[ $# == 3 ]]; then grep -Fx "order $3" InstalledShare.log; fi
-  if [[ $1 == nested2 ]]; then compile Ordinary; fi
+  if [[ $1 == nested2 ]]; then compile OrdinaryCore; compile Ordinary; fi
 )
 # Count, selective calls and instructions, eager calls and instructions, output length.
 run large      '64 65 1107 65 1107 0'
