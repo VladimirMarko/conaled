@@ -512,6 +512,7 @@ import Examples.StructuredLinearCosts
 import Applications.Parallel.ComplexFFT
 import Examples.Dissection
 import Examples.ShapeJets
+import Examples.ContainerDerivative
 import Examples.ScopedSites
 import Applications.Parallel.Examples
 import Applications.Parallel.FFT

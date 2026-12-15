@@ -50,7 +50,7 @@ positions with decidable equality in each shape, write
 
 Splitting off the value at p gives an equivalence between ∂F(X) × X
 and a filled structure with a marked position. Plugging forgets the mark.
-This explains why a bare plug function is too weak a specification.
+The [universal property](#what-makes-plugging-universal) rules out copying a filler and losing a sibling.
 
 For finitely many shapes with finite positions and |X| = n, counting
 contexts gives the formal derivative of Σₛ x^|P(s)| evaluated at n.
@@ -243,6 +243,72 @@ The theorem `geometric` takes any family with one shape of each size
 from zero through n. It counts the dependent sum of their cuts and
 applies the library's geometric derivative theorem over the integers.
 It imposes no particular nesting of products.
+
+### What makes plugging universal?
+
+Try filling a pair by returning the new value twice. This commutes with
+every relabelling, yet loses the old sibling. The [counterexample](../../Examples/ContainerDerivative.lean)
+uses positions themselves as test labels to expose the loss.
+
+[Linear](../../Applications/Containers/Linear.lean) uses Mathlib's
+`PFunctor` in the smallest type universe. For each source shape, a linear
+map chooses a target shape and a bijection from source to target positions.
+Its inverse reads the source data, in the direction used by
+[Abbott et al., §5](https://people.cs.nott.ac.uk/psztxa/publ/jpartial.pdf#page=14).
+Equality is pointwise equality of these dependent pairs. Compare the
+chosen shapes first, then the position bijections after transport.
+
+Write `extra P` for P times the variable. Its positions are the old
+positions with one new point `none`. For a target Q, `D Q` chooses a
+shape and one of its positions and keeps the complement. Theorem 5.1
+becomes the equivalence `transpose`
+
+    Linear (extra P) Q ≃ Linear P (D Q).
+
+Where did the added point go? Its image determines the hole.
+`Equiv.optionSubtype` restricts the bijection to exactly the other
+positions and reconstructs it in reverse. The paper requires decidable
+equality within each target position fibre. Here classical decidability
+makes the definition noncomputable. No finiteness or equality test on
+labels is needed.
+
+`factor` identifies the inverse with extending a map and then plugging.
+`universal` gives uniqueness. `natural_left` handles precomposition.
+Factoring a further linear map after plugging defines `derive`, giving
+target naturality and preservation of identities and composition.
+These results concern unary containers. We have not formalized the
+multivariate or fixed point results of the paper.
+
+[Calculus](../../Applications/Containers/Calculus.lean) specializes the
+rules to powers X^I, including infinite I. The equivalence
+`asDerivative` presents a hole as a chosen index and a function on its
+complement. `fill` executes the universal plug. To obtain invertible
+rules we also decompose positions, as in
+[§6](https://people.cs.nott.ac.uk/psztxa/publ/jpartial.pdf#page=19).
+
+* A product has positions I ⊕ J. The chosen summand determines which
+  factor has a hole. The other factor stays intact.
+* Substitution has positions I × J. At the chosen outer index, keep
+  an inner hole. At every other index, keep a whole inner function.
+  `fill_chain` plugs the inner hole first and then the outer one.
+
+[ShapeContainer](../../Applications/Parallel/ShapeContainer.lean)
+identifies the remaining leaves after erasure with that complement.
+`diagonal` converts directly between a homogeneous cut and a hole.
+`join_chain` reads the nested plug through the address equivalence
+`nested`. The independent direct calculation gives the same value at
+every leaf by `agree`, including when different leaves carry equal values.
+Run `lake build Examples.ContainerDerivative` for these checks.
+
+Keep the linear interface for reasoning about arbitrary changes of
+shape that preserve all positions. For a fixed traversal, prefer the
+direct dissection. It already accepts two label types and computes by
+recursion. The container comparison additionally needs the address
+equivalence and conversion between functions and tree data. Recovering
+heterogeneous traversal requires a choice of order, a split of the
+complement into earlier and later leaves, and an enumeration for stepping.
+The product tree supplies left-to-right order and substitution orders
+pairs lexicographically. A general position bijection can reverse it.
 
 ### Ordered holes
 
