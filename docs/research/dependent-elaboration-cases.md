@@ -802,3 +802,18 @@ keeps the other eight arguments inferred and restores the selected
 application tree. See the [comparison](language-programme/reuse/README.md)
 for the limits of that check. Require this distinction when preserving
 specific source choices. Ordinary type checking accepts either expression.
+
+## Inspecting a failure under its dependent context (#1127)
+
+In [the unary counterexample](../../Examples/UnaryCounterexample.lean)
+a failed decision produces a package carrying a context type, two
+assignments and a term over that type. Binding the result of
+`exhibit u h` to `f` inside the false branch and inspecting
+`compile f.term` alongside both evaluations in a tuple reached
+200,000 heartbeats at `whnf`. Naming the two models locally was
+insufficient. The working `observeFailure` takes the two models
+and a failure at those models as parameters. Its projections can
+be checked with a variable for the package, before the application
+supplies the search result. The default budgets suffice. This
+isolates a useful boundary without attributing the timeout to a
+particular reduction in the search.

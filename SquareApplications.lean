@@ -861,6 +861,9 @@ import Examples.VariantCheck
 import Examples.ProjectEntry
 import Examples.ProjectWords
 import Examples.ProjectReadings
+import Examples.UnaryCertificate
+import Examples.UnaryDepth
+import Examples.UnaryBranch
 import Examples.WordLookup
 import Examples.SlotLibrary.Demand
 import Examples.SlotLibrary.Necessary
