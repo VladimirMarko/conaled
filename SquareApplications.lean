@@ -163,6 +163,7 @@ import Examples.CartesianSourceObservation
 import Examples.MappedAggregate
 import Examples.MatchingWork
 import Examples.SwitchWork
+import Examples.DelayWork
 import Examples.RecognitionWork
 import Examples.CodeWork
 import Examples.DirectWork
