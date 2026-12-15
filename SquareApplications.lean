@@ -1,8 +1,11 @@
 import Examples.MixedEvaluation
 import Examples.MixedProbe
 import Examples.WeilProbes
+import Examples.WeilTensor
+import Examples.WeilRestriction
 import Examples.TensorPullback
 import Examples.FormalOpen
+import Examples.FormalOpenLift
 import Examples.BranchLabels
 import Examples.WeilFifteen
 import Examples.OrbifoldCoordinates

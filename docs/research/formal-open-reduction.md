@@ -36,6 +36,39 @@ reflection from the presentation category. This supplies an overlap
 calculation. It leaves open the coverage and descent comparison for
 the full family of Weil thickenings.
 
+## Lifting through a chosen branch
+
+On a split nil chart X, a function is invertible exactly when its
+reduction is. To lift a unit, first apply the section. Its difference
+from the original is nilpotent, so adding that difference back preserves
+invertibility. This argument uses no naturality of the section.
+
+A map from X to an ordinary domain U factors through the principal
+subdomain where g is nonzero if its reduction does. Indeed, the
+reduced factorization makes the pullback of g a unit after reduction.
+The unit test above and the [localization property](../../SquareKit/SmoothOpenSubdomain.lean)
+give a unique lift. Uniqueness on the reduced domain recovers the
+specified factorization, even for an empty domain.
+
+Now suppose a map p from U to V restricts to an isomorphism from
+one principal open to another. Given a map X → V and a lift of its
+reduction into this source branch, first lift into the target open.
+Apply the inverse branch and include into U. Any competitor with the
+same reduction also lands in the chosen branch by the first result.
+There the isomorphism forces equality. [FormalOpenLift](../../SquareKit/FormalOpenLift.lean)
+proves this uniqueness and compatibility with every formal change of
+test chart, including substitutions mixing parameters and nilpotents.
+
+Run `lake build Examples.FormalOpenLift`. The [examples](../../Examples/FormalOpenLift.lean)
+add ε to the coordinate on any principal subdomain of the line.
+The resulting map has the original reduction and differs from the
+undisplaced map whenever the subdomain has a point. The entire
+displaced map lifts through a specified inverse branch.
+
+This proves a local statement with a supplied branch. Passing from an
+étale atlas to such branches, gluing lifts over a cover, and comparing
+paths in a quotient still require geometric and descent arguments.
+
 ## What is recovered before descent?
 
 For simplicial presheaves, restriction r along i has left adjoint E
@@ -49,12 +82,14 @@ The coefficient universe is independent. The representable calculation
 uses the Kan comparison and the inverse unit. These are isomorphisms
 and hom-set comparisons in ordinary functor categories.
 
-For #887 and #888 we still need to realize the finite-Taylor algebras
-for the selected Weil family, compare their morphisms and coverings,
-and justify passage through higher descent. The [#802 site](myers-smooth-model.md)
-uses arbitrary principal covers on finite presentations. Its objects can
-be more general than split thickenings. Neither restriction of that topology
-nor agreement with the finite-Weil topology follows from the adjunction.
+The [Weil tensor comparison](weil-tensor.md) realizes finite Weil
+thickenings of principal Euclidean opens. Base change along the
+projection carries ordinary principal covers to covers on the
+[#802 site](myers-smooth-model.md), which uses arbitrary principal
+covers on finite presentations. Its objects can be more general than
+split thickenings. For #887 and #888 the full comparison of morphisms
+and topologies with the finite-Weil site, the corresponding sheaf
+comparison and higher descent remain open.
 In particular this work gives no derived mapping-space comparison, higher
 universe interpretation, or preservation of the realized quotient nerve.
 
@@ -108,8 +143,8 @@ recovers the original map. Identity and composition are checked.
 In particular different choices can be compared using the identity
 algebra map in both directions. [WeilProbes](../../Examples/WeilProbes.lean)
 exercises the nonzero class of y⁶ from the [rank-15 algebra](weil-fifteen.md).
-This constructs the probes over a point. The passage to arbitrary open
-parameters still needs a smooth coproduct comparison.
+These probes over a point supply the right factor of the
+[smooth coproduct over a principal Euclidean open](weil-tensor.md).
 
 ## The obstruction on actual chart arrows
 
