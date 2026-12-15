@@ -100,7 +100,7 @@ private theorem zero (i j : Nat) : Bounded i j {} :=
 
 theorem charge_bound (s : State) (p : Patch) :
     Bounded (rows s) (rows (step s p)) (charge s p) := by
-  simp only [charge, step, parse]
+  simp only [charge, step, stepWith, parse]
   split
   · apply zero
   by_cases good : p.edit.start + p.edit.count ≤ s.buffer.file.size

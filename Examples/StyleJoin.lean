@@ -97,37 +97,44 @@ theorem load_eq (d : Source) (k : Nat) : (load d k).buffer.editor = start d k :=
   simp [load, Buffer.editor, allows_eq, File.source, Index.rows,
     (build_spec measure d.rows).2.1, start]
 
-def step (s : State) (p : Patch) : State :=
+section
+variable (run : (f : File) → Balanced measure f.body.val → Edit UInt8 → Option Packed)
+
+def stepWith (s : State) (p : Patch) : State :=
   let b := s.buffer
   if b.revision ≠ p.revision then ⟨{b with status := .stale},s.balanced⟩
-  else match parse b.file s.balanced p.edit with
+  else match run b.file s.balanced p.edit with
   | none => ⟨{b with status := .malformed},s.balanced⟩
   | some t =>
     ⟨⟨b.revision+1,t.file,(p.edit.move b.selected).filter (allows t.file),.accepted⟩,t.balanced⟩
 
-theorem step_eq (s : State) (p : Patch) :
-    (step s p).buffer.editor = (update s.buffer p).editor := by
-  have eq := parse_eq s.buffer.file s.balanced p.edit
-  simp only [step, update, updateWith]
+variable (agrees : ∀ f h e, (run f h e).map (fun t => t.file.source) =
+    (reparse f e).map File.source)
+include agrees
+
+theorem stepWith_eq (s : State) (p : Patch) :
+    (stepWith run s p).buffer.editor = (update s.buffer p).editor := by
+  have eq := agrees s.buffer.file s.balanced p.edit
+  simp only [stepWith, update, updateWith]
   split
   · rfl
-  cases hp : parse s.buffer.file s.balanced p.edit <;>
+  cases hp : run s.buffer.file s.balanced p.edit <;>
     cases hr : reparse s.buffer.file p.edit <;>
     simp [hp,hr] at eq <;> simp [Buffer.editor, allows_eq, eq]
 
-theorem history {s : State} {r : Raw} (h : Matches s.buffer.editor r) (ps : List Patch) :
-    (ps.foldl step s).buffer.editor = ps.foldl applyPatch s.buffer.editor := by
+theorem history_of_parse {s : State} {r : Raw} (h : Matches s.buffer.editor r) (ps : List Patch) :
+    (ps.foldl (stepWith run) s).buffer.editor = ps.foldl applyPatch s.buffer.editor := by
   induction ps generalizing s r with
   | nil => rfl
   | cons p ps ih =>
-    have eq := (step_eq s p).trans (update_eq _ (canonical.mp h.parsed).2 p)
+    have eq := (stepWith_eq run agrees s p).trans (update_eq _ (canonical.mp h.parsed).2 p)
     have next := h.next p
     rw [← eq] at next
     rw [List.foldl_cons, List.foldl_cons, ih next, eq]
 
-theorem correct {bs : Bytes} {d : Source} (h : recognize bs = some d)
+theorem correct_of_parse {bs : Bytes} {d : Source} (h : recognize bs = some d)
     (k : Nat) (ps : List Patch) :
-    let s := (ps.foldl step (load d k)).buffer
+    let s := (ps.foldl (stepWith run) (load d k)).buffer
     let r := ps.foldl applyRaw (tag bs d k)
     Matches s.editor r ∧ s.file.source.encode = r.data ∧ focused s = reference r := by
   intro s r
@@ -135,10 +142,29 @@ theorem correct {bs : Bytes} {d : Source} (h : recognize bs = some d)
   rw [← load_eq] at init
   have rel : Matches s.editor r := by
     unfold s
-    rw [history init]
+    rw [history_of_parse run agrees init]
     exact init.history ps
   refine ⟨rel, encode_recognize rel.parsed, ?_⟩
   rw [← rel.answer_eq]
   simp [focused, answer, Buffer.editor, funext (read_eq s.file)]
+
+end
+
+def step := stepWith parse
+
+theorem step_eq (s : State) (p : Patch) :
+    (step s p).buffer.editor = (update s.buffer p).editor :=
+  stepWith_eq parse parse_eq s p
+
+theorem history {s : State} {r : Raw} (h : Matches s.buffer.editor r) (ps : List Patch) :
+    (ps.foldl step s).buffer.editor = ps.foldl applyPatch s.buffer.editor :=
+  history_of_parse parse parse_eq h ps
+
+theorem correct {bs : Bytes} {d : Source} (h : recognize bs = some d)
+    (k : Nat) (ps : List Patch) :
+    let s := (ps.foldl step (load d k)).buffer
+    let r := ps.foldl applyRaw (tag bs d k)
+    Matches s.editor r ∧ s.file.source.encode = r.data ∧ focused s = reference r :=
+  correct_of_parse parse parse_eq h k ps
 
 end StyleRepair.TextEdit.Window.Local

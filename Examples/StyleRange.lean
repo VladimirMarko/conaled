@@ -124,20 +124,14 @@ theorem parse_eq (plan : Plan) (e : Edit UInt8) : parse f h plan e = Local.parse
     rw [extract_eq z.first.property z.last.property, combine_eq z.first.property z.last.property]
   · rfl
 
-def step (plan : Plan) (s : State) (p : Patch) : State :=
-  let b := s.buffer
-  if b.revision ≠ p.revision then ⟨{b with status := .stale},s.balanced⟩
-  else match parse b.file s.balanced plan p.edit with
-  | none => ⟨{b with status := .malformed},s.balanced⟩
-  | some t =>
-    ⟨⟨b.revision+1,t.file,(p.edit.move b.selected).filter (allows t.file),.accepted⟩,t.balanced⟩
+def step (plan : Plan) := stepWith (fun f h => parse f h plan)
 
 theorem step_eq (plan : Plan) : step plan = Local.step := by
-  funext s p
-  simp only [step, Local.step, parse_eq]
-  split
-  · rfl
-  cases Local.parse s.buffer.file s.balanced p.edit <;> rfl
+  have eq : (fun f h => parse f h plan) = Local.parse := by
+    funext f h e
+    exact parse_eq f h plan e
+  rw [step,eq]
+  rfl
 
 theorem correct (plan : Plan) {bs : Bytes} {d : Source} (ok : recognize bs = some d)
     (k : Nat) (ps : List Patch) :
