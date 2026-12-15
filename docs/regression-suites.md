@@ -173,6 +173,9 @@ takes the baseline evidence directory.
 For [authored stream equations](research/language-programme/projects/codata.md),
 run `bash experiments/expressions/codata/replay.sh` after changing the
 coalgebra bridge, equation views, entries or session protocol.
+For [mutual delays](research/language-programme/projects/guarded.md),
+run `bash experiments/expressions/guarded/replay.sh` when changing those
+equations, the underlying counter projects or the guarded compiler.
 For [finite policy comparisons](research/language-programme/projects/visibility.md#replay-and-work),
 pass both stream output directories to the visibility replay after changes
 to those policies, finite generation, explanations or continuation answers.
