@@ -23,6 +23,8 @@ completeness theorem, decide equations and transport them under binders.
 and a preservation theorem. It compares the resulting code with finite recipes.
 [Sharing scoped iteration](sharing/README.md) keeps computed slots in
 open code and derives sharp dispatch bounds for two installed programs.
+[Author-declared operations](capability/README.md) recovers first-order
+implementations from preservation and tests what a binary target can express.
 [Finite countermodels](finite.md) give small, independently testable witnesses
 and characterize the principle needed when variables lack an equality test.
 [Reusing proofs](reuse/README.md) separates the effect of fold uniqueness

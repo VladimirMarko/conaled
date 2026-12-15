@@ -174,6 +174,11 @@ This separate route exercises a large count without direct expansion.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.
+For [operation requirements](research/language-programme/capability/README.md#replay),
+run `bash experiments/expressions/capability/replay.sh` after changing
+first-order recovery, the arity adapter or the scoped author installation.
+Check rejection of both source and host proof substitutions.
+
 For [sharing and dynamic calls](research/language-programme/continuations.md#replay),
 run `bash experiments/expressions/histories/compiler/reuse.sh`, including the earlier comparison.
 For [typed blocks](research/language-programme/blocks.md#replay), run
