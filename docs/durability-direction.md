@@ -166,8 +166,9 @@ and [resource assessment](research/data-structure-resource-contracts.md).
 
 The owner requested further investigation on 2026-11-29:
 
-- [#752](https://github.com/VladimirMarko/conaled/issues/752): conditional data
-  evolution and compatibility with recovery when both are required.
+- [#752](https://github.com/VladimirMarko/conaled/issues/752) assesses
+  [conditional data evolution and recovery](research/conditional-evolution.md)
+  and proposes a two-entry journal experiment for a narrower input range.
 - [#753](https://github.com/VladimirMarko/conaled/issues/753): cryptographic
   observation contracts and security-preserving realizations, under #196.
 - [#754](https://github.com/VladimirMarko/conaled/issues/754): verified transaction
