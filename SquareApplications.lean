@@ -1,3 +1,5 @@
+import Examples.MixedEvaluation
+import Examples.MixedProbe
 import Examples.WeilProbes
 import Examples.TensorPullback
 import Examples.FormalOpen
