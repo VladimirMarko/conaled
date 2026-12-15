@@ -110,6 +110,30 @@ with the rational examples by definition. Swapping labels 1 and 3 sends
 In characteristic two the second ratio is 1 + x. Over the two-element
 field the parameter type and both orbit spaces are empty.
 
+### A universal four-point orbit
+
+[UniversalTract](../../Applications/Matroid/UniversalTract.lean) uses zero
+and the formal monomials ±XᵐYⁿ for integer exponents m and n. Delete zeros
+from a formal sum, keeping all multiplicities. The remaining multiset is
+null exactly when empty, a cancelling pair, or a unit multiple of X, Y, ε.
+Scaling preserves these shapes. Only the pair can supply a partner of one.
+This gives the least null relation allowing the distinguished triple.
+
+Sending X and Y to an admissible pair determines a unique coefficient
+map by evaluation of monomials. The composition law gives naturality.
+[FourPointUniversal](../../Applications/Matroid/FourPointUniversal.lean)
+uses the strong realization at X and Y as a universal point. Each weak or
+strong rescaling orbit over a tract arises by a unique coefficient map,
+compatibly with forgetting. The labels stay fixed. Uniqueness applies to
+the map classifying the orbit, while the individual label weights retain
+their diagonal ambiguity. The construction concerns tract points only and
+makes no assertion about families or scheme descent.
+
+[Specializations](../../Examples/MatroidUniversalTract.lean) recover
+the two rational values x and 1 − x and their signs. Krasner admits one
+map. The initial signed tract admits none since a null sum there has
+at most two nonzero terms.
+
 ### Field orderings and signs
 
 [FieldOrder](../../Applications/Matroid/FieldOrder.lean) identifies coefficient

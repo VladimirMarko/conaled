@@ -1437,6 +1437,7 @@ import Examples.MatroidStabilizer
 import Examples.MatroidFourPoint
 import Examples.MatroidFourPointTract
 import Examples.MatroidFieldOrder
+import Examples.MatroidUniversalTract
 
 import Examples.NonCubicalClassification
 import Examples.RepresentableClassificationUniverses
