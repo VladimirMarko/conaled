@@ -7,6 +7,10 @@ identifies existing implementations. This first experiment connects two of
 them without changing either. **Keep the categorical compiler for this
 fragment. Leave the choice of a common language core open.**
 
+[The next author project](projects/README.md) brings imports, execution
+and evidence together. Its binding example separates composition on
+programs from a stronger local compatibility condition.
+
 [Compile two nested scopes](scopes.md) starts with one author-defined
 language, its direct and symbolic interpretations and an executable
 that accepts two words at runtime. It compares direct Lean and

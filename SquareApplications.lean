@@ -848,6 +848,7 @@ import Examples.CharacterSource
 import Examples.ReplayText
 import Examples.ValuePositions
 import Examples.ExpressionLibrary
+import Examples.VariantCheck
 import Examples.WordLookup
 import Examples.SlotLibrary.Demand
 import Examples.SlotLibrary.Necessary

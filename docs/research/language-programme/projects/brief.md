@@ -1,0 +1,13 @@
+# What language should authors get next?
+
+The programme asks an author to define a language, its settings, interpretations and preservation, then run and audit a program. At the forty-sixth checkpoint, should the next iteration consolidate the higher-order forms route and the categorical compiler into a reusable author language, change that boundary, or take a different path? What single substantial development by an author could discriminate the options? Specify what to build and what evidence would actually change the decision.
+
+The owner wants authors able to invent unanticipated notions of model, interpretation and preservation. Minimize and explain core semantics, leave library definitions and implementation techniques distinct, avoid opaque magic. Multiple languages can coexist. Efficient compilation into Lean is interesting but has no deadline. Consider the cost of further delaying a usable language, mathematical discovery and reversing assumptions as well as convenience. Preserve an independent ordinary route. No surface syntax is fixed.
+
+Inspect commit 1ac4319a4e0f92673cbc029f217cb73d754b6e30, excluding working changes. Use docs/language-direction.md, docs/research/language-resources.md and the programme guide docs/research/language-programme/README.md as starting points. Follow primary evidence including held-out.md, actual author files, commands, libraries or negative examples. Consider resources outside the recent scoped experiments. Any saved issue extracts are planning context, never an exhaustive inventory of resources. No need for builds or tracker operations. Distinguish static findings from tests and cite any external primary sources used.
+
+* Contract and foundations. Identify the smallest semantic commitments and checks needed for the proposed capability, test derivability and limits, and seek examples that would expose a hidden bias.
+* Author and implementation. Reconstruct a full author workflow on the current tools, identify the largest cost or missing connection, and propose a usable end-to-end trial with a meaningful independent author change.
+* Alternatives and generality. Seek a materially different tradition or architectural route, test it against the same goals and discuss what it would cost to change course or keep both.
+
+These lenses separate mathematical validity, practical utility and the cost of committing too early. Read only this brief and your own sources. Write your own assessment independently. Include the strongest case for keeping current work, counterevidence, proposed test, limits and prior exposure. Keep the report concise and actionable.
