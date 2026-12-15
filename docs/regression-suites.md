@@ -170,6 +170,9 @@ For [resumable parsing](research/language-programme/projects/stream.md),
 run both replays in that guide after changing the indexed parser, memory
 policies, answer representation or author tools. The challenge replay
 takes the baseline evidence directory.
+For [authored stream equations](research/language-programme/projects/codata.md),
+run `bash experiments/expressions/codata/replay.sh` after changing the
+coalgebra bridge, equation views, entries or session protocol.
 For [finite policy comparisons](research/language-programme/projects/visibility.md#replay-and-work),
 pass both stream output directories to the visibility replay after changes
 to those policies, finite generation, explanations or continuation answers.

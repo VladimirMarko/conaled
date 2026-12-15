@@ -840,3 +840,39 @@ lake env bash -c 'export LEAN_PATH="$1/translation:$1/base:$LEAN_PATH"
 
 The comparison changes the route Lean takes to check the application.
 It does not isolate which unfolding consumes the budget.
+
+## Comparing a list at an authored state type (#1164)
+
+In [the stream project](language-programme/projects/codata.md) the emitter
+makes State a `def`. This matters even for pairs of naturals. On Lean
+4.35.0 the following test needs only Init. The last equality checks.
+The first two clients fail to find `BEq (List State)` and `Repr (List State)`.
+
+```lean
+def State := Nat × Nat
+def compareState (a b : List State) := a == b
+def displayState (a : List State) := reprStr a
+example (x : State) : x = (x.1, x.2) := rfl
+```
+
+Merely ascribing `(a : List (Nat × Nat))` to the argument of `reprStr`
+still failed, as did ascribing both arguments of `==`. Giving a new local
+a declared type worked.
+
+```lean
+def compareLocal (a b : List State) :=
+  let xs : List (Nat × Nat) := a
+  xs == b
+
+def displayLocal (a : List State) :=
+  let xs : List (Nat × Nat) := a
+  reprStr xs
+```
+
+A private #1155 runtime probe used this repair on the installed output
+of the changed project. A separate equality rewrite across the generated
+state type in #1153 worked by composing two specialized prefix equations.
+This differs from [substituting a proposition alias](#substituting-through-a-proposition-alias-971).
+Replacing `def State` with `abbrev State` also passed the small instance
+test. [#1164](https://github.com/VladimirMarko/conaled/issues/1164)
+compares the recurring caller cost with explicit choices of interface.
