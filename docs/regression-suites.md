@@ -151,6 +151,10 @@ run `bash experiments/expressions/scope/projects.sh` and then
 `python3 scripts/test-forms-project.py` when changing the driver, inspector,
 shared translator, imported libraries or example sources. Also run the
 open compilation suite below for shared translator changes.
+For [single evaluation and finite draws](research/language-programme/projects/draw.md),
+run both replays in that guide after changing the open fold, sequencing,
+compiler bridge or author project tools. The challenge replay takes the
+printed evidence directory from the baseline replay.
 For [open compilation](research/language-programme/scopes.md#replay), run
 `bash experiments/expressions/scope/replay.sh`,
 `bash experiments/expressions/scope/challenge/replay.sh` and `python3 scripts/test-forms.py`.

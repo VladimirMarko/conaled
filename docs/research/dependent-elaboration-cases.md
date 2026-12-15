@@ -817,3 +817,26 @@ be checked with a variable for the package, before the application
 supplies the search result. The default budgets suffice. This
 isolates a useful boundary without attributing the timeout to a
 particular reduction in the search.
+
+## Checking projected entry points (#1108)
+
+The theorem `SingleDraw.Ordinary.installed` compares four installed
+executors with the ordinary compiler on every request. Giving all four
+proofs directly hit the recursion limit in Lean 4.35.0. Changing the
+goal first to the four applications of `user_run` hit the same limit.
+Reducing just the entry constructors and their four named executors
+with `simp only` before supplying the proofs worked at default limits.
+The statement still refers to the installed executors.
+
+To reproduce after running [the draw trial](language-programme/projects/draw.md),
+set `out` to the printed evidence directory. From the repository root,
+run the following in the project shell.
+
+```sh
+sed '/^    simp only \[entry_shared/,+1d' "$out/translation/Relate.lean" >"$out/Before.lean"
+lake env bash -c 'export LEAN_PATH="$1/translation:$1/base:$LEAN_PATH"
+  lean -j1 -EhasSorry "$1/Before.lean"' _ "$out"
+```
+
+The comparison changes the route Lean takes to check the application.
+It does not isolate which unfolding consumes the budget.

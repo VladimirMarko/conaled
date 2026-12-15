@@ -1,6 +1,7 @@
 # A project that another author can use
 
 [Run the checked projects](entries.md) for the scoped and sensor examples.
+[Draw once](draw.md) and inspect the proof for a new binding operation.
 
 **Build a runnable project interface now. Let libraries define what
 counts as an interpretation and what survives translation.** Two
