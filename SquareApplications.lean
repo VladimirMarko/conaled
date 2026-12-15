@@ -165,6 +165,7 @@ import Examples.MatchingWork
 import Examples.SwitchWork
 import Examples.RecognitionWork
 import Examples.CodeWork
+import Examples.DirectWork
 import Examples.ReachWork
 import Examples.CutWork
 import Examples.Coordinates
