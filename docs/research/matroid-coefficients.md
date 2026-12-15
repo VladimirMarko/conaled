@@ -134,6 +134,33 @@ the two rational values x and 1 − x and their signs. Krasner admits one
 map. The initial signed tract admits none since a null sum there has
 at most two nonzero terms.
 
+### Six universal substitutions
+
+[FourPointSymmetry](../../Applications/Matroid/FourPointSymmetry.lean)
+classifies every self-map of the representing tract. Its image triple has
+three nonzero entries, so it is a scaled permutation of (X, Y, ε).
+Writing t for that ordered triple, the substitution for σ sends entry i
+to ε t(σ i) / t(σ 2), with indices starting at zero. Fixing ε forces
+this scaling. The six ordered ratios of distinct entries of t are
+different signed monomials. Hence the image of X determines σ.
+Composition of self-maps agrees with permutation multiplication,
+so all six are invertible.
+
+[FourPointSubstitution](../../Applications/Matroid/FourPointSubstitution.lean)
+acts on the classified orbits by precomposition. Applying σ then τ
+corresponds to σ * τ. Swapping the first two slots interchanges x and y.
+Swapping the first and third sends them to 1/x and ε y/x. These swaps
+generate all six substitutions. Over a field their first coordinates are
+
+- x, 1 − x and 1/x,
+- 1/(1 − x), (x − 1)/x and x/(x − 1).
+
+[Over the rationals](../../Examples/MatroidFourPointSymmetry.lean), −1 is
+fixed by inversion and the image consists of −1, 2 and 1/2. Over signs,
+the same substitution takes (+,+) to (+,−). This calculation concerns
+permutations of the three terms. Comparing them to permutations of the
+four ground labels is a separate question.
+
 ### Field orderings and signs
 
 [FieldOrder](../../Applications/Matroid/FieldOrder.lean) identifies coefficient
