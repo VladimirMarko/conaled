@@ -128,6 +128,9 @@ stack and decode the output. Individual input tokens fail the full
 homomorphism test. This accounts for why the impossibility theorem
 does not apply. No efficiency advantage is claimed.
 
+[Binary frames](../frames/README.md) put the payload back on the ordinary
+word stack and compare the two observation contracts.
+
 ## Author effort and evidence
 
 In this 13,523-byte file the first 57 lines take 4,177 bytes, including

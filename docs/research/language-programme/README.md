@@ -35,6 +35,8 @@ implementations from preservation and tests what a binary target can express.
 from the executable choice of a representative.
 [Missing operations](partial.md) tests which symbols a handler really needs
 and measures the cost of removing the others.
+[Framed word results](frames/README.md) compares a composable output
+with final decoding on a binary target without a point.
 [Finite countermodels](finite.md) give small, independently testable witnesses
 and characterize the principle needed when variables lack an equality test.
 [Producing a witness](positive.md) distinguishes positive separation, a

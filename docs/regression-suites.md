@@ -194,6 +194,9 @@ changes to the shared action, representative selection or scoped agreement.
 For [missing operations](research/language-programme/partial.md#replay), run
 `bash experiments/expressions/partial/replay.sh` after changes to availability,
 reification or the unary target. It includes the capability replay.
+For [binary frames](research/language-programme/frames/README.md#replay), run
+`bash experiments/expressions/frames/replay.sh` after changing the encoding,
+frame laws, relational transport or length estimates. It includes the capability replay.
 Check rejection of both source and host proof substitutions.
 
 For [sharing and dynamic calls](research/language-programme/continuations.md#replay),
