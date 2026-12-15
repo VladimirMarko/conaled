@@ -61,6 +61,39 @@ agree. The labels are fixed in this comparison. No classification under
 permutations is asserted. See also [column geometry](matroid-columns.md)
 for the connection between column scaling and the raw coordinate operation.
 
+## Classifying labelled four-point orbits
+
+[FourPoint](../../Applications/Matroid/FourPoint.lean) assumes rank two on
+labels 0, 1, 2, 3 with every distinct pair a basis. Over any tract, the weak
+and strong projective objects each have the following complete test for
+equality up to label rescaling. Compare both ratios
+
+- x = [03][12] / ([02][13]),
+- y = [01][23] / ([02][13]).
+
+The second is the existing cross ratio evaluated in the order 0, 3, 2, 1.
+Two reversed pairs contribute a common sign. To align coordinates p and q,
+let rᵢⱼ = qᵢⱼ / pᵢⱼ. Set u = r₁₂ / (r₀₁ r₀₂), t₀ = 1 and tᵢ = u r₀ᵢ
+for the other labels. Then rescaling p by t agrees with scaling q by u on
+01, 02, 03 and 12. Equality of x determines 13 by cancellation. Equality
+of y then determines 23. The diagonal stabilizer accounts for all other
+solutions. Under coefficient change equality of the mapped ratios tests
+whether the image orbits coincide, even when the coefficient map loses
+information.
+
+[FourPointField](../../Applications/Matroid/FourPointField.lean) derives
+x + y = 1 from the signed three-term relation. Thus x alone parameterizes
+both field orbit spaces. The equivalences `weakEquiv` and `strongEquiv`
+use the ordinary orbit relation restricted to uniform objects. Each inverse
+uses the four columns above at a parameter different from 0 and 1.
+The parameter commutes with coefficient maps between fields.
+
+[The examples](../../Examples/MatroidFourPoint.lean) identify this family
+with the rational examples by definition. Swapping labels 1 and 3 sends
+2 to −1, so identifying permutations would change the classification.
+In characteristic two the second ratio is 1 + x. Over the two-element
+field the parameter type and both orbit spaces are empty.
+
 ## Stabilizers of the label action
 
 For a projective coefficient matroid on a finite label type, a family of units

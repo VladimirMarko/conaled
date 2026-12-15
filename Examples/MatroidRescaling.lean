@@ -1,4 +1,4 @@
-import Applications.Matroid.CrossRatio
+import Applications.Matroid.FourPointField
 import Examples.MatroidCoefficients
 
 /-! # Cross ratios distinguish label-rescaling orbits with identical support. -/
@@ -12,10 +12,8 @@ open FieldPlucker
 
 def four (x : ℚ) := StrongCoefficientMatroid.mk (fourCoordinates x) (four_strong x)
 
-theorem four_ratio (x : ℚ) : (four x).crossRatio 0 1 2 3 = some x := by
-  change (fourCoordinates x).crossRatio 0 1 2 3 = _
-  norm_num [PluckerCoordinates.crossRatio, PluckerCoordinates.ratio, fourCoordinates,
-    rankTwo, minorTwo, fourColumns]
+theorem four_ratio (x : ℚ) : (four x).crossRatio 0 1 2 3 = some x :=
+  FourPoint.ratio_coordinates x
 
 theorem parameter_of_rescale (x y : ℚ) (t : Fin 4 → ℚˣ) (h : t • four x = four y) :
     x = y := by
