@@ -43,6 +43,8 @@ from the executable choice of a representative.
 implicitly determined operation using the remaining signature.
 [Bounded probes](bounded/README.md) recover a term for a natural request
 on all finite monoids with a unary operation when one test succeeds.
+[Recognizing implementations](recognition.md) relates deciding whether
+any such test succeeds to searching a Boolean stream.
 [Author recovery](rules.md) derives preservation from agreement and
 installs a second algorithm using a two-sided unit.
 [Universe choices](universe/README.md) checks how each selected

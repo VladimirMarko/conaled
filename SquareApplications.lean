@@ -816,6 +816,8 @@ import Examples.RepresentativeSelection
 import Examples.FinitePower
 import Examples.InverseExpansion
 import Examples.BoundedPrefix
+import Examples.SearchPrefix
+import Examples.SearchFintype
 import Examples.ChoiceSubstitution
 import Examples.ChoiceFamilies
 import Examples.ChoiceTraversal
