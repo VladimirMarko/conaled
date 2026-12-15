@@ -319,6 +319,7 @@ import Examples.StyleDirectCases
 import Examples.StyleAppendCases
 import Examples.StyleGroupCases
 import Examples.StyleDiagnosticCases
+import Examples.StyleNameCases
 import Examples.StyleWarmCases
 import Examples.StyleRestartCases
 import Examples.WordRefreshCases
