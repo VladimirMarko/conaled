@@ -161,6 +161,7 @@ import Examples.CartesianPackageRecomputation
 import Examples.CartesianSourceObservation
 import Examples.MappedAggregate
 import Examples.MatchingWork
+import Examples.SwitchWork
 import Examples.RecognitionWork
 import Examples.ReachWork
 import Examples.Coordinates
