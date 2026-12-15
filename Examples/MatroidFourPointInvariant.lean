@@ -9,11 +9,11 @@ noncomputable section
 namespace Examples.MatroidFourPointInvariant
 open Applications.Matroid.FourPoint MatroidFourPoint MatroidFieldOrder
 
-example : invariant minusOne = 27/4 := by norm_num [invariant, minusOne]
+theorem invariant_minusOne : invariant minusOne = 27/4 := by norm_num [invariant, minusOne]
 
-example : invariant minusOne = invariant two := by norm_num [invariant, minusOne, two]
+theorem invariant_minusOne_eq_two : invariant minusOne = invariant two := by norm_num [invariant, minusOne, two]
 
-example : invariant two ≠ invariant three := by norm_num [invariant, two, three]
+theorem invariant_two_ne_three : invariant two ≠ invariant three := by norm_num [invariant, two, three]
 
 /-- In characteristic three there is one admissible parameter over the prime field. -/
 theorem range_three : Set.range (unlabelledInvariant (K := ZMod 3)) = {0} := by
@@ -32,7 +32,7 @@ theorem range_three : Set.range (unlabelledInvariant (K := ZMod 3)) = {0} := by
   · rintro rfl
     exact ⟨2, (root_iff _ _).mpr ⟨⟨2,by decide⟩,rfl,h₂⟩⟩
 
-example : ¬ Function.Surjective (unlabelledInvariant (K := ZMod 3)) := not_surjective_of_finite
+theorem not_surjective_three : ¬ Function.Surjective (unlabelledInvariant (K := ZMod 3)) := not_surjective_of_finite
 
 variable {K : Type*} [Field K]
 
@@ -55,7 +55,7 @@ theorem scaling_loses_information [CharP K 2] [IsAlgClosed K] :
     simp
   exact ⟨o,p, by simp [ho,hp,hz]⟩
 
-example : ∃ o p : Unlabelled (AlgebraicClosure (ZMod 2)),
+theorem scaling_collision_binary_closure : ∃ o p : Unlabelled (AlgebraicClosure (ZMod 2)),
     unlabelledInvariant o ≠ unlabelledInvariant p ∧
     256 * unlabelledInvariant o = 256 * unlabelledInvariant p :=
   scaling_loses_information
