@@ -179,8 +179,9 @@ For changes to [associative iteration](research/language-programme/addition.md#r
 run `bash experiments/expressions/addition/replay.sh`. It includes the sharing replay.
 For [compressed word queries](research/language-programme/compressed/README.md#replay),
 run `bash experiments/expressions/compressed/replay.sh` after changes to the
-stateful stack interpreter, network index, word lookup, either grouping
-or [repair after input changes](research/word-refresh.md#replay).
+stateful stack interpreter, network index, word lookup, either grouping,
+[repair after input changes](research/word-refresh.md#replay) or
+[sparse propagation](research/sparse-words.md#replay).
 This separate route exercises a large count without direct expansion.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.

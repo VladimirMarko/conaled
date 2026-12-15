@@ -321,6 +321,7 @@ import Examples.StyleGroupCases
 import Examples.StyleDiagnosticCases
 import Examples.StyleWarmCases
 import Examples.WordRefreshCases
+import Examples.WordSparseCases
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces

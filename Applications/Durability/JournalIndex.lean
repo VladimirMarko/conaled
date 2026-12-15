@@ -1,6 +1,5 @@
 import Applications.Durability.Publication
-import Applications.Numerals.PositiveKeys
-import Applications.Search.PositiveTrie.Basic
+import Applications.Search.PositiveTrie.Counted
 import Mathlib.Data.Nat.Pairing
 
 /-! A volatile first-match index. The ordered history remains available
@@ -10,17 +9,7 @@ open Numerals.PositiveKeys Search
 
 abbrev Key := Nat × Nat
 
-/-- Use binary recursion rather than iterating successor n times. -/
-def binary (n : Nat) :=
-  match Num.ofNat' (n+1) with
-  | .pos p => p
-  | .zero => PosNum.one
-
-theorem binary_eq (n : Nat) : binary n = encode n := by
-  unfold binary
-  rw [← numeric_encode n]
-  unfold numeric
-  rw [PosNum.of_to_nat']
+export Search.PositiveTrie (binary binary_eq probe depth probe_eq)
 
 def address (k : Key) := binary (Nat.pair k.1 k.2)
 
@@ -55,33 +44,6 @@ theorem get_make (k : Key) (h : List (Record P)) :
   | cons e es ih =>
     change PositiveTrie.lookup _ (put e (make es)) = _
     rw [get_put,ih,lookup]
-
-def probe {V : Type} (d : V) : PosNum → BinaryTree V → V × Nat
-  | _, .nil => (d,0)
-  | .one, .node x _ _ => (x,1)
-  | .bit0 k, .node _ l _ =>
-    let r := probe d k l
-    (r.1,r.2+1)
-  | .bit1 k, .node _ _ r =>
-    let u := probe d k r
-    (u.1,u.2+1)
-
-def depth : PosNum → Nat
-  | .one => 1
-  | .bit0 k | .bit1 k => depth k + 1
-
-theorem probe_eq {V : Type} (d : V) (k : PosNum) (t : BinaryTree V) :
-    (probe d k t).1 = PositiveTrie.look d k t ∧ (probe d k t).2 ≤ depth k := by
-  induction k generalizing t with
-  | one => cases t <;> exact ⟨rfl,by simp [probe,depth]⟩
-  | bit0 k ih =>
-    cases t with
-    | nil => exact ⟨rfl,Nat.zero_le _⟩
-    | node x l r => exact ⟨(ih l).1,Nat.succ_le_succ (ih l).2⟩
-  | bit1 k ih =>
-    cases t with
-    | nil => exact ⟨rfl,Nat.zero_le _⟩
-    | node x l r => exact ⟨(ih r).1,Nat.succ_le_succ (ih r).2⟩
 
 inductive Mode where
   | linear
