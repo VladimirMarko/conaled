@@ -324,6 +324,7 @@ import Examples.StyleRelativeCases
 import Examples.StyleWarmCases
 import Examples.StyleRestartCases
 import Examples.StyleFlushCases
+import Examples.StylePolicyWork
 import Examples.WordRefreshCases
 import Examples.WordSparseCases
 import Examples.WordRewireWork
