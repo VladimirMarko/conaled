@@ -174,6 +174,9 @@ run `bash experiments/expressions/sharing/replay.sh` and the independent
 [counter](research/language-programme/sharing/README.md#reproduce).
 For changes to [associative iteration](research/language-programme/addition.md#replay),
 run `bash experiments/expressions/addition/replay.sh`. It includes the sharing replay.
+For [compressed word queries](research/language-programme/compressed/README.md#replay),
+run `bash experiments/expressions/compressed/replay.sh` after changes to the
+stateful stack interpreter, network index, word lookup or either grouping.
 This separate route exercises a large count without direct expansion.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.

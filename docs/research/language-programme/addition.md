@@ -120,6 +120,9 @@ testing of all triples suffices. For lists the author supplies the
 library proof. A less restrictive set of laws might suffice for this
 particular program.
 
+[Compressed lookup](compressed/README.md) uses both compiled programs
+on the sixteen-step client with an explicit network of shared words.
+
 ## Replay
 
 From the repository root in the project shell run

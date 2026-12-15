@@ -29,6 +29,8 @@ and a preservation theorem. It compares the resulting code with finite recipes.
 open code and derives sharp dispatch bounds for two installed programs.
 [Associative iteration](addition.md) uses an explicit law to reduce binary
 calls and bounds every competitor on the same signature.
+[Compressed results](compressed/README.md) support queries on the
+same compiled programs without writing out every letter.
 [Author-declared operations](capability/README.md) recovers first-order
 implementations from preservation and tests what a binary target can express.
 [Recovery under equations](relative/README.md) separates a semantic class
