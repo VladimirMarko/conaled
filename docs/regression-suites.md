@@ -167,6 +167,9 @@ For [resumable parsing](research/language-programme/projects/stream.md),
 run both replays in that guide after changing the indexed parser, memory
 policies, answer representation or author tools. The challenge replay
 takes the baseline evidence directory.
+For [finite policy comparisons](research/language-programme/projects/visibility.md#replay-and-work),
+pass both stream output directories to the visibility replay after changes
+to those policies, finite generation, explanations or continuation answers.
 For [single evaluation and finite draws](research/language-programme/projects/draw.md),
 run both replays in that guide after changing the open fold, sequencing,
 compiler bridge or author project tools. The challenge replay takes the
