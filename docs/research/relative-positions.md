@@ -37,7 +37,8 @@ cached siblings along the prepared path. It never needs to flatten the
 old tree to discover the removed rows.
 
 The [experiment](../../Examples/StyleRelative.lean) runs one source
-edit and keeps all three indexes for comparison. Only successful
+edit and keeps the three indexes compared here alongside the two
+[balanced variants](balanced-support.md). Only successful
 recognition triggers their installation. Binding changes only affect
 the predicate applied on the next query. Each index uses the current
 header, with body positions starting at byte 2. Rejected cuts retain
@@ -101,8 +102,9 @@ LEAN
 
 After each prefix of five short histories the replay compares the
 editor with the original list client. It checks the environment against
-the byte reference and compares all four indexed answers with fresh
-recognition at every cursor through one byte beyond EOF. The theorem
+the byte reference and compares the list client and five session
+indexes with fresh recognition at every cursor through one byte
+beyond EOF. The theorem
 `Relative.correct` supplies the marker agreement with the raw history.
 The histories cover LF split and join, a fixed-width
 change, a longer operand, an interior UTF-8 cut, malformed paste, stale
@@ -116,7 +118,7 @@ The [observers](../../Examples/StyleRelativeWork.lean) replay decisions
 to count logical work. They can themselves traverse whole trees.
 The answer theorems do not certify these counters, elapsed time,
 allocation, equality of pointers or latency. In particular the comparison
-session pays for all three indexes. The following columns attribute
+session pays for all five indexes. The following columns attribute
 work to the separate routes.
 
 Each input starts with 512 named rows cycling over D different scalars
@@ -268,7 +270,8 @@ two gap leaves. The second event moves to byte 1,090.
 
 Use the shared representation cautiously. Its height depends on edit
 history and a small number of rebuilt nodes can still entail large
-summary merges. Balancing with a richer branch annotation and changing
-the directory search both warrant independent comparisons. The
+summary merges. The [balanced follow-up](balanced-support.md)
+compares two merge orders and rechecks these controls. Changing the
+directory search still warrants an independent comparison. The
 measurements give no reason to change the single-name editor or to
 require either auxiliary index on clients that rarely query.

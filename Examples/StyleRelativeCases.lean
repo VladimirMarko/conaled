@@ -35,6 +35,12 @@ private theorem endpoints :
     (step shift (patch 0 8 2 "a")).source.buffer.status = .stale ∧
     answers (step hidden (patch 0 8 1 "a")) 0 = (none,none,none) := by decide
 
+def agrees (s : Session) (k : Nat) : Bool :=
+  let f := s.source.buffer.file
+  let r := scan k (enabled s.env f.scope) format 2 f.body.rows
+  let a := render r
+  pair s k == (r,r) && answers s k == (a,a,a)
+
 def compareHistory (text : String) (k : Nat) (xs : List Action) : IO Unit := do
   let bs := bytes text
   let some d := recognize bs | throw (IO.userError "source")
@@ -46,7 +52,7 @@ def compareHistory (text : String) (k : Nat) (xs : List Action) : IO Unit := do
     unless u.source.buffer.editor == t.doc && u.env == r.env &&
         (List.range (r.raw.data.length+2)).all (fun i =>
           let a := fresh r i
-          Names.next t i == a && answers u i == (a,a,a)) do
+          agrees u i && Names.next t i == a && answers u i == (a,a,a)) do
       throw (IO.userError s!"history mismatch at {n}")
 
 def short : IO Unit := do
@@ -69,7 +75,7 @@ def short : IO Unit := do
 
 def checkQuery (s : Session) (t : State) (k : Nat) : IO Unit := do
   let a := Names.next t k
-  unless checked t k && answers s k == (a,a,a) && s.source.buffer.editor == t.doc do
+  unless agrees s k && checked t k && answers s k == (a,a,a) && s.source.buffer.editor == t.doc do
     throw (IO.userError s!"query mismatch {k}")
   IO.println s!"{k} {repr a} {repr (queryWork s k)}"
 

@@ -322,6 +322,7 @@ import Examples.StyleGroupCases
 import Examples.StyleDiagnosticCases
 import Examples.StyleNameCases
 import Examples.StyleRelativeCases
+import Examples.StyleBalanced
 import Examples.StyleWarmCases
 import Examples.StyleRestartCases
 import Examples.StyleFlushCases
