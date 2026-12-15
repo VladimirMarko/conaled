@@ -21,6 +21,15 @@ def split (a : A) : (xs : List A) → Slot a xs →
     let q := split a xs h
     ⟨(x :: q.val.1, q.val.2), congrArg (x :: ·) q.property⟩
 
+/-- Identify the observation at a checked external index. -/
+def indexed : (xs : List A) → (i : Fin xs.length) →
+    {j : Slot (xs.get i) xs // (split _ xs j).val.1.length = i.val}
+  | [], i => Fin.elim0 i
+  | _ :: _, ⟨0,_⟩ => ⟨.inl ⟨rfl⟩,rfl⟩
+  | _ :: xs, ⟨n+1,h⟩ =>
+    let q := indexed xs ⟨n, Nat.lt_of_succ_lt_succ h⟩
+    ⟨.inr q.val, congrArg Nat.succ q.property⟩
+
 def append (a : A) (ys : List A) :
     (xs : List A) → Slot a (xs ++ ys) ≃ Slot a xs ⊕ Slot a ys
   | [] => {
@@ -36,6 +45,30 @@ def append (a : A) (ys : List A) :
 @[reducible] def Origin (f : A → List B) (b : B) : List A → Type
   | [] => Empty
   | x :: xs => Slot b (f x) ⊕ Origin f b xs
+
+def inject (f : A → List B) (x : A) (b : B) :
+    (xs : List A) → Slot x xs → Slot b (f x) → Origin f b xs
+  | [], h => nomatch h
+  | _ :: _, .inl ⟨rfl⟩ => Sum.inl
+  | _ :: xs, .inr j => Sum.inr ∘ inject f x b xs j
+
+/-- Source position followed by the position within its image. -/
+def ranks (f : A → List B) (b : B) :
+    (xs : List A) → Origin f b xs → Nat × Nat
+  | [], h => nomatch h
+  | _ :: _, .inl k => (0, (split b _ k).val.1.length)
+  | _ :: xs, .inr h => Prod.map Nat.succ id (ranks f b xs h)
+
+theorem ranks_inject (f : A → List B) (x : A) (b : B) (xs : List A)
+    (j : Slot x xs) (k : Slot b (f x)) :
+    ranks f b xs (inject f x b xs j k) =
+      ((split x xs j).val.1.length, (split b _ k).val.1.length) := by
+  induction xs with
+  | nil => cases j
+  | cons x' xs ih =>
+    rcases j with ⟨⟨rfl⟩⟩ | j
+    · rfl
+    · exact congrArg (Prod.map Nat.succ id) (ih j)
 
 def flatten (f : A → List B) (b : B) :
     (xs : List A) → Slot b (xs.flatMap f) ≃ Origin f b xs

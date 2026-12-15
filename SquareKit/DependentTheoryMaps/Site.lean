@@ -92,52 +92,80 @@ theorem uses_edit {R : Type} (p : Site S t x) (a : Labels S R) (r : R) :
   obtain ⟨l,b,u,h⟩ := p.collect_edit a r (fun v k => [(v,k)])
   exact ⟨l,b,u,by simpa [uses, restore] using h x, fun y => by simpa [uses] using h y⟩
 
-private theorem locate_block {I X : Type} (f : I → List X) (is : List I)
-    (l : List X) (x : X) (u : List X) (h : is.flatMap f = l ++ x :: u) :
-    ∃ ps i qs a b, is = ps ++ i :: qs ∧ f i = a ++ x :: b ∧
-      l = ps.flatMap f ++ a ∧ u = b ++ qs.flatMap f := by
-  induction is generalizing l with
-  | nil => simp at h
-  | cons j js ih =>
-    rw [List.flatMap_cons] at h
-    have tail (a : List X) (hl : l = f j ++ a) (h' : js.flatMap f = a ++ x :: u) :
-        ∃ ps i qs c b, j :: js = ps ++ i :: qs ∧ f i = c ++ x :: b ∧
-          l = ps.flatMap f ++ c ∧ u = b ++ qs.flatMap f := by
-      obtain ⟨ps,i,qs,c,b,he,hf,ha,hu⟩ := ih a h'
-      exact ⟨j :: ps,i,qs,c,b,by simp [he],hf,by simp [hl,ha],hu⟩
-    rcases List.append_eq_append_iff.mp h with ⟨a,hl,h'⟩ | ⟨b,hj,hb⟩
-    · exact tail a hl h'
-    · rcases List.cons_eq_append_iff.mp hb with ⟨rfl,h'⟩ | ⟨c,rfl,hu⟩
-      · exact tail [] (by simp [hj]) h'
-      · exact ⟨[],j,js,l,c,rfl,hj,rfl,hu⟩
+private structure Block {I X : Type} (f : I → List X) (is : List I) (l : List X) (x : X) (u : List X) where
+  ps : List I
+  i : I
+  qs : List I
+  a : List X
+  b : List X
+  children : is = ps ++ i :: qs
+  selected : f i = a ++ x :: b
+  before : l = ps.flatMap f ++ a
+  after : u = b ++ qs.flatMap f
 
-private theorem locate_collect {R : Type} (a : Labels S R) (x : W) (b : R)
+private def block {I X : Type} (f : I → List X) (is : List I) (l : List X) (x : X) (u : List X)
+    (h : is.flatMap f = l ++ x :: u) : Block f is l x u := by
+  cases is with
+  | nil => simp at h
+  | cons j js =>
+    rw [List.flatMap_cons] at h
+    by_cases e : l.length < (f j).length
+    · have split : f j = l ++ x :: (f j).drop (l.length + 1) ∧
+          u = (f j).drop (l.length + 1) ++ js.flatMap f := by
+        rcases List.append_eq_append_iff.mp h with ⟨a,ha,_⟩ | ⟨b,hj,hb⟩
+        · simp [ha] at e; omega
+        rcases List.cons_eq_append_iff.mp hb with ⟨rfl,_⟩ | ⟨c,rfl,hu⟩
+        · simp [hj] at e
+        simp [hj,hu,List.drop_append]
+      exact ⟨[],j,js,l,_,rfl,split.1,rfl,split.2⟩
+    · have split : l = f j ++ l.drop (f j).length ∧
+          js.flatMap f = l.drop (f j).length ++ x :: u := by
+        rcases List.append_eq_append_iff.mp h with ⟨a,ha,h'⟩ | ⟨b,hj,hb⟩
+        · simp [ha,h']
+        rcases List.cons_eq_append_iff.mp hb with ⟨rfl,h'⟩ | ⟨c,rfl,_⟩
+        · simp [hj,h']
+        simp [hj] at e
+      obtain ⟨ps,i,qs,c,b,he,hf,ha,hu⟩ := block f js _ x u split.2
+      exact ⟨j :: ps,i,qs,c,b,by simp [he],hf,by rw [List.flatMap_cons,List.append_assoc,← ha,← split.1],hu⟩
+
+/-- The observations strictly before a path, independent of any replacement. -/
+def prefixUses {R X : Type} (a : Labels S R) :
+    {V : Type} → {t : Expr S V} → {x : V} → Site S t x → R → (V → R → List X) → List X
+  | _, _, _, .here _, _, _ => []
+  | _, .app s xs, _, .child i p, _, f =>
+    ((List.finRange (S.arity s)).takeWhile (· != i)).flatMap
+      (fun j => collect a (under f) (a s j) (xs j)) ++ prefixUses a p (a s i) (under f)
+
+private def selectCollect {V R : Type} (a : Labels S R) (x : W) (b : R)
     (t : Expr S V) (r : R) (lift : W → V) (f : V → R → List (W × R))
     (leaf : ∀ v k l u, f v k = l ++ (x,b) :: u →
-      v = lift x ∧ ∀ y, f (lift y) k = l ++ (y,b) :: u)
+      v = lift x ∧ l = [] ∧ ∀ y, f (lift y) k = l ++ (y,b) :: u)
     (l u : List (W × R)) (h : collect a f r t = l ++ (x,b) :: u) :
-    ∃ p : Site S t (lift x), ∀ y, collect a f r (p.edit (lift y)) = l ++ (y,b) :: u := by
-  induction t generalizing l u r with
-  | var v =>
-    obtain ⟨e,hy⟩ := leaf v r l u h
+    {p : Site S t (lift x) // prefixUses a p r f = l ∧ ∀ y, collect a f r (p.edit (lift y)) = l ++ (y,b) :: u} := by
+  match t with
+  | .var v =>
+    obtain ⟨e,hl,hy⟩ := leaf v r l u h
     subst v
-    exact ⟨.here _,hy⟩
-  | app s xs ih =>
+    exact ⟨.here _,hl.symm,hy⟩
+  | .app s xs =>
     let g := fun i => collect a (under f) (a s i) (xs i)
     obtain ⟨ps,i,qs,c,d,he,hi,hl,hu⟩ :=
-      locate_block g (List.finRange (S.arity s)) l (x,b) u h
+      block g (List.finRange (S.arity s)) l (x,b) u h
     have hn := List.nodup_finRange (S.arity s)
     rw [he] at hn
     have skip (j) (hj : j ∈ ps ∨ j ∈ qs) : j ≠ i := by
       rintro rfl
       simp only [List.nodup_append, List.nodup_cons] at hn
       exact hj.elim (fun hm => hn.2.2 j hm j (by simp) rfl) hn.2.1.1
-    obtain ⟨p,hp⟩ := ih i (a s i) (Sum.inr ∘ lift) (under f) (by
+    obtain ⟨p,pre,hp⟩ := selectCollect a x b (xs i) (a s i) (Sum.inr ∘ lift) (under f) (by
       rintro (v|v) k l' u' e
       · simp [under] at e
       · obtain ⟨hv,hy⟩ := leaf v k l' u' e
         exact ⟨congrArg Sum.inr hv,hy⟩) c d hi
-    refine ⟨.child i p, fun y => ?_⟩
+    refine ⟨.child i p, ?_, fun y => ?_⟩
+    · rw [prefixUses, pre, he, List.takeWhile_append_of_pos
+        (fun j hj => by simp [skip j (.inl hj)])]
+      simpa [List.takeWhile] using hl.symm
     let g' := fun j => collect a (under f) (a s j)
       (Function.update xs i (p.edit (.inr (lift y))) j)
     have same (js : List _) (hj : ∀ j ∈ js, j ∈ ps ∨ j ∈ qs) :
@@ -155,14 +183,20 @@ private theorem locate_collect {R : Type} (a : Labels S R) (x : W) (b : R)
     simp
 
 /-- Choose the split first, even among repetitions of the same labelled use. -/
-theorem locate {R : Type} (a : Labels S R) (r b : R) (l u : List (V × R))
+def select {R : Type} (a : Labels S R) (r b : R) (l u : List (V × R))
     (h : uses a r t = l ++ (x,b) :: u) :
-    ∃ p : Site S t x, ∀ y, uses a r (p.edit y) = l ++ (y,b) :: u := by
-  refine locate_collect a x b t r id (fun v k => [(v,k)]) ?_ l u h
+    {p : Site S t x // prefixUses a p r (fun v k => [(v,k)]) = l ∧ ∀ y, uses a r (p.edit y) = l ++ (y,b) :: u} := by
+  refine selectCollect a x b t r id (fun v k => [(v,k)]) ?_ l u h
   intro v k l' u' e
   cases l' <;> simp at e
   rcases e with ⟨⟨rfl,rfl⟩,rfl⟩
   simp
+
+theorem locate {R : Type} (a : Labels S R) (r b : R) (l u : List (V × R))
+    (h : uses a r t = l ++ (x,b) :: u) :
+    ∃ p : Site S t x, ∀ y, uses a r (p.edit y) = l ++ (y,b) :: u :=
+  let p := select a r b l u h
+  ⟨p.val, p.property.2⟩
 
 /-- Even if V has just one inhabitant, the selected address can be observed
 by tagging it with a fresh value after weakening into Option V. -/
@@ -182,6 +216,89 @@ theorem mark {R : Type} (a : Labels S R) (r b : R) (l u : List (V × R))
     simp [List.flatMap_def, Prod.map_def, mapOne]
   obtain ⟨p,hp⟩ := locate a r b _ _ e
   exact ⟨p,hp none⟩
+
+open Occurrences
+variable {R X : Type} {b : R}
+
+def chooseSlot (a : Labels S R) (r : R) (j : Slot (x,b) (uses a r t)) :
+    let q := (split (x,b) _ j).val
+    {p : Site S t x // prefixUses a p r (fun v k => [(v,k)]) = q.1 ∧
+      ∀ y, uses a r (p.edit y) = q.1 ++ (y,b) :: q.2} :=
+  select a r b _ _ (split (x,b) _ j).property
+
+/-- A zero-based position among free uses. Hidden slots consume no positions. -/
+def lookup (a : Labels S R) (r : R) (t : Expr S V) (n : Nat) :
+    Option (Σ v : V, Site S t v) :=
+  if h : n < (uses a r t).length then
+    let i := (⟨n,h⟩ : Fin (uses a r t).length)
+    some ⟨_, (chooseSlot a r (indexed _ i).val).val⟩
+  else none
+
+theorem lookup_none (a : Labels S R) (r : R) (t : Expr S V) (n : Nat) :
+    lookup a r t n = none ↔ (uses a r t).length ≤ n := by
+  unfold lookup
+  split <;> simp_all
+
+theorem lookup_exact (a : Labels S R) (r : R) (t : Expr S V) (n : Nat)
+    (v : V) (p : Site S t v) (h : lookup a r t n = some ⟨v,p⟩) :
+    let l := prefixUses a p r (fun w k => [(w,k)])
+    l.length = n ∧ ∃ b u, ∀ y, uses a r (p.edit y) = l ++ (y,b) :: u := by
+  unfold lookup at h
+  split at h
+  · rename_i hn
+    cases h
+    let i : Fin (uses a r t).length := ⟨n,hn⟩
+    obtain ⟨e,edits⟩ := (chooseSlot (t := t) a r (indexed _ i).val).property
+    refine ⟨(congrArg List.length e).trans (indexed _ i).property, ?_⟩
+    exact ⟨_,_,fun y => (edits y).trans (congrArg (fun l => l ++ _) e.symm)⟩
+  · contradiction
+
+theorem prefixUses_rename (p : Site S t x) (a : Labels S R) (r : R)
+    (g : V → W) (f : W → R → List X) :
+    prefixUses a (p.rename g) r f = prefixUses a p r (f ∘ g) := by
+  induction p generalizing W r with
+  | here => rfl
+  | @child V s xs x i p ih =>
+    have lift (j : Fin (S.arity s)) :
+        under f ∘ Sum.map (id : Fin (S.binds s j) → _) g = under (f ∘ g) := by
+      funext y
+      cases y <;> rfl
+    simp only [rename, prefixUses, Positions.rename, lift]
+    apply congrArg (List.append _)
+    rw [← lift i]
+    exact ih _ _ _
+
+/-- Keep each destination as a labelled slot so it may be selected again. -/
+def descendants (a : Labels S R) (r : R) (σ : V → Expr S W)
+    (j : Slot (x,b) (uses a r t)) :
+    List (Σ z : W × R, Slot z (uses a r (Expr.subst σ t))) :=
+  let f := fun p : V × R => uses a p.2 (σ p.1)
+  let ys := f (x,b)
+  (List.finRange ys.length).map fun i =>
+    let z := ys.get i
+    ⟨z, (substitution a r t σ z).symm (inject f (x,b) z _ j (indexed ys i).val)⟩
+
+theorem descendants_length (a : Labels S R) (r : R) (σ : V → Expr S W)
+    (j : Slot (x,b) (uses a r t)) :
+    (descendants a r σ j).length = (uses a b (σ x)).length := by
+  simp [descendants]
+
+/-- All replacements occur in order, including equal observations. -/
+theorem descendants_ranks (a : Labels S R) (r : R) (σ : V → Expr S W)
+    (j : Slot (x,b) (uses a r t)) :
+    (descendants a r σ j).map (fun z =>
+      ranks (fun p : V × R => uses a p.2 (σ p.1)) z.1 (uses a r t)
+        ((substitution a r t σ z.1).toFun z.2)) =
+      (List.range (uses a b (σ x)).length).map
+        (fun k => ((split (x,b) _ j).val.1.length,k)) := by
+  unfold descendants
+  rw [List.map_map]
+  apply List.ext_getElem
+  · simp
+  intro i hi hi'
+  simp only [Function.comp_apply, List.getElem_map, List.getElem_finRange, List.getElem_range, Equiv.toFun_as_coe,
+    Equiv.apply_symm_apply, ranks_inject]
+  exact congrArg (Prod.mk _) (indexed _ ⟨i, by simpa using hi'⟩).property
 
 /-- Supply a source and image index. All replacements realize that exact
 split in the substituted term, without a search by variable name. -/

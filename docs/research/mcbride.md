@@ -430,7 +430,8 @@ only the third of four identical entries. Even if the variable type has
 only one value, `mark` makes a chosen index visible by first embedding
 all names into `Option` and using `none` at the focus.
 
-These existence proofs do not give an executable path selector or prove
-path uniqueness. Validating the parser and retyping a dependent
-body are separate obligations. Keep the independent reader and the proof selection
-checks in place.
+The [executable selector](scoped-editing.md) now computes the path
+and proves its exact position even for a singleton variable type.
+It also enumerates destinations after substitution. Path uniqueness,
+validating the parser and retyping a dependent body remain separate
+questions. Keep the independent reader and proof selection checks.
