@@ -226,5 +226,54 @@ theorem strong_map_iff (f : Hom F G) {P Q : StrongCoefficientMatroid F (Fin 4) 2
   rw [strong_iff hp hq]
   simp only [StrongCoefficientMatroid.crossRatio_map]
 
+/-- Restrict the ambient orbit relation to the uniform objects. -/
+abbrev Orbits (K : Type*) [Monoid K] {X : Type*} [MulAction (Fin 4 → Kˣ) X]
+    (native : X → _root_.Matroid (Fin 4)) :=
+  Quotient (Setoid.comap (Subtype.val : {P // Uniform (native P)} → X)
+    (MulAction.orbitRel (Fin 4 → Kˣ) X))
+
+/-- A complete observation with a realizing section classifies the restricted orbits. -/
+def classify {K : Type*} [Monoid K] {A B : Type*} (observe : B → A)
+    (inj : Function.Injective observe) {X : Type*} [MulAction (Fin 4 → Kˣ) X]
+    (native : X → _root_.Matroid (Fin 4)) (read : X → A)
+    (valid : ∀ P, Uniform (native P) → ∃ x : B, read P = observe x)
+    (complete : ∀ P Q, Uniform (native P) → Uniform (native Q) →
+      ((∃ t : Fin 4 → Kˣ, t • P = Q) ↔ read P = read Q))
+    (rep : B → {P // Uniform (native P)})
+    (recover : ∀ x, read (rep x).val = observe x) :
+    Orbits K native ≃ B where
+  toFun := Quotient.lift (fun p ↦ (valid p.val p.property).choose) (by
+    intro p q h
+    change (MulAction.orbitRel (Fin 4 → Kˣ) X) p.val q.val at h
+    rw [MulAction.orbitRel_apply, MulAction.mem_orbit_iff,
+      complete _ _ q.property p.property] at h
+    exact inj
+      ((valid p.val p.property).choose_spec.symm.trans
+        (h.symm.trans (valid q.val q.property).choose_spec)))
+  invFun x := Quotient.mk _ (rep x)
+  left_inv z := by
+    induction z using Quotient.inductionOn with
+    | _ p =>
+      apply Quotient.sound
+      change (MulAction.orbitRel (Fin 4 → Kˣ) X) (rep (valid _ p.property).choose).val p.val
+      rw [MulAction.orbitRel_apply, MulAction.mem_orbit_iff,
+        complete _ _ p.property (rep _).property, recover]
+      exact (valid p.val p.property).choose_spec
+  right_inv x := inj
+    ((valid _ (rep x).property).choose_spec.symm.trans (recover x))
+
+abbrev WeakOrbits (K : Type*) [CommGroupWithZero K] [NullRelation K] [Tract K] :=
+  Orbits K (WeakCoefficientMatroid.native (F := K) (E := Fin 4) (r := 2))
+abbrev StrongOrbits (K : Type*) [CommGroupWithZero K] [NullRelation K] [Tract K] :=
+  Orbits K (StrongCoefficientMatroid.native (F := K) (E := Fin 4) (r := 2))
+
+variable {K : Type*} [CommGroupWithZero K] [NullRelation K] [Tract K]
+
+def weakOrbit {P : WeakCoefficientMatroid K (Fin 4) 2} (h : Uniform P.native) : WeakOrbits K :=
+  Quotient.mk _ ⟨P, h⟩
+
+def strongOrbit {P : StrongCoefficientMatroid K (Fin 4) 2} (h : Uniform P.native) : StrongOrbits K :=
+  Quotient.mk _ ⟨P, h⟩
+
 end FourPoint
 end Applications.Matroid

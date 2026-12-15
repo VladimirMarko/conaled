@@ -50,17 +50,24 @@ theorem ordered_swap (q : Coordinate → F) (a b : Fin 4) :
     ordered q (pair j 0) (pair j 1) = q j := by
   cases j <;> rfl
 
-variable [Band F]
-
 /-- Normalization supplies the nonzero coordinate of the alternating extension. -/
-def coordinates {j : Coordinate} (q : Chart j F) : PluckerCoordinates F (Fin 4) 2 where
-  toFun x := ordered q.val (x 0) (x 1)
-  nonzero := ⟨pair j, by rw [ordered_pair, q.property.1]; exact one_ne_zero⟩
+def alternating (q : Coordinate → F) (j : Coordinate) (hj : q j = 1) :
+    PluckerCoordinates F (Fin 4) 2 where
+  toFun x := ordered q (x 0) (x 1)
+  nonzero := ⟨pair j, by rw [ordered_pair, hj]; exact one_ne_zero⟩
   repeated x i k hik hx := by
     fin_cases i <;> fin_cases k <;> simp_all
   swap x i k hik := by
     fin_cases i <;> fin_cases k <;> simp_all
-    all_goals exact ordered_swap q.val (x 0) (x 1)
+    all_goals exact ordered_swap q (x 0) (x 1)
+
+@[simp] theorem alternating_apply (q : Coordinate → F) (j : Coordinate) (hj : q j = 1)
+    (x : Fin 2 → Fin 4) : alternating q j hj x = ordered q (x 0) (x 1) := rfl
+
+variable [Band F]
+
+def coordinates {j : Coordinate} (q : Chart j F) : PluckerCoordinates F (Fin 4) 2 :=
+  alternating q.val j q.property.1
 
 @[simp] theorem coordinates_pair {j : Coordinate} (q : Chart j F) (i : Coordinate) :
     coordinates q (pair i) = q.val i := ordered_pair _ _
@@ -146,24 +153,26 @@ private theorem relation_repeat_6 (q : Coordinate → F) (a b c : Fin 4) : IsNul
   have h := Tract.null_pair (ordered q a c * ordered q b c)
   simpa only [ordered_self, mul_zero, zero_mul, relation, mul_assoc, mul_left_comm, mul_comm, Multiset.cons_swap, null_zero_cons] using h
 
+omit [Band F] in
+section
 /-- Cyclic rotation preserves the three-term null relation. -/
 theorem relation_rotate (q : Coordinate → F) (a b c d : Fin 4) (h : IsNull (relation q a b c d)) :
     IsNull (relation q b c d a) := by
-  have hn := Band.scale (Tract.epsilon (F := F)) h
+  have hn := Tract.scale (Units.mk0 Tract.epsilon Tract.epsilon_ne_zero) h
   unfold relation at *
   rw [ordered_swap q a d, ordered_swap q a c, ordered_swap q a b]
   have cancel (t : F) : Tract.epsilon * (Tract.epsilon * t) = t := by
     rw [← mul_assoc, Tract.epsilon_mul_self, one_mul]
-  simpa only [Multiset.map_cons, Multiset.map_zero, mul_assoc, mul_left_comm, mul_comm,
+  simpa only [Units.val_mk0, Multiset.map_cons, Multiset.map_zero, mul_assoc, mul_left_comm, mul_comm,
     cancel, Tract.epsilon_mul_self, mul_one, Multiset.cons_swap] using hn
 
-private theorem relation_distinct_zero (q : Coordinate → F) (hq : IsNull (quadric q)) (b c d : Fin 4)
+private theorem relation_distinct_zero (q : Coordinate → F) (hq : IsNull (relation q 0 1 2 3)) (b c d : Fin 4)
     (hab : 0 ≠ b) (hac : 0 ≠ c) (had : 0 ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     IsNull (relation q 0 b c d) := by
-  have hn := Band.scale (Tract.epsilon (F := F)) hq
-  simp only [quadric, negative_one_eq_epsilon] at hq
-  simp only [quadric, negative_one_eq_epsilon, Multiset.map_cons, Multiset.map_zero] at hn
+  have hn := Tract.scale (Units.mk0 Tract.epsilon Tract.epsilon_ne_zero) hq
+  simp only [relation, ordered] at hq
+  simp only [relation, ordered, Units.val_mk0, Multiset.map_cons, Multiset.map_zero] at hn
   have cancel (t : F) : Tract.epsilon * (Tract.epsilon * t) = t := by
     rw [← mul_assoc, Tract.epsilon_mul_self, one_mul]
   fin_cases b <;> try contradiction
@@ -175,39 +184,42 @@ private theorem relation_distinct_zero (q : Coordinate → F) (hq : IsNull (quad
     | simpa only [mul_assoc, mul_left_comm, mul_comm, cancel, Tract.epsilon_mul_self, mul_one, Multiset.cons_swap] using hn
 
 
-omit [Band F] in
+/-- The tuple convention places the singleton in the third position. -/
+theorem relationTerms_iff (p : PluckerCoordinates F (Fin 4) 2) (x : Fin 3 → Fin 4) (y : Fin 1 → Fin 4) :
+    NullFamily (p.relationTerms x y) ↔
+      IsNull (relation (fun i => p (pair i)) (x 0) (x 1) (y 0) (x 2)) := by
+  let q : Coordinate → F := fun i => p (pair i)
+  change _ ↔ IsNull (relation q _ _ _ _)
+  have hu : (Finset.univ : Finset (Fin 3)).val = (0 ::ₘ 1 ::ₘ 2 ::ₘ 0) := by decide
+  unfold NullFamily
+  rw [hu]
+  simp only [Multiset.map_cons, Multiset.map_zero, PluckerCoordinates.relationTerms]
+  have hv (z : Fin 2 → Fin 4) : p z = ordered q (z 0) (z 1) := by
+    change p z = ordered (fun i => p (pair i)) (z 0) (z 1)
+    rw [ordered_extract, tuple_eta]
+  simp only [hv]
+  change IsNull ((Tract.epsilon ^ 1 * ordered q (x 1) (x 2) * ordered q (x 0) (y 0)) ::ₘ
+    (Tract.epsilon ^ 2 * ordered q (x 0) (x 2) * ordered q (x 1) (y 0)) ::ₘ
+    (Tract.epsilon ^ 3 * ordered q (x 0) (x 1) * ordered q (x 2) (y 0)) ::ₘ 0) ↔ _
+  rw [relation, ordered_swap q (x 2) (y 0)]
+  simp only [pow_succ, pow_zero, Tract.epsilon_mul_self, one_mul]
+  apply iff_of_eq
+  congr 1
+  simp only [mul_comm, mul_left_comm, mul_assoc, Multiset.cons_swap]
+
 /-- The native Strong relation is precisely the ordered three-term relation. -/
 theorem strong_iff_relation (p : PluckerCoordinates F (Fin 4) 2) : p.Strong ↔
     ∀ a b c d, IsNull (relation (fun i => p (pair i)) a b c d) := by
   let q : Coordinate → F := fun i => p (pair i)
   change p.Strong ↔ ∀ a b c d, IsNull (relation q a b c d)
-  have hu : (Finset.univ : Finset (Fin 3)).val = (0 ::ₘ 1 ::ₘ 2 ::ₘ 0) := by decide
-  have he (x : Fin 3 → Fin 4) (y : Fin 1 → Fin 4) :
-      NullFamily (p.relationTerms x y) ↔
-        IsNull (relation q (x 0) (x 1) (y 0) (x 2)) := by
-    unfold NullFamily
-    rw [hu]
-    simp only [Multiset.map_cons, Multiset.map_zero, PluckerCoordinates.relationTerms]
-    have hv (z : Fin 2 → Fin 4) : p z = ordered q (z 0) (z 1) := by
-      change p z = ordered (fun i => p (pair i)) (z 0) (z 1)
-      rw [ordered_extract, tuple_eta]
-    simp only [hv]
-    change IsNull ((Tract.epsilon ^ 1 * ordered q (x 1) (x 2) * ordered q (x 0) (y 0)) ::ₘ
-      (Tract.epsilon ^ 2 * ordered q (x 0) (x 2) * ordered q (x 1) (y 0)) ::ₘ
-      (Tract.epsilon ^ 3 * ordered q (x 0) (x 1) * ordered q (x 2) (y 0)) ::ₘ 0) ↔ _
-    rw [relation, ordered_swap q (x 2) (y 0)]
-    simp only [pow_succ, pow_zero, Tract.epsilon_mul_self, one_mul]
-    apply iff_of_eq
-    congr 1
-    simp only [mul_comm, mul_left_comm, mul_assoc, Multiset.cons_swap]
   constructor
   · intro h a b c d
-    exact (he ![a,b,d] ![c]).mp (h _ _)
+    exact (relationTerms_iff p ![a,b,d] ![c]).mp (h _ _)
   · intro h x y
-    exact (he x y).mpr (h _ _ _ _)
+    exact (relationTerms_iff p x y).mpr (h _ _ _ _)
 
 /-- The single six-coordinate quadric supplies every ordered rank-two relation. -/
-theorem relation_null (q : Coordinate → F) (hq : IsNull (quadric q))
+theorem relation_null_of_ordered (q : Coordinate → F) (hq : IsNull (relation q 0 1 2 3))
     (a b c d : Fin 4) : IsNull (relation q a b c d) := by
   by_cases hab : a = b
   · subst b; exact relation_repeat_1 q a c d
@@ -230,6 +242,13 @@ theorem relation_null (q : Coordinate → F) (hq : IsNull (quadric q))
     exact relation_rotate q _ _ _ _ (relation_rotate q _ _ _ _ h)
   · have h := relation_distinct_zero q hq a b c (Ne.symm had) (Ne.symm hbd) (Ne.symm hcd) hab hac hbc
     exact relation_rotate q _ _ _ _ h
+
+end
+
+theorem relation_null (q : Coordinate → F) (hq : IsNull (quadric q))
+    (a b c d : Fin 4) : IsNull (relation q a b c d) := by
+  apply relation_null_of_ordered
+  simpa only [relation, ordered, quadric, negative_one_eq_epsilon] using hq
 
 /-- Every field-like chart point gives the existing full strong GP coordinate system. -/
 theorem coordinates_strong {j : Coordinate} (q : Chart j F) : (coordinates q).Strong := by

@@ -81,6 +81,22 @@ solutions. Under coefficient change equality of the mapped ratios tests
 whether the image orbits coincide, even when the coefficient map loses
 information.
 
+[FourPointTract](../../Applications/Matroid/FourPointTract.lean) identifies
+both orbit spaces with nonzero pairs (x, y) for which the formal sum of
+x, y and ε is null. Here ε is the tract negative of one. Apply the weak
+relation to (0, 1, 3) and (2), then divide by [02][13]. This keeps each
+summand, even when two coincide. Conversely, take [03] = x and [23] = y
+and set the four other increasing minors to one. The alternating extension
+satisfies the ordered quadric. Rotation scales by the unit ε, and repeated
+labels reduce to a cancelling pair and a zero. Thus every such pair has a
+strong representative without assuming closure under addition or fusion.
+Forgetting to weak orbits is a bijection, and coefficient maps act on each
+entry of the pair.
+
+[Over the signs](../../Examples/MatroidFourPointTract.lean), (1, 1) and
+(1, −1) both occur. The first ratio agrees but the second separates the
+orbits. Both have the same image over Krasner.
+
 [FourPointField](../../Applications/Matroid/FourPointField.lean) derives
 x + y = 1 from the signed three-term relation. Thus x alone parameterizes
 both field orbit spaces. The equivalences `weakEquiv` and `strongEquiv`

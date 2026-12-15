@@ -90,45 +90,6 @@ theorem strong_field_iff {P Q : StrongCoefficientMatroid K (Fin 4) 2}
   rw [strong_iff hP hQ]
   exact (weak_iff hp hq).symm.trans (weak_field_iff hp hq)
 
-/-- Restrict the ambient orbit relation to the uniform objects. -/
-abbrev Orbits (K : Type*) [Monoid K] {X : Type*} [MulAction (Fin 4 → Kˣ) X]
-    (native : X → _root_.Matroid (Fin 4)) :=
-  Quotient (Setoid.comap (Subtype.val : {P // Uniform (native P)} → X)
-    (MulAction.orbitRel (Fin 4 → Kˣ) X))
-
-private def classify {X : Type*} [MulAction (Fin 4 → Kˣ) X]
-    (native : X → _root_.Matroid (Fin 4)) (read : X → Option K)
-    (valid : ∀ P, Uniform (native P) → ∃ x : Parameter K, read P = some x.val)
-    (complete : ∀ P Q, Uniform (native P) → Uniform (native Q) →
-      ((∃ t : Fin 4 → Kˣ, t • P = Q) ↔ read P = read Q))
-    (rep : Parameter K → {P // Uniform (native P)})
-    (recover : ∀ x, read (rep x).val = some x.val) :
-    Orbits K native ≃ Parameter K where
-  toFun := Quotient.lift (fun p ↦ (valid p.val p.property).choose) (by
-    intro p q h
-    change (MulAction.orbitRel (Fin 4 → Kˣ) X) p.val q.val at h
-    rw [MulAction.orbitRel_apply, MulAction.mem_orbit_iff,
-      complete _ _ q.property p.property] at h
-    exact Subtype.ext (Option.some.inj
-      ((valid p.val p.property).choose_spec.symm.trans
-        (h.symm.trans (valid q.val q.property).choose_spec))))
-  invFun x := Quotient.mk _ (rep x)
-  left_inv z := by
-    induction z using Quotient.inductionOn with
-    | _ p =>
-      apply Quotient.sound
-      change (MulAction.orbitRel (Fin 4 → Kˣ) X) (rep (valid _ p.property).choose).val p.val
-      rw [MulAction.orbitRel_apply, MulAction.mem_orbit_iff,
-        complete _ _ p.property (rep _).property, recover]
-      exact (valid p.val p.property).choose_spec
-  right_inv x := Subtype.ext (Option.some.inj
-    ((valid _ (rep x).property).choose_spec.symm.trans (recover x)))
-
-abbrev WeakOrbits (K : Type*) [Field K] :=
-  Orbits K (WeakCoefficientMatroid.native (F := K) (E := Fin 4) (r := 2))
-abbrev StrongOrbits (K : Type*) [Field K] :=
-  Orbits K (StrongCoefficientMatroid.native (F := K) (E := Fin 4) (r := 2))
-
 def representative (x : Parameter K) :
     {P : StrongCoefficientMatroid K (Fin 4) 2 // Uniform P.native} :=
   ⟨StrongCoefficientMatroid.mk (coordinates x.val) (strong x.val),
@@ -140,21 +101,17 @@ private theorem exists_parameter (P : WeakCoefficientMatroid K (Fin 4) 2) (h : U
   exact ⟨x, hx⟩
 
 def weakEquiv : WeakOrbits K ≃ Parameter K :=
-  classify WeakCoefficientMatroid.native (fun P ↦ P.crossRatio 0 1 2 3) exists_parameter
+  classify (fun x : Parameter K ↦ some x.val) (fun _ _ h ↦ Subtype.ext (Option.some.inj h))
+    WeakCoefficientMatroid.native (fun P ↦ P.crossRatio 0 1 2 3) exists_parameter
     (fun _ _ ↦ weak_field_iff) (fun x ↦ ⟨(representative x).val.toWeak, by
       rw [StrongCoefficientMatroid.native_toWeak]
       exact (representative x).property⟩) (fun x ↦ ratio_coordinates x.val)
 
 def strongEquiv : StrongOrbits K ≃ Parameter K :=
-  classify StrongCoefficientMatroid.native (fun P ↦ P.crossRatio 0 1 2 3)
+  classify (fun x : Parameter K ↦ some x.val) (fun _ _ h ↦ Subtype.ext (Option.some.inj h))
+    StrongCoefficientMatroid.native (fun P ↦ P.crossRatio 0 1 2 3)
     (fun P h ↦ exists_parameter P.toWeak (by rwa [StrongCoefficientMatroid.native_toWeak]))
     (fun _ _ ↦ strong_field_iff) representative (fun x ↦ ratio_coordinates x.val)
-
-def weakOrbit {P : WeakCoefficientMatroid K (Fin 4) 2} (h : Uniform P.native) : WeakOrbits K :=
-  Quotient.mk _ ⟨P, h⟩
-
-def strongOrbit {P : StrongCoefficientMatroid K (Fin 4) 2} (h : Uniform P.native) : StrongOrbits K :=
-  Quotient.mk _ ⟨P, h⟩
 
 theorem weakEquiv_apply {P : WeakCoefficientMatroid K (Fin 4) 2} (h : Uniform P.native) :
     P.crossRatio 0 1 2 3 = some (weakEquiv (weakOrbit h)).val :=

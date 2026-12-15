@@ -1433,6 +1433,7 @@ import Examples.MatroidColumns
 import Examples.MatroidRescaling
 import Examples.MatroidStabilizer
 import Examples.MatroidFourPoint
+import Examples.MatroidFourPointTract
 
 import Examples.NonCubicalClassification
 import Examples.RepresentableClassificationUniverses
