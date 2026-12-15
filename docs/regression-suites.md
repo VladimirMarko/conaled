@@ -172,6 +172,8 @@ or its cost and expressibility controls. This includes the frozen family trial.
 For changes to recovery, the iteration count, sharing or stack tariffs,
 run `bash experiments/expressions/sharing/replay.sh` and the independent
 [counter](research/language-programme/sharing/README.md#reproduce).
+For changes to [associative iteration](research/language-programme/addition.md#replay),
+run `bash experiments/expressions/addition/replay.sh`. It includes the sharing replay.
 This separate route exercises a large count without direct expansion.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.

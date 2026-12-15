@@ -27,6 +27,8 @@ completeness theorem, decide equations and transport them under binders.
 and a preservation theorem. It compares the resulting code with finite recipes.
 [Sharing scoped iteration](sharing/README.md) keeps computed slots in
 open code and derives sharp dispatch bounds for two installed programs.
+[Associative iteration](addition.md) uses an explicit law to reduce binary
+calls and bounds every competitor on the same signature.
 [Author-declared operations](capability/README.md) recovers first-order
 implementations from preservation and tests what a binary target can express.
 [Recovery under equations](relative/README.md) separates a semantic class

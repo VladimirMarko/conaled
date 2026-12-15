@@ -93,7 +93,7 @@ Consequently the shared number of calls is optimal among such terms
 preserving even this one test. The same argument gives 1 + k on duplication.
 This bound concerns binary calls in the indicated target. The witness
 operation fails associativity. In a semigroup the inner sequence of k
-copies of the older value could instead use repeated squaring.
+copies of the older value can use [repeated squaring](../addition.md).
 
 ## Design decision
 
