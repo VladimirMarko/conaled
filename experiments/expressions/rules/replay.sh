@@ -8,7 +8,8 @@ mkdir "$out/support" "$out/project"
 cp "$d/../correspondence"/{Source,Reader}.lean "$old/Check.lean" "$out/support/"
 cp "$old"/{Arity,Bridge,Lower}.lean "$d/../relative"/{Install,Normalize}.lean "$d"/{Transfer,Derive,Choice}.lean "$out/project/"
 cat "$old/author.forms" "$d/../relative/laws.forms" "$d/lib.forms" >"$out/request.forms"
-lake build Examples.ExpressionLibrary >"$out/build.log" 2>&1 || { tail -18 "$out/build.log"; exit 1; }
+lake build Examples.ExpressionLibrary \
+  SquareKit.Internal.GraphArtifactEquality SquareKit.FirstOrderRepresentation >"$out/build.log" 2>&1 || { tail -18 "$out/build.log"; exit 1; }
 python3 scripts/forms.py emit "$out/request.forms" >"$out/project/Project.lean"
 python3 scripts/forms.py replay "$out/request.forms" "$out/project/Project.lean" --explicit \
   >"$out/ordinary.log" 2>&1 || { tail -10 "$out/ordinary.log"; exit 1; }

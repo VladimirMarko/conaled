@@ -3,7 +3,8 @@ set -euo pipefail
 d=$(realpath "$(dirname "$0")")
 out=$(mktemp -d)
 echo "Evidence in $out"
-lake build Examples.ExpressionLibrary >"$out/build.log" 2>&1 ||
+lake build Examples.ExpressionLibrary \
+  SquareKit.Internal.GraphArtifactEquality >"$out/build.log" 2>&1 ||
   { tail -20 "$out/build.log"; exit 1; }
 mkdir "$out/support"
 cp "$d"/{Inspect,Suggest,Choice}.lean "$d/../correspondence"/{Source,Reader}.lean \

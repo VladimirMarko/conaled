@@ -156,6 +156,14 @@ run `bash experiments/expressions/finite/replay.sh` after changes to the factors
 the semigroup author project or their comparison with Lean.
 This also checks [positive separation](research/language-programme/positive.md#replay),
 the stream examples and the selected proof dependencies.
+
+The `reuse`, `omit`, `capability`, `relative` and `rules` replays
+build their own project imports, including the graph equality library
+used by the standalone source reader. Run each script directly from
+the root. When changing those imports, try the affected command in
+an isolated checkout with dependencies prepared and no project build.
+A prior full build can hide a missing target.
+
 For [fold uniqueness and proof arguments](research/language-programme/reuse/README.md),
 run `bash experiments/expressions/reuse/replay.sh` after changes to the reader,
 semigroup and finite proofs, or the optional reconstruction experiment.

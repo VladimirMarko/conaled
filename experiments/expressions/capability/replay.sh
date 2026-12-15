@@ -8,7 +8,9 @@ mkdir "$out/support" "$out/project"
 cp "$d/../correspondence"/{Source,Reader}.lean "$d/Check.lean" "$out/support"
 cp "$d"/{Arity,Point,Bridge,Lower,Legacy,Evidence,Client,Context,Blue,Frames}.lean "$out/project"
 cp "$d/author.forms" "$out"
-lake build Examples.ExpressionLibrary Examples.FirstOrderRepresentation >"$out/build.log" 2>&1 ||
+lake build Examples.ExpressionLibrary \
+  SquareKit.Internal.GraphArtifactEquality Applications.Stack.Representation SquareKit.FirstOrderRepresentation \
+  Examples.FirstOrderRepresentation >"$out/build.log" 2>&1 ||
   { tail -15 "$out/build.log"; exit 1; }
 python3 scripts/forms.py emit "$out/author.forms" >"$out/project/Project.lean"
 python3 scripts/forms.py replay "$out/author.forms" "$out/project/Project.lean" --explicit \
