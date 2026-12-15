@@ -262,22 +262,26 @@ theorem before_cut_root (disk : Banks H R) (target : Snapshot H R) (seed : H) (n
   intro op hm
   exact beforePublish_no_publish target op (List.mem_of_mem_take hm)
 
+/-- The final selector step is exactly the boundary between old
+and new images. Longer prefixes saturate at the complete schedule. -/
+theorem cut_root (d : Banks H R) (v : Snapshot H R) (seed : H) (n : Nat) :
+    (cut d v seed n).disk.root = if n < 2*v.items.length + 3 then d.root else v := by
+  split
+  · rename_i lt
+    have bound : n ≤ (beforePublish v).length := by simp [beforePublish]; omega
+    have eq : replacement v = beforePublish v ++ [.publish] := by
+      simp [replacement, beforePublish, List.append_assoc]
+    rw [cut, eq, List.take_append_of_le_length bound]
+    exact before_cut_root ..
+  · rename_i ge
+    have bound : (replacement v).length ≤ n := by rw [replacement_work]; omega
+    rw [cut, List.take_of_length_le bound]
+    exact replacement_root ..
+
 theorem cut_old_or_new (disk : Banks H R) (target : Snapshot H R) (seed : H) (n : Nat) :
     (cut disk target seed n).disk.root = disk.root ∨ (cut disk target seed n).disk.root = target := by
-  by_cases bound : n ≤ (beforePublish target).length
-  · left
-    have eq : replacement target = beforePublish target ++ [.publish] := by
-      simp [replacement, beforePublish, List.append_assoc]
-    unfold cut
-    rw [eq, List.take_append_of_le_length bound]
-    exact before_cut_root disk target seed n
-  · right
-    have len : (replacement target).length ≤ n := by
-      simp [replacement, beforePublish] at bound ⊢
-      omega
-    simp only [cut, List.take_of_length_le len]
-    exact replacement_root disk target seed
-
+  rw [cut_root]
+  split <;> simp
 
 /-- The runtime selects one operation by a finite cursor; it never stores the
 observer's instruction list. The traversal reads the existing staging records. -/
