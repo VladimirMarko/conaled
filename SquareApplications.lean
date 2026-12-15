@@ -319,6 +319,7 @@ import Examples.StyleDirectCases
 import Examples.StyleAppendCases
 import Examples.StyleGroupCases
 import Examples.StyleWarmCases
+import Examples.WordRefreshCases
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
