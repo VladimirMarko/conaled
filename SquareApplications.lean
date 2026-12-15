@@ -152,6 +152,7 @@ import Examples.CartesianFilling
 import Examples.CartesianPackageRecomputation
 import Examples.CartesianSourceObservation
 import Examples.MappedAggregate
+import Examples.MatchingWork
 import Examples.UnivalentAuthorTrial.DirectOracle
 import Examples.UnivalentAuthorTrial.FacadeOracle
 import Examples.CircuitWords
