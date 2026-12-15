@@ -1,3 +1,4 @@
+import Applications.Resources.FirstOrderSharing
 import Applications.Incremental.MappedAggregate
 import SquareKit.Arithmetic
 
@@ -184,18 +185,57 @@ theorem shiftedSquare_exec_cost (x : Int) : (shiftedSquare.exec x).2 = 5 := by
   rw [Scalar.exec_cost]
   rfl
 
-/-- A source let computes the shift once and reuses its bound value. -/
-def sharedShiftedSquare : Scalar Int where
-  Prim := Arithmetic.Prim
-  meaning := Arithmetic.meaning
-  charge _ := 1
-  body := .letE shifted (.prim .mul (.pair (.var .here) (.var .here)))
+open Resources.FoldCompiler
 
-@[simp] theorem sharedShiftedSquare_eval (x : Int) :
-    sharedShiftedSquare.eval x = (x + 2) * (x + 2) := rfl
+/-- The multiplication consumes a shared pair. The argument stays open in x. -/
+def sharedShiftedSquare : Scalar Int :=
+  { shiftedSquare with body := .prim .mul shifted.sharePair }
 
 theorem shifted_sources_agree (x : Int) :
-    shiftedSquare.eval x = sharedShiftedSquare.eval x := rfl
+    shiftedSquare.eval x = sharedShiftedSquare.eval x := by
+  exact congrArg (Arithmetic.meaning (R := Int) .mul)
+    (Term.eval_sharePair Arithmetic.meaning shifted ((), x)).symm
+
+@[simp] theorem sharedShiftedSquare_eval (x : Int) :
+    sharedShiftedSquare.eval x = (x + 2) * (x + 2) :=
+  (shifted_sources_agree x).symm.trans (shiftedSquare_eval x)
+
+theorem sharedShiftedSquare_exec (x : Int) :
+    (sharedShiftedSquare.exec x).1 = (x + 2) * (x + 2) :=
+  (Scalar.exec_value _ _).trans (sharedShiftedSquare_eval x)
+
+/-- Bind y = x + 2, then share y + x. The old input and the newly bound
+value have the same type. Reading y twice would change the result. -/
+def nestedShiftedSquare : Scalar Int :=
+  { shiftedSquare with body := .letE shifted (.prim .mul (Term.sharePair
+      (.prim .add (.pair (.var .here) (.var (.there .here)))))) }
+
+theorem nestedShiftedSquare_exec (x : Int) :
+    (nestedShiftedSquare.exec x).1 = (x + 2 + x) * (x + 2 + x) :=
+  Scalar.exec_value _ _
+
+theorem input_no_saving :
+    bodyCost (fun _ => 1) input.sharePair = bodyCost (fun _ => 1) (.pair input input) := by
+  rw [sharePair_saving]
+  rfl
+
+theorem shifted_cost_difference : shiftedSquare.cost = sharedShiftedSquare.cost + 2 := by
+  change bodyCost (fun _ => 1) (.pair shifted shifted) + 1 =
+    bodyCost (fun _ => 1) shifted.sharePair + 1 + 2
+  rw [sharePair_saving, Nat.add_right_comm _ _ 1]
+  rfl
+
+/-- Inlining the outer binding preserves the inner sharing binder. -/
+theorem inline_outer :
+    Term.subst (Term.single shifted)
+      (Term.sharePair (.prim .add (.pair (.var .here) (.var (.there .here))))) =
+      Term.sharePair (.prim .add (.pair shifted input)) :=
+  Term.subst_sharePair (Term.single shifted)
+    (.prim .add (.pair (.var .here) (.var (.there .here))))
+
+theorem shifted_pair_cheaper :
+    bodyCost (fun _ => 1) shifted.sharePair < bodyCost (fun _ => 1) (.pair shifted shifted) :=
+  (sharePair_cheaper_iff _ _).2 (by decide)
 
 theorem shared_initial_state (v : Values Int n) :
     (Cost.composedInit shiftedSquare downstream v).1 =
@@ -230,9 +270,8 @@ theorem shared_workload_saving (v : Values Int n) (ps : List (Patch Int n)) :
       (Cost.workload sharedShiftedSquare downstream v ps).2 +
         2 * (n + VectorSum.Cost.assignments ps) := by
   rw [Cost.workload_cost, Cost.workload_cost]
-  have hd : shiftedSquare.cost = 5 := rfl
-  have hs : sharedShiftedSquare.cost = 3 := rfl
-  rw [hd, hs]
+  rw [shifted_cost_difference, Nat.add_right_comm _ 2 4, Nat.add_right_comm _ 2 5,
+    Nat.mul_add, Nat.mul_add (VectorSum.Cost.assignments ps)]
   omega
 
 /-- Repeated writes still produce the independent mathematical result. -/
