@@ -19,6 +19,15 @@ open FirstOrderCompiler
 /-- Small carrier types. The universe of these types itself lives one level higher. -/
 abbrev Small := Type
 
+/-- Eliminate an empty family at the result level inferred by Lean. -/
+def eliminateNone.{u} (P : Fin 0 → Type u) : ∀ i, P i := fun i => Fin.elim0 i
+
+/-- Monomorphic interface for small result families in explicit source checks. -/
+def noneSmall (P : Fin 0 → Type) : ∀ i, P i := eliminateNone P
+
+theorem branches (A : Type) (P : Option A → Prop) (v : P none)
+    (r : ∀ i, P (some i)) : ∀ x, P x := fun x => Option.rec v r x
+
 abbrev Truth := Prop
 abbrev Equal (A : Type) (x y : A) := x = y
 abbrev Different (A : Type) (x y : A) := x ≠ y

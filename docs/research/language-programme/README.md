@@ -33,6 +33,8 @@ calls and bounds every competitor on the same signature.
 implementations from preservation and tests what a binary target can express.
 [Recovery under equations](relative/README.md) separates a semantic class
 from the executable choice of a representative.
+[Author recovery](rules.md) derives preservation from agreement and
+installs a second algorithm using a two-sided unit.
 [Missing operations](partial.md) tests which symbols a handler really needs
 and measures the cost of removing the others.
 [Framed word results](frames/README.md) compares a composable output

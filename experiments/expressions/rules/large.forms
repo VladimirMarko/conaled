@@ -1,0 +1,3 @@
+(use Small Number nilIndex Index noCases)
+(def bad ((A Small)) (all ((i (Index nilIndex))) A)
+  (noCases (fn ((i (Index nilIndex))) A)))

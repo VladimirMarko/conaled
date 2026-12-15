@@ -127,6 +127,9 @@ eliminates into `Type 1`, which failed for the small carrier in this trial.
 The two routes share the authored `localAction` and a single handler preservation proof in `Arity.lean`.
 The example changes neither the core nor the law-free route.
 
+[Author recovery](../rules.md) moves the agreement argument into the
+author library and compares two levels of empty elimination.
+
 ## Finiteness changes the result
 
 [FinitePower](../../../../Examples/FinitePower.lean) considers the same
