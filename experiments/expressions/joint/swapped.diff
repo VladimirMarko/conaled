@@ -1,0 +1,13 @@
+--- base
++++ swapped
+@@ -57,2 +57,2 @@
+-(def targets ((s Letter)) BinaryCode (byBit BinaryCode s X Y))
+-(def values ((x Word) (y Word) (s Letter)) Word (byBit Word s x y))
++(def targets ((s Letter)) BinaryCode (byBit BinaryCode s Y X))
++(def values ((x Word) (y Word) (s Letter)) Word (byBit Word s y x))
+@@ -85 +85 @@
+-  (bitcases (fn ((i Letter)) (Rel x y (targets i) (values x y i))) (same Word x) (same Word y)))
++  (bitcases (fn ((i Letter)) (Rel x y (targets i) (values x y i))) (same Word y) (same Word x)))
+@@ -101 +101 @@
+-(def answer ((x Word) (y Word)) Word (appendWord (appendWord (appendWord x y) x) (appendWord x y)))
++(def answer ((x Word) (y Word)) Word (appendWord (appendWord (appendWord y x) y) (appendWord y x)))

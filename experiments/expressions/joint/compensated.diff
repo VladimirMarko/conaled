@@ -1,0 +1,15 @@
+--- base
++++ compensated
+@@ -12,9 +12,9 @@
+ (library (Examples ProjectWords) (ScopedWords displayResult) display)
+ (def saved () Word (snoc (snoc emptyWord blue) blue))
+ (def execute ((w Words)) (Result singleTail)
+-  (run program singleTail (x w) (y w) (pushTail saved)))
++  (run program singleTail (y w) (x w) (pushTail saved)))
+ (def expected ((w Words) (z (Result singleTail))) Truth
+-  (Equal (Result singleTail) z (withTail singleTail (pushTail saved) (answer (x w) (y w)))))
++  (Equal (Result singleTail) z (withTail singleTail (pushTail saved) (answer (y w) (x w)))))
+ (prove meets ((w Words)) (expected w (execute w))
+-  (law singleTail (x w) (y w) (pushTail saved)))
++  (law singleTail (y w) (x w) (pushTail saved)))
+ (entry words execute expected meets read display)
