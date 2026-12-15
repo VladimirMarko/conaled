@@ -176,6 +176,9 @@ coalgebra bridge, equation views, entries or session protocol.
 For [mutual delays](research/language-programme/projects/guarded.md),
 run `bash experiments/expressions/guarded/replay.sh` when changing those
 equations, the underlying counter projects or the guarded compiler.
+For [productive prefix delivery](research/language-programme/projects/delivery.md),
+run `bash experiments/expressions/delivery/replay.sh` after changing the
+guarded evaluator, cost model, session protocol or counter projects.
 For [finite policy comparisons](research/language-programme/projects/visibility.md#replay-and-work),
 pass both stream output directories to the visibility replay after changes
 to those policies, finite generation, explanations or continuation answers.
