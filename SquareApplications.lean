@@ -803,6 +803,7 @@ import Examples.FirstOrderReversal
 import Examples.FirstOrderContext
 import Examples.FirstOrderRepresentation
 import Examples.FirstOrderSupport
+import Examples.CompactSupport
 import Examples.RepresentativeSelection
 import Examples.FinitePower
 import Examples.ChoiceSubstitution

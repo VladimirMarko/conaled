@@ -200,6 +200,9 @@ parameters, empty elimination or recovery by adjoining a unit.
 For [missing operations](research/language-programme/partial.md#replay), run
 `bash experiments/expressions/partial/replay.sh` after changes to availability,
 reification or the unary target. It includes the capability replay.
+For [shared bindings](research/language-programme/compact.md#replay), run
+`bash experiments/expressions/compact/replay.sh` after changing the translation,
+stack budget or partial client. It includes the missing operations replay.
 For [binary frames](research/language-programme/frames/README.md#replay), run
 `bash experiments/expressions/frames/replay.sh` after changing the encoding,
 frame laws, relational transport or length estimates. It includes the capability replay.

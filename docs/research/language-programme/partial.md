@@ -15,7 +15,7 @@ keeps exactly the primitives with positive evidence.
 | Requirement | Check | Guarantee |
 |---|---|---|
 | Keep the selected syntax | `literal` | Relabel available occurrences. Translating back gives the identical term, including every let. `literal_iff` proves both directions. |
-| Compute the same value in all algebras | `check` followed by `reduce` if code is needed | `check_iff` and `exists_iff` characterize success. The Boolean check works on two base values without building symbolic output. |
+| Compute the same value in all algebras | `check` followed by [`compact`](compact.md) to keep sharing or `reduce` to reify | `check_iff` and `exists_iff` characterize success. The Boolean check works on two base values without building symbolic output. |
 | Keep one chosen meaning | A proof about that interpretation | Failure of the universal test can leave this option open. |
 
 Literal checking handles arbitrary contexts. The semantic test takes
