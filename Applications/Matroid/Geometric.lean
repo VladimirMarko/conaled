@@ -5,8 +5,8 @@ import Mathlib.Combinatorics.Matroid.Loop
 /-! # Geometric lattices and simple matroids
 
 An atomistic upper-semimodular complete lattice gives an exchange closure.
-Finite character allows us to construct its matroid and recover the original
-order as the flat lattice. The finite case supplies finite character directly.
+Maximal extension allows us to construct its matroid and recover the original
+order as the flat lattice. Finite character suffices for maximal extension.
 For simple matroids singleton flats identify the actual ground with the atoms.
 -/
 
@@ -90,6 +90,47 @@ def exchangeClosure [IsAtomistic L] [IsUpperModularLattice L] :
 section
 variable [IsAtomistic L] [IsUpperModularLattice L]
 
+/-- The atom matroid obtained from maximal extension on all subsets. -/
+noncomputable def ofMaximal (h : (exchangeClosure L).MaximalExtension) :=
+  (exchangeClosure L).ofMaximal h
+
+variable (hm : (exchangeClosure L).MaximalExtension)
+
+@[simp] theorem closure_ofMaximal (X : Set (Atom L)) :
+    (ofMaximal L hm).closure X = below L (joinAtoms L X) :=
+  (exchangeClosure L).ofMaximal_closure hm X
+
+instance simple_ofMaximal : IsSimple (ofMaximal L hm) where
+  closure_empty := by
+    rw [closure_ofMaximal]
+    ext p
+    simp [below, joinAtoms, p.property.ne_bot]
+  closure_singleton := by
+    intro p _
+    rw [closure_ofMaximal, join_singleton]
+    ext q
+    change q.val ≤ p.val ↔ q = p
+    rw [p.property.le_iff_eq q.property.ne_bot, Subtype.ext_iff]
+
+/-- Recover the geometric lattice with its explicit atom-incidence representation. -/
+noncomputable def maximalIncidenceIso : L ≃o Flat (ofMaximal L hm) where
+  toFun a := Flat.ofIsFlat _ (below L a) (by
+    rw [_root_.Matroid.isFlat_iff_closure_eq, closure_ofMaximal, join_below])
+  invFun F := joinAtoms L (Flat.carrier _ F)
+  left_inv a := join_below L a
+  right_inv F := by
+    apply Flat.ext
+    exact (closure_ofMaximal L hm (Flat.carrier _ F)).symm.trans (Flat.carrier_isFlat _ F).closure
+  map_rel_iff' := by
+    intro a b
+    change below L a ⊆ below L b ↔ a ≤ b
+    constructor
+    · intro h
+      rw [← join_below L a, ← join_below L b]
+      exact sSup_le_sSup (image_mono h)
+    · intro h p hp
+      exact hp.trans h
+
 /-- Construct a matroid on atoms when atom incidence has finite character. -/
 noncomputable def ofFiniteCharacter (h : (exchangeClosure L).FiniteCharacter) :=
   (exchangeClosure L).matroid h
@@ -102,36 +143,15 @@ instance : (ofFiniteCharacter L h).Finitary := by unfold ofFiniteCharacter; infe
     (ofFiniteCharacter L h).closure X = below L (joinAtoms L X) :=
   (exchangeClosure L).matroid_closure h X
 
-instance simple_ofFiniteCharacter : IsSimple (ofFiniteCharacter L h) where
-  closure_empty := by
-    rw [closure_ofFiniteCharacter]
-    ext p
-    simp [below, joinAtoms, p.property.ne_bot]
-  closure_singleton := by
-    intro p _
-    rw [closure_ofFiniteCharacter, join_singleton]
-    ext q
-    change q.val ≤ p.val ↔ q = p
-    rw [p.property.le_iff_eq q.property.ne_bot, Subtype.ext_iff]
+theorem ofMaximal_eq_ofFiniteCharacter (hm : (exchangeClosure L).MaximalExtension)
+    (h : (exchangeClosure L).FiniteCharacter) : ofMaximal L hm = ofFiniteCharacter L h := rfl
 
-/-- Recover the geometric lattice with its explicit atom-incidence representation. -/
-noncomputable def incidenceIso : L ≃o Flat (ofFiniteCharacter L h) where
-  toFun a := Flat.ofIsFlat _ (below L a) (by
-    rw [_root_.Matroid.isFlat_iff_closure_eq, closure_ofFiniteCharacter, join_below])
-  invFun F := joinAtoms L (Flat.carrier _ F)
-  left_inv a := join_below L a
-  right_inv F := by
-    apply Flat.ext
-    exact (closure_ofFiniteCharacter L h (Flat.carrier _ F)).symm.trans (Flat.carrier_isFlat _ F).closure
-  map_rel_iff' := by
-    intro a b
-    change below L a ⊆ below L b ↔ a ≤ b
-    constructor
-    · intro h
-      rw [← join_below L a, ← join_below L b]
-      exact sSup_le_sSup (image_mono h)
-    · intro h p hp
-      exact hp.trans h
+instance simple_ofFiniteCharacter : IsSimple (ofFiniteCharacter L h) :=
+  simple_ofMaximal L ((exchangeClosure L).maximalExtension_of_finiteCharacter h)
+
+/-- Incidence for the finitary atom construction. -/
+noncomputable def incidenceIso : L ≃o Flat (ofFiniteCharacter L h) :=
+  maximalIncidenceIso L ((exchangeClosure L).maximalExtension_of_finiteCharacter h)
 
 end
 
@@ -357,14 +377,14 @@ theorem join_points (X : Set M.E) :
     exact h (mem_singleton _)
 
 /-- Reconstruct the ground restriction, with the specified singleton-flat relabelling. -/
-theorem reconstruct_of_finiteCharacter (h : (Geometric.exchangeClosure (Flat M)).FiniteCharacter) :
-    Geometric.ofFiniteCharacter (Flat M) h =
+theorem reconstruct_of_maximalExtension (h : (Geometric.exchangeClosure (Flat M)).MaximalExtension) :
+    Geometric.ofMaximal (Flat M) h =
     (M.comap (Subtype.val : M.E → α)).mapEquiv (groundEquivAtoms M) := by
   apply _root_.Matroid.ext_closure
   intro X
   let e := groundEquivAtoms M
   have hX : X = e '' (e.symm '' X) := by simp
-  rw [hX, relabel_closure, Geometric.closure_ofFiniteCharacter, join_points]
+  rw [hX, relabel_closure, Geometric.closure_ofMaximal, join_points]
   ext p
   constructor
   · intro hp
@@ -379,6 +399,13 @@ theorem reconstruct_of_finiteCharacter (h : (Geometric.exchangeClosure (Flat M))
     change point M q ≤ span M (Subtype.val '' (e.symm '' X))
     rw [_root_.Matroid.comap_closure_eq] at hq
     exact singleton_subset_iff.mpr hq
+
+/-- Reconstruct the ground restriction, with the specified singleton-flat relabelling. -/
+theorem reconstruct_of_finiteCharacter (h : (Geometric.exchangeClosure (Flat M)).FiniteCharacter) :
+    Geometric.ofFiniteCharacter (Flat M) h =
+    (M.comap (Subtype.val : M.E → α)).mapEquiv (groundEquivAtoms M) :=
+  reconstruct_of_maximalExtension M
+    ((Geometric.exchangeClosure (Flat M)).maximalExtension_of_finiteCharacter h)
 
 variable [M.Finite]
 

@@ -1,4 +1,4 @@
-import Applications.Matroid.FlatLifts
+import Applications.Matroid.InfiniteGeometry
 import Mathlib.Order.CompactlyGenerated.Basic
 
 /-! # Compact atoms and finitary geometry
@@ -145,11 +145,8 @@ theorem compact_atoms_iff_flats :
 from the atom-incidence realization to the actual labelled ground. -/
 theorem unique_incidence_lift (h : (exchangeClosure L).FiniteCharacter)
     {α : Type*} {M : _root_.Matroid α} [IsSimple M] (e : L ≃o Flat M) :
-    ∃! g : GroundIso (ofFiniteCharacter L h) M, g.flats = (incidenceIso L h).symm.trans e := by
-  let f := (incidenceIso L h).symm.trans e
-  let g := Flat.simpleLift f
-  exact ⟨g.val, g.property, fun g' hg ↦ congrArg Subtype.val
-    ((Flat.unique_lift f).elim ⟨g', hg⟩ g)⟩
+    ∃! g : GroundIso (ofFiniteCharacter L h) M, g.flats = (incidenceIso L h).symm.trans e :=
+  unique_maximal_incidence_lift L ((exchangeClosure L).maximalExtension_of_finiteCharacter h) e
 
 end Geometric
 end Applications.Matroid

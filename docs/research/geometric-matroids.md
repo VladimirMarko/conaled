@@ -49,6 +49,46 @@ The round trips have different result types: the lattice round trip is an
 order isomorphism, while the matroid round trip is equality after the specified
 relabelling and embedding.
 
+## Realizability without a finiteness bound
+
+[ExchangeClosure](../../Applications/Matroid/Closure.lean) keeps the ground
+and the exchange axioms. Its independent sets are the ground subsets in
+which no element belongs to the closure of the others. For every ground
+subset X and every independent I contained in X, require an independent
+extension J of I that is maximal among independent subsets of X.
+`ExchangeClosure.maximalExtension_iff` proves that this is necessary and
+sufficient for a matroid with the specified ground and closure on **all**
+ambient sets. Exchange supplies augmentation. A maximal independent subset
+of the ground portion of a set spans it, which recovers the original closure.
+
+[The infinite comparison](../../Applications/Matroid/InfiniteGeometry.lean)
+applies this criterion to the atoms of a complete atomistic
+upper-semimodular lattice. The following conditions are equivalent.
+
+- Atom closure has maximal extension.
+- The lattice is the flat order of a simple matroid.
+- The lattice is the flat order of a matroid.
+
+For sufficiency, `Geometric.ofMaximal` constructs the simple matroid on the
+atoms. `Geometric.maximalIncidenceIso` realizes the lattice by the sets of
+atoms below each element. Every specified identification with the flats of a
+simple matroid lifts uniquely to the actual ground. For necessity,
+`Geometric.exists_representatives` chooses one nonloop per atom in any
+realization. The span of the chosen representatives is exactly the join of
+the corresponding atoms. Pullback along the choice therefore recovers atom
+closure independently of parallel multiplicities.
+
+[The obstruction](../../Examples/InfiniteGeometry.lean) fixes every finite
+subset of the natural numbers and closes every infinite subset to the whole
+ground. Exchange holds because inserting a point into a finite set leaves
+it finite, while every infinite set already spans. The independent sets are
+precisely the finite sets, so none is maximal on the whole ground. The
+closed sets form a complete atomistic lattice. Binary joins and meets are
+union and intersection, so it is even distributive. If any matroid realized
+this order, pulling back along representatives of the singleton atoms would
+realize the impossible closure on the natural numbers. By contrast the
+infinite circuit below satisfies maximal extension and fails finite character.
+
 ## Compact atoms and finitary matroids
 
 [The finitary comparison](../../Applications/Matroid/FinitaryGeometry.lean)
@@ -179,8 +219,8 @@ permutations of the loops and of each parallel class. `kernelEquiv_trans`
 checks composition coordinate by coordinate. The classification by bijections
 works also for infinite grounds. In particular `simpleLift` and `unique_lift`
 recover every isomorphism between simple matroids from its map on flats.
-This last result starts with matroids on both sides. Constructing a matroid
-from an arbitrary infinite lattice is a separate question.
+For an abstract lattice on one side, the maximal-extension criterion above
+supplies the required realization.
 
 [Checked examples](../../Examples/MatroidFlatLifts.lean) duplicate one of two
 free labels. The flat order is unchanged by `comapFlats`, but swapping the two

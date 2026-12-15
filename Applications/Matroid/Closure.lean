@@ -1,7 +1,7 @@
 import Mathlib.Combinatorics.Matroid.Circuit
 import Mathlib.Combinatorics.Matroid.IndepAxioms
 
-/-! # Finitary matroids from closure axioms
+/-! # Matroids from closure axioms
 
 The ambient type may contain elements outside the ground set. Closure
 ignores those elements; independence excludes them.
@@ -118,13 +118,34 @@ instance : (C.matroid h).Finitary := by unfold matroid; infer_instance
 
 @[simp] theorem matroid_indep {I : Set α} : (C.matroid h).Indep I ↔ C.Indep I := Iff.rfl
 
+/-- Independent subsets extend inside every prescribed ground subset. -/
+def MaximalExtension : Prop :=
+  ∀ X, X ⊆ C.ground → _root_.Matroid.ExistsMaximalSubsetProperty C.Indep X
+
+theorem maximalExtension_of_finiteCharacter (h : C.FiniteCharacter) : C.MaximalExtension :=
+  (C.matroid h).existsMaximalSubsetProperty_indep
+
+/-- Exchange already proves augmentation. Only maximal extensions remain. -/
+noncomputable def ofMaximal (hm : C.MaximalExtension) : _root_.Matroid α :=
+  (IndepMatroid.mk C.ground C.Indep C.indep_empty (fun _ _ ↦ C.indep_subset)
+    (fun _ _ ↦ C.augment) hm (fun _ hi ↦ hi.1)).matroid
+
+variable (hm : C.MaximalExtension)
+
+@[simp] theorem ofMaximal_ground : (C.ofMaximal hm).E = C.ground := rfl
+
+@[simp] theorem ofMaximal_indep {I : Set α} : (C.ofMaximal hm).Indep I ↔ C.Indep I := Iff.rfl
+
+theorem ofMaximal_eq_matroid (hm : C.MaximalExtension) (h : C.FiniteCharacter) :
+    C.ofMaximal hm = C.matroid h := rfl
+
 /-- The constructed matroid has exactly the supplied closure on every ambient set. -/
-@[simp] theorem matroid_closure (X : Set α) : (C.matroid h).closure X = C.cl X := by
+@[simp] theorem ofMaximal_closure (X : Set α) : (C.ofMaximal hm).closure X = C.cl X := by
   classical
-  have hind : ∀ I, C.Indep I → (C.matroid h).closure I = C.cl I := by
+  have hind : ∀ I, C.Indep I → (C.ofMaximal hm).closure I = C.cl I := by
     intro I hI
     ext e
-    rw [(show (C.matroid h).Indep I from hI).mem_closure_iff']
+    rw [(show (C.ofMaximal hm).Indep I from hI).mem_closure_iff']
     constructor
     · rintro ⟨he, h⟩
       by_contra hc
@@ -135,7 +156,7 @@ instance : (C.matroid h).Finitary := by unfold matroid; infer_instance
       apply hi.2 e (mem_insert e I)
       exact C.mono (by intro x hx; exact ⟨mem_insert_of_mem _ hx, by
         intro h; exact heI (mem_singleton_iff.mp h ▸ hx)⟩) hc
-  obtain ⟨I, hI⟩ := (C.matroid h).exists_isBasis (X ∩ C.ground) inter_subset_right
+  obtain ⟨I, hI⟩ := (C.ofMaximal hm).exists_isBasis (X ∩ C.ground) inter_subset_right
   have hXI : X ∩ C.ground ⊆ C.cl I := by
     intro e he
     by_contra hc
@@ -145,12 +166,29 @@ instance : (C.matroid h).Finitary := by unfold matroid; infer_instance
       exact mem_insert _ _
     exact hc (C.subset_cl hI.indep.1 heI)
   calc
-    (C.matroid h).closure X = (C.matroid h).closure I := by
-      rw [← (C.matroid h).closure_inter_ground X, matroid_ground, ← hI.closure_eq_closure]
+    (C.ofMaximal hm).closure X = (C.ofMaximal hm).closure I := by
+      rw [← (C.ofMaximal hm).closure_inter_ground X, ofMaximal_ground, ← hI.closure_eq_closure]
     _ = C.cl I := hind I hI.indep
     _ = C.cl (X ∩ C.ground) := (C.mono hI.subset).antisymm (by
       simpa only [C.idempotent] using C.mono hXI)
     _ = C.cl X := C.inter_ground X
+
+@[simp] theorem matroid_closure (X : Set α) : (C.matroid h).closure X = C.cl X :=
+  C.ofMaximal_closure (C.maximalExtension_of_finiteCharacter h) X
+
+/-- The maximal-extension condition detects realizability on the given labels. -/
+theorem maximalExtension_iff :
+    C.MaximalExtension ↔ ∃ M : _root_.Matroid α, M.E = C.ground ∧ M.closure = C.cl := by
+  constructor
+  · exact fun h ↦ ⟨C.ofMaximal h, rfl, funext (C.ofMaximal_closure h)⟩
+  rintro ⟨M, he, hc⟩
+  have hi : C.Indep = M.Indep := by
+    ext I
+    rw [_root_.Matroid.indep_iff_forall_notMem_closure_sdiff', he, hc]
+    rfl
+  unfold MaximalExtension
+  rw [hi, ← he]
+  exact M.existsMaximalSubsetProperty_indep
 
 /-- Read the closure axioms of a native matroid. -/
 def ofMatroid (M : _root_.Matroid α) : ExchangeClosure α where
