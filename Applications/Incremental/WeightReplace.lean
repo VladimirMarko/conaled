@@ -1,4 +1,4 @@
-import Applications.Incremental.WeightPath
+import Applications.Incremental.WeightGroup
 import Applications.Incremental.WeightRange
 
 /-! Collect an ordered context without rebuilding any subtree. -/
@@ -159,6 +159,57 @@ theorem locate_spec (ht : Balanced m t) (le : i ≤ j) {a b : Half A D}
           exact .left hl w
         · simp only [Half.fromRight,Half.attach,Half.up]; omega
 
+theorem wing_light (ht : Balanced m t) (s : Side) {z : Wing A D}
+    (hit : wing s t i = some z) : z.path.Light ∧ z.path.mass ≤ t.info.count := by
+  induction ht generalizing i z with
+  | empty => contradiction
+  | single x =>
+    simp only [Tree.single,wing] at hit
+    split at hit
+    · cases hit; exact ⟨trivial,Nat.zero_le _⟩
+    · contradiction
+  | @cat l r _ _ c il ir =>
+    simp only [Tree.cat,wing] at hit
+    change _ ∧ _ ≤ l.info.count + r.info.count
+    split at hit
+    · obtain ⟨x,hx,rfl⟩ := Option.map_eq_some_iff.mp hit
+      have a := il hx
+      cases s with
+      | prefixRows => exact ⟨a.1,a.2.trans (Nat.le_add_right ..)⟩
+      | suffixRows => exact ⟨⟨a.1,a.2.trans c.2.2.1⟩,Nat.add_le_add_right a.2 _⟩
+    · obtain ⟨x,hx,rfl⟩ := Option.map_eq_some_iff.mp hit
+      have a := ir hx
+      cases s with
+      | prefixRows => exact ⟨⟨a.1,a.2.trans c.2.2.2⟩,Nat.add_le_add_left a.2 _⟩
+      | suffixRows => exact ⟨a.1,a.2.trans (Nat.le_add_left ..)⟩
+
+theorem locate_light (ht : Balanced m t) {z : Site A D}
+    (hit : locate t i j = some z) : z.path.Light ∧ z.path.mass ≤ t.info.count := by
+  induction ht generalizing i j z with
+  | empty => contradiction
+  | single x =>
+    simp only [Tree.single,locate] at hit
+    split at hit
+    · cases hit; exact ⟨trivial,Nat.zero_le _⟩
+    · contradiction
+  | @cat l r hl hr c il ir =>
+    simp only [Tree.cat,locate] at hit
+    change _ ∧ _ ≤ l.info.count + r.info.count
+    split at hit
+    · obtain ⟨x,hx,rfl⟩ := Option.map_eq_some_iff.mp hit
+      have a := il hx
+      exact ⟨⟨a.1,a.2.trans c.2.2.1⟩,Nat.add_le_add_right a.2 _⟩
+    · split at hit
+      · obtain ⟨x,hx,rest⟩ := Option.bind_eq_some_iff.mp hit
+        obtain ⟨y,hy,e⟩ := Option.bind_eq_some_iff.mp rest
+        cases e
+        have a := wing_light hl _ hx
+        have b := wing_light hr _ hy
+        exact ⟨⟨a.1,b.1⟩,Nat.add_le_add a.2 b.2⟩
+      · obtain ⟨x,hx,rfl⟩ := Option.map_eq_some_iff.mp hit
+        have a := ir hx
+        exact ⟨⟨a.1,a.2.trans c.2.2.2⟩,Nat.add_le_add_left a.2 _⟩
+
 private def checked {X : Type} (x : Option X) (P : X → Prop)
     (h : ∃ a, x = some a ∧ P a) : { a // P a } :=
   let ok : x.isSome := Option.isSome_iff_exists.mpr (let ⟨a,e,_⟩ := h; ⟨a,e⟩)
@@ -170,6 +221,7 @@ structure Gathered (m : Layout A D) (s : Side) (p : Parts A D) (z : Wing A D) : 
   item : z.item = p.item
   offset : z.offset = p.offset
   outside : Outside m s z.path (s.survivor p).items
+  light : z.path.Light
   frames : z.path.frames < z.visits
   visits : z.visits = p.visits
 
@@ -178,7 +230,7 @@ def gather (s : Side) (ht : Balanced m t) (i : Nat) (hi : i < t.info.width) :=
     obtain ⟨a,ha,u⟩ := project s (divide ht i hi).property.2
     obtain ⟨p,e,_,w,c⟩ := wing_spec ht s ha
     rw [u.tree] at w
-    exact ⟨_,e,u.item,u.offset,w,c,u.visits⟩)
+    exact ⟨_,e,u.item,u.offset,w,(wing_light ht s e).1,c,u.visits⟩)
 
 structure Located (m : Layout A D) (t : Tree A D) (p q : Parts A D) (z : Site A D) : Prop where
   first : z.first = p.item
@@ -186,6 +238,7 @@ structure Located (m : Layout A D) (t : Tree A D) (p q : Parts A D) (z : Site A 
   last : z.last = q.item
   stop : z.stop = q.offset
   fits : Fits m z.path p.left.items q.right.items
+  light : z.path.Light
   frames : z.path.frames < z.visits
   visits : z.visits < p.visits + q.visits
   focus : z.sameLeaf → Focus m z.path t
@@ -198,6 +251,6 @@ def collectRange (ht : Balanced m t) (i j : Nat) (le : i ≤ j) (hj : j < t.info
       obtain ⟨p,n,f,e,_,_,w,c,bound,one,_⟩ := locate_spec ht le ha hb
       rw [u.tree,v.tree] at w
       rw [u.visits,v.visits] at bound
-      exact ⟨_,e,u.item,u.offset,v.item,v.offset,w,c,bound,one⟩)
+      exact ⟨_,e,u.item,u.offset,v.item,v.offset,w,(locate_light ht e).1,c,bound,one⟩)
 
 end Incremental.Cursor.Weight

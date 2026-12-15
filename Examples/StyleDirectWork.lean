@@ -16,7 +16,7 @@ structure Work where
   roles : Nat := 0
   deriving Repr, DecidableEq
 
-def work (s : State) (p : Patch) : Work :=
+def Method.work (method : Method) (s : State) (p : Patch) : Work :=
   let f := s.buffer.file
   let e := p.edit
   if s.buffer.revision ≠ p.revision then {}
@@ -27,27 +27,27 @@ def work (s : State) (p : Patch) : Work :=
     match z.extract e.insert with
     | none => w
     | some d =>
-      let u := plug z.path (build measure d.rows)
-      let g := (x.property.install d).file
+      let u := method.run z d.rows
+      let g := (x.property.installWith method d).file
       {w with fresh := d.rows.length, internal := d.rows.length-1
               calls := u.calls, copies := u.copies
               roles := ((e.move s.buffer.selected).map fun k => (search g k).2).getD 0}
   else {}
 
-structure Bounds (old new : Nat) (w : Work) : Prop where
+structure Method.Bounds (method : Method) (old new : Nat) (w : Work) : Prop where
   visits : w.visits ≤ 2*(rank old + 1)
   frames : w.frames ≤ w.visits + 1
   internal : w.internal = w.fresh - 1
-  calls : w.calls ≤ w.frames * (1 + rank new)
+  calls : w.calls ≤ method.limit w.frames new
   copies : w.copies ≤ 3*w.calls
   roles : w.roles ≤ rank new + 1
 
-private theorem zero (i j : Nat) : Bounds i j {} :=
+private theorem zero (method : Method) (i j : Nat) : method.Bounds i j {} :=
   ⟨Nat.zero_le _,Nat.zero_le _,rfl,Nat.zero_le _,le_rfl,Nat.zero_le _⟩
 
-theorem bound (s : State) (p : Patch) :
-    Bounds (rows s) (rows (step s p)) (work s p) := by
-  simp only [work, step, stepWith, parse]
+theorem Method.bound (method : Method) (s : State) (p : Patch) :
+    method.Bounds (rows s) (rows (method.step s p)) (method.work s p) := by
+  simp only [Method.work, Method.step, stepWith, Method.parse]
   split
   · apply zero
   by_cases good : p.edit.start + p.edit.count ≤ s.buffer.file.size
@@ -62,11 +62,17 @@ theorem bound (s : State) (p : Patch) :
   | none =>
     exact ⟨visits,x.property.frames,rfl,Nat.zero_le _,le_rfl,Nat.zero_le _⟩
   | some d =>
-    have z := (x.property.fits.plug_spec (build_spec measure d.rows).1).1
+    have z := method.spec x.property d.rows
     refine ⟨visits,x.property.frames,rfl,z.calls,z.copies,?_⟩
     dsimp only [rows, Option.map_some]
     cases p.edit.move s.buffer.selected with
     | none => exact Nat.zero_le _
     | some k => exact (search_eq _ k).2.trans z.balanced.height_le
+
+def work := direct.work
+abbrev Bounds := direct.Bounds
+
+theorem bound (s : State) (p : Patch) :
+    Bounds (rows s) (rows (step s p)) (work s p) := direct.bound s p
 
 end StyleRepair.TextEdit.Window.Direct
