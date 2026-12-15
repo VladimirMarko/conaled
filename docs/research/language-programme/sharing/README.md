@@ -121,7 +121,8 @@ in Bounds and the two policy comparisons in Controls.
   and models list visits by program concatenation. It agrees with the
   four small rows. For duplication, each new let appends a growing
   prefix, so preparation can take quadratic list traversal for linearly
-  many instructions. This warrants a separate compiler experiment.
+  many instructions. The [assembly experiment](../assembly.md) counts
+  those visits and removes them.
 
 The reader can itself expand repeated references to named definitions.
 The trial holds that program fixed when increasing the count. Quoting

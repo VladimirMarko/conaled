@@ -41,6 +41,8 @@ installs a second algorithm using a two-sided unit.
 and measures the cost of removing the others.
 [Keeping shared bindings](compact.md) bounds the extra stack work
 when an operation is missing.
+[Stack assembly](assembly.md) emits identical instructions without
+copying the earlier output at every step.
 [Framed word results](frames/README.md) compares a composable output
 with final decoding on a binary target without a point.
 [Finite countermodels](finite.md) give small, independently testable witnesses

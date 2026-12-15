@@ -147,6 +147,8 @@ cannot establish a speed advantage.
 A small preparation time can hide a large traversal. Even with the
 linear instruction count, assembly grew faster than that count in
 this sample. The instruction theorem gives no time bound for assembly.
+See [stack assembly](assembly.md) for an exact visit count and a
+suffix builder tested on the same compact terms.
 
 The final columns of the declaration probe count distinct Lean expression
 objects in the imported type and value separately. For example, one run
