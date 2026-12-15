@@ -218,6 +218,9 @@ parameters, empty elimination or recovery by adjoining a unit.
 For [universe arguments](research/language-programme/universe/README.md#replay),
 run `bash experiments/expressions/universe/replay.sh` after changing level
 selection, core symbol substitution or the shared term reader.
+For [extension and restoration](research/language-programme/restore/README.md#replay),
+run `bash experiments/expressions/restore/replay.sh` after changing the
+flag or pair construction, the rule library or scoped lowering.
 For [missing operations](research/language-programme/partial.md#replay), run
 `bash experiments/expressions/partial/replay.sh` after changes to availability,
 reification or the unary target. It includes the capability replay.

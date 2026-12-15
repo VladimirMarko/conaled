@@ -47,6 +47,8 @@ on all finite monoids with a unary operation when one test succeeds.
 installs a second algorithm using a two-sided unit.
 [Universe choices](universe/README.md) checks how each selected
 operation is instantiated, including two uses at different levels.
+[Model extension and restoration](restore/README.md) recovers a handler
+for involutions using a bit or a pair.
 [Missing operations](partial.md) tests which symbols a handler really needs
 and measures the cost of removing the others.
 [Keeping shared bindings](compact.md) bounds the extra stack work
