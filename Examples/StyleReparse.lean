@@ -108,12 +108,15 @@ def loadSource (d : Source) (k : Nat) : Buffer :=
   let f := File.mk d.scope (.build d.rows)
   ⟨0, f, (some k).filter (allows f), .accepted⟩
 
-def update (s : Buffer) (p : TextEdit.Patch) : Buffer :=
+def updateWith (joinRows : Cut → Cut → Source → File) (s : Buffer) (p : TextEdit.Patch) :
+    Buffer :=
   if s.revision ≠ p.revision then {s with status := .stale}
   else
-    match reparse s.file p.edit with
+    match reparse s.file p.edit joinRows with
     | none => {s with status := .malformed}
     | some f => ⟨s.revision + 1, f, (p.edit.move s.selected).filter (allows f), .accepted⟩
+
+def update (s : Buffer) (p : TextEdit.Patch) := updateWith assemble s p
 
 def focused (s : Buffer) := s.selected.bind (read s.file)
 
@@ -124,7 +127,7 @@ theorem update_eq (s : Buffer) (ok : Clean s.file.body.rows) (p : TextEdit.Patch
     (update s p).editor = applyPatch s.editor p := by
   have eq := reparse_eq ok p.edit (f := s.file)
   unfold Buffer.editor
-  simp only [update, applyPatch]
+  simp only [update, updateWith, applyPatch]
   by_cases stale : s.revision ≠ p.revision
   · rw [ite_eq_left stale, ite_eq_left stale]
   rw [ite_eq_right stale, ite_eq_right stale]
@@ -135,21 +138,26 @@ theorem update_eq (s : Buffer) (ok : Clean s.file.body.rows) (p : TextEdit.Patch
   · rw [ite_eq_right good] at eq ⊢
     rw [Option.map_eq_none_iff.mp eq]
 
-theorem history {s : Buffer} {r : Raw} (h : Matches s.editor r) (ps : List TextEdit.Patch) :
-    (ps.foldl update s).editor = ps.foldl applyPatch s.editor := by
+section
+variable (step : Buffer → TextEdit.Patch → Buffer)
+  (same : ∀ s p, (step s p).editor = (update s p).editor)
+include same
+
+theorem history_of_update {s : Buffer} {r : Raw} (h : Matches s.editor r) (ps : List TextEdit.Patch) :
+    (ps.foldl step s).editor = ps.foldl applyPatch s.editor := by
   induction ps generalizing s r with
   | nil => rfl
   | cons p ps ih =>
-    have eq := update_eq s (canonical.mp h.parsed).2 p
+    have eq := (same s p).trans (update_eq s (canonical.mp h.parsed).2 p)
     have next := h.next p
     rw [← eq] at next
     rw [List.foldl_cons, List.foldl_cons, ih next, eq]
 
 /-- The same revisions, replies, exact bytes, original marks and focused
 results as raw byte replacement followed by full parsing and rebuilding. -/
-theorem correct {bs : Bytes} {d : Source} (h : recognize bs = some d)
+theorem correct_of_update {bs : Bytes} {d : Source} (h : recognize bs = some d)
     (k : Nat) (ps : List TextEdit.Patch) :
-    let s := ps.foldl update (loadSource d k)
+    let s := ps.foldl step (loadSource d k)
     let r := ps.foldl applyRaw (tag bs d k)
     Matches s.editor r ∧ s.file.source.encode = r.data ∧ focused s = reference r := by
   intro s r
@@ -157,11 +165,26 @@ theorem correct {bs : Bytes} {d : Source} (h : recognize bs = some d)
   rw [← load_eq] at init
   have rel : Matches s.editor r := by
     unfold s
-    rw [history init]
+    rw [history_of_update step same init]
     exact init.history ps
   refine ⟨rel, encode_recognize rel.parsed, ?_⟩
   rw [← rel.answer_eq]
   simp [focused, answer, Buffer.editor, funext (read_eq s.file)]
+
+end
+
+theorem history {s : Buffer} {r : Raw} (h : Matches s.editor r) (ps : List TextEdit.Patch) :
+    (ps.foldl update s).editor = ps.foldl applyPatch s.editor :=
+  history_of_update update (fun _ _ => rfl) h ps
+
+/-- The same revisions, replies, exact bytes, original marks and focused
+results as raw byte replacement followed by full parsing and rebuilding. -/
+theorem correct {bs : Bytes} {d : Source} (h : recognize bs = some d)
+    (k : Nat) (ps : List TextEdit.Patch) :
+    let s := ps.foldl update (loadSource d k)
+    let r := ps.foldl applyRaw (tag bs d k)
+    Matches s.editor r ∧ s.file.source.encode = r.data ∧ focused s = reference r :=
+  correct_of_update update (fun _ _ => rfl) h k ps
 
 def repack (s : Buffer) : Buffer :=
   {s with file := {s.file with body := s.file.body.repack}}

@@ -182,14 +182,17 @@ theorem recognize_eq {e : Edit UInt8} {a b : Cut}
     List.append_assoc, prefix_eq ha]
   simp [Option.map_map, Function.comp_def, fragment, assemble, File.source]
 
-def localParse (a b : Cut) (paste : Bytes) : Option File :=
+/-- The assembly choice cannot affect byte checks or recognition. -/
+def localParse (a b : Cut) (paste : Bytes)
+    (joinRows : Cut → Cut → Source → File := assemble) : Option File :=
   if firstByte a.after && firstByte b.after && (decode paste).isSome then
-    (recognize (fragment a b paste)).map (assemble a b)
+    (recognize (fragment a b paste)).map (joinRows a b)
   else none
 
-def reparse (f : File) (e : Edit UInt8) : Option File :=
+def reparse (f : File) (e : Edit UInt8)
+    (joinRows : Cut → Cut → Source → File := assemble) : Option File :=
   if e.start + e.count ≤ f.size then
-    localParse (splitAtByte f e.start) (splitAtByte f (e.start + e.count)) e.insert
+    localParse (splitAtByte f e.start) (splitAtByte f (e.start + e.count)) e.insert joinRows
   else none
 
 theorem reparse_eq (ok : Clean f.body.rows) (e : Edit UInt8) :
