@@ -10,7 +10,7 @@ bash "$family/check.sh" "$family/trial.forms" "$out/base" >"$out/base.log" 2>&1 
   { tail -12 "$out/base.log"; exit 1; }
 lake build Applications.Stack.Assembly >"$out/build.log" 2>&1 ||
   { tail -12 "$out/build.log"; exit 1; }
-cp "$law"/{Separation,Repeated}.lean "$d"/{UseTable,Boundary,Pick}.lean "$out/base/support"
+cp "$law"/{Separation,Repeated}.lean "$d"/{UseTable,Boundary,Picker,Pick}.lean "$out/base/support"
 (cd "$out"; python3 "$d/make.py" "$law/author.forms" 0 8 64)
 for f in "$out"/*.forms; do
   dir=${f%.forms}
@@ -38,7 +38,7 @@ reject() {
   if "$@" >"$file" 2>&1; then echo "unexpected acceptance $file"; exit 1; fi
   grep -F "$pattern" "$file" || { tail -10 "$file"; exit 1; }
 }
-for m in Repeated Separation UseTable; do compile "$m"; done
+for m in Repeated Separation UseTable Picker; do compile "$m"; done
 lean -j1 -EhasSorry --run Boundary.lean "$out/trial8.forms"
 for sample in trial0 trial8 trial64 other trial0Edit otherEdit; do (
   echo "$sample"

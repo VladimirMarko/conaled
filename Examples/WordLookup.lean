@@ -31,9 +31,9 @@ def View.Valid (μ : A → M) (v : View A M) (u : List A) :=
 
 variable (μ : A → M) (x y : List A)
 
-theorem prepared (c : BinaryCode) (s : Tail) (z : Stack Nat s) :
-    View.Valid μ (prepare μ (build c s z).1 (build c s z).2.1 x y)
-      (binaryValue (List A) List.append c x y) := by
+theorem prepared_of_value (w : Plan) (i : Ref) (u : List A)
+    (h : value (fun j => if j = 0 then x else y) [] List.append w i = u) :
+    View.Valid μ (prepare μ w i x y) u := by
   let xs := fun j : Nat => if j = 0 then x else y
   let seed := fun j : Nat => if j = 0 then measureOf μ x else measureOf μ y
   have hs : ∀ j, seed j = measureOf μ (xs j) := by
@@ -41,8 +41,13 @@ theorem prepared (c : BinaryCode) (s : Tail) (z : Stack Nat s) :
     simp only [seed,xs]
     split <;> rfl
   refine ⟨?_,hs,size_index seed _⟩
-  have h := indexed μ xs hs (build c s z).1.graph (pin _ (build c s z).2.1)
-  exact (expansion xs [] List.append c s z).2 ▸ h
+  subst u
+  exact indexed μ xs hs w.graph (pin _ i)
+
+theorem prepared (c : BinaryCode) (s : Tail) (z : Stack Nat s) :
+    View.Valid μ (prepare μ (build c s z).1 (build c s z).2.1 x y)
+      (binaryValue (List A) List.append c x y) := by
+  exact prepared_of_value μ x y _ _ _ (expansion _ [] List.append c s z).2
 
 variable {μ} {v : View A M} {u : List A}
 

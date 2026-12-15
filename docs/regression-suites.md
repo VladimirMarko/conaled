@@ -175,6 +175,9 @@ or its cost and expressibility controls. This includes the frozen family trial.
 For the [named reader](research/language-programme/named/README.md#replay), run
 `bash experiments/expressions/named/replay.sh` after changing the resolved
 program rows, the selected links or the length interpretation.
+For [ordered queries](research/language-programme/ordered/README.md#design-and-replay),
+run `bash experiments/expressions/ordered/replay.sh` after changes to the
+shared picker, ordered network construction or its indexing laws.
 For changes to recovery, the iteration count, sharing or stack tariffs,
 run `bash experiments/expressions/sharing/replay.sh` and the independent
 [counter](research/language-programme/sharing/README.md#reproduce).

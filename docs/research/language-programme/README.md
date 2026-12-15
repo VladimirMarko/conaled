@@ -27,6 +27,8 @@ completeness theorem, decide equations and transport them under binders.
 and a preservation theorem. It compares the resulting code with finite recipes.
 [Named programs](named/README.md) keep repeated uses separate and
 check one length without expanding every reference.
+[Ordered queries](ordered/README.md) capture the current slots of open rows
+and build an index without expanding the repeated uses.
 [Sharing scoped iteration](sharing/README.md) keeps computed slots in
 open code and derives sharp dispatch bounds for two installed programs.
 [Sharing an argument](tariff/README.md) compares keeping a computed seed

@@ -125,15 +125,19 @@ def body : {n : Nat} → Node n → Expr → String → Except String Unit
       body x a (p ++ "/seed")
       body y b (p ++ "/body")
 
-def verify (env : Environment) (rs : List Row) : Except String Unit := do
-  for r in rs do
+/-- A consumer may wrap each named row. Check the wrapper before
+checking the shared constructor and immediate-use representation. -/
+def verifyWith (unwrap : Row → Nat → Expr → Except String Expr) (env : Environment) (rs : List Row) : Except String Unit := do
+  for r in rs, id in [:rs.length] do
     let some (.defnInfo d) := env.find? (target r.name) | throw s!"missing {r.name}"
     unless d.type == mkApp2 (mkConst `NamedTrial.Link) (toExpr r.depth) (mkConst r.name) do
       throw s!"{r.name} type"
-    body r.expr d.value r.name.toString
+    body r.expr (← unwrap r id d.value) r.name.toString
   let some (.defnInfo d) := env.find? `chosen | throw "missing chosen"
   let .app (.app (.app (.const `NamedTrial.Link.tree []) depth) (.const `AuthorText.user_example [])) row := d.value |
     throw "chosen projection"
   unless depth == toExpr (0 : Nat) && row == mkConst (target root) do throw "chosen root"
+
+def verify := verifyWith (fun _ _ e => .ok e)
 
 end NamedRows
