@@ -62,11 +62,10 @@ recursive types may have infinitely many shapes.
 
 Iterate the construction to select **ordered distinct** slots. In a product,
 partition the ordered marks between the two factors, preserving order
-within each. This predicts the multiplicities already checked numerically
-and algebraically by [ShuffleJets](../../Examples/ShuffleJets.lean).
+within each. The [partition equivalence](#ordered-holes) explains the
+multiplicities in [ShuffleJets](../../Examples/ShuffleJets.lean).
 For X² the second derivative has two orders, while the coefficient of
-h² in (x+h)² is one. A proposed higher-order bridge should exhibit the
-partition bijection before counting. [Jets.jet_correct](../../Applications/AD/Jets.lean)
+h² in (x+h)² is one. [Jets.jet_correct](../../Applications/AD/Jets.lean)
 connects the resulting real polynomial calculus to iterated analytic
 derivatives. Counting loses the address and sibling data.
 
@@ -244,6 +243,50 @@ The theorem `geometric` takes any family with one shape of each size
 from zero through n. It counts the dependent sum of their cuts and
 applies the library's geometric derivative theorem over the integers.
 It imposes no particular nesting of products.
+
+### Ordered holes
+
+In a pair containing (7, 7), removing the right leaf first leaves only
+the left leaf available. Removing the left first gives the same empty
+payload and a different history. Fill the holes with (3, 5) in removal
+order and the two results are (5, 3) and (3, 5).
+
+[Holes](../../Applications/Parallel/Holes.lean) makes this distinction
+by removing each chosen leaf from the next shape. `keep` embeds the
+remaining positions back into the original shape. Thus `distinct` proves
+that the list of original addresses has the requested length without
+duplicates. Conversely, `unique_marks` gives exactly one removal history
+for every such list. The equivalence `marked` trades a context and its fillers for
+the marked positions and the full data. At order zero the context is the
+data itself. At one, `single` and `fill_single` recover the homogeneous
+dissection and its plugging operation.
+
+[The product rule](../../Applications/Parallel/HoleProduct.lean) gives
+one Boolean per removal. Even when the word repeats a letter,
+`partition_positions` identifies each Boolean with the side of that
+original address. The two smaller contexts retain the order within their
+own sides. The inverse consumes them in the order given by the colors.
+Using fillers as the word, `fill_partition` reconstructs the same product
+from the two subwords.
+
+For d leaves, n holes and a finite alphabet of size a, there are
+d × (d−1) × … × (d−n+1) choices of addresses and a^(d−n) ways to label the
+rest when n ≤ d. There are no choices for n > d.
+[Counting](../../Applications/Parallel/HoleCounting.lean) evaluates
+the n-th formal derivative of X^d in any commutative semiring and computes
+the product count as a sum over shuffles in the naturals.
+[ShapeJets](../../Examples/ShapeJets.lean) identifies the real cast of
+this count with the existing shuffle of monomial jets. Run
+`lake build Examples.ShapeJets`. Dividing by n! over the reals would
+forget the ordering multiplicity and yield the Taylor coefficient.
+
+For a higher chain rule on a nested shape, marks may share an outer
+leaf. Group them into nonempty blocks by outer address, order the blocks
+by first occurrence and keep removal order within each block. An inverse
+would need the block assignment, distinct outer marks, the inner contexts
+and every untouched sibling. A product coloring alone gives no such
+grouping. Coherence under regrouping products is a
+[separate question](https://github.com/VladimirMarko/conaled/issues/874).
 
 ### Which reference changed?
 
