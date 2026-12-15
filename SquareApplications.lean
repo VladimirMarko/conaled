@@ -310,6 +310,7 @@ import Examples.StyleRemoteCases
 import Examples.StyleReparseCases
 import Examples.StyleEvidenceCases
 import Examples.StyleBalanceCases
+import Examples.StyleSwitchCases
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
