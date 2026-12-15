@@ -1609,6 +1609,7 @@ import SquareKit.SheafGroupoidCompletionRecovery
 
 import Examples.RetainedFirstHit
 import Examples.StoreHit
+import Examples.BalancedWork
 import Examples.GroupoidCorrespondence
 import Examples.FiniteDependentCorrespondence
 import Examples.ExceptionalInternalHom
