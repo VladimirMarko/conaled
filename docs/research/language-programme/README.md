@@ -25,6 +25,8 @@ local action separately and transfers the result to free algebras.
 completeness theorem, decide equations and transport them under binders.
 [Recovery by proof](law/README.md) lets authors supply a scoped action
 and a preservation theorem. It compares the resulting code with finite recipes.
+[Named programs](named/README.md) keep repeated uses separate and
+check one length without expanding every reference.
 [Sharing scoped iteration](sharing/README.md) keeps computed slots in
 open code and derives sharp dispatch bounds for two installed programs.
 [Associative iteration](addition.md) uses an explicit law to reduce binary

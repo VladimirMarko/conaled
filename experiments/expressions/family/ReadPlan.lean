@@ -134,14 +134,22 @@ private def invocation : E :=
     (.app (.app (user "newSlot") (.bvar 4)) (.bvar 0)))
   .app (.app (.app (.app (user "active") (.bvar 3)) (.bvar 2)) seed) body
 
-def selectProgram (es : List Entry) : Except String (Tree 0) := do
+private def checkedDefinitions (es : List Entry) : Except String Table := do
   let (ds, _, e) ← interface es
   unless e = invocation do throw "action/blue expected active handler"
   unless es.any fun
     | .declare "activeLaw" true (.app (.ref "Natural") (.ref "active")) (some _) => true
     | _ => false
     do throw "expected explicit activeLaw"
-  program ds 128 0 "root" (user "example")
+  return ds
+
+/-- Resolved author definitions after the same interface, invocation and
+law checks as selectProgram. Keep references intact for graph consumers. -/
+def programRows (es : List Entry) : Except String (List (Lean.Name × E × E)) := do
+  return (← checkedDefinitions es).map fun d => (d.name,d.type,d.body)
+
+def selectProgram (es : List Entry) : Except String (Tree 0) := do
+  program (← checkedDefinitions es) 128 0 "root" (user "example")
 
 def checkWith (pick : List Entry → Except String α) (base live : Snapshot)
     (bytes : ByteArray) : Except String α :=

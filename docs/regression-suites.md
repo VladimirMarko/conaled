@@ -169,6 +169,9 @@ For [compositional reading](research/language-programme/family.md#replay), run
 Also run `bash experiments/expressions/law/replay.sh` for changes to that reader,
 its installed clients, the [handler law](research/language-programme/law/README.md)
 or its cost and expressibility controls. This includes the frozen family trial.
+For the [named reader](research/language-programme/named/README.md#replay), run
+`bash experiments/expressions/named/replay.sh` after changing the resolved
+program rows, the selected links or the length interpretation.
 For changes to recovery, the iteration count, sharing or stack tariffs,
 run `bash experiments/expressions/sharing/replay.sh` and the independent
 [counter](research/language-programme/sharing/README.md#reproduce).
