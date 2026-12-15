@@ -77,7 +77,7 @@ Other comparisons need different observations.
   binary operation at fixed inputs, one can vary each slot separately
   and add the two linear contributions by linearity on a product.
   The context chooses the slot. The operation supplies its sensitivity.
-  Even for multiplication the two slots can have different weights.
+  The [finite product proof](#what-weights-a-hole) checks this for both AD modes.
 * [Word series](../../Applications/Convolution/Series.lean) consume a
   specified leading letter. Their product rule is
   δₐ(fg) = f([])·δₐ(g) + δₐ(f)g. The second factor can consume first
@@ -444,6 +444,75 @@ forget the ordering multiplicity and yield the Taylor coefficient.
 
 A product coloring records a side for each removal. Coherence under
 regrouping products is a [separate question](https://github.com/VladimirMarko/conaled/issues/874).
+
+### What weights a hole?
+
+At a fixed input x, save every coordinate except i. Plugging a vector
+into this context is affine. Its derivative inserts a direction at i
+and zero at every other coordinate, regardless of the saved vectors.
+[HoleSensitivity](../../Applications/AD/HoleSensitivity.lean) certifies
+the actual container plug as a `DMap`. The theorem `cut` recovers this
+derivative for a homogeneous dissection read at its leaf addresses.
+
+Let I be finite and E, F real normed spaces. For a certified consumer
+f from (I → E) to F, write gᵢ for its restriction to the hole at i in x.
+Then `decompose` proves the Fréchet derivative equation
+
+    Df(x) v = ∑ i, Dgᵢ(xᵢ) vᵢ.
+
+Each gᵢ uses the same x. Plugging its old value restores x, so each
+term uses the same linearization of f. The proof resolves v into the
+sum of the coordinate injections. Differentiability of f is essential.
+Knowing the coordinate derivatives alone would not justify this step.
+
+The [mode equations](../../Applications/AD/Modes.lean) give two uses.
+`forward_sum` projects an arbitrary seed into each position.
+`reverse_sum` sends the same output covector to all the restrictions.
+For a shared producer, `shared` adds their responses on the producer's
+output directions. This is an equality of results, with no claim that
+evaluating the restrictions separately is efficient.
+
+Run `lake build Examples.HoleSensitivity` for the
+[checked examples](../../Examples/HoleSensitivity.lean). The operation
+(a, b) ↦ a + 3b assigns weights 1 and 3 even when a = b. Multiplication
+assigns zero weight to a when b = 0. Feeding the same x to both inputs
+of multiplication gives xv + xv in direction v. There are two holes
+in all three cases. Counting positions alone cannot give those weights.
+
+### Can a derivative revisit a leaf?
+
+In a second derivative of a function, both directions may enter the
+same coordinate. In a second datatype derivative the first leaf is
+already gone. The square of one real coordinate makes the distinction
+visible. Its second derivative on two unit directions is 2 and there
+is no way to remove two distinct leaves.
+
+[RepeatedSensitivity](../../Applications/AD/RepeatedSensitivity.lean)
+resolves every direction of an n-linear response into coordinate
+injections. Multilinearity expands the response into a sum over all
+words from Fin n to the position type. The partition equivalence from
+the [higher chain rule](#several-holes-under-substitution) groups these
+words by their pattern of equal addresses. This time repeated indices
+are allowed to select the very same coordinate.
+
+The injective words correspond to ordered shape contexts with unit labels.
+Using unit labels makes each address choice occur once. The theorem
+`distinct_iff` says when those terms suffice for **every** tuple of
+directions. Each response on a repeated word must vanish. For necessity,
+support each direction on the coordinate specified by that word. Every
+injective word then gets a zero argument somewhere. Agreement on one
+tuple alone could hide cancellation.
+
+The expansion applies to any continuous multilinear map, including
+Mathlib's `iteratedFDeriv`. It gives an identity on that operator even
+when a derivative defaults to zero. To interpret it as an actual n-th
+derivative, supply regularity separately, for example continuous
+differentiability through order n in a neighborhood. At order two,
+`second` identifies the left side with the library's
+[second derivative](../../Applications/AD/SecondOrder.lean).
+Run `lake build Examples.RepeatedSensitivity` for the
+[checks](../../Examples/RepeatedSensitivity.lean). Mixed multiplication
+uses only distinct terms. Squaring requires the missing repeated term.
 
 ### Several holes under substitution
 
