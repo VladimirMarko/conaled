@@ -183,6 +183,9 @@ semigroup and finite proofs, or the optional reconstruction experiment.
 For [author-defined omissions](research/language-programme/omit/README.md#replay),
 run `bash experiments/expressions/omit/replay.sh` after changing those proofs,
 argument assistance or the pattern language.
+For [selected local proof arguments](research/language-programme/choices/README.md#replay),
+run `bash experiments/expressions/choices/replay.sh` after changes to those selections,
+the omission or correspondence readers, auxiliary paths or explicit universe choices.
 For [source correspondence](research/language-programme/correspondence.md#faults-and-costs),
 run `bash experiments/expressions/correspondence/replay.sh`.
 For [kernel acceptance](research/language-programme/materialize.md#replay), run
