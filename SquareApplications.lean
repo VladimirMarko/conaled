@@ -814,6 +814,7 @@ import Examples.StackAssembly
 import Examples.RepresentativeSelection
 import Examples.FinitePower
 import Examples.InverseExpansion
+import Examples.BoundedPrefix
 import Examples.ChoiceSubstitution
 import Examples.ChoiceFamilies
 import Examples.ChoiceTraversal

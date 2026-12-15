@@ -209,6 +209,9 @@ For [inversion](research/language-programme/inverse.md#replay), run
 `bash experiments/expressions/inverse/replay.sh` after changes to recovery
 on expansions or the power implementation of the unary handler. This
 includes the missing operations replay.
+For [bounded probes](research/language-programme/bounded/README.md#replay),
+run `bash experiments/expressions/bounded/replay.sh` after changes to
+the capped word model, term discovery or its scoped installation.
 For [author recovery](research/language-programme/rules.md#replay), run
 `bash experiments/expressions/rules/replay.sh` after changes to the rule
 parameters, empty elimination or recovery by adjoining a unit.
