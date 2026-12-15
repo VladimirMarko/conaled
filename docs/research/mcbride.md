@@ -124,9 +124,15 @@ duplicate-local rejection. This would test an editing operation beyond
 the existing one-way resolution. It gives little reason to change a
 frontend that only resolves and emits once.
 
-The second paper's representation and motivation are from the authors'
-abstract. The full text was unavailable. The laws and trial here are
-proposals for this repository.
+The [June 2004 draft transcription](https://paperzz.com/doc/8597369/i-am-not-a-number--i-am-a-free-variable)
+makes the freshness condition concrete. Each construction extends its
+own path of names. If neither of two paths is a prefix of the other,
+extending them preserves that independence. In the weakening example
+the constructor can thus open a sequence of binders and add another
+hypothesis using separate branches of its name supply. Reusing the same
+branch for two edits loses that guarantee. Even independent paths give
+no guarantee that a reference survives reordering. The occurrence laws
+and trial here address that separate question in this repository.
 
 ## The joint experiment
 
@@ -346,13 +352,53 @@ this count with the existing shuffle of monomial jets. Run
 `lake build Examples.ShapeJets`. Dividing by n! over the reals would
 forget the ordering multiplicity and yield the Taylor coefficient.
 
-For a higher chain rule on a nested shape, marks may share an outer
-leaf. Group them into nonempty blocks by outer address, order the blocks
-by first occurrence and keep removal order within each block. An inverse
-would need the block assignment, distinct outer marks, the inner contexts
-and every untouched sibling. A product coloring alone gives no such
-grouping. Coherence under regrouping products is a
-[separate question](https://github.com/VladimirMarko/conaled/issues/874).
+A product coloring records a side for each removal. Coherence under
+regrouping products is a [separate question](https://github.com/VladimirMarko/conaled/issues/874).
+
+### Several holes under substitution
+
+A pair of pairs has twelve ordered choices of two distinct leaves.
+Four visit the same inner pair twice. Eight visit different pairs.
+For three visits, the pattern A, B, A illustrates why a chain rule
+needs more information than a product coloring.
+
+Group the indices of the visits by outer address. Mathlib’s
+[ordered partitions](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Calculus/ContDiff/FaaDiBruno.lean#L96-L113)
+order blocks by **last** visit. Thus B gets block zero with index 1,
+and A gets block one with indices 0 and 2. The two indices within A
+retain their original order. Prepending a visit either creates a new
+first block or extends an existing block without changing its rank.
+[Blocks.classify](../../Applications/Containers/Blocks.lean) uses this
+recursion to prove that a word uniquely determines a partition whose
+blocks have distinct labels.
+
+[Higher](../../Applications/Containers/Higher.lean) represents n holes
+by an injection from Fin n and data on its complement.
+[Composition](../../Applications/Containers/Composition.lean) applies
+classification to the first projection of an injection into I × J.
+Distinctness of pairs gives an injection into J within each block.
+For a remaining pair, its outer index either has a whole untouched
+inner function or a block with a remaining inner label. This accounts
+for every sibling, even with an empty alphabet. The equivalence
+`compose` keeps these data and `fill_compose` routes fillers by
+the increasing embedding of each block.
+
+[HigherChain](../../Applications/Parallel/HigherChain.lean) transports
+the equivalence to fixed shapes via `frame` and the address equivalence
+for substitution. Its `fill_chain` gives the resulting `Shape.join`
+equation. With B on the left and A on the right, filling A, B, A with
+1, 2, 3 yields ((7, 2), (1, 3)) when the first leaf of B already held 7.
+
+Counting gives a sum over partitions. Each term multiplies the outer
+context count at the number of blocks by the inner context counts at
+the sizes of the blocks. For finite labels this gives the monomial
+Faà di Bruno formula at natural inputs in a commutative semiring.
+[ShapeComposition](../../Examples/ShapeComposition.lean) proves that
+the two real polynomials agree at infinitely many alphabet sizes.
+Consequently the monomial jet identity holds at every real argument.
+Run `lake build Examples.ShapeComposition` to check the formula and the
+examples. Arbitrary smooth functions and nonuniform substitution would
+require separate arguments.
 
 ### Which reference changed?
 
