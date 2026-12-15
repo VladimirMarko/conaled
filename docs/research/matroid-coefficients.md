@@ -216,6 +216,35 @@ Scaling by 256 retains separation when 2 is nonzero. Over the algebraic
 closure of the two-element field the orbits with J = 0 and J = 1 both
 exist and the scaled expression identifies them.
 
+### Multiplicity and stabilizers
+
+[FourPointRoots](../../Applications/Matroid/FourPointRoots.lean) proves
+that the sextic over J(x) is the monic product of the six linear factors
+indexed by permutations of the matching triple. One field root therefore
+suffices for splitting over that field. The multiplicity at a parameter
+counts exactly the substitutions fixing it. The stabilizer among the four
+ground labels has four times that order.
+
+[FourPointStrata](../../Applications/Matroid/FourPointStrata.lean) calls
+a parameter harmonic when x = −1, x = 2 or 2x = 1, and equianharmonic
+when x² − x + 1 = 0. The former condition is equivalent to 4J = 27
+and the latter to J = 0. This formulation permits every characteristic.
+
+| Conditions | Distinct parameters | Root multiplicity | Ground stabilizer order |
+|---|---:|---:|---:|
+| Neither | 6 | 1 | 4 |
+| Harmonic only | 3 | 2 | 8 |
+| Equianharmonic only | 2 | 3 | 12 |
+| Both | 1 | 6 | 24 |
+
+In characteristic two there are no harmonic parameters. Away from
+characteristic three, equianharmonic parameters are precisely the
+negatives of primitive cube roots of unity, when these exist. In
+characteristic three the two exceptional conditions meet at −1.
+[Examples](../../Examples/MatroidFourPointStrata.lean) check each row
+over the rationals, the algebraic closure of the binary field or the
+three-element field.
+
 ### Field orderings and signs
 
 [FieldOrder](../../Applications/Matroid/FieldOrder.lean) identifies coefficient

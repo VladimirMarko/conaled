@@ -14,17 +14,20 @@ def exchange : Equiv.Perm (Fin 3) := Equiv.swap 0 1
 /-- Interchange the first ratio with the signed denominator. -/
 def reciprocal : Equiv.Perm (Fin 3) := Equiv.swap 0 2
 
+theorem six_permutations : (Finset.univ : Finset (Equiv.Perm (Fin 3))) =
+    {1, exchange, reciprocal, exchange * reciprocal,
+      reciprocal * exchange, exchange * reciprocal * exchange} := by
+  symm
+  apply Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
+  rw [Finset.card_univ, Fintype.card_perm, Fintype.card_fin]
+  decide
+
 theorem six_cases (σ : Equiv.Perm (Fin 3)) :
     σ = 1 ∨ σ = exchange ∨ σ = reciprocal ∨ σ = exchange * reciprocal ∨
       σ = reciprocal * exchange ∨ σ = exchange * reciprocal * exchange := by
-  let s : Finset (Equiv.Perm (Fin 3)) := {1, exchange, reciprocal, exchange * reciprocal,
-    reciprocal * exchange, exchange * reciprocal * exchange}
-  have he : s = Finset.univ := by
-    apply Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
-    rw [Finset.card_univ, Fintype.card_perm, Fintype.card_fin]
-    decide
-  have h : σ ∈ s := he.symm ▸ Finset.mem_univ σ
-  simpa [s] using h
+  have h := Finset.mem_univ σ
+  rwa [six_permutations, Finset.mem_insert, Finset.mem_insert, Finset.mem_insert,
+    Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton] at h
 
 namespace NullPair
 
@@ -122,16 +125,21 @@ theorem transform_reciprocal (x : Parameter K) : (transform reciprocal x).val = 
   rw [NullPair.permute_reciprocal, strongPairEquiv_field, Equiv.apply_symm_apply] at h
   exact congrArg Prod.fst h
 
+theorem one_sub_inv_param (x : Parameter K) :
+    1 - x.val⁻¹ = (x.val - 1) / x.val := by
+  rw [sub_div, div_self x.property.1, one_div]
+
+theorem one_sub_inv_complement (x : Parameter K) :
+    1 - (1 - x.val)⁻¹ = x.val / (x.val - 1) := by
+  rw [← neg_div_neg_eq, neg_sub, show -x.val = 1 - x.val - 1 by ring,
+    sub_div, div_self (sub_ne_zero.mpr x.property.2.symm), one_div]
+
 /-- All six expressions are attained, with coincidences allowed in the image. -/
 theorem transform_range (x : Parameter K) :
     Set.range (fun σ ↦ (transform σ x).val) =
       {x.val, 1 - x.val, x.val⁻¹, (1 - x.val)⁻¹, (x.val - 1) / x.val, x.val / (x.val - 1)} := by
-  have h₁ : 1 - x.val⁻¹ = (x.val - 1) / x.val := by
-    rw [sub_div, div_self x.property.1, one_div]
-  have h₂ : 1 - (1 - x.val)⁻¹ = x.val / (x.val - 1) := by
-    have hn := sub_ne_zero.mpr x.property.2.symm
-    rw [← neg_div_neg_eq, neg_sub, show -x.val = 1 - x.val - 1 by ring,
-      sub_div, div_self hn, one_div]
+  have h₁ := one_sub_inv_param x
+  have h₂ := one_sub_inv_complement x
   ext y
   simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
   constructor
