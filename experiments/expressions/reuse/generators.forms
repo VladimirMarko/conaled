@@ -1,0 +1,3 @@
+(treeUnique X B g (afterMap X A B v r) (afterMap (Trees X) A B v (foldTree X A f r))
+  (fn ((l (Trees X)) (m (Trees X))) (law (foldTree X A f r l) (foldTree X A f r m)))
+  (fn ((x X)) (same B (v (r x)))) p)

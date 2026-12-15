@@ -1,0 +1,13 @@
+(def AtFold ((X Small) (A Small) (g (Op A)) (r (Map X A))
+    (v (Map (Trees X) A)) (p (Trees X))) Truth
+  (Equal A (v p) (foldTree X A g r p)))
+(prove treeUnique ((X Small) (A Small) (g (Op A)) (r (Map X A))
+    (v (Map (Trees X) A)) (fork (Preserves (Trees X) A (forkOf X) g v))
+    (leaf (all ((x X)) (Equal A (v (leafOf X x)) (r x)))) (p (Trees X)))
+  (AtFold X A g r v p)
+  (branching X (AtFold X A g r v) leaf
+    (fn ((l (Trees X)) (m (Trees X)) (hl (AtFold X A g r v l)) (hm (AtFold X A g r v m)))
+      (chain A (v (forkOf X l m)) (g (v l) (v m)) (g (foldTree X A g r l) (foldTree X A g r m))
+        (fork l m)
+        (congruence2 A g (v l) (v m) (foldTree X A g r l) (foldTree X A g r m) hl hm)))
+    p))

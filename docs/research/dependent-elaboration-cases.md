@@ -773,3 +773,21 @@ In the current single-generator replay the analogous change from
 `Shared.verify readInputs` checked successfully. The two drivers
 construct their input evidence differently. This comparison does
 not isolate the cause of the earlier failure.
+
+## Inferred endpoints change a selected expression (#1028)
+
+Run `bash experiments/expressions/reuse/replay.sh` with the pinned
+toolchain. In the printed directory compare `unpinned/arguments.log`
+with `generators-change.forms` at the theorem `change`. When the outer
+endpoints of the chain proving preservation are left to Lean, it
+uses the composite `afterMap (Trees X) A B v w` applied to a fork
+and to each child. The explicit proof writes `v (w ...)` at each
+place. Both proofs check. The inferred one fails the separate
+structural comparison with `reference mismatch at change`.
+
+Writing those two endpoints explicitly in
+[`shortGenerators`](../../experiments/expressions/reuse/changed.forms)
+keeps the other eight arguments inferred and restores the selected
+application tree. See the [comparison](language-programme/reuse/README.md)
+for the limits of that check. Require this distinction when preserving
+specific source choices. Ordinary type checking accepts either expression.

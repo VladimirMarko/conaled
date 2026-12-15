@@ -1,0 +1,42 @@
+(induction
+  (branching X (Fuses X A B f g v r)
+    (fn ((x X)) (same B (v (r x))))
+    (fn ((l (Trees X)) (m (Trees X)) (hl (Fuses X A B f g v r l)) (hm (Fuses X A B f g v r m)))
+      (chain guess (v (f (foldTree X A f r l) (foldTree X A f r m))) guess
+        (foldTree X B g (afterMap X A B v r) (forkOf X l m))
+        (law (foldTree X A f r l) (foldTree X A f r m))
+        (congruence2 guess g guess guess
+          (foldTree X B g (afterMap X A B v r) l) (foldTree X B g (afterMap X A B v r) m) hl hm)))
+    p))
+
+(treeUnique
+  (branching X (AtFold X A g r v) leaf
+    (fn ((l (Trees X)) (m (Trees X)) (hl (AtFold X A g r v l)) (hm (AtFold X A g r v m)))
+      (chain guess (v (forkOf X l m)) guess (g (foldTree X A g r l) (foldTree X A g r m))
+        (fork l m)
+        (congruence2 guess g guess guess (foldTree X A g r l) (foldTree X A g r m) hl hm)))
+    p))
+
+(generators
+  (treeUnique guess guess g (afterMap X A B v r) (afterMap (Trees X) A B v (foldTree X A f r))
+    (fn ((l (Trees X)) (m (Trees X))) (law (foldTree X A f r l) (foldTree X A f r m)))
+    (fn ((x X)) (same B (v (r x)))) p))
+
+(factors
+  (fusion guess guess guess guess guess (realize X A f law r) (singletonOf X)
+    (multiplicative X A f law r) p))
+
+(commute
+  (chain guess guess guess guess
+    (fusion guess guess guess guess guess guess r (normalFork Y) p)
+    (symmetry guess guess guess
+      (factors X (NonemptyWord Y) (glue Y) (associativity Y)
+        (afterMap X (Trees Y) (NonemptyWord Y) (normal Y) r) p))))
+
+(recover
+  (pin (normal X q)
+    (chain guess guess guess guess
+      (fusion guess guess guess guess guess guess (singletonOf X) keep p)
+      (chain guess guess guess guess test
+        (symmetry guess guess guess
+          (fusion guess guess guess guess guess guess (singletonOf X) keep q))))))

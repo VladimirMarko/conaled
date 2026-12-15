@@ -1,0 +1,55 @@
+(def Natural ((X Small) (A Small) (B Small) (g (Op B)) (v (Map A B))
+    (w (Map (Trees X) A)) (p (Trees X))) Truth
+  (Equal B (v (w p)) (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) p)))
+(prove change ((X Small) (A Small) (B Small) (f (Op A)) (g (Op B))
+    (v (Map A B)) (w (Map (Trees X) A)) (mapFork (Preserves (Trees X) A (forkOf X) f w))
+    (law (Preserves A B f g v)) (p (Trees X)))
+  (Natural X A B g v w p)
+  (branching X (Natural X A B g v w)
+    (fn ((x X)) (same B (v (w (leafOf X x)))))
+    (fn ((l (Trees X)) (m (Trees X)) (hl (Natural X A B g v w l)) (hm (Natural X A B g v w m)))
+      (chain B (v (w (forkOf X l m))) (v (f (w l) (w m)))
+        (g (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) l)
+           (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) m))
+        (congruence A B v (w (forkOf X l m)) (f (w l) (w m)) (mapFork l m))
+        (chain B (v (f (w l) (w m))) (g (v (w l)) (v (w m)))
+          (g (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) l)
+             (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) m))
+          (law (w l) (w m))
+          (congruence2 B g (v (w l)) (v (w m))
+            (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) l)
+            (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) m) hl hm))))
+    p))
+
+(generators
+  (treeUnique X B g (fn ((x X)) (v (w (leafOf X x)))) (afterMap (Trees X) A B v w)
+    (fn ((l (Trees X)) (m (Trees X)))
+      (chain B (v (w (forkOf X l m))) (v (f (w l) (w m))) (g (v (w l)) (v (w m)))
+        (congruence A B v (w (forkOf X l m)) (f (w l) (w m)) (mapFork l m))
+        (law (w l) (w m))))
+    (fn ((x X)) (same B (v (w (leafOf X x))))) p))
+
+(shortInduction
+  (branching X (Natural X A B g v w)
+    (fn ((x X)) (same B (v (w (leafOf X x)))))
+    (fn ((l (Trees X)) (m (Trees X)) (hl (Natural X A B g v w l)) (hm (Natural X A B g v w m)))
+      (chain guess guess guess
+        (g (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) l)
+           (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) m))
+        (congruence guess guess v guess guess (mapFork l m))
+        (chain guess guess guess
+          (g (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) l)
+             (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) m))
+          (law (w l) (w m))
+          (congruence2 guess g guess guess
+            (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) l)
+            (foldTree X B g (fn ((x X)) (v (w (leafOf X x)))) m) hl hm))))
+    p))
+
+(shortGenerators
+  (treeUnique guess guess g (fn ((x X)) (v (w (leafOf X x)))) (afterMap (Trees X) A B v w)
+    (fn ((l (Trees X)) (m (Trees X)))
+      (chain guess (v (w (forkOf X l m))) guess (g (v (w l)) (v (w m)))
+        (congruence guess guess v guess guess (mapFork l m))
+        (law (w l) (w m))))
+    (fn ((x X)) (same B (v (w (leafOf X x))))) p))

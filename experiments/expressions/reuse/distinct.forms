@@ -1,0 +1,17 @@
+(use Small Truth Equal chain symmetry congruence)
+(def Returns ((A Small) (f (all ((x A)) A))) Truth
+  (all ((x A)) (Equal A (f (f x)) x)))
+(prove cancel ((A Small) (f (all ((z A)) A)) (law (Returns A f))
+    (x A) (y A) (h (Equal A (f x) (f y))))
+  (Equal A x y)
+  (chain A x (f (f x)) y
+    (symmetry A (f (f x)) x (law x))
+    (chain A (f (f x)) (f (f y)) y
+      (congruence A A f (f x) (f y) h)
+      (law y))))
+(short
+  (chain guess guess guess guess
+    (symmetry guess guess guess (law x))
+    (chain guess guess guess guess
+      (congruence guess guess f guess guess h)
+      (law y))))

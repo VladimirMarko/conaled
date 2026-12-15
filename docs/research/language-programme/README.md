@@ -21,6 +21,8 @@ local action separately and transfers the result to free algebras.
 completeness theorem, decide equations and transport them under binders.
 [Finite countermodels](finite.md) give small, independently testable witnesses
 and characterize the principle needed when variables lack an equality test.
+[Reusing proofs](reuse/README.md) separates the effect of fold uniqueness
+from optional reconstruction of repeated arguments.
 
 [The next workflow](workflow.md) asks one author to define an edit language,
 two interpretations and a checked executable. It includes three independent
