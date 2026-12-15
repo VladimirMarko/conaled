@@ -851,6 +851,9 @@ import Examples.ReplayText
 import Examples.ValuePositions
 import Examples.ExpressionLibrary
 import Examples.VariantCheck
+import Examples.ProjectEntry
+import Examples.ProjectWords
+import Examples.ProjectReadings
 import Examples.WordLookup
 import Examples.SlotLibrary.Demand
 import Examples.SlotLibrary.Necessary

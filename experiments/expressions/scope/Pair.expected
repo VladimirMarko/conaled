@@ -1,0 +1,6 @@
+Projects.P_Pair.entry_words
+Projects.P_Pair.user_execute
+Projects.P_Pair.user_expected
+Projects.P_Pair.user_meets
+ScopedWords.parsePair
+ScopedWords.displayResult

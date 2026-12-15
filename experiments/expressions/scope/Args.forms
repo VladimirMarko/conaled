@@ -1,0 +1,4 @@
+(use Small Product Word left right)
+(def Words () Small (Product Word Word))
+(def x ((args Words)) Word (left Word Word args))
+(def y ((args Words)) Word (right Word Word args))

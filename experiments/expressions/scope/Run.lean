@@ -1,20 +1,9 @@
 import Compare
+import Examples.ProjectWords
 
 open SquareKit.Author AuthorText StackMachine FirstOrderCompiler
 
 namespace ScopedWords
-
-def parseWord (s : String) : Option Word :=
-  if s == "-" then some []
-  else if s.isEmpty then none
-  else s.toList.mapM fun c =>
-    match c with
-    | '0' => some false
-    | '1' => some true
-    | _ => none
-
-def display (w : Word) :=
-  if w.isEmpty then "-" else String.ofList (w.map fun b => if b then '1' else '0')
 
 def mnemonic : Instr (SquareKit.FiniteTheory.Op binarySig) a s b t → String
   | .primitive (.call _ _) => "append"

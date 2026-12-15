@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 
-def forms(text):
+def forms(text, *, word="[a-zA-Z][a-zA-Z0-9]*"):
     stack = []
     for line, row in enumerate(text.splitlines(), 1):
         for token in re.findall(r"[()]|[^\s()]+", row):
@@ -20,7 +20,7 @@ def forms(text):
                 if not stack:
                     yield start, token
                     continue
-            elif not re.fullmatch("[a-zA-Z][a-zA-Z0-9]*", token):
+            elif not re.fullmatch(word, token):
                 raise ValueError(f"line {line}: invalid word {token!r}")
             if not stack:
                 raise ValueError(f"line {line}: expected (")
@@ -80,11 +80,15 @@ def term(expr, env):
 
 
 def translate(raw):
-    env = {}
-    lines = ["import Examples.ExpressionLibrary", "set_option autoImplicit false", "namespace AuthorText",
+    return ("import Examples.ExpressionLibrary\n" + declarations(
+        raw, "AuthorText", forms(raw.decode()), {})).encode()
+
+
+def declarations(raw, namespace, entries, env, *, has_entry=False):
+    lines = ["set_option autoImplicit false", f"namespace {namespace}",
              f'def sourceHex : String := "{raw.hex()}"']
     count = 0
-    for line, form in forms(raw.decode()):
+    for line, form in entries:
         try:
             match form:
                 case ["use", *names] if names:
@@ -109,9 +113,9 @@ def translate(raw):
                     raise ValueError("expected use, def or prove")
         except ValueError as e:
             raise ValueError(f"line {line}: {e}") from e
-    if not count:
+    if not count and not has_entry:
         raise ValueError("line 1: no declarations")
-    return ("\n".join(lines) + "\nend AuthorText\n").encode()
+    return "\n".join(lines) + f"\nend {namespace}\n"
 
 
 def main():

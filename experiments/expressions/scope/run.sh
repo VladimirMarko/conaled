@@ -4,7 +4,7 @@ set -euo pipefail
 d=$(dirname "$0")
 out=$(mktemp -d)
 echo "Evidence in $out"
-lake build Examples.ExpressionLibrary >"$out/build.log" 2>&1 || { tail -20 "$out/build.log"; exit 1; }
+lake build Examples.ExpressionLibrary Examples.ProjectWords >"$out/build.log" 2>&1 || { tail -20 "$out/build.log"; exit 1; }
 cp "$d"/{words.forms,Direct.lean,Compare.lean,Run.lean} "$out/"
 python3 scripts/forms.py emit "$out/words.forms" >"$out/Project.lean"
 python3 scripts/forms.py replay "$out/words.forms" "$out/Project.lean" --explicit >"$out/explicit.log" 2>&1 ||
