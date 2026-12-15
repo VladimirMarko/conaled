@@ -33,6 +33,8 @@ calls and bounds every competitor on the same signature.
 implementations from preservation and tests what a binary target can express.
 [Recovery under equations](relative/README.md) separates a semantic class
 from the executable choice of a representative.
+[Missing operations](partial.md) tests which symbols a handler really needs
+and measures the cost of removing the others.
 [Finite countermodels](finite.md) give small, independently testable witnesses
 and characterize the principle needed when variables lack an equality test.
 [Producing a witness](positive.md) distinguishes positive separation, a

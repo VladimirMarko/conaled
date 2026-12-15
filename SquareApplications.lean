@@ -798,6 +798,7 @@ import Examples.NativeBitComputedCases
 import Examples.FirstOrderReversal
 import Examples.FirstOrderContext
 import Examples.FirstOrderRepresentation
+import Examples.FirstOrderSupport
 import Examples.RepresentativeSelection
 import Examples.FinitePower
 import Examples.ChoiceSubstitution

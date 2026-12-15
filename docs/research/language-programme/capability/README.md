@@ -104,6 +104,8 @@ For reset, testing the identity body already forces the point relation.
 Requiring unit equations from every algebra instead would exclude the
 raw syntax used in recovery. A representation theorem restricted to
 lawful algebras needs another argument.
+See [recovery under equations](../relative/README.md) for that argument and
+[missing operations](../partial.md) for dropping an unused point.
 
 ## Encoding the inputs
 
