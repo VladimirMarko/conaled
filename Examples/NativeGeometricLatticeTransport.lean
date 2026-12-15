@@ -1,3 +1,4 @@
+import Examples.LatticeTransportBridge
 import Examples.NativeLatticeTransportCases
 
 /-! The geometric flat-lattice bridge exercised through both native models. -/

@@ -1,10 +1,16 @@
 # Native lattice transport
 
 Issue #621 consumes the total native structure-identity construction from #625
-for the existing meet/join lattice specification. The direct entry point is
-`Examples.LatticeTransportBridge`; the native consumer is
-`Examples.NativeLatticeTransport`, with concrete cases in
-`Examples.NativeLatticeTransportCases`.
+for the existing meet/join lattice specification.
+Import `Examples.LatticeTransport` for direct lattice transport and
+`Examples.NativeLatticeTransport` for the native construction. The Boolean,
+dual and tuple cases are in `Examples.NativeLatticeTransportCases`.
+
+The direct declarations retain their `Examples.LatticeTransportBridge`
+namespace. Importing `Examples.LatticeTransportBridge` also supplies the
+geometric specialization `flatsBridge`. The native geometric client
+`Examples.NativeGeometricLatticeTransport` imports both the bridge and the
+native cases. This keeps matroid dependencies local to geometric uses.
 
 ## Mathematical contract
 

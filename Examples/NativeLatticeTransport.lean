@@ -1,4 +1,4 @@
-import Examples.LatticeTransportBridge
+import Examples.LatticeTransport
 import SquareKit.Internal.Cubical.NativeStructureUaComparison
 import SquareKit.Internal.Cubical.CartesianNativeStructureUaComparison
 
