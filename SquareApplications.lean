@@ -313,6 +313,7 @@ import Examples.StyleBalanceCases
 import Examples.StyleSwitchCases
 import Examples.StyleJoinCases
 import Examples.StyleHandoffCases
+import Examples.StyleRangeCases
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
