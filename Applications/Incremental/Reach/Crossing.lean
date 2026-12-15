@@ -91,18 +91,22 @@ def selective (s : Vertex n) (g r : Rows n) (t : Forest n) (a : Edit n) :=
   let incomingEdges := incoming r t.seen b.seen
   Agenda.run g n (enter b.seen incomingEdges ⟨b,[]⟩)
 
-theorem selective_spec {g r : Rows n} {a : Edit n} (hg : edges g = revise e a)
-    (rev : ∀ i j, edges r j i ↔ edges g i j) (h : Certified s e f) (del : a.present = false) :
-    Certified s (edges g) (selective s g r f a) ∧
+/-- Incoming edges can be enumerated in any order with the same membership. -/
+theorem recover_spec {g r : Rows n} {a : Edit n} (hg : edges g = revise e a)
+    (rev : ∀ i j, edges r j i ↔ edges g i j) (h : Certified s e f) (del : a.present = false)
+    (xs : List (Vertex n × Vertex n))
+    (mems : chosen xs = chosen (incoming r f.seen (prune s a f.links).seen)) :
+    Certified s (edges g) (Agenda.run g n (enter (prune s a f.links).seen xs ⟨prune s a f.links,[]⟩)) ∧
     let b := prune s a f.links
-    let z := enter b.seen (incoming r f.seen b.seen) ⟨b,[]⟩
+    let z := enter b.seen xs ⟨b,[]⟩
     (drain g n z.forget).work.active + (marked b.seen).ncard =
       (paths s (edges g)).ncard := by
   let b := prune s a f.links
-  let xs := incoming r f.seen b.seen
   let z := enter b.seen xs ⟨b,[]⟩
   have hb : Rooted s (edges g) b := by rw [hg]; exact (h.rooted.prune_spec a).1
-  have ed : chosen xs ≤ edges g := fun i j hij => (rev i j).mp (incoming_iff.mp hij).2.2
+  have ed : chosen xs ≤ edges g := by
+    rw [mems]
+    exact fun i j hij => (rev i j).mp (incoming_iff.mp hij).2.2
   obtain ⟨rooted,mem,prior,pending,cap⟩ := enter_spec b.seen xs ⟨b,[]⟩ hb le_rfl ed
   have ok : Valid s (edges g) z.forget := by
     refine ⟨rooted.root_mem,rooted.sound,pending (by simp [Pending,Agenda.forget]),?_⟩
@@ -111,7 +115,8 @@ theorem selective_spec {g r : Rows n} {a : Edit n} (hg : edges g = revise e a)
     apply (mem j).mpr
     by_cases present : j ∈ marked b.seen
     · exact .inl present
-    · refine .inr ⟨i,old,incoming_iff.mpr ⟨?_,present,(rev i j).mpr link⟩⟩
+    · rw [mems]
+      refine .inr ⟨i,old,incoming_iff.mpr ⟨?_,present,(rev i j).mpr link⟩⟩
       rw [h.exact_set]
       have route : j ∈ paths s (edges g) := ReflTransGen.tail (hb.sound old) link
       rw [hg] at route
@@ -123,15 +128,22 @@ theorem selective_spec {g r : Rows n} {a : Edit n} (hg : edges g = revise e a)
     rfl
   obtain ⟨ans,cost⟩ := drain_spec n _ ok (by rw [bound]; omega)
   refine ⟨⟨Agenda.rooted_run _ _ _ rooted ok.pending,?_⟩,?_⟩
-  · unfold selective
-    dsimp only
-    rw [Agenda.forget_run]
+  · rw [Agenda.forget_run]
     exact ans
   · change (drain g n z.forget).work.active + (marked b.seen).ncard = _
     have := card_le z.forget.seen
     have := card_le b.seen
     unfold capacity at bound
     omega
+
+theorem selective_spec {g r : Rows n} {a : Edit n} (hg : edges g = revise e a)
+    (rev : ∀ i j, edges r j i ↔ edges g i j) (h : Certified s e f) (del : a.present = false) :
+    Certified s (edges g) (selective s g r f a) ∧
+    let b := prune s a f.links
+    let z := enter b.seen (incoming r f.seen b.seen) ⟨b,[]⟩
+    (drain g n z.forget).work.active + (marked b.seen).ncard =
+      (paths s (edges g)).ncard :=
+  recover_spec hg rev h del _ rfl
 
 /-- For a detached vertex, every surviving route has a crossing from
 an intact parent path, possibly followed by several other edges. -/
