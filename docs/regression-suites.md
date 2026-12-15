@@ -151,6 +151,10 @@ run `bash experiments/expressions/scope/projects.sh` and then
 `python3 scripts/test-forms-project.py` when changing the driver, inspector,
 shared translator, imported libraries or example sources. Also run the
 open compilation suite below for shared translator changes.
+To check [compiled callers](research/language-programme/projects/closure.md)
+after changes to the pinned toolchain or session experiment, run
+`bash experiments/expressions/closure/replay.sh` on Linux. The deliberate
+generation changes take place only in temporary directories.
 For [repeated project requests](research/language-programme/projects/session.md),
 run `bash experiments/expressions/session/replay.sh` on Linux after
 changes to selection, the project driver or the session. It uses the
