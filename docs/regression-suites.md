@@ -186,6 +186,9 @@ expansion, source capture or the installed proof comparisons.
 For [operation requirements](research/language-programme/capability/README.md#replay),
 run `bash experiments/expressions/capability/replay.sh` after changing
 first-order recovery, the arity adapter or the scoped author installation.
+For [equational recovery](research/language-programme/relative/README.md#replay),
+run that trial and `bash experiments/expressions/relative/replay.sh` for
+changes to the shared action, representative selection or scoped agreement.
 Check rejection of both source and host proof substitutions.
 
 For [sharing and dynamic calls](research/language-programme/continuations.md#replay),

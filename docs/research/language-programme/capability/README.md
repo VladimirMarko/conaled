@@ -128,10 +128,10 @@ does not apply. No efficiency advantage is claimed.
 
 ## Author effort and evidence
 
-In this 13,390-byte file the first 57 lines take 4,177 bytes, including
+In this 13,523-byte file the first 57 lines take 4,177 bytes, including
 imports, the preservation interface and reusable handler combinators.
 Adding the second profile, provider, handler, action, direct semantics
-and order check takes 1,438 bytes from line 180. The author still writes
+and order check takes 1,438 bytes from line 182. The author still writes
 explicit indices and types. The generic action and the proofs for
 operation invocation and body application are reused.
 
@@ -169,7 +169,7 @@ bash experiments/expressions/capability/replay.sh
 
 The [script](../../../../experiments/expressions/capability/replay.sh)
 reports a fresh evidence directory. It replays ordinary emission, checks
-154 entries and compiles both clients. Expect two intentional failures
+155 entries and compiles both clients. Expect two intentional failures
 in the output, one at `localLaw` and one at `Capability.constant`.
 The script checks their diagnostics. Generated code includes unused
 binder warnings. The positive modules are standalone experiments.

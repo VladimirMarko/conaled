@@ -1,0 +1,18 @@
+(def Assoc ((A Small) (f (Op A))) Truth
+  (all ((x A) (y A) (z A)) (Equal A (f (f x y) z) (f x (f y z)))))
+(def RightUnit ((A Small) (f (Op A)) (e A)) Truth
+  (all ((x A)) (Equal A (f x e) x)))
+(def tagAt ((A Small) (d (Ops Letter profile A)) (b (Endo A)) (x A)) A
+  (b (d blue (fn ((i (Index one))) x))))
+(def long ((A Small) (f (Op A)) (e A) (s A)) A
+  (f (f (f s s) s) e))
+(def short ((A Small) (f (Op A)) (s A)) A (f s (f s s)))
+(def request ((A Small) (f (Op A)) (d (Ops Letter profile A))
+    (e A) (assoc (Assoc A f)) (right (RightUnit A f e)) (s A) (b (Endo A))) A
+  (tagAt A d b (long A f e s)))
+(prove agrees ((A Small) (f (Op A)) (d (Ops Letter profile A))
+    (e A) (assoc (Assoc A f)) (right (RightUnit A f e)) (s A) (b (Endo A)))
+  (Equal A (request A f d e assoc right s b) (tagAt A d b (short A f s)))
+  (congruence A A (tagAt A d b) (long A f e s) (short A f s)
+    (chain A (long A f e s) (f (f s s) s) (short A f s)
+      (right (f (f s s) s)) (assoc s s s))))

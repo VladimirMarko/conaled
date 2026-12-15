@@ -29,6 +29,8 @@ and a preservation theorem. It compares the resulting code with finite recipes.
 open code and derives sharp dispatch bounds for two installed programs.
 [Author-declared operations](capability/README.md) recovers first-order
 implementations from preservation and tests what a binary target can express.
+[Recovery under equations](relative/README.md) separates a semantic class
+from the executable choice of a representative.
 [Finite countermodels](finite.md) give small, independently testable witnesses
 and characterize the principle needed when variables lack an equality test.
 [Producing a witness](positive.md) distinguishes positive separation, a

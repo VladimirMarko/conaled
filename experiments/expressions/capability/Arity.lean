@@ -83,18 +83,27 @@ theorem map_unpack (f : A → B) (k : Nat) (x : Val A (inputs k)) (i : Fin k) :
     | zero => rfl
     | succ i => exact ih x.2 i
 
-/-- For arbitrary interpretations, even a handler with no supplied proof
-becomes natural once interpreted through its recovered term. -/
-theorem installed_law (h : Handler n) : Law (install h) := by
+/-- A typed implementation open in its seed, with a primitive for the body. -/
+abbrev Recipe (n : S → Nat) := Term (Prim n) [.base] .base
+
+def asHandler (p : Recipe n) : Handler n :=
+  fun _ f d s b => eval (meaning f d b) p ((), s)
+
+theorem lawful (p : Recipe n) : Law (asHandler p) := by
   intro X Y f g d e s t b c k hs hb hf hd
   subst t
   have ok : Preserves (meaning f d b) (meaning g e c) k := by
-    intro a z p x
-    cases p with
+    intro a z q x
+    cases q with
     | join => exact hf x.1 x.2
     | body => exact hb x
     | call i => exact hd i _ _ (map_unpack k _ x)
-  exact natural_realize (recover (request h)) X Y _ _ k ok s
+  exact natural_realize p X Y _ _ k ok s
+
+/-- For arbitrary interpretations, even a handler with no supplied proof
+becomes natural once interpreted through its recovered term. -/
+theorem installed_law (h : Handler n) : Law (install h) :=
+  lawful (recover (request h))
 
 theorem law_iff (h : Handler n) : Law h ↔ install h = h :=
   ⟨exact_install h, fun e => e ▸ installed_law h⟩
