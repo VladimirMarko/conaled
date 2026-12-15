@@ -16,13 +16,16 @@ structure Ready (g : Graph) (seed : Nat → Measure M) (fuel : Nat)
 
 variable [DecidableEq M] (g : Graph) (seed : Nat → Measure M)
 
-def update (t : Store M) (i : Nat) : Store M × Bool :=
-  match g[i]? with
+def updateAt (read : Nat → Option Gate) (seed : Nat → Measure M)
+    (t : Store M) (i : Nat) : Store M × Bool :=
+  match read i with
   | none => (t,false)
   | some c =>
     let v := eval seed t c
     if Same (PositiveTrie.get t i) v then (t,false)
     else (PositiveTrie.set t i v,true)
+
+abbrev update := updateAt (fun i => g[i]?) seed
 
 def wake (d : Users) (i : Nat) (q : List Nat) (active : Bool) :=
   if active then notify q (PositiveTrie.get d (i+2)) else (q,0)
@@ -33,13 +36,16 @@ structure Event where
   comparisons : Nat
   deriving Repr
 
-def run (d : Users) (force : Bool) : Nat → Store M → List Nat → Store M × List Event
+def runAt (read :
+    Nat → Option Gate) (seed : Nat → Measure M) (d : Users) (force : Bool) : Nat → Store M → List Nat → Store M × List Event
   | 0, t, _ | _, t, [] => (t,[])
   | fuel+1, t, i :: q =>
-    let u := update g seed t i
+    let u := updateAt read seed t i
     let z := wake d i q (force || u.2)
-    let r := run d force fuel u.1 z.1
+    let r := runAt read seed d force fuel u.1 z.1
     (r.1,⟨i,u.2,z.2⟩ :: r.2)
+
+abbrev run := runAt (fun i => g[i]?) seed
 
 variable {g seed} {d : Users} {fuel i : Nat} {t : Store M} {q : List Nat}
 
@@ -68,7 +74,7 @@ theorem Ready.advance (h : Ready g seed (fuel+1) t (i :: q))
   dsimp only
   refine ⟨(tail _).1,(tail _).2,?_⟩
   intro j c e miss
-  simp only [update,hit] at miss ⊢
+  simp only [update,updateAt,hit] at miss ⊢
   split <;> rename_i cond <;> simp only [cond,ite_true,ite_false] at miss
   · by_cases eq : i = j
     · subst j

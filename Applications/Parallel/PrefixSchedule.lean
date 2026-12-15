@@ -74,7 +74,7 @@ theorem play_eq (g : Graph) (seed : Nat → Measure M) (d : Users)
     cases q with
     | nil => exact ⟨rfl,rfl⟩
     | cons i is =>
-      simp only [order,play,run,List.length_cons]
+      simp only [order,play,run,runAt,List.length_cons]
       have eq := ih (wake d i is true).1 (update g seed t i).1
       exact ⟨eq.1,congrArg Nat.succ eq.2⟩
 

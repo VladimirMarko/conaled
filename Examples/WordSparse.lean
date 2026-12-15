@@ -7,32 +7,35 @@ namespace Applications.Parallel.PrefixDAG.Sparse
 
 variable {A M : Type} [Monoid M] (xs : Nat → List A) (seed : Nat → Measure M)
 
-def descend (g : Graph) (t : Store M) :
+def descendAt (read : Nat → Option Gate) (t : Store M) :
     Nat → {k : Nat} → Port k → Nat → Option A × Nat
   | _, _, .input j, i => ((xs j)[i]?,0)
   | _, _, .one, _ => (none,0)
   | 0, _, .gate _, _ => (none,0)
   | fuel+1, _, .gate j, i =>
-    match g[j.val]? with
+    match read j.val with
     | none => (none,0)
     | some c =>
       let width := (value seed t c.left).width
-      let u := if i < width then descend g t fuel c.left i
-               else descend g t fuel c.right (i-width)
+      let u := if i < width then descendAt read t fuel c.left i
+               else descendAt read t fuel c.right (i-width)
       (u.1,u.2+1)
+
+abbrev descend (g : Graph) := @descendAt A M _ xs seed (fun j => g[j]?)
 
 variable {seed} {t : Store M} {w : Network n}
 
 theorem Agrees.descend_eq (ok : Agrees seed t w) (fuel : Nat) (p : Port k) (i : Nat) :
     descend xs seed (graph w) t fuel p i =
     seek xs seed (index seed w) fuel p i := by
+  unfold descend
   induction fuel generalizing k i with
   | zero => cases p <;> rfl
   | succ j ih =>
     cases p with
     | one | input => rfl
     | gate u =>
-      simp only [descend,seek,ok u.val]
+      simp only [descendAt,seek,ok u.val]
       cases hit : (graph w)[u.val]? with
       | none => rfl
       | some c =>

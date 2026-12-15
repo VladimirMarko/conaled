@@ -327,6 +327,7 @@ import Examples.StyleFlushCases
 import Examples.WordRefreshCases
 import Examples.WordSparseCases
 import Examples.WordRewireWork
+import Examples.WordLocalWork
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
