@@ -1,0 +1,6 @@
+(omit join chain guess guess guess guess first next)
+(omit back symmetry guess guess guess proof)
+(omit mapEq congruence guess guess map guess guess proof)
+(omit forkEq congruence2 guess combine guess guess left right lhs rhs)
+(omit through fusion guess guess guess guess guess guess inputs law tree)
+(omit fromLeaves treeUnique guess guess combine inputs map fork leaf tree)

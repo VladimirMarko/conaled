@@ -159,6 +159,9 @@ the stream examples and the selected proof dependencies.
 For [fold uniqueness and proof arguments](research/language-programme/reuse/README.md),
 run `bash experiments/expressions/reuse/replay.sh` after changes to the reader,
 semigroup and finite proofs, or the optional reconstruction experiment.
+For [author-defined omissions](research/language-programme/omit/README.md#replay),
+run `bash experiments/expressions/omit/replay.sh` after changing those proofs,
+argument assistance or the pattern language.
 For [source correspondence](research/language-programme/correspondence.md#faults-and-costs),
 run `bash experiments/expressions/correspondence/replay.sh`.
 For [kernel acceptance](research/language-programme/materialize.md#replay), run

@@ -55,6 +55,8 @@ and characterize the principle needed when variables lack an equality test.
 checked observation and the principle needed to find a differing bit.
 [Reusing proofs](reuse/README.md) separates the effect of fold uniqueness
 from optional reconstruction of repeated arguments.
+[Choosing arguments to omit](omit/README.md) compares local guesses,
+ordinary wrappers and author-defined patterns.
 
 [The next workflow](workflow.md) asks one author to define an edit language,
 two interpretations and a checked executable. It includes three independent

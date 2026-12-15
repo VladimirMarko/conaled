@@ -1,0 +1,9 @@
+--- altered.forms
++++ via.forms
+@@ -15,5 +15,5 @@
+   (all ((s X)) (Equal A (a s) (e s)))
+   (fn ((t X))
+     (via join
+-      (first (via meet (forward (ab t)) (reverse (other t))))
++      (first (via meet (forward (ab t)) (reverse (cb t))))
+       (next (via meet (forward (cd t)) (reverse (ed t)))))))
