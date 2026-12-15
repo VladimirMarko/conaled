@@ -12,7 +12,7 @@ theorem parsed : recognize source = some sample := by decide
 
 def patch (rev i n : Nat) (s : String) : Action := .edit ⟨rev,⟨i,n,bytes s⟩⟩
 
-example (env : Scope) (as : List Action) (k : Nat) :
+private theorem named_history (env : Scope) (as : List Action) (k : Nat) :
     let s := as.foldl step (start env sample 8)
     let r := as.foldl spec ⟨env,tag source sample 8⟩
     Matches s.doc r.raw ∧ next s k = fresh r k :=
@@ -27,7 +27,7 @@ private def deleted := step clear (patch 1 13 1 "s")
 private def stale := step clear (patch 0 13 1 "s")
 private def broken := step initial (patch 0 5 0 "Q")
 
-example : next initial 0 = some (2,.unbound) ∧ next initial 5 = some (8,.unbound) ∧
+private theorem byte_edits : next initial 0 = some (2,.unbound) ∧ next initial 5 = some (8,.unbound) ∧
     next bound 0 = some (8,.unbound) ∧ next both 0 = some (12,.oldSpelling) ∧
     next added 0 = some (8,.unbound) ∧ added.doc.selected = some 13 ∧
     next clear 9 = some (13,.unbound) ∧ next deleted 9 = some (17,.oldSpelling) ∧
@@ -36,7 +36,7 @@ example : next initial 0 = some (2,.unbound) ∧ next initial 5 = some (8,.unbou
   ⟨by decide,by decide,by decide,by decide,by decide,by decide,by decide,
     by decide,by decide,by decide,by decide,by decide,by decide⟩
 
-example : resolve [('a',false),('a',true)] none 'a' = some false ∧
+private theorem shadowing_and_spelling : resolve [('a',false),('a',true)] none 'a' = some false ∧
     resolve (change [('a',false),('a',true)] 'a' none) none 'a' = none ∧
     resolve (change [('x',false)] 'x' none) (some true) 'x' = some true ∧
     name ⟨.named,[':','e','́']⟩ ≠ name (useName 'é') ∧
@@ -51,7 +51,7 @@ private def shape (s : State) (c : Char) :=
   let ns := positions (some c) s.table
   (ns.length,reach ns)
 
-example : summary (swapped 'a' 'b').table = summary (swapped 'b' 'a').table ∧
+private theorem reach_collision : summary (swapped 'a' 'b').table = summary (swapped 'b' 'a').table ∧
     shape (swapped 'a' 'b') 'a' = shape (swapped 'b' 'a') 'a' ∧
     shape (swapped 'a' 'b') 'b' = shape (swapped 'b' 'a') 'b' ∧
     next (swapped 'a' 'b') 10 = some (10,.unbound) ∧
