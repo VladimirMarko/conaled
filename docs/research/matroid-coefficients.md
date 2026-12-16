@@ -1,6 +1,6 @@
 # Finite null coefficients and labelled Krasner recovery
 
-This is an implementation checkpoint for [#737](https://github.com/VladimirMarko/conaled/issues/737), following the [framework comparison](f1-framework-comparison.md). It supplies coefficient laws, Grassmann–Plücker coordinates, derived native support, the full weak and strong Krasner equivalences with labelled finite matroids, the arbitrary-rank strong field/subspace equivalence, and separating examples. It also supplies natural ordinary-ring recovery from the actual universal null-equation quotient. The positive ordered-blueprint comparison and its independently constructed ring-route equivalence are also proved. The initial tract and band universal properties, additive-completion comparison and ordinary-null-ideal/fusion separation are now proved. Generalized coefficient circuits, remaining transport, weak-field coincidence and sign/tropical successors remain required work in #737.
+This is an implementation checkpoint for [#737](https://github.com/VladimirMarko/conaled/issues/737), following the [framework comparison](f1-framework-comparison.md). It supplies coefficient laws, Grassmann–Plücker coordinates, derived native support, the full weak and strong Krasner equivalences with labelled finite matroids, the arbitrary-rank weak and strong field/subspace equivalences, and separating examples. It also supplies natural ordinary-ring recovery from the actual universal null-equation quotient. The positive ordered-blueprint comparison and its independently constructed ring-route equivalence are also proved. The initial tract and band universal properties, additive-completion comparison and ordinary-null-ideal/fusion separation are now proved. Generalized coefficient circuits, remaining transport and sign/tropical successors remain required work in #737.
 
 ## Implemented contracts
 
@@ -60,8 +60,35 @@ on each support avoids assuming the supports coincide.
 [Examples](../../Examples/MatroidWeakField.lean) include a binary
 configuration on the natural numbers with parallel labels, the empty
 basis in rank zero and a rank-one pair where omitting just one
-replacement loses projective uniqueness. Constructing a strong system
-matching the given replacements remains a separate existence problem.
+replacement loses projective uniqueness.
+
+### Weak field reconstruction
+
+For a weak system p, choose any b with p(b) nonzero. The
+[replacement chart](../../Applications/Matroid/WeakFieldChart.lean)
+has row e and column i given by p(b[i := e])/p(b). Its basis block is
+the identity. Every off-diagonal entry there uses a repeated label.
+The determinant of the identity with one row replaced is the entry of
+that row in the replaced position, by Cramer's rule. Thus the maximal
+minors, scaled by p(b), agree with p at b and on all single replacements.
+Uniqueness gives equality on every tuple.
+
+Maximal minors already satisfy the strong relations and global scaling
+preserves them. This proves weak and strong equivalence over every field,
+for every rank and arbitrary label types. The construction includes the
+empty determinant in rank zero. In positive rank the signed deletion
+chart agrees entrywise with the replacement chart by evaluating its
+minors on the same replacements. The row space is independent of b.
+
+The [projective equivalence](../../Applications/Matroid/WeakFieldRecovery.lean)
+inverts the existing forgetful map. It preserves native support on finite
+grounds and commutes with field coefficient maps and independent label
+rescaling. Its composite with the finite-ground subspace equivalence
+recovers the span of the rows indexed by the basis positions, as functions
+on labels. Scalar extension agrees with coefficient change.
+[Examples](../../Examples/MatroidWeakFieldRecovery.lean) include a
+rank-three binary matrix with a dependent triple, parallel classes on
+an infinite ground, the empty ground, full rank and excess rank.
 
 ## Independent label rescaling and cross ratios
 
@@ -487,7 +514,7 @@ The invariant excludes the count vector `(3,1)`. Thus `four_not_null` proves tha
 - Every minor of the rational U₂,₄ configurations is reconstructed by the public chart API. Their distinct projective classes give distinct actual subspaces. Field recovery checks empty/rank-zero and full-rank subspaces, and rejects rank four on three labels. Scalar-extension checks use arbitrary target-field multiples and the RingHom naturality law.
 - The nonadditive tract control uses the public primitive laws and rejects an unintended band instance.
 
-These examples use the public constructors and recovery equivalences. They do not replace weak-field coincidence or generalized-circuit theorems.
+These examples use the public constructors and recovery equivalences. Generalized-circuit theorems remain open.
 
 ## Sources and conventions
 
@@ -505,7 +532,7 @@ The five substantive #737 components remain owned here:
 |---|---|
 | Coefficients and GP transport | General repeated-tuple zero/two-term reduction without additive closure; finish ambient relabelling and rank transport for labelled families. Fixed-ground weak and strong projective objects carry the label action. Weak/strong coefficient maps and fixed-ground relabelling/rank transport are now supplied; characteristic-two and rank-three maximal-minor controls are checked. |
 | Labelled Krasner recovery | Both weak and strong labelled equivalences, inverse laws and native support are proved, including weak/strong coincidence. Strong recovery has explicit standard-constructor/observable compatibility. Extend the remaining relabelling/transport API consistently with these results. |
-| Field recovery | The strong arbitrary-rank equivalence, every-minor chart reconstruction, both inverse laws, chart/basis independence and RingHom scalar-extension naturality are proved. The column-kernel/row-space comparison, dependency quotient and native quotient-rank Grassmannian bridge with explicit rank bound are now proved, with convention and boundary controls. Weak-field coincidence under proved coefficient hypotheses remains required. Arbitrary null-preserving coefficient Homs between ordinary field instances now satisfy scalar-extension naturality through the ring-Hom comparison. |
+| Field recovery | The strong arbitrary-rank equivalence, every-minor chart reconstruction, both inverse laws, chart/basis independence and RingHom scalar-extension naturality are proved. The column-kernel/row-space comparison, dependency quotient and native quotient-rank Grassmannian bridge with explicit rank bound are now proved, with convention and boundary controls. Weak-field coincidence, reconstruction from single replacements and weak subspace recovery are proved above. Arbitrary null-preserving coefficient Homs between ordinary field instances now satisfy scalar-extension naturality through the ring-Hom comparison. |
 | Generalized circuits | Exact primitive weak/strong predicates, support construction, GP/circuit cryptomorphisms, fundamental ratios and unit-saturated coefficient change. Include rank-zero and empty/full-rank boundaries. |
 | Coefficient comparison | Ordinary-ring Hom recovery and the actual universal null-equation quotient, its Hom universal property and natural ring recovery are proved. Free pointed sums, positive embedding/extraction, the Hom adjunction/full faithfulness, finite null/GP reflection, coefficient round trips and independent natural ring-route comparison are now proved. Initiality for the signed tract and initial band, their additive-closure comparison, and an actual ordinary-null-ideal/fusion counterexample are now proved. No general reversible recovery or recovery of arbitrary ambient blueprint data is claimed. |
 
