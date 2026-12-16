@@ -1,0 +1,2 @@
+W : {x y z : A} → (p : x ≡ y) → (q : y ≡ z) → (u : B x) → Set b
+W {z = z} p q u = Σ (B z) (λ value → value ≡ transport B (p ∙ q) u)

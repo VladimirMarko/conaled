@@ -309,6 +309,11 @@ For [contextual substitution and projection](research/language-programme/graft.m
 run `bash experiments/expressions/graft/replay.sh` after changes to the
 packet reader, typed environment lifting or projection proof translation.
 
+For the [identity proof surfaces](research/language-programme/dialects.md#replay-and-caller-effort),
+run `lake build SquareKit.Internal.DependentJudgments.ReferencePath` then
+`bash experiments/expressions/dialects/replay.sh` after changing the
+reader, comparison corpus or reference rules.
+
 For [unknown indices](research/language-programme/unknown.md#replay),
 run `bash experiments/expressions/unknown/replay.sh` after changes to
 packet choices, the projection template or the staged stack program.
