@@ -887,3 +887,21 @@ The same function on (2,3) now selects 3 instead of 2. Specialize the
 operation at the representation before entering the local scope if the
 choice matters. The dependent coordinate proof uses `List.get_of_eq`
 with the installed prefix equality and works in both cases.
+
+## A bounded list check enumerated every function (#1139)
+
+The [unary checker](language-programme/projects/frontier.md) has a
+finite carrier X which is itself a pair of function spaces. With a
+`Fintype X` instance in scope, the old expression
+`decide (∀ x ∈ rows, P x)` selected
+`Fintype.decidableForallFintype` on X followed by a membership test.
+Under `set_option pp.explicit true in`, print the definition and look for
+the outer quantifier and its enumeration. In this case it includes
+`Pi.instFintype`. This is different from `Fintype.decidablePiFintype`,
+which tests two functions for equality over their inputs.
+
+Use `rows.all fun x => decide (P x)` for the intended bounded traversal.
+`List.all_eq_true` and `decide_eq_true_eq` recover the specification.
+The same logical certificate now runs on 64 rows in a space with
+4 × 64^64 elements. Inspect the implicit arguments even when the
+small example and the proof both pass.

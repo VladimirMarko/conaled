@@ -37,6 +37,11 @@ can inspect the entire domain and inspection itself can be expensive.
 These bounds count logical tests, excluding evaluation of the
 supplied functions, Lean elaboration and representation costs.
 
+[Reachable search](frontier.md) finds this certificate directly.
+The verifier now traverses the supplied list explicitly. The previous
+bounded quantifier could enumerate the ambient function space before
+filtering by list membership. The logical obligations are unchanged.
+
 ## Why the test is exact
 
 A term has just one leaf. Follow it outwards, recording each change

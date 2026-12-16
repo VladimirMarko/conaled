@@ -889,6 +889,7 @@ import Examples.ProjectWords
 import Examples.ProjectReadings
 import Examples.UnaryCertificate
 import Examples.UnaryDepth
+import Examples.UnaryOrbit
 import Examples.UnaryBranch
 import Examples.WordLookup
 import Examples.SlotLibrary.Demand
