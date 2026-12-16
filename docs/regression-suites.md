@@ -200,6 +200,11 @@ For [selected imports and shared prefix laws](research/language-programme/projec
 run `bash experiments/expressions/groups/replay.sh GUARDED DRAW` on evidence
 directories from the guarded and draw replays after changing library
 selection, the providers or the prefix consumers.
+For [affected lexical lookups](research/lexical.md#replay), run
+`lake build Examples.LexicalWork` and
+`lake env python3 experiments/expressions/lexical/test_lookup.py`
+after changing those catalogs or selectors, the Cross or TapeExample
+fixtures, resolution policy, read masks or occurrence reporting.
 For [stream transport](research/language-programme/projects/transport.md),
 run `bash experiments/expressions/transport/replay.sh` when changing
 the product comparison, Cantor example or authored bit stream.

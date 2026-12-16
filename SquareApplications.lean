@@ -358,6 +358,7 @@ import Examples.StyleHints
 import Examples.StyleFirsts
 import Examples.StyleTouch
 import Examples.StyleFallback
+import Examples.LexicalWork
 import Examples.StyleWarmCases
 import Examples.StyleRestartCases
 import Examples.StyleFlushCases
