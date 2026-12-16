@@ -112,7 +112,8 @@ def line (label : String) (s : Vertex n) (base ds : List (Edit n)) : Except Stri
     count.restored,count.arrivals]
   return s!"{label} {stats} {[common,reverse,extra,common+budget,common+reverse+old.charge,common+reverse+count.charge]}"
 
-def report : Except String (List String) := do
+def workloads (line : {k : Nat} → String → Vertex k → List (Edit k) →
+    List (Edit k) → Except String String) : Except String (List String) := do
   let root : Fin 32 := 0
   let bridge : Edit 32 := ⟨0,1,false⟩
   let leaf : Edit 32 := ⟨30,31,false⟩
@@ -137,6 +138,8 @@ def report : Except String (List String) := do
     ← line "outside" root (chain 32) reps,
     ← line "sparse" root (chain 32) many,
     ← line "star" root star sweep]
+
+def report := workloads line
 
 def display : IO Unit := do
   match report with

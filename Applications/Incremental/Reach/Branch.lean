@@ -16,10 +16,14 @@ theorem border_eq (r : Rows n) (v b : Marks n) (ds : List (Vertex n))
   rw [incoming_iff]
   simp [border,chosen,m,edges,and_assoc]
 
-def Family.repair (d : Family n) (g r : Rows n) (ds : List (Vertex n)) :=
-  let b := wipe false ds d.seen
-  let t : Forest n := ⟨b,wipe none ds d.parent,[]⟩
+def recoverFrom (seen : Marks n) (parent : Store n (Option (Vertex n)))
+    (g r : Rows n) (ds : List (Vertex n)) :=
+  let b := wipe false ds seen
+  let t : Forest n := ⟨b,wipe none ds parent,[]⟩
   Agenda.run g n (enter b (border r ds) ⟨t,[]⟩)
+
+def Family.repair (d : Family n) (g r : Rows n) (ds : List (Vertex n)) :=
+  recoverFrom d.seen d.parent g r ds
 
 theorem Family.repair_spec {g r : Rows n} {d : Family n} {ls : List (Arc n)}
     (h : Certified s e (d.withLinks ls)) (hc : edges d.child = chosen ls)
@@ -37,7 +41,7 @@ theorem Family.repair_spec {g r : Rows n} {d : Family n} {ls : List (Arc n)}
   refine ⟨?_,dropKids_eq h.rooted del hit hc⟩
   change wipe false ds d.seen = (prune s a ls).seen at seen
   change wipe none ds d.parent = (prune s a ls).parent at parent
-  simp only [repair,seen,parent,← Agenda.run_past,← Agenda.enter_past]
+  simp only [repair,recoverFrom,seen,parent,← Agenda.run_past,← Agenda.enter_past]
   exact cert
 
 structure Template (n : Nat) where
