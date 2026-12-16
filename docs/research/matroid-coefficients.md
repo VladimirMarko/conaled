@@ -526,6 +526,39 @@ in the two-pair example loses one rank and leaves an even pair. Both
 directions contribute to the radical. Removing one prohibition and
 adding one in the other pair is a shortest repair.
 
+### Separating lost rank from surviving bicycles
+
+For a binary matroid M on finite labels with full ground, the
+[distance from a forbidden set S](../../Applications/Matroid/MinorDistance.lean)
+to an odd avoiding count is the rank lost by deleting S plus the bicycle
+dimension of the deletion. For required labels the distance is the nullity
+of S plus the bicycle dimension of the contraction. Both formulas count
+changes to constraints on the original bases.
+
+To see the splitting, [zero the coordinates in S](../../Applications/Matroid/MaskedProjection.lean)
+and keep the ambient label type. Over any field this projection takes
+the masked radical onto the ordinary radical of the image. Pairing two
+projected vectors gives the same result as projecting just the second.
+The kernel on the radical consists of all original space vectors supported
+inside S. Its dimension is the rank lost in projection.
+
+For the binary row space, projection gives the cocycle space of the deletion.
+Indeed, [contracting S projects cycles](../../Applications/Matroid/BinaryMinors.lean)
+and restricting to S keeps precisely the cycles supported there. Every
+circuit after contraction lifts to a circuit by adding some contracted
+labels. This puts the contracted cycle space inside the image, while
+the restricted cycle space lies in the kernel. Their corank lower bounds
+already sum to the dimension of the original cycle space, so both inclusions
+are equalities. Applied to the dual, this identifies the projected rows.
+A projected row belongs to the surviving radical precisely when it is
+also a cycle of the deletion, hence a bicycle. Duality gives the result
+for required labels.
+
+[Two parallel labels](../../Examples/MatroidMinorDistance.lean) give a
+pure rank loss when both are forbidden and a pure bicycle contribution
+when neither is forbidden. With two parallel pairs and one pair forbidden,
+both contributions are one.
+
 ### Circuit vectors and the column kernel
 
 Take spanning columns over a field on a finite enumeration of labels.

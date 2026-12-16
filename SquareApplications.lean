@@ -1455,6 +1455,7 @@ import Examples.MatroidWeakFieldRecovery
 import Examples.MatroidThreeTerm
 import Examples.MatroidSeparated
 import Examples.MatroidLocalExchange
+import Examples.MatroidMinorDistance
 import Examples.MatroidComponentTransport
 import Examples.MatroidBounded
 import Examples.MatroidDegenerate
