@@ -196,6 +196,10 @@ For [bounded histories](research/language-programme/projects/windows.md),
 pass the directory printed by that replay to
 `bash experiments/expressions/windows/replay.sh DIRECTORY` after changing
 the wiring, lag analysis, feedback bodies or source tariffs.
+For [selected imports and shared prefix laws](research/language-programme/projects/groups.md),
+run `bash experiments/expressions/groups/replay.sh GUARDED DRAW` on evidence
+directories from the guarded and draw replays after changing library
+selection, the providers or the prefix consumers.
 For [stream transport](research/language-programme/projects/transport.md),
 run `bash experiments/expressions/transport/replay.sh` when changing
 the product comparison, Cantor example or authored bit stream.

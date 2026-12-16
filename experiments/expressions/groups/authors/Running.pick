@@ -1,0 +1,4 @@
+@Counter N zero add yes Eq refl Stream guarded delay recur zip ref Code solve
+(def count ((s (Stream N))) (Code N) (delay zero (zip add (ref s) recur)))
+(prove safe ((s (Stream N))) (Eq (guarded (count s)) yes) (refl yes))
+(def running ((s (Stream N))) (Stream N) (solve (count s) (safe s) zero))
