@@ -1,0 +1,2 @@
+Write the entire def goal in one line with explicit result, in the exact format of v. Use grouped implicit x y z then individually typed binders p q r s t u in that order. The new paths r, s, t have the same role as p with their own endpoints. Use only parentheses, these arguments, transport B and v in the body. transport B p u transports from x to y on p. The call v p q u performs p then q with endpoints inferred. Adapt path arguments to the requested endpoints.
+Keep individual arguments bare. Use parentheses only around complete nested applications in the body.

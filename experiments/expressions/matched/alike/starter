@@ -1,0 +1,5 @@
+variable a b : Level
+variable A : Set a
+variable B : A → Set b
+v : {x y z : A} → (p : x ≡ y) → (q : y ≡ z) → (u : B x) → B z
+v p q u = transport B q (transport B p u)

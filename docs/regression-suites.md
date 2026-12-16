@@ -314,6 +314,10 @@ run `lake build SquareKit.Internal.DependentJudgments.ReferencePath` then
 `bash experiments/expressions/dialects/replay.sh` after changing the
 reader, comparison corpus or reference rules.
 
+For [the matched transport edits](research/language-programme/matched.md#replay),
+use the same build, then run `bash experiments/expressions/matched/replay.sh`
+after changing the trial corpus, reader or grading controls.
+
 For [unknown indices](research/language-programme/unknown.md#replay),
 run `bash experiments/expressions/unknown/replay.sh` after changes to
 packet choices, the projection template or the staged stack program.

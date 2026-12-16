@@ -1,0 +1,32 @@
+set -eu
+export LEAN_PATH="$PWD:$LEAN_PATH"
+mkdir cases
+echo 'ps t q r' >cases/path
+python3 -B compile.py cases
+(cd cases; lean -j1 -EhasSorry -o Gold.olean Gold.lean)
+for mode in lean alike slean;do
+  echo no >"$mode/decision"
+  sep=':='
+  if [ "$mode" = lean ];then
+    body='hB.transport hz hx hr (hB.transport hy hz hq (hB.transport hy hy ht (v hB hx hy hy hp hs hu)))'
+    changed='hB.transport hz hx hr (hB.transport hy hz hq (hB.transport hy hy hs (v hB hx hy hy hp ht hu)))'
+    inline='hB.transport hz hx hr (hB.transport hy hz hq (v hB hy hy hy hs ht (hB.transport hx hy hp hu)))'
+  else
+    body='transport B r (transport B q (transport B t (v p s u)))'
+    changed='transport B r (transport B q (transport B s (v p t u)))'
+    inline='transport B r (transport B q (v s t (transport B p u)))'
+    if [ "$mode" = alike ];then sep='=';fi
+  fi
+  for m in body changed inline;do
+    printf '%s %s %s\n' "$(cat "$mode.sig")" "$sep" "${!m}" >"$mode/answer"
+    if python3 -B grade.py "$mode" "$mode" cases "$mode-$m"; then
+      test "$m" = body
+    else
+      test "$m" != body
+      case "$m" in
+        changed) grep -F 'required derivation' "$mode-$m/feedback";;
+        inline) grep -F 'location of earlier calls' "$mode-$m/feedback";;
+      esac
+    fi
+  done
+done

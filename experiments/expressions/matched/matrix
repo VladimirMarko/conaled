@@ -1,0 +1,37 @@
+set -eu
+export LEAN_PATH="$PWD:$LEAN_PATH"
+lean -j1 -EhasSorry -o Root.olean Root.lean
+python3 -B contract.py
+for stage in first second;do
+  python3 -B compile.py "$stage"
+  python3 -B pack.py "$stage"
+  (
+    cd "$stage"
+    export LEAN_PATH="$PWD:$LEAN_PATH"
+    for n in Gold Bundled BundleCheck;do
+      lean -j1 -EhasSorry -o "$n.olean" "$n.lean"
+    done
+  )
+  for mode in lean alike slean;do
+    for sample in runs/"$stage"/"$mode"/[123];do
+      test -d "$sample" || continue
+      cmp "$sample/starter" "$mode/starter"
+      out="$sample/replay"
+      if python3 -B grade.py "$sample" "$mode" "$stage" "$out";then
+        grep -qx accepted "$sample/feedback"
+        cmp "$sample/Candidate.lean" "$out/Candidate.lean"
+        cmp "$sample/Test.lean" "$out/Test.lean"
+        (
+          cd "$out"
+          export LEAN_PATH="$PWD:$LEAN_PATH"
+          lean -j1 -EhasSorry -o Test.olean Test.lean
+        )
+      else
+        ! grep -qx accepted "$sample/feedback" || exit 1
+        cmp "$sample/feedback" "$out/feedback"
+      fi
+    done
+  done
+done
+bash negative
+python3 -B stats.py

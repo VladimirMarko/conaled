@@ -1,0 +1,3 @@
+universe a b
+variable {A : Type a} {B : A → Type b}
+def v {x y z : A} (p : Id x y) (q : Id y z) (u : B x) : B z := transport B q (transport B p u)

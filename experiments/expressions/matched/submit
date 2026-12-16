@@ -1,0 +1,18 @@
+set -eu
+sourcepath=$PWD
+mode=$(basename "$PWD")
+cd ..
+root=$PWD
+stage=$(cat stage)
+trial=$root/runs/$stage/$mode
+mkdir -p "$trial"
+test "$(date +%s)" -le "$(($(cat "$trial/start")+600))"
+cmp "$root/$mode/starter" "$root/locked/$mode/starter"
+for n in 1 2 3;do
+ if [ ! -d "$trial/$n" ];then
+   cd "$root/project"
+   exec direnv exec . lake env python3 -B "$root/grade.py" "$sourcepath" "$mode" "$root/$stage" "$trial/$n"
+ fi
+ if grep -qx accepted "$trial/$n/feedback";then exit 1;fi
+done
+exit 1
