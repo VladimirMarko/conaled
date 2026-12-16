@@ -366,6 +366,7 @@ import Examples.WordLocalWork
 import Examples.WordRouteWork
 import Examples.WordUnionWork
 import Examples.WordPendingWork
+import Examples.WordSplitWork
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces

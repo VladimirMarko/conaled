@@ -1,9 +1,58 @@
 import Applications.Parallel.PrefixReader
 
-/-! A pending list with a reversed suffix and an upper bound.
+/-! A scheduler parameterized by minimum removal and notification.
+Its first instance uses a reversed suffix and an upper bound.
 The view agrees with ordinary insertion even when the bound is loose. -/
 
 namespace Applications.Parallel.PrefixDAG.Sparse
+namespace FrontierRun
+
+variable {Q M : Type} [Monoid M] [DecidableEq M]
+variable (pop : Q → Option (Nat × Q)) (push : Q → List Nat → Q)
+variable (read : Nat → Option Gate) (seed : Nat → Measure M) (f : Reader.Read)
+
+def run : Nat → Store M → Q → Store M × List (Nat × Bool)
+  | 0,t,_ => (t,[])
+  | fuel+1,t,q =>
+    match pop q with
+    | none => (t,[])
+    | some (i,u) =>
+      let a := updateAt read seed t i
+      let v := if a.2 then push u (f (i+2)) else u
+      let z := run fuel a.1 v
+      (z.1,(i,a.2)::z.2)
+
+/-- A queue simulation preserves the store and the ordered change trace
+through every fuel cutoff. Only changed gates notify their consumers. -/
+theorem agrees (rel : Q → List Nat → Prop)
+    (remove : ∀ {q xs}, rel q xs → match pop q with
+      | none => xs = []
+      | some (x,u) => ∃ ys, xs = x::ys ∧ rel u ys)
+    (extend : ∀ {q xs}, rel q xs → ∀ ys, rel (push q ys) (notify xs ys).1)
+    (fuel : Nat) (t : Store M) {q : Q} {xs : List Nat} (h : rel q xs) :
+    let a := Reader.run read seed f fuel t xs
+    run pop push read seed f fuel t q = (a.1,Reader.visits a.2) := by
+  induction fuel generalizing t q xs with
+  | zero => rfl
+  | succ k ih =>
+    have spec := remove h
+    cases e : pop q with
+    | none =>
+      rw [e] at spec
+      rw [run,e,show xs = [] from spec]
+      rfl
+    | some p =>
+      obtain ⟨i,u⟩ := p
+      rw [e] at spec
+      obtain ⟨ys,rfl,g⟩ := spec
+      simp only [run,e,Reader.run,Reader.signal]
+      split
+      · rw [ih _ (extend g (f (i+2)))]
+        rfl
+      · rw [ih _ g]
+        rfl
+end FrontierRun
+
 namespace Pending
 structure Queue where
   front : List Nat
@@ -112,44 +161,27 @@ theorem popped (q : Queue) :
 variable {M : Type} [Monoid M] [DecidableEq M]
 variable (read : Nat → Option Gate) (seed : Nat → Measure M) (f : Reader.Read)
 
-def run : Nat → Store M → Queue → Store M × List (Nat × Bool)
-  | 0,t,_ => (t,[])
-  | fuel+1,t,q =>
-    match pop q with
-    | none => (t,[])
-    | some (i,u) =>
-      let a := updateAt read seed t i
-      let v := if a.2 then pushAll u (f (i+2)) else u
-      let z := run fuel a.1 v
-      (z.1,(i,a.2)::z.2)
+abbrev run := FrontierRun.run pop pushAll read seed f
 
 theorem agrees (fuel : Nat) (t : Store M) {q : Queue} (h : Good q) :
     let a := Reader.run read seed f fuel t (view q)
     run read seed f fuel t q = (a.1,Reader.visits a.2) := by
-  induction fuel generalizing t q with
-  | zero => rfl
-  | succ k ih =>
-    have spec := popped q
-    cases e : pop q with
-    | none =>
-      rw [e] at spec
-      rw [run,e,show view q = [] from spec]
-      rfl
-    | some p =>
-      obtain ⟨i,u⟩ := p
+  apply FrontierRun.agrees pop pushAll read seed f (fun q xs => Good q ∧ view q = xs)
+  · rintro p _ ⟨g,rfl⟩
+    have spec := popped p
+    cases e : pop p with
+    | none => rw [e] at spec; exact spec
+    | some pair =>
+      obtain ⟨i,u⟩ := pair
       rw [e] at spec
       obtain ⟨v,c⟩ := spec
-      have g : Good u := by
-        intro j m
-        rw [c]
-        exact h j (v ▸ List.mem_cons_of_mem i m)
-      have r := pushed g (f (i+2))
-      simp only [run,e,v,Reader.run,Reader.signal]
-      split
-      · rw [ih _ r.1,r.2]
-        rfl
-      · rw [ih _ g]
-        rfl
+      refine ⟨view u,v,?_,rfl⟩
+      intro j m
+      rw [c]
+      exact g j (v ▸ List.mem_cons_of_mem i m)
+  · rintro p _ ⟨g,rfl⟩
+    exact pushed g
+  · exact ⟨h,rfl⟩
 
 def beginWith (xs : List Nat) : Queue := ⟨xs,[],xs.getLast?.getD 0⟩
 
