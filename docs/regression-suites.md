@@ -317,6 +317,10 @@ Examples.BindingLibrary, Examples.ProjectEntry and Examples.ExpressionLibrary.
 Use this when changing the generated project bodies, captured diagnostics
 or handling of a protected argument.
 
+For [nearby library signatures](research/language-programme/signature.md#replay),
+run `bash experiments/expressions/signature/replay.sh` with the same prerequisites
+after changing application mapping, signature retrieval or the fold comparison.
+
 For [discovery by goal](research/language-programme/discovery.md#replay),
 pass the contextual replay directory to
 `bash experiments/expressions/discovery/replay.sh "$base"` after changes
