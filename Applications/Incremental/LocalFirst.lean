@@ -1,3 +1,4 @@
+import Applications.Incremental.Ordered.Reweight
 import Applications.Incremental.SupportHint
 import Applications.Incremental.Ordered.Edit
 
@@ -67,13 +68,16 @@ theorem past (m : Format A K) (v : K → Bool) {k n : Nat} {xs : List A}
     rw [scan,ih h]
     cases (m.key x).filter v <;> simp [lt]
 
-def query (f : K → Bool) (k n : Nat) : Segment A (First K) → Option (Nat × K)
+def queryWith {M : Type} [Monoid M] (read : M → First K) (f : K → Bool) (k n : Nat) : Segment A M → Option (Nat × K)
   | .empty => none
-  | .leaf _ p => if k ≤ n then (p.event.filter (fun e => f e.2)).map (n,·.2) else none
+  | .leaf _ p => if k ≤ n then ((read p).event.filter (fun e => f e.2)).map (n,·.2) else none
   | .node _ p l r =>
-    if n + p.width ≤ k then none else
-    shortcut f k (atOrigin n p.event) fun _ =>
-      query f k n l <|> query f k (n+l.effect.width) r
+    if n + (read p).width ≤ k then none else
+    shortcut f k (atOrigin n (read p).event) fun _ =>
+      queryWith read f k n l <|> queryWith read f k (n+(read l.effect).width) r
+
+abbrev query (f : K → Bool) (k n : Nat) (u : Segment A (First K)) :=
+  queryWith id f k n u
 
 theorem query_eq {m : Format A K} {w v f : K → Bool} (cover : ∀ k, v k = (w k && f k))
     {u : Segment A (First K)} {xs : List A} (h : u.Represents (weight m w) xs) (k n : Nat) :
@@ -82,10 +86,10 @@ theorem query_eq {m : Format A K} {w v f : K → Bool} (cover : ∀ k, v k = (w 
   | empty => rfl
   | leaf x =>
     cases e : m.key x with
-    | none => simp [query,weight,scan,e]
+    | none => simp [query,queryWith,weight,scan,e]
     | some a =>
       cases hw : w a <;> cases hf : f a <;> by_cases ok : k ≤ n <;>
-        simp [query,weight,e,scan,Option.filter,cover,hw,hf,ok]
+        simp [query,queryWith,weight,e,scan,Option.filter,cover,hw,hf,ok]
   | @join l r xs ys hl hr il ir =>
     have a := summary_eq m w (xs++ys) n
     rw [← (Segment.Represents.join hl hr).effect_eq] at a
@@ -98,6 +102,20 @@ theorem query_eq {m : Format A K} {w v f : K → Bool} (cover : ∀ k, v k = (w 
     split
     · exact (past m v (by assumption)).symm
     · exact check_first m cover k n _
+
+theorem queryWith_eq {M : Type} [Monoid M] (m : Format A K) (read : M →* First K) {f : A → M} {w v g : K → Bool}
+    (point : ∀ a, read (f a) = weight m w a)
+    (cover : ∀ k, v k = (w k && g k)) {t : Segment A M} {xs : List A}
+    (h : t.Represents f xs) (k n : Nat) :
+    queryWith read g k n t = scan k v m n xs := by
+  refine Eq.trans ?_ (LocalFirst.query_eq cover (h.project read point) k n)
+  clear h
+  induction t generalizing n with
+  | empty | leaf => rfl
+  | node i v l r il ir =>
+    simp only [Segment.project,LocalFirst.query,queryWith,Segment.project_effect,id]
+    unfold LocalFirst.query at il ir
+    rw [il,ir]
 
 abbrev Index (A K : Type) := Segment A (First K)
 

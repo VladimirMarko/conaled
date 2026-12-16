@@ -354,6 +354,7 @@ import Examples.StyleRelativeCases
 import Examples.StyleBalanced
 import Examples.StyleHints
 import Examples.StyleFirsts
+import Examples.StyleTouch
 import Examples.StyleWarmCases
 import Examples.StyleRestartCases
 import Examples.StyleFlushCases
