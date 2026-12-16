@@ -822,6 +822,31 @@ empty ground, zero and full rank, and a loop exchanging roles with a
 coloop. Over the binary field the line spanned by (1, 1) equals its
 own annihilator. Complementary dimensions need not give a direct sum.
 
+### The sign of a complementary minor
+
+Fix an enumeration of the labels by two position blocks of lengths $r,s$.
+For any other enumeration $(b,c)$ in those blocks write $o(b,c)$ for its
+permutation sign relative to the reference, interpreted in the tract.
+The [signed complement](../../Applications/Matroid/SignedComplement.lean)
+of alternating nonzero coordinates $p$ has value $q(c)=o(b,c)p(b)$.
+Permuting $b$ multiplies both factors by the same sign, whose square is one.
+A repeated label in $c$ gives zero directly, even when epsilon is one.
+Changing the reference scales all entries by one common sign. The nonzero
+sets are exactly complementary bases.
+
+Swapping across the two blocks changes the orientation once, so at $p(b)\ne0$
+
+$$
+\frac{q(c[j\gets b_i])}{q(c)}
+= \epsilon\,\frac{p(b[i\gets c_j])}{p(b)}.
+$$
+
+The [parallel pair over the rationals](../../Examples/MatroidSignedComplement.lean)
+has ratio $-1$ where an unsigned complement would give $1$. A loop gives a
+zero numerator. These calculations use only alternation and nonvanishing.
+Preservation of weak and strong relations and comparison to annihilators
+remain separate questions in #1254.
+
 ### Transporting duality
 
 A label equivalence transports [rows and their subspace](../../Applications/Matroid/FieldTransport.lean)
