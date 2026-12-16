@@ -593,6 +593,42 @@ the second minimum matters. Forbidding one leaves two bases. Withdrawing
 the prohibition leaves three, while forbidding a second label leaves one.
 Both changes are shortest, but only the second preserves the prohibition.
 
+### Signed costs and greedy basis changes
+
+Assign each label an integer cost of inclusion. Begin at the set N of
+negative-cost labels. The [cost of any target T](../../Applications/Matroid/MaskCost.lean)
+equals the cost of N plus the sum of absolute costs on N ∆ T. At this
+starting set we can use the coordinate matroid of the radical to solve
+the entire optimization problem.
+
+Indeed, for a field subspace on finite labels, every feasible change
+[spans that matroid](../../Applications/Matroid/GreedyMask.lean)
+because it determines all radical vectors. Every basis change itself
+gives a feasible target. We may therefore shrink any feasible change
+to a basis without increasing its cost. A feasible target minimizes
+cost exactly when its change contains a minimum absolute-cost basis
+and all remaining changes have zero cost. With no zero costs the
+change itself must be a minimum basis.
+
+The [greedy scan](../../Applications/Matroid/GreedyBasis.lean) accepts
+a label when it preserves independence. Supply a covering list in
+nondecreasing absolute cost, breaking ties by the order of occurrence.
+Given a competing basis containing the accepted labels, exchange the
+next accepted label into it if necessary. The displaced label still lay
+in the unprocessed list and therefore costs at least as much. This
+exchange argument works for any finite matroid and a sorted list of
+integer weights. The scan takes an independence oracle. Its field
+specialization uses classical decidability.
+
+For [odd counts on finite full binary ground](../../Applications/Matroid/BinaryOptimization.lean),
+use the dual circuit span for forbidden labels and the circuit span
+for required labels. [Two parallel labels](../../Examples/MatroidOptimization.lean)
+with costs −3 and −1 start both forbidden. Greedy removes the latter.
+With three parallel labels of zero cost, changing two prohibitions
+from the empty set is optimal even though the radical has dimension
+zero. A single prohibition leaves an even count, so feasibility
+still matters when extra changes are free.
+
 ### Circuit vectors and the column kernel
 
 Take spanning columns over a field on a finite enumeration of labels.

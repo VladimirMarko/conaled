@@ -1454,6 +1454,7 @@ import Examples.CompositionalStructureIdentity
 import Examples.SharedCubicalConstructors
 import Examples.SharedSigmaFilling
 import Examples.SharedRepresentableClassification
+import Examples.MatroidOptimization
 import Examples.MatroidPresentations
 import Examples.MatroidCoefficients
 import Examples.MatroidWeakField
