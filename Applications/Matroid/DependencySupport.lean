@@ -74,20 +74,28 @@ theorem column_dep (I : Set E) :
   push Not
   simp only [and_comm]
 
-theorem column_isCircuit (C : Set E) :
-    (columnMatroid v hv).IsCircuit C ↔
-      Minimal (fun S ↦ ∃ x ∈ dependencySpace v, x ≠ 0 ∧ support x = S) C := by
+omit [Fintype E] in
+/-- A support test for dependence identifies the circuits. No closure
+properties of the family of functions are needed. -/
+theorem circuit_iff_minimal_support {A : Type*} [Zero A] {M : _root_.Matroid E}
+    (P : (E → A) → Prop) (h : ∀ I, M.Dep I ↔ ∃ x, P x ∧ x ≠ 0 ∧ support x ⊆ I) (C : Set E) :
+    M.IsCircuit C ↔ Minimal (fun S ↦ ∃ x, P x ∧ x ≠ 0 ∧ support x = S) C := by
   rw [_root_.Matroid.isCircuit_iff]
   constructor
   · rintro ⟨hd,hm⟩
-    obtain ⟨x,hx,hn,hs⟩ := (column_dep v hv C).mp hd
-    refine ⟨⟨x,hx,hn,hm ((column_dep v hv _).mpr ⟨x,hx,hn,Subset.rfl⟩) hs⟩,?_⟩
-    rintro _ ⟨y,hy,hn,rfl⟩ h
-    exact (hm ((column_dep v hv _).mpr ⟨y,hy,hn,Subset.rfl⟩) h).ge
+    obtain ⟨x,hx,hn,hs⟩ := (h C).mp hd
+    refine ⟨⟨x,hx,hn,hm ((h _).mpr ⟨x,hx,hn,Subset.rfl⟩) hs⟩,?_⟩
+    rintro _ ⟨y,hy,hn,rfl⟩ hs
+    exact (hm ((h _).mpr ⟨y,hy,hn,Subset.rfl⟩) hs).ge
   · rintro ⟨⟨x,hx,hn,rfl⟩,hm⟩
-    refine ⟨(column_dep v hv _).mpr ⟨x,hx,hn,Subset.rfl⟩,?_⟩
+    refine ⟨(h _).mpr ⟨x,hx,hn,Subset.rfl⟩,?_⟩
     intro D hd hs
-    obtain ⟨y,hy,hn,ht⟩ := (column_dep v hv D).mp hd
+    obtain ⟨y,hy,hn,ht⟩ := (h D).mp hd
     exact hs.antisymm ((hm ⟨y,hy,hn,rfl⟩ (ht.trans hs)).trans ht)
+
+theorem column_isCircuit (C : Set E) :
+    (columnMatroid v hv).IsCircuit C ↔
+      Minimal (fun S ↦ ∃ x ∈ dependencySpace v, x ≠ 0 ∧ support x = S) C :=
+  circuit_iff_minimal_support (· ∈ dependencySpace v) (column_dep v hv) C
 
 end Applications.Matroid.FieldPlucker

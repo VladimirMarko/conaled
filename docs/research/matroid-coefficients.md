@@ -500,6 +500,28 @@ positive there. The [examples](../../Examples/MatroidPositive.lean)
 give both outcomes on a single configuration and show the effect
 of dropping a constraint.
 
+### Cocircuits from row supports
+
+Every member of the row space evaluates a linear form on the labelled
+columns. Thus a label lies outside the span of a set of columns
+exactly when a [separating row](../../Applications/Matroid/RowSupport.lean)
+vanishes on that set and is nonzero at the label. In one direction
+the linear form vanishes on the entire span. In the other, a linear
+form on the quotient separates the image of the chosen column from zero.
+
+For spanning columns on finite labels, the complement of K fails to
+span precisely when K contains the support of a nonzero row. This is
+dependence in the dual matroid. The same [minimal support argument](../../Applications/Matroid/DependencySupport.lean)
+as for circuits now gives cocircuits as the minimal nonempty row supports.
+
+Over an ordered field the [positive alternative](../../Applications/Matroid/PositiveCocircuits.lean)
+therefore gives either a nonnegative circuit dependency or a nonnegative
+row with cocircuit support, positive at the specified label. The
+[opposite columns](../../Examples/MatroidRowSupport.lean) illustrate
+why signs matter. They form a cocircuit, yet every row supported on
+that pair has entries summing to zero. The positive witness here
+is a dependency.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
