@@ -918,6 +918,7 @@ import Examples.ProjectReadings
 import Examples.UnaryCertificate
 import Examples.UnaryDepth
 import Examples.UnaryOrbit
+import Examples.PowerActions
 import Examples.BranchingAlarm
 import Examples.BranchingVote
 import Examples.BranchingTags

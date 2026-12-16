@@ -361,6 +361,9 @@ run `bash experiments/expressions/tariff/replay.sh` when changing the ordinary
 handler interpretation, fork policies or their cost predictions.
 For changes to [associative iteration](research/language-programme/addition.md#replay),
 run `bash experiments/expressions/addition/replay.sh`. It includes the sharing replay.
+For [binary schedules on weaker laws](research/language-programme/projects/powers.md),
+run `bash experiments/expressions/powers/replay.sh` after changes to the
+power criteria, emitted schedules or their accounting. It includes addition.
 For [compressed word queries](research/language-programme/compressed/README.md#replay),
 run `bash experiments/expressions/compressed/replay.sh` after changes to the
 stateful stack interpreter, network index, word lookup, either grouping,
