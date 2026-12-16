@@ -1451,6 +1451,7 @@ import Examples.MatroidComponentTransport
 import Examples.MatroidBounded
 import Examples.MatroidDegenerate
 import Examples.MatroidUniformObstruction
+import Examples.MatroidIntersections
 import Examples.MatroidCharts
 import Examples.MatroidChartOverlap
 import Examples.MatroidChartRing

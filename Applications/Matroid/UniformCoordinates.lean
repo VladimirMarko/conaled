@@ -1,3 +1,4 @@
+import Applications.Matroid.TermSupport
 import Applications.Matroid.CorankRelations
 
 /-! # Exchange and term counts on uniform coordinate supports -/
@@ -40,25 +41,18 @@ theorem FullSupport.term_count {p : PluckerCoordinates F E (n+1)} (hp : p.FullSu
     {x : Fin (n+2) → E} {y : Fin n → E} (hx : Function.Injective x)
     (hy : Function.Injective y) :
     nonzeroCount (Finset.univ.val.map (p.relationTerms x y)) = (range x \ range y).ncard := by
-  classical
-  let s := Finset.univ.filter (fun i ↦ p.relationTerms x y i ≠ 0)
-  have ht (i : Fin (n+2)) : i ∈ s ↔ x i ∉ range y := by
-    simp only [s,Finset.mem_filter,Finset.mem_univ,true_and]
-    refine ⟨fun h hi ↦ h (p.relationTerms_zero_of_mem x y i hi),fun hi ↦ ?_⟩
-    exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ Tract.epsilon_ne_zero)
-      (hp _ (hx.comp Fin.succAbove_right_injective)))
-      (hp _ (Fin.cons_injective_of_injective hi hy))
-  have he : x '' (s : Set (Fin (n+2))) = range x \ range y := by
+  rw [p.term_count_eq x y hx]
+  have he : p.termSupport x y = range x \ range y := by
     ext z
     constructor
     · rintro ⟨i,hi,rfl⟩
-      exact ⟨mem_range_self _,(ht i).mp hi⟩
+      exact ⟨mem_range_self _,fun h ↦ hi (p.relationTerms_zero_of_mem x y i h)⟩
     · rintro ⟨⟨i,rfl⟩,hi⟩
-      exact ⟨i,(ht i).mpr hi,rfl⟩
-  rw [← he,ncard_image_of_injective _ hx,ncard_coe_finset]
-  unfold nonzeroCount
-  rw [Multiset.countP_map]
-  rfl
+      refine ⟨i,?_,rfl⟩
+      exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ Tract.epsilon_ne_zero)
+        (hp _ (hx.comp Fin.succAbove_right_injective)))
+        (hp _ (Fin.cons_injective_of_injective hi hy))
+  rw [he]
 
 open Classical in
 /-- Constant value one on the uniform support when swapping preserves

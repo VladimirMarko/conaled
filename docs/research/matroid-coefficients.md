@@ -303,6 +303,33 @@ these are four terms. Changing coefficients to Krasner preserves all
 bases and makes the system strong by allowing every sum with at least
 two nonzero terms.
 
+### Which counts occur on arbitrary supports?
+
+For an injective long tuple, each [contributing label](../../Applications/Matroid/TermSupport.lean)
+gives one nonzero product. Deleting that label from the long tuple and
+adjoining it to the short tuple must both give bases. If a matroid has
+exactly the coordinate bases, choose any contributing label as pivot.
+The labels passing both tests form the [intersection](../../Applications/Matroid/IntersectionRelations.lean)
+of the fundamental circuit at the deletion basis and the fundamental
+cocircuit at the augmented basis, including the pivot itself.
+
+Conversely, pick a shared label of a circuit and a cocircuit. Extend
+the remaining circuit labels to a basis and prepend the pivot to a
+listing of that basis. Dependence keeps the pivot out of the basis.
+Do the same extension in the dual for the cocircuit, then remove the
+pivot from a listing of the complementary primal basis. Both tuples
+are injective and recover the exact intersection.
+
+Thus if nullity depends only on the nonzero count, [strong relations](../../Applications/Matroid/CountingIntersections.lean)
+are equivalent to allowing every circuit–cocircuit intersection size.
+Repeated labels are covered by the reduction to injective tuples.
+Zero is always allowed, and rank zero has no nonempty intersections.
+For weak coordinates over the counting tract on finite labels, only
+the upper bound remains since a singleton intersection is impossible.
+The [examples](../../Examples/MatroidIntersections.lean) recover the
+four-term obstruction on six labels and exhibit an intersection
+consisting of a parallel pair on a ground with a loop.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
