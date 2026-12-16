@@ -1,0 +1,3 @@
+Change stamp to evaluate child 0 first, with no new slots. Evaluate child 1 on the remaining tape under one fresh slot holding the whole word returned by child 0. Return just child 1's word and residual tape. Propagate failure from either child. Apply this convention to every stamp, including the child order in useStamp's arguments. Keep both old input words accessible.
+
+Build program as one useStamp. Its child 0 concatenates a draw with the second outer input in that order. Its child 1 concatenates the first outer input with the concatenation of the fresh slot and a second draw, using that exact grouping. Use the existing old operations in the joined language. Keep the fixed imports, preservation proof and checked entry as described in the guide.

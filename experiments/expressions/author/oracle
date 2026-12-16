@@ -1,0 +1,8 @@
+Independent meaning for arbitrary arguments and environment E. Child depths (0,1). If L(E,w) fails, fail. If L(E,w)=(a,t), the answer is R(a::E,t), including failure. No automatic copy of a in the output. Children of useStamp are L then R in that order.
+Let X,Y be the first and second outer words and let b,c each be one tape bit. For tape b c T child 0 gives (b Y,c T). Child 1 gives (X ((b Y) c),T), so the full output word is X b Y c. Any shorter input fails. Saved word 11 throughout.
+X Y tape -> word, remaining, saved
+0 0 001 -> 0000, 1, 11
+10 01 0110 -> 100011, 10, 11
+1 00 101 -> 11000, 1, 11
+01 11 0 -> exhausted, saved 11
+Coordinated mutation of direct, emission and local law: keep=true in all three. On its own this prepends b Y. Also replace the fresh-slot read in the client by a second read of the first outer input and remove the original leading first-input occurrence, i.e. child 1 becomes X ++ draw. This produces b Y X c with the same tape and saved value. It matches 0 0 001 but gives 001101 on 10 01 0110. The endpoint law can still hold. Check the local action separately with L=draw and R=constant X ignoring the slot to distinguish keep independently of program shape.

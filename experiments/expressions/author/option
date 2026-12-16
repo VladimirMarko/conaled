@@ -1,0 +1,1 @@
+You may ask for one proof goal at a time twice. Replace the entire proof body with ?step and run bash ../query then_ok (or any library or from alias). Restore a closed proof before submission. Report use and whether the inspection affected your edits.

@@ -244,6 +244,10 @@ keep both draw output directories. Run the extension replay after changing
 the sum construction, the tape actions, the interpretation theorem or
 the project interface.
 
+For [authoring a Draw operation](research/language-programme/projects/scoped-operation.md#replay),
+run `bash experiments/expressions/author/replay.sh` after changing the
+project translator, goal display, extension kit or Draw bindings.
+
 For [scoped reindexing](research/language-programme/projects/alignment.md#replay),
 keep all three directories above. Replay after changes to substitution,
 child or slot layout, handler restriction or the selected project bindings.

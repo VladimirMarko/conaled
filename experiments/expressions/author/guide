@@ -1,0 +1,13 @@
+Read Trial.forms and request. Edit only Trial.forms. Everything up to and including the evaluate import is frozen. Keep the declarations and interfaces, including names stamp, Input, Child, action, emit, local, extra, stable, useStamp, program and the entry. Keep the old language unchanged. Supply the new semantics, code, local law, binding counts and mixed client as requested. Use only these imports. No annotations, special host code, rewriting scripts or new tools. File size limit 9000 UTF-8 bytes.
+
+The old Kit combines direct, code and laws. make expects direct, code, then the theorem for each symbol. extend and preserve use both packages. Keep stable quantified over every old tree. correct applies to the whole extended language with an arbitrary saved stack. Endpoint law specializes this to the fixed saved stack.
+
+lhs indexes child 0, rhs child 1. atStart checks for zero. byBit Number bit a b gives a for red (false), b for blue (true). Number nilIndex is 0. Indexing children with cases puts lhs first, rhs second. Raw trees live in Large. More adds one variable. A closed-in-scope child still needs beneath first V nilIndex, and beneath first Letter one lifts an outer tree under a new binder. red reads the first input, blue the second. Included read consumes one bit. concat concatenates left to right. The unchanged old TapeExample implements ordinary concatenation by
+(thenDo blue nilIndex (p lhs) (p rhs))
+with code
+(compileThen g blue nilIndex (q lhs) (q rhs))
+and local proof
+(then_ok g e blue nilIndex (p lhs) (p rhs) (q lhs) (q rhs) (h lhs) (h rhs)).
+The general order for then_ok is target scope, store, keep flag, number of fresh slots, first and second semantic children, first and second compiled children, then matching hypotheses in execution order. The first child binds zero, the second gets the first result at every fresh slot. keep prepends the first result. Failure propagates. Existing aliases are callable as written. Consult the supplied example for SingleDraw and OpenFold provider bindings.
+
+Use ordinary shell editing. From this directory run bash ../submit to check. Stop on first successful ordinary run or after three attempts or ten minutes. Independent meaning checked afterwards. Record in report.md which inputs you read and how often, prior familiarity including any earlier exposure, edits, missing declarations, uncertainties, checks, errors and repairs. Do not inspect anything else or contact others.
