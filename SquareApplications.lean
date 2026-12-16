@@ -1508,6 +1508,7 @@ import Examples.MatroidChartOverlap
 import Examples.MatroidChartRing
 import Examples.MatroidChartField
 import Examples.MatroidChirotope
+import Examples.MatroidCocircuitVectors
 import Examples.MatroidSignedComplement
 import Examples.MatroidComplementRelations
 import Examples.MatroidTractDuality

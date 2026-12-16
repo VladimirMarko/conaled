@@ -8,10 +8,10 @@ namespace Applications.Matroid
 open Set Coefficients
 variable {F E : Type*} [CommGroupWithZero F] [NullRelation F] [Tract F]
 
-/-- Zero padding of a single opposite pair needs no closure under addition. -/
-theorem Coefficients.Tract.nullFamily_pair {ι : Type*} [Fintype ι] (f : ι → F)
-    {i j : ι} (hij : i ≠ j) (he : f j = Tract.epsilon * f i)
-    (hz : ∀ k, k ≠ i → k ≠ j → f k = 0) : NullFamily f := by
+/-- With just two possible nonzero terms, nullity forces them to be opposite. -/
+theorem Coefficients.Tract.nullFamily_pair_iff {ι : Type*} [Fintype ι] (f : ι → F)
+    {i j : ι} (hij : i ≠ j)
+    (hz : ∀ k, k ≠ i → k ≠ j → f k = 0) : NullFamily f ↔ f j = Tract.epsilon * f i := by
   classical
   let s := (Finset.univ.erase i).erase j
   have hu : (Finset.univ : Finset ι).val = i ::ₘ j ::ₘ s.val := by
@@ -25,13 +25,27 @@ theorem Coefficients.Tract.nullFamily_pair {ι : Type*} [Fintype ι] (f : ι →
     change k ∈ s at hk
     simp [s] at hk
     exact hz k hk.2 hk.1
-  rw [NullFamily,hu,Multiset.map_cons,Multiset.map_cons,he,hs,Multiset.map_const']
+  rw [NullFamily,hu,Multiset.map_cons,Multiset.map_cons,hs,Multiset.map_const']
   generalize s.val.card = n
   induction n with
-  | zero => exact Tract.null_pair _
+  | zero =>
+    rw [Multiset.replicate_zero]
+    refine ⟨fun h ↦ ?_,fun he ↦ he.symm ▸ Tract.null_pair _⟩
+    by_cases hi : f i = 0
+    · rw [hi,null_zero_cons,Tract.null_singleton_iff] at h
+      rw [hi,mul_zero,h]
+    have ht := Tract.scale (Units.mk0 (f i) hi)⁻¹ h
+    have he : (f i)⁻¹ * f j = Tract.epsilon := Tract.eq_epsilon (by simpa [hi] using ht)
+    rw [← he,mul_comm,← mul_assoc,mul_inv_cancel₀ hi,one_mul]
   | succ n ih =>
     rw [Multiset.replicate_succ,Multiset.cons_swap _ 0,Multiset.cons_swap _ 0,null_zero_cons]
     exact ih
+
+/-- Zero padding of a single opposite pair needs no closure under addition. -/
+theorem Coefficients.Tract.nullFamily_pair {ι : Type*} [Fintype ι] (f : ι → F)
+    {i j : ι} (hij : i ≠ j) (he : f j = Tract.epsilon * f i)
+    (hz : ∀ k, k ≠ i → k ≠ j → f k = 0) : NullFamily f := by
+  exact (Tract.nullFamily_pair_iff f hij hz).mpr he
 
 namespace PluckerCoordinates
 variable {n : ℕ} (p : PluckerCoordinates F E (n+1))

@@ -353,6 +353,37 @@ The [examples](../../Examples/MatroidIntersections.lean) recover the
 four-term obstruction on six labels and exhibit an intersection
 consisting of a parallel pair on a ground with a loop.
 
+### Recovering coordinates from cocircuit vectors
+
+For a nonzero basis tuple b and position i, replace entry i by f and
+divide by the original coordinate. At the pivot b(i) the result is one.
+The [chart](../../Applications/Matroid/CocircuitChart.lean) identifies
+the nonzero entries with the fundamental cocircuit by single exchange.
+Moving the pivot to the front gives the same ratio since both ordered
+tuples acquire the same sign.
+
+For weak coordinates compare two tails at a common pivot. Assume that
+every label on the second tail gives zero when prepended to the first.
+Exchange a first-tail label toward the second, keeping the pivot. In
+the relation with long tuple (f, pivot, new tail) and short tuple the
+old tail, at most three labels lie in the indexing difference. Every
+new-tail label contributes zero, leaving a pair of opposite terms.
+This proves equality of normalized values at f. Applying the equality
+to all the second-tail labels propagates the vanishing hypothesis.
+The gap decreases at each step, even on an infinite label set.
+
+Allow independent unit multiples of the resulting functions. On finite
+labels the [family](../../Applications/Matroid/CocircuitVectors.lean)
+recovers the dual matroid through its supports. Equality of supports
+within one family gives proportionality by the tail comparison, so
+equality of families recovers all normalized basis replacements and
+hence the projective class. Coefficient change takes the image and
+closes it under **target** units. Over fields these vectors are
+[exactly the support-minimal nonzero rows](../../Applications/Matroid/FieldCocircuits.lean).
+The [examples](../../Examples/MatroidCocircuitVectors.lean) change both
+the pivot and the hyperplane basis, and distinguish a sign reorientation
+that preserves the matroid. Rank zero gives the empty family.
+
 ### Binary representation and parity
 
 For a finite matroid, give a tuple of native rank value one exactly
@@ -1518,7 +1549,7 @@ The five substantive #737 components remain owned here:
 | Coefficients and GP transport | General repeated-tuple zero/two-term reduction without additive closure; finish ambient relabelling and rank transport for labelled families. Fixed-ground weak and strong projective objects carry the label action. Weak/strong coefficient maps and fixed-ground relabelling/rank transport are now supplied; characteristic-two and rank-three maximal-minor controls are checked. |
 | Labelled Krasner recovery | Both weak and strong labelled equivalences, inverse laws and native support are proved, including weak/strong coincidence. Strong recovery has explicit standard-constructor/observable compatibility. Extend the remaining relabelling/transport API consistently with these results. |
 | Field recovery | The strong arbitrary-rank equivalence, every-minor chart reconstruction, both inverse laws, chart/basis independence and RingHom scalar-extension naturality are proved. The column-kernel/row-space comparison, dependency quotient and native quotient-rank Grassmannian bridge with explicit rank bound are now proved, with convention and boundary controls. Weak-field coincidence, reconstruction from single replacements and weak subspace recovery are proved above. Arbitrary null-preserving coefficient Homs between ordinary field instances now satisfy scalar-extension naturality through the ring-Hom comparison. |
-| Generalized circuits | Exact primitive weak/strong predicates, support construction, GP/circuit cryptomorphisms, fundamental ratios and unit-saturated coefficient change. Include rank-zero and empty/full-rank boundaries. |
+| Generalized circuits | Cocircuit vectors from weak coordinates recover the projective class and admit unit-saturated coefficient change. The primitive weak/strong predicates, reverse construction from abstract signatures and GP/circuit equivalences remain open. Include rank-zero and empty/full-rank boundaries. |
 | Coefficient comparison | Ordinary-ring Hom recovery and the actual universal null-equation quotient, its Hom universal property and natural ring recovery are proved. Free pointed sums, positive embedding/extraction, the Hom adjunction/full faithfulness, finite null/GP reflection, coefficient round trips and independent natural ring-route comparison are now proved. Initiality for the signed tract and initial band, their additive-closure comparison, and an actual ordinary-null-ideal/fusion counterexample are now proved. No general reversible recovery or recovery of arbitrary ambient blueprint data is claimed. |
 
 The explicitly permitted sign/oriented and tropical/valuated successors also retain their full model, correspondence and pushforward obligations. Sign nullity must admit the all-zero relation for a nonzero loop-containing Plücker vector. The tropical model above uses multiplicative maxima. Its valuation maps supply field pushforwards. A general comparison with valuated matroid axioms remains open. Neither successor is discharged by the present coefficient records. Scheme geometry is not a prerequisite for any of this algebraic work.

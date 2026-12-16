@@ -5,7 +5,10 @@ set_option autoImplicit false
 set_option warningAsError true
 noncomputable section
 namespace Applications.Matroid.FieldPlucker
-variable {k E : Type*} [Field k] {r : ℕ}
+variable {k E : Type*} {r : ℕ}
+section
+open Coefficients
+variable [CommGroupWithZero k] [NullRelation k] [Tract k]
 
 /-- The row at e lists the normalized replacements of entries of b by e.
 Keeping the replaced entry in position avoids any additional sign. -/
@@ -20,6 +23,10 @@ theorem replacementChart_basis (p : PluckerCoordinates k E r) {b : Fin r → E}
     simp [hb]
   · have hz := p.repeated (Function.update b j (b i)) i j h (by simp [h])
     simp [hz,h]
+
+end
+
+variable [Field k]
 
 /-- For any normalized matrix, changing a basis row reads off a single entry. -/
 theorem minor_update (v : E → Fin r → k) {b : Fin r → E}
