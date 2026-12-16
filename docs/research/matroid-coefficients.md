@@ -625,6 +625,28 @@ exchange argument works for any finite matroid and a sorted list of
 integer weights. The scan takes an independence oracle. Its field
 specialization uses classical decidability.
 
+The [executable column scan](../../Applications/Matroid/ColumnReduction.lean)
+takes a list of labels and a field with decidable equality. Its invariant
+is a linear reduction whose kernel is the span of the accepted columns.
+For a nonzero reduced column $b$, choose its first nonzero coordinate $i$
+and replace each future residual $x$ by $x-(x_i/b_i)b$. This kills
+exactly the line through $b$, enlarging the kernel by the new column.
+Each step stores the residual in a vector to avoid recomputing entries
+through earlier pivots. The output has no duplicate labels and spans
+the input. The independence test checks whether every input label was
+retained, so repeating a label is harmless.
+
+The [weighted solver](../../Applications/Matroid/ExecutableGreedy.lean)
+processes a prescribed prefix and then a stable merge sort of the candidates.
+For a spanning configuration the result minimizes total cost among bases
+containing the independent prefix, provided the list covers all possible
+extensions. With a dependent prefix the scan keeps an independent sublist.
+The constrained optimality guarantee requires independence. The
+[binary examples](../../Examples/MatroidExecutableGreedy.lean) include
+negative weights, ties, zero columns and zero rows. The executable path
+takes no classical oracle. Computing the optimal mask from the Gram
+matrix and the original columns is tracked in #1314.
+
 For [odd counts on finite full binary ground](../../Applications/Matroid/BinaryOptimization.lean),
 use the dual circuit span for forbidden labels and the circuit span
 for required labels. [Two parallel labels](../../Examples/MatroidOptimization.lean)
