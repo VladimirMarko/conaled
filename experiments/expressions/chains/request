@@ -1,0 +1,1 @@
+Show P at z by transporting the second supplied witness of P at x first to y and then to z. For the first move use the second supplied equality from x to y. Keep the first equality from x to y unchanged as the other conjunct. Nest the two transports directly. Expand guess and fill both slots, keeping the file otherwise exact.

@@ -1,0 +1,4 @@
+(use Small Truth Equal symmetry congruence2)
+(prove split ((A Small) (f (all ((i A) (j A)) A)) (x A) (y A)
+    (e (Equal A y x)) (d (Equal A y x)))
+  (Equal A (f x x) (f y y)) ?wanted)

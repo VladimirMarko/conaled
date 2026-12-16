@@ -1,0 +1,4 @@
+(use Small Truth Equal Both pair symmetry)
+(prove twice ((A Small) (x A) (y A) (p (Equal A y x)) (q (Equal A y x)))
+  (Both (Equal A x y) (Equal A x y))
+  ?wanted)

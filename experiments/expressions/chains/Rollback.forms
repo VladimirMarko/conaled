@@ -1,0 +1,4 @@
+(use Small Truth Equal along symmetry)
+(prove back ((A Small) (P (all ((i A)) Truth)) (z A) (x A) (y A)
+    (d (Equal A y z)) (e (Equal A y x)) (u (P x)))
+  (P y) ?wanted)

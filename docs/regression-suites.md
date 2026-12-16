@@ -290,6 +290,11 @@ For [dependent proof slots](research/language-programme/contextual.md#replay),
 run `bash experiments/expressions/contextual/replay.sh` after changes to
 the draft probe, Forms translation, expansion or witness review.
 
+For [bounded premise search](research/language-programme/chains.md#replay),
+use `bash experiments/expressions/chains/replay.sh "$base"` with the
+contextual replay directory after changes to branch rollback,
+provider selection or application checking.
+
 For [joint proof proposals](research/language-programme/batch.md#replay),
 pass the same contextual directory to
 `bash experiments/expressions/batch/replay.sh "$base"` after changes to

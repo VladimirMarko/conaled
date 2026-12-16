@@ -1,0 +1,6 @@
+(use Small Truth Equal Both pair along symmetry same congruence2)
+(prove cascade ((A Small) (P (all ((a A)) Truth)) (x A) (y A) (z A)
+    (h (Equal A x y)) (k (Equal A x y)) (j (Equal A y z))
+    (u (P x)) (v (P x)))
+  (Both (P z) (Equal A x y))
+  (pair (P z) (Equal A x y) (along A P y z j (along A P x y k v)) h))

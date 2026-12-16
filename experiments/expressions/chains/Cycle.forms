@@ -1,0 +1,3 @@
+(use Small Truth Equal Both pair symmetry)
+(prove cycle ((A Small) (x A) (y A))
+  (Equal A x y) ?wanted)
