@@ -629,6 +629,36 @@ from the empty set is optimal even though the radical has dimension
 zero. A single prohibition leaves an even count, so feasibility
 still matters when extra changes are free.
 
+### Recognizing symmetric exchange from minimum changes
+
+For any feasible family on finite labels, [twist by S](../../Applications/Matroid/DeltaTwist.lean)
+to obtain the changes D for which S ∆ D is feasible. The family is a
+delta-matroid exactly when the following holds for every starting set.
+The smallest changes are the bases of a matroid on all labels, and every
+feasible change contains one of them.
+
+Twisting preserves symmetric exchange. From a minimum member B of a
+twist toward any member T, exchange a label in B ∖ T. Minimality rules
+out a single removal and a double removal. The swap produces another
+minimum member with fewer labels outside T. This proves both basis
+exchange and the containment assertion.
+
+Conversely, suppose every basis change is feasible and every feasible
+change contains a basis at every start. Given feasible S and T, toggle
+a differing label e in S. If that fails, restoring e is feasible while
+doing nothing is infeasible. Thus the matroid at this new start has
+a singleton basis. The change to T contains a basis, also a singleton,
+giving the required second toggle. This implication even works on
+infinite labels.
+
+The [signed optimization argument](../../Applications/Matroid/DeltaOptimization.lean)
+therefore applies to every finite delta-matroid. For nondegenerate
+pairings the unique matroid at each start is the coordinate matroid
+of the masked radical. Checking only one start would miss [a three-label
+obstruction](../../Examples/MatroidDeltaTwist.lean). When only the empty
+and full sets are feasible, the empty start has a matroid with all labels
+loops, but one or two toggles cannot move from empty to another feasible set.
+
 ### Circuit vectors and the column kernel
 
 Take spanning columns over a field on a finite enumeration of labels.

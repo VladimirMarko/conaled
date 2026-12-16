@@ -1467,6 +1467,7 @@ import Examples.MatroidMinorDistance
 import Examples.MatroidComponentTransport
 import Examples.MatroidBounded
 import Examples.MatroidDegenerate
+import Examples.MatroidDeltaTwist
 import Examples.MatroidUniformObstruction
 import Examples.MatroidIntersections
 import Examples.MatroidBinary
