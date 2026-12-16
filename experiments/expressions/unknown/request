@@ -1,0 +1,1 @@
+Keep field. Give it the index k(x) = succ(double(succ(x))). Supply the designated payload t(r) for that index. The first call, named oak, uses succ(double(n)). The second, named ash, uses double(succ(succ(n))). Review oak. Preserve this syntax and order.

@@ -1,0 +1,6 @@
+(need field x)
+(use red field (double n))
+(use blue field n)
+(review blue)
+(choose field (succ (double x)))
+(supply field auto)
