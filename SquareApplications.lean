@@ -337,6 +337,7 @@ import Examples.OwnerCases
 import Examples.PoolCases
 import Examples.ServiceCases
 import Examples.SlotCases
+import Examples.PairCases
 import Examples.StyleCursorCases
 import Examples.StyleBatchCases
 import Examples.StyleRetryCases
