@@ -239,8 +239,12 @@ run `bash experiments/expressions/finite/replay.sh` after changes to the factors
 the semigroup author project or their comparison with Lean.
 This also checks [positive separation](research/language-programme/positive.md#replay),
 the stream examples and the selected proof dependencies.
+For the [internal separation](research/language-programme/projects/future-views.md#replay),
+pass the printed finite evidence directory to
+`bash experiments/expressions/branching/replay.sh "$finite"` after changing
+the assignment codes, transported observations or logical clauses.
 For [resumable stream search](research/language-programme/clues.md#replay-and-accounting),
-pass that replay's absolute evidence directory as `base` to
+pass the absolute evidence directory from `finite/replay.sh` as `base` to
 `bash experiments/expressions/clues/replay.sh "$base"` after changing
 the stream observations, budget rules or finite witness checker.
 
