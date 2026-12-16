@@ -874,7 +874,30 @@ no positive-rank obligations. Thus every set-difference bound survives,
 including the three-term and strong cases. Dual bases give exchange for
 weak coordinates. [The six-label counting example](../../Examples/MatroidComplementRelations.lean)
 remains weak and still fails a four-term relation after complementation.
-Projective transport and the comparison to annihilators remain in #1254.
+
+### Duality on projective tract coordinates
+
+Swap the two blocks of the reference when taking the second complement.
+The comparison permutation is conjugated by the block interchange, so
+its sign stays the same. The two signs multiply to one and
+[the original coordinates return exactly](../../Applications/Matroid/ComplementTransport.lean).
+Changing either reference contributes only a global unit. An overall scale
+passes through unchanged. For label weights $t$ and blocks $(b,c)$,
+
+$$
+\prod_i t(b_i)=\left(\prod_{e\in E}t(e)\right)\prod_j t(c_j)^{-1}.
+$$
+
+The product over the entire ground disappears on passing to the projective
+class. [Weak and strong duality](../../Applications/Matroid/TractDuality.lean)
+therefore invert label weights. Both commute with coefficient change and
+relabelling, give the native dual on support, and square to the identity
+after rank transport. Forgetting strong relations commutes with duality.
+
+[Doubling one label on a rational line](../../Examples/MatroidTractDuality.lean)
+detects the error of keeping the original weights on the dual. Passing
+to Krasner loses that distinction. The comparison with the field
+annihilator construction remains in #1254.
 
 ### Transporting duality
 
