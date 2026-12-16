@@ -310,6 +310,9 @@ For [joint source and execution evidence](research/language-programme/joint/READ
 use both fresh directories in the joint replay after changes to record capture,
 projection, graph checking or the selected programs. Run the resource comparison
 separately when measuring costs.
+For [repair across logical edits](research/language-programme/projects/repair.md),
+pass the three completed evidence directories to the repair replay when
+changing transfer, captured record equality or the alarm and word controls.
 For [proof extraction](research/language-programme/auxiliary/README.md#replay),
 run `bash experiments/expressions/auxiliary/replay.sh` for changes to permitted
 expansion, source capture or the installed proof comparisons.
