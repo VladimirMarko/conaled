@@ -48,7 +48,7 @@ theorem even_of_finrank (h : finrank (ZMod 2) (circuitSpan M) = M.E.ncard - M.eR
   exact (dot_indicator_iff _ _).mp (hs (indicator_mem hc))
 
 omit [Finite E] in
-private theorem vanish_off_ground {x : E → ZMod 2} (hx : x ∈ circuitSpan M)
+theorem vanish_off_ground {x : E → ZMod 2} (hx : x ∈ circuitSpan M)
     (he : e ∉ M.E) : x e = 0 := by
   have hs : circuitSpan M ≤ (LinearMap.proj e : (E → ZMod 2) →ₗ[ZMod 2] ZMod 2).ker := by
     apply Submodule.span_le.mpr

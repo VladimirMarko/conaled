@@ -1456,6 +1456,7 @@ import Examples.MatroidDegenerate
 import Examples.MatroidUniformObstruction
 import Examples.MatroidIntersections
 import Examples.MatroidBinary
+import Examples.MatroidBinaryCycles
 import Examples.MatroidCircuitSpan
 import Examples.MatroidDependencySupport
 import Examples.MatroidDecomposition

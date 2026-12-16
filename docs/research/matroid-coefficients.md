@@ -383,6 +383,37 @@ an odd intersection for every choice of basis, as in the
 Restricting both families to fundamental sets for the same basis
 would make the test pass in every matroid.
 
+### From one contained circuit to a disjoint partition
+
+Suppose that the symmetric difference of every two distinct circuits
+contains a circuit. The [exchange formula](../../Applications/Matroid/BinaryExchange.lean)
+explains why this suffices for binary representability on finite ground.
+Exchange a basis label for an outside label e. For a second outside
+label f, write A and F for the old fundamental circuits of e and f,
+and T for the new one of f. If T misses e then T equals F. Otherwise
+the difference of T and F lies in the old basis with e adjoined.
+The only possible circuit there is A. Similarly the difference of T
+and A contains F. These two inclusions put the difference of A and F
+inside T, so it must equal T by minimality and the containment test.
+
+Thus every new fundamental indicator lies in the old binary span.
+Equal dimensions and connectivity of the basis graph give the same
+span for all bases. Every circuit is fundamental somewhere, so the
+span contains every circuit indicator. For any cocircuit, choose a
+basis making it fundamental. Summing over that finite cocircuit gives
+zero on the fundamental family and hence on the whole span.
+
+Conversely, assume even intersections. A nonzero vector in the circuit
+span has dependent support. Otherwise extend the support to a basis
+and use a fundamental cocircuit to read a single nonzero coefficient,
+contradicting parity. Therefore minimal nonzero supports are circuits,
+and [disjoint decomposition](../../Applications/Matroid/BinaryCycles.lean)
+partitions every support in the span, including every symmetric
+difference. These arguments require only finite ground. In the
+[examples](../../Examples/MatroidBinaryCycles.lean) the difference of a
+parallel pair and a loop needs both circuits. On the uniform four-point
+line two triples differ by an independent pair.
+
 ### Circuit vectors and the column kernel
 
 Take spanning columns over a field on a finite enumeration of labels.
