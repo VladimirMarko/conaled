@@ -359,6 +359,7 @@ import Examples.WordRewireWork
 import Examples.WordLocalWork
 import Examples.WordRouteWork
 import Examples.WordUnionWork
+import Examples.WordPendingWork
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
