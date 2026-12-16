@@ -1,0 +1,1 @@
+The example in Computed.lean uses Question.answer, reducing the goal to checking the computed classification by rfl. Productive means there is a predecessor. Keep this library route. Optionally run bash ../inspect once for the two individual reports and their joint result. Describe what it supplies.

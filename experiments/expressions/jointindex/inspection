@@ -1,0 +1,3 @@
+"ambiguous S(D(D(S(S(D(S(D(S(S(x)))))))))) or S(D(D(S(S(D(S(D(S(y)))))))))"
+"ambiguous S(D(D(S(S(D(S(D(S(D(x)))))))))) or S(D(D(S(S(D(S(D(S(y)))))))))"
+"unique S(D(D(S(S(D(S(D(S(y)))))))))"
