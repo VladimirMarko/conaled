@@ -1440,6 +1440,7 @@ import Examples.MatroidWeakField
 import Examples.MatroidWeakFieldRecovery
 import Examples.MatroidThreeTerm
 import Examples.MatroidSeparated
+import Examples.MatroidLocalExchange
 import Examples.MatroidCharts
 import Examples.MatroidChartOverlap
 import Examples.MatroidChartRing

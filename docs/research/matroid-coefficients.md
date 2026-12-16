@@ -121,6 +121,41 @@ at most one label in the set difference and the latter gives four.
 Neither occurs in a three-term relation. Each triple reconstructs only
 itself and exchange fails.
 
+### Exchange and component restriction over tracts
+
+The support argument extends to any tract. For bases B and D with
+exactly two labels in D outside B, choose a label in B outside D.
+Prepend it to an ordering of D and delete it from an ordering of B.
+The resulting set difference has size three. The leading signed term
+is nonzero, so nullity forces another nonzero term. The same
+[single-relation argument](../../Applications/Matroid/GrassmannPlucker.lean)
+used for strong exchange therefore supplies exchange at distance two.
+
+[Local exchange](../../Applications/Matroid/LocalBasisExchange.lean)
+suffices along any finite replacement path. Reroute the path to remove
+a prescribed label absent from the target. If the first addition is
+absent from the target too, use induction on the tail to remove that
+addition immediately. The two steps collapse to one or cancel. If the
+first addition belongs to the target, use induction on the tail to
+remove the prescribed label next, unless it was already removed.
+Restoring the first removed label shortens this pair to one step.
+Otherwise the endpoints differ by two replacements, and local exchange
+moves the prescribed removal to the front. The new first addition belongs
+to the target and the remaining path is shorter.
+
+Consequently [weak coordinates](../../Applications/Matroid/ThreeTermExchange.lean)
+are precisely three-term coordinates with connected basis graph. This
+gives weak coordinates through rank two. For any rank, keeping the values
+on [one component](../../Applications/Matroid/WeakComponents.lean) and
+setting the rest to zero gives a weak system. Distinct components are
+separated by at least three replacements. Thus any supported deletion
+in the chosen component gives agreement throughout its three-term
+relation by the comparison used for gluing below. With no such deletion
+every restricted summand vanishes. [Krasner triples](../../Examples/MatroidLocalExchange.lean)
+illustrate the restriction. The field replacement minors compute this
+same restriction. The implication from weak to strong used above is
+specific to the field argument and requires separate proof for other tracts.
+
 ### Gluing separated systems
 
 Conversely, take a nonempty family of alternating coordinate systems

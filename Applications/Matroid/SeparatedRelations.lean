@@ -4,7 +4,7 @@ import Applications.Matroid.SeparatedCoordinates
 
 set_option autoImplicit false
 set_option warningAsError true
-namespace Applications.Matroid.PluckerCoordinates.Separated
+namespace Applications.Matroid.PluckerCoordinates
 open Set Coefficients
 variable {F E ι : Type*} [CommGroupWithZero F] [NullRelation F] [Tract F]
   [Nonempty ι] {n : ℕ} {p : ι → PluckerCoordinates F E (n+1)}
@@ -31,6 +31,26 @@ private theorem cons_bound {x : Fin (n+2) → E} {y : Fin n → E}
   rw [ncard_sdiff_singleton_of_mem (show x j ∈ range x \ range y from
     ⟨mem_range_self j,hj⟩), hd]
 
+/-- Agreement within two replacements of a subset of the long tuple
+determines every signed term of this three-term relation. -/
+theorem relationTerms_eq_of_near {q t : PluckerCoordinates F E (n+1)}
+    {x : Fin (n+2) → E} {y : Fin n → E} (hd : (range x \ range y).ncard = 3)
+    {B : Set E} (hs : B ⊆ range x)
+    (heq : ∀ z, (B \ range z).ncard ≤ 2 → q z = t z) :
+    q.relationTerms x y = t.relationTerms x y := by
+  funext j
+  unfold relationTerms
+  rw [heq _ (deletion_bound hs j)]
+  by_cases hj : x j ∈ range y
+  · obtain ⟨k,hk⟩ := hj
+    let z : Fin (n+1) → E := Fin.cons (x j) y
+    have he : z k.succ = z 0 := by simpa [z] using hk
+    rw [q.repeated _ _ _ (Fin.succ_ne_zero k) he,
+      t.repeated _ _ _ (Fin.succ_ne_zero k) he]
+  rw [heq _ (cons_bound hd hs j hj)]
+
+namespace Separated
+
 /-- A supported deletion selects a member for the entire relation. With no
 supported deletion the relation in every member is identically zero. -/
 theorem relationTerms_eq (h : Separated p) (x : Fin (n+2) → E) (y : Fin n → E)
@@ -40,17 +60,7 @@ theorem relationTerms_eq (h : Separated p) (x : Fin (n+2) → E) (y : Fin n → 
   · obtain ⟨a,ha⟩ := hn
     obtain ⟨i,hi⟩ := (h.glue_isBase_iff _).mp ha
     have hs : range (x ∘ a.succAbove) ⊆ range x := range_comp_subset_range _ _
-    refine ⟨i, ?_⟩
-    funext j
-    unfold relationTerms
-    rw [h.glue_eq_of_near hi _ (deletion_bound hs j)]
-    by_cases hj : x j ∈ range y
-    · obtain ⟨k,hk⟩ := hj
-      let z : Fin (n+1) → E := Fin.cons (x j) y
-      have he : z k.succ = z 0 := by simpa [z] using hk
-      rw [h.glue.repeated _ _ _ (Fin.succ_ne_zero k) he,
-        (p i).repeated _ _ _ (Fin.succ_ne_zero k) he]
-    rw [h.glue_eq_of_near hi _ (cons_bound hd hs j hj)]
+    exact ⟨i,relationTerms_eq_of_near hd hs (h.glue_eq_of_near hi)⟩
   · obtain ⟨i⟩ := ‹Nonempty ι›
     refine ⟨i, ?_⟩
     funext j
@@ -69,4 +79,5 @@ theorem threeTerm {r : ℕ} {q : ι → PluckerCoordinates F E r}
     rw [he]
     exact hq i x y hd
 
-end Applications.Matroid.PluckerCoordinates.Separated
+end Separated
+end Applications.Matroid.PluckerCoordinates

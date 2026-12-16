@@ -252,6 +252,40 @@ theorem relationTerms_relabel {D : Type*} (e : E ≃ D) {n : ℕ}
   refine ⟨?_, hp.2.map f⟩
   simpa only [_root_.Matroid.ExchangeProperty, map_isBase] using hp.1
 
+/-- Exchange one prescribed label using only its single indexed relation. -/
+theorem exchange_of_null {n : ℕ} (p : PluckerCoordinates F E (n+1))
+    {v w : Fin (n+1) → E} (hv : p v ≠ 0) (hw : p w ≠ 0) (i : Fin (n+1))
+    (hb : v i ∉ Set.range w)
+    (hnull : NullFamily (p.relationTerms (Fin.cons (v i) w) (v ∘ i.succAbove))) :
+    ∃ e ∈ Set.range w \ Set.range v, p.IsBase (insert e (Set.range v \ {v i})) := by
+  let y : Fin n → E := v ∘ i.succAbove
+  let x : Fin (n+2) → E := Fin.cons (v i) w
+  have hvinj := p.injective_of_ne_zero hv
+  have hyrange : Set.range y = Set.range v \ {v i} := range_delete hvinj i
+  have hyinj : Function.Injective y := hvinj.comp Fin.succAbove_right_injective
+  have hvi : v i ∉ Set.range y := by rw [hyrange]; simp
+  have hvrange : Set.range (Fin.cons (v i) y) = Set.range v := by
+    rw [Fin.range_cons, hyrange, Set.insert_sdiff_singleton]
+    exact Set.insert_eq_of_mem ⟨i,rfl⟩
+  have hv' : p (Fin.cons (v i) y) ≠ 0 :=
+    p.nonzero_of_range_eq (Fin.cons_injective_of_injective hvi hyinj) hv hvrange
+  have hzero : p.relationTerms x y 0 ≠ 0 := by
+    simpa [relationTerms, x, Function.comp_def] using
+      mul_ne_zero (mul_ne_zero (Tract.epsilon_ne_zero (F := F)) hw) hv'
+  obtain ⟨k,hk,hterm⟩ := Tract.exists_other_nonzero hnull 0 hzero
+  obtain ⟨j,rfl⟩ := Fin.exists_succ_eq_of_ne_zero hk
+  have hnew : p (Fin.cons (w j) y) ≠ 0 := by
+    exact (mul_ne_zero_iff.mp hterm).2
+  have hwjy : w j ∉ Set.range y :=
+    (Fin.cons_injective_iff.mp (p.injective_of_ne_zero hnew)).1
+  have hwj : w j ∉ Set.range v := by
+    intro hjv
+    apply hwjy
+    rw [hyrange]
+    exact ⟨hjv, fun he => hb ⟨j,he⟩⟩
+  refine ⟨w j, ⟨⟨j,rfl⟩, hwj⟩, Fin.cons (w j) y, ?_, hnew⟩
+  rw [Fin.range_cons, hyrange]
+
 /-- Full GP relations imply basis exchange at tract strength. -/
 theorem Strong.exchange {p : PluckerCoordinates F E r} (hp : p.Strong) :
     _root_.Matroid.ExchangeProperty p.IsBase := by
@@ -262,33 +296,7 @@ theorem Strong.exchange {p : PluckerCoordinates F E r} (hp : p.Strong) :
     exact Fin.elim0 i
   | succ n =>
     rintro B C ⟨v,rfl,hv⟩ ⟨w,rfl,hw⟩ b ⟨⟨i,rfl⟩,hb⟩
-    let y : Fin n → E := v ∘ i.succAbove
-    let x : Fin (n+2) → E := Fin.cons (v i) w
-    have hvinj := p.injective_of_ne_zero hv
-    have hyrange : Set.range y = Set.range v \ {v i} := range_delete hvinj i
-    have hyinj : Function.Injective y := hvinj.comp Fin.succAbove_right_injective
-    have hvi : v i ∉ Set.range y := by rw [hyrange]; simp
-    have hvrange : Set.range (Fin.cons (v i) y) = Set.range v := by
-      rw [Fin.range_cons, hyrange, Set.insert_sdiff_singleton]
-      exact Set.insert_eq_of_mem ⟨i,rfl⟩
-    have hv' : p (Fin.cons (v i) y) ≠ 0 :=
-      p.nonzero_of_range_eq (Fin.cons_injective_of_injective hvi hyinj) hv hvrange
-    have hzero : p.relationTerms x y 0 ≠ 0 := by
-      simpa [relationTerms, x, Function.comp_def] using
-        mul_ne_zero (mul_ne_zero (Tract.epsilon_ne_zero (F := F)) hw) hv'
-    obtain ⟨k,hk,hterm⟩ := Tract.exists_other_nonzero (hp x y) 0 hzero
-    obtain ⟨j,rfl⟩ := Fin.exists_succ_eq_of_ne_zero hk
-    have hnew : p (Fin.cons (w j) y) ≠ 0 := by
-      exact (mul_ne_zero_iff.mp hterm).2
-    have hwjy : w j ∉ Set.range y :=
-      (Fin.cons_injective_iff.mp (p.injective_of_ne_zero hnew)).1
-    have hwj : w j ∉ Set.range v := by
-      intro hjv
-      apply hwjy
-      rw [hyrange]
-      exact ⟨hjv, fun he => hb ⟨j,he⟩⟩
-    refine ⟨w j, ⟨⟨j,rfl⟩, hwj⟩, Fin.cons (w j) y, ?_, hnew⟩
-    rw [Fin.range_cons, hyrange]
+    exact p.exchange_of_null hv hw i hb (hp _ _)
 
  theorem Strong.weak {p : PluckerCoordinates F E r} (hp : p.Strong) : p.Weak :=
   ⟨hp.exchange, p.strong_threeTerm hp⟩

@@ -1,3 +1,4 @@
+import Applications.Matroid.WeakComponents
 import Applications.Matroid.WeakFieldChart
 
 /-! # Recovering a field representation on each component of the basis graph -/
@@ -42,6 +43,16 @@ theorem replacementMinors_eq_zero_iff (hp : p.ThreeTerm) (hb : p b ≠ 0) (x : F
     replacementMinors p hb x = 0 ↔ ¬ BasisPath p.IsBase (range b) (range x) := by
   rw [← replacementMinors_isBase_iff p hp hb, PluckerCoordinates.isBase_range, not_not]
 
+/-- The field construction by minors computes the intrinsic tract restriction. -/
+theorem replacementMinors_eq_component (hp : p.ThreeTerm) (hb : p b ≠ 0) :
+    replacementMinors p hb = PluckerCoordinates.component ((p.isBase_range b).mpr hb) := by
+  apply PluckerCoordinates.ext
+  intro x
+  by_cases path : BasisPath p.IsBase (range b) (range x)
+  · rw [replacementMinors_eq_of_path p hp hb x path, PluckerCoordinates.component_eq _ path]
+  rw [(replacementMinors_eq_zero_iff p hp hb x).mpr path]
+  simp [PluckerCoordinates.component,path]
+
 /-- Changing the ordered starting basis inside its component recovers
 exactly the same scaled coordinates. -/
 theorem replacementMinors_independent (hp : p.ThreeTerm) (hb : p b ≠ 0) (hc : p c ≠ 0)
@@ -55,40 +66,16 @@ theorem replacementMinors_independent (hp : p.ThreeTerm) (hb : p b ≠ 0) (hc : 
 /-- Bases in distinct components must differ by at least three replacements. -/
 theorem basisPath_of_sdiff_le_two (hp : p.ThreeTerm) {B D : Set E}
     (hb : p.IsBase B) (hd : p.IsBase D) (hle : (D \ B).ncard ≤ 2) :
-    BasisPath p.IsBase B D := by
-  obtain ⟨x,rfl,hx⟩ := hb
-  obtain ⟨y,rfl,hy⟩ := hd
-  have he := (agreeNear_replacement p hx).double hp (replacementMinors_strong p hx).weak.2
-    ⟨x,rfl,hx⟩ y hle
-  exact (replacementMinors_isBase_iff p hp hx _).mp ⟨y,rfl,he ▸ hy⟩
+    BasisPath p.IsBase B D :=
+  hp.basisPath hb hd hle
 
 /-- Connectedness here concerns the graph on supported bases, even for a
 matroid with several components on its ground elements. -/
 theorem strong_iff_threeTerm_basisPath :
-    p.Strong ↔ p.ThreeTerm ∧ ∀ B D, p.IsBase B → p.IsBase D → BasisPath p.IsBase B D := by
-  constructor
-  · intro hp
-    refine ⟨hp.weak.2, ?_⟩
-    rintro _ D ⟨x,rfl,hx⟩ hd
-    exact BasisPath.of_exchange hp.weak.1 ⟨x,rfl,hx⟩ hd (finite_range x)
-  · rintro ⟨hp,conn⟩
-    obtain ⟨x,hx⟩ := p.nonzero
-    have he : replacementMinors p hx = p := by
-      apply PluckerCoordinates.ext
-      intro y
-      by_cases hy : p y = 0
-      · rw [hy, replacementMinors_eq_zero_iff p hp hx]
-        exact fun path ↦ ((p.isBase_range y).mp path.finish) hy
-      exact replacementMinors_eq_of_path p hp hx y (conn _ _ ⟨x,rfl,hx⟩ ⟨y,rfl,hy⟩)
-    exact he ▸ replacementMinors_strong p hx
+    p.Strong ↔ p.ThreeTerm ∧ ∀ B D, p.IsBase B → p.IsBase D → BasisPath p.IsBase B D :=
+  (weak_iff_strong p).symm.trans p.weak_iff_threeTerm_basisPath
 
-theorem strong_of_threeTerm_of_rank_le_two (hp : p.ThreeTerm) (hr : r ≤ 2) : p.Strong := by
-  refine (strong_iff_threeTerm_basisPath p).mpr ⟨hp, ?_⟩
-  intro B D hb hd
-  apply basisPath_of_sdiff_le_two p hp hb hd
-  have hf : D.Finite := by
-    obtain ⟨y,rfl,_⟩ := hd
-    exact finite_range y
-  exact (ncard_le_ncard sdiff_subset hf).trans (hd.ncard.trans_le hr)
+theorem strong_of_threeTerm_of_rank_le_two (hp : p.ThreeTerm) (hr : r ≤ 2) : p.Strong :=
+  (weak_iff_strong p).mp (hp.weak_of_rank_le_two hr)
 
 end Applications.Matroid.FieldPlucker
