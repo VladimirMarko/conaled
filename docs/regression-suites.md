@@ -208,6 +208,8 @@ fixtures, resolution policy, read masks or occurrence reporting.
 For [nested binding lookup](research/nested-lookup.md#replay),
 run the two source checks, tests, diagnostics and counts there after
 changing frame projection, the pinned open proofs or binding search.
+Also replay [moves and subsequent writes](research/moving-lookup.md#discovery-relocation-and-table-probes)
+after changing binding search, occurrence relocation or the selected spans.
 For [stream transport](research/language-programme/projects/transport.md),
 run `bash experiments/expressions/transport/replay.sh` when changing
 the product comparison, Cantor example or authored bit stream.

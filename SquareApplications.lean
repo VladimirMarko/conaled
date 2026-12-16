@@ -366,6 +366,7 @@ import Examples.StyleFallback
 import Examples.StyleGate
 import Examples.LexicalWork
 import Examples.NestedLookup
+import Examples.GraftedLookup
 import Examples.StyleWarmCases
 import Examples.StyleRestartCases
 import Examples.StyleFlushCases
