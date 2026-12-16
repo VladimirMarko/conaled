@@ -403,3 +403,10 @@ reconstructed controller and compiler against independent observations.
 ```sh
 python3 -I experiments/bootstrap/test.py "$(lean --print-prefix)/bin/lean" .lake/packages
 ```
+
+Run the [offline package rebuild](research/offline-recovery.md#repeating-the-drill)
+when changing the fallback archive, dependency discovery or isolated
+recovery boundary. It starts with archived source trees and a working
+Lean distribution. It requires a disposable Linux root with networking
+disabled. The ordinary bootstrap test above starts after upstream
+packages have been built.
