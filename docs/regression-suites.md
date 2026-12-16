@@ -205,6 +205,9 @@ For [affected lexical lookups](research/lexical.md#replay), run
 `lake env python3 experiments/expressions/lexical/test_lookup.py`
 after changing those catalogs or selectors, the Cross or TapeExample
 fixtures, resolution policy, read masks or occurrence reporting.
+For [nested binding lookup](research/nested-lookup.md#replay),
+run the two source checks, tests, diagnostics and counts there after
+changing frame projection, the pinned open proofs or binding search.
 For [stream transport](research/language-programme/projects/transport.md),
 run `bash experiments/expressions/transport/replay.sh` when changing
 the product comparison, Cantor example or authored bit stream.

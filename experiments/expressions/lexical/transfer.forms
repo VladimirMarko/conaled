@@ -1,0 +1,8 @@
+(use Small Truth Both pair)
+(prove fork ((A Small) (P (all ((x A)) Truth)))
+  (Both (all ((x A)) (all ((u (P x))) (Both (P x) (P x))))
+        (all ((x A)) (all ((u (P x))) (Both (P x) (P x)))))
+  (pair (all ((x A)) (all ((u (P x))) (Both (P x) (P x))))
+        (all ((x A)) (all ((u (P x))) (Both (P x) (P x))))
+    (fn ((x A)) (fn ((u (P x))) (pair (P x) (P x) u u)))
+    (fn ((x A)) (fn ((u (P x))) (pair (P x) (P x) u u)))))
