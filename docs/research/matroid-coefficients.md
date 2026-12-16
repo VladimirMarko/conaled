@@ -494,6 +494,38 @@ A loop can be toggled alone. For a parallel pair, the two singletons
 are feasible but the empty set is infeasible. Removing the sole
 forbidden label forces the other label to be added.
 
+### Distance from an arbitrary constraint
+
+Fix a field subspace W on finite labels. For a set S let R(S) be the
+[radical in W](../../Applications/Matroid/CoordinateRestriction.lean)
+of the dot product summed outside S. Retaining the original W matters.
+A vector supported inside S contributes to the radical even if it
+disappears on projection.
+
+The [minimum number of toggles](../../Applications/Matroid/MaskedDistance.lean)
+needed to reach a nondegenerate pairing is dim R(S). The closest targets
+T are exactly those for which restriction of R(S) to S ∆ T is bijective.
+Indeed, a vector in R(S) vanishing on the changed labels belongs to R(T),
+giving the lower bound for any feasible target. For the converse, subtract
+the pairings of an old and a new radical vector. The terms on S ∖ T
+and T ∖ S have opposite signs. Bijective restriction isolates any one
+of these terms, forcing each changed coordinate of the new vector to
+vanish. The vector then belongs to R(S) and injectivity finishes the proof.
+
+If a radical vector is nonzero at f, toggling f cuts the radical down
+to the hyperplane vanishing at f. Every feasible target differs from S
+somewhere on the support of each nonzero radical vector. Thus we can
+decrease the distance by one while moving toward any feasible target.
+
+For a binary matroid on finite labels with full ground, compute
+distances to [odd basis counts](../../Applications/Matroid/BinaryDistance.lean)
+by taking W to be the dual circuit span for forbidden labels and the circuit
+span for required labels. At the empty set we recover the bicycle space.
+[Forbidding a whole parallel pair](../../Examples/MatroidBinaryDistance.lean)
+in the two-pair example loses one rank and leaves an even pair. Both
+directions contribute to the radical. Removing one prohibition and
+adding one in the other pair is a shortest repair.
+
 ### Circuit vectors and the column kernel
 
 Take spanning columns over a field on a finite enumeration of labels.

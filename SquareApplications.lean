@@ -1463,6 +1463,7 @@ import Examples.MatroidBinaryCycles
 import Examples.MatroidBicycle
 import Examples.MatroidBicycleDimension
 import Examples.MatroidBinaryDelta
+import Examples.MatroidBinaryDistance
 import Examples.MatroidCircuitSpan
 import Examples.MatroidDependencySupport
 import Examples.MatroidDecomposition

@@ -87,44 +87,93 @@ local notation "D" => W.orthogonalBilin (dotProductBilin k k)
 def NondegenerateOff : Prop :=
   ∀ x ∈ W, Sᶜ.indicator x ∈ D → x = 0
 
-omit [Fintype E] in
-private theorem mask_eq_self {x : E → k} (h : ∀ i ∈ S, x i = 0) : Sᶜ.indicator x = x := by
-  ext i
-  by_cases hi : i ∈ S <;> simp [hi,h i]
+/-- Radical on the original space, retaining vectors supported entirely
+on the ignored coordinates. -/
+def maskedRadical : Submodule k (E → k) where
+  carrier := {x | x ∈ W ∧ Sᶜ.indicator x ∈ D}
+  zero_mem' := ⟨W.zero_mem,by simp⟩
+  add_mem' := by
+    rintro x y ⟨hx,ha⟩ ⟨hy,hb⟩
+    exact ⟨W.add_mem hx hy,by rw [Pi.add_def,indicator_add]; exact Submodule.add_mem _ ha hb⟩
+  smul_mem' := by
+    rintro c x ⟨hx,ha⟩
+    refine ⟨W.smul_mem c hx,?_⟩
+    rw [show Sᶜ.indicator (c • x) = c • Sᶜ.indicator x by
+      ext i
+      by_cases hi : i ∈ S <;> simp [hi]]
+    exact Submodule.smul_mem _ c ha
 
-theorem injective_of_nondegenerateOff (h : NondegenerateOff W S) :
-    Injective (readCoordinates (W ⊓ D) S) := by
+theorem mem_maskedRadical {x : E → k} : x ∈ maskedRadical W S ↔ x ∈ W ∧ Sᶜ.indicator x ∈ D :=
+  Iff.rfl
+
+theorem maskedRadical_empty : maskedRadical W ∅ = W ⊓ D := by
+  ext
+  simp [mem_maskedRadical]
+
+theorem nondegenerateOff_iff_finrank_zero :
+    NondegenerateOff W S ↔ finrank k (maskedRadical W S) = 0 := by
+  rw [Submodule.finrank_eq_zero,Submodule.eq_bot_iff]
+  simp only [mem_maskedRadical,and_imp,NondegenerateOff]
+
+open scoped symmDiff
+variable {W S} {T : Set E} {p x : E → k} {f : E}
+
+omit [Fintype E] in
+theorem mask_eq_of_zero_on_symmDiff (h : ∀ i ∈ S ∆ T, x i = 0) :
+    Sᶜ.indicator x = Tᶜ.indicator x := by
+  funext i
+  by_cases hs : i ∈ S <;> by_cases ht : i ∈ T <;> simp [hs,ht]
+  · exact (h i (Or.inl ⟨hs,ht⟩)).symm
+  exact h i (Or.inr ⟨ht,hs⟩)
+
+/-- Subtract the two pairings. The only surviving term has sign
+determined by whether f was inserted or removed. -/
+theorem radical_product_zero (hp : p ∈ maskedRadical W S) (hx : x ∈ maskedRadical W T)
+    (hf : f ∈ S ∆ T) (hz : ∀ i ∈ S ∆ T, i ≠ f → p i = 0) : p f * x f = 0 := by
+  have h : dotProduct p (Tᶜ.indicator x) - dotProduct x (Sᶜ.indicator p) = 0 :=
+    sub_eq_zero.mpr ((show dotProduct p (Tᶜ.indicator x) = 0 from hx.2 p hp.1).trans
+      (show dotProduct x (Sᶜ.indicator p) = 0 from hp.2 x hx.1).symm)
+  rw [dotProduct,dotProduct,← Finset.sum_sub_distrib,Finset.sum_eq_single f] at h
+  · rcases mem_symmDiff.mp hf with ⟨hs,ht⟩|⟨ht,hs⟩ <;> simpa [hs,ht,mul_comm] using h
+  · intro i _ hi
+    by_cases hs : i ∈ S <;> by_cases ht : i ∈ T <;> simp [hs,ht,mul_comm]
+    · simp [hz i (Or.inl ⟨hs,ht⟩) hi]
+    simp [hz i (Or.inr ⟨ht,hs⟩) hi]
+  simp
+
+theorem injective_read_of_feasible (S : Set E) (h : NondegenerateOff W T) :
+    Injective (readCoordinates (maskedRadical W S) (S ∆ T)) := by
   rw [← LinearMap.ker_eq_bot,LinearMap.ker_eq_bot']
   intro x hx
   apply Subtype.ext
   apply h x.val x.property.1
-  rw [mask_eq_self S (x := x.val) (fun i hi ↦ congrFun hx ⟨i,hi⟩)]
+  rw [← mask_eq_of_zero_on_symmDiff (S := S) (x := x.val) (fun i hi ↦ congrFun hx ⟨i,hi⟩)]
   exact x.property.2
 
-/-- Test one ignored coordinate at a time using a vector in the original
-radical. Surjectivity allows the other ignored coordinates to be zero. -/
-theorem nondegenerateOff_of_bijective (h : Bijective (readCoordinates (W ⊓ D) S)) :
-    NondegenerateOff W S := by
+theorem feasible_of_bijective_read
+    (h : Bijective (readCoordinates (maskedRadical W S) (S ∆ T))) : NondegenerateOff W T := by
   classical
   intro x hx ho
-  have hz (i : E) (hi : i ∈ S) : x i = 0 := by
+  have hz (i : E) (hi : i ∈ S ∆ T) : x i = 0 := by
     obtain ⟨y,hy⟩ := h.2 (fun j ↦ if j.val = i then 1 else 0)
-    have ha : dotProduct y.val x = 0 := by
-      rw [dotProduct_comm]
-      exact y.property.2 x hx
-    have hb : dotProduct y.val (Sᶜ.indicator x) = 0 := ho y.val y.property.1
-    have he : dotProduct y.val (x - Sᶜ.indicator x) = 0 := by rw [dotProduct_sub,ha,hb,sub_zero]
-    rw [dotProduct,Finset.sum_eq_single i] at he
-    · have hyi : y.val i = 1 := by simpa [readCoordinates] using congrFun hy ⟨i,hi⟩
-      simpa [hyi,hi] using he
-    · intro j _ hji
-      by_cases hj : j ∈ S
-      · have hyj : y.val j = 0 := by simpa [hji,readCoordinates] using congrFun hy ⟨j,hj⟩
-        rw [hyj,zero_mul]
-      simp [hj]
-    simp
-  rw [mask_eq_self S hz] at ho
-  have he : (⟨x,hx,ho⟩ : ↥(W ⊓ D)) = 0 := h.1 (funext fun i ↦ hz i i.property)
+    have hyi : y.val i = 1 := by simpa [readCoordinates] using congrFun hy ⟨i,hi⟩
+    have he := radical_product_zero y.property (x := x) ⟨hx,ho⟩ hi (fun j hj hji ↦ by
+      simpa [hji,readCoordinates] using congrFun hy ⟨j,hj⟩)
+    simpa [hyi] using he
+  rw [← mask_eq_of_zero_on_symmDiff hz] at ho
+  have he : (⟨x,hx,ho⟩ : maskedRadical W S) = 0 := h.1 (funext fun i ↦ hz i i.property)
   exact congrArg Subtype.val he
+
+variable (W S)
+
+theorem injective_of_nondegenerateOff (h : NondegenerateOff W S) :
+    Injective (readCoordinates (W ⊓ D) S) := by
+  have hi := injective_read_of_feasible ∅ h
+  rwa [maskedRadical_empty,show (∅ : Set E) ∆ S = S by ext; grind] at hi
+
+theorem nondegenerateOff_of_bijective (h : Bijective (readCoordinates (W ⊓ D) S)) :
+    NondegenerateOff W S := by
+  apply feasible_of_bijective_read (S := ∅)
+  rwa [maskedRadical_empty,show (∅ : Set E) ∆ S = S by ext; grind]
 
 end Applications.Matroid.FieldPlucker
