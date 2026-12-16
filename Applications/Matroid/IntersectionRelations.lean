@@ -9,18 +9,61 @@ namespace Applications.Matroid
 open Set Coefficients
 variable {E : Type*} {M : _root_.Matroid E} {C K : Set E} {e : E}
 
-/-- Extend a circuit with one label removed to a basis that exhibits
-the original circuit as fundamental. -/
-theorem exists_fundCircuit (hc : M.IsCircuit C) (he : e ∈ C) :
-    ∃ B, M.IsBase B ∧ e ∉ B ∧ C = M.fundCircuit e B := by
-  obtain ⟨B,hb,hs⟩ := (hc.sdiff_singleton_isBasis he).indep.exists_isBase_superset
-  have hsub : C ⊆ insert e B := by
+/-- Extend away from a coindependent set disjoint from the circuit. -/
+theorem exists_fundCircuit_avoiding {A : Set E} (hc : M.IsCircuit C) (he : e ∈ C)
+    (ha : M.Coindep A) (hd : Disjoint C A) :
+    ∃ B, M.IsBase B ∧ e ∉ B ∧ C = M.fundCircuit e B ∧ C ⊆ insert e B ∧ Disjoint B A := by
+  have hs : C \ {e} ⊆ M.E \ A :=
+    fun _ h ↦ ⟨hc.subset_ground h.1,disjoint_left.mp hd h.1⟩
+  obtain ⟨B,hb,hsub⟩ := (hc.sdiff_singleton_isBasis he).indep.subset_isBasis_of_subset hs
+  have hbase := hb.indep.isBase_of_spanning (hb.spanning_iff_spanning.mpr ha.compl_spanning)
+  have hi : C ⊆ insert e B := by
     intro f hf
     by_cases h : f = e
     · exact Or.inl h
-    exact Or.inr (hs ⟨hf,h⟩)
-  exact ⟨B,hb,fun h ↦ hc.not_indep (hb.indep.subset
-    (hsub.trans (insert_subset h Subset.rfl))),hc.eq_fundCircuit_of_subset hb.indep hsub⟩
+    exact Or.inr (hsub ⟨hf,h⟩)
+  exact ⟨B,hbase,fun h ↦ hc.not_indep (hb.indep.subset
+    (hi.trans (insert_subset h Subset.rfl))),hc.eq_fundCircuit_of_subset hb.indep hi,hi,
+    disjoint_left.mpr fun _ h ↦ (hb.subset h).2⟩
+
+/-- Exhibit a circuit as fundamental at any of its labels. -/
+theorem exists_fundCircuit (hc : M.IsCircuit C) (he : e ∈ C) :
+    ∃ B, M.IsBase B ∧ e ∉ B ∧ C = M.fundCircuit e B := by
+  obtain ⟨B,hb,hn,hc',_⟩ := exists_fundCircuit_avoiding hc he
+    (show M.Coindep ∅ from M✶.empty_indep) (by simp)
+  exact ⟨B,hb,hn,hc'⟩
+
+/-- Compatible fundamental presentations at a prescribed common label.
+The first basis avoids K outside C. The dual basis avoids the first
+basis outside K. Thus every label in the indexing difference contributes. -/
+theorem compatible_bases (hc : M.IsCircuit C) (hk : M.IsCocircuit K) (he : e ∈ C ∩ K) :
+    ∃ B D, M.IsBase B ∧ M.IsBase D ∧ e ∉ B ∧ e ∈ D ∧
+      C = M.fundCircuit e B ∧ K = M.fundCocircuit e D ∧
+      insert e B \ (D \ {e}) = C ∩ K := by
+  have ha : M.Coindep (K \ C) :=
+    (hk.isCircuit.sdiff_singleton_isBasis he.2).indep.subset
+      (sdiff_subset_sdiff_right (singleton_subset_iff.mpr he.1))
+  obtain ⟨B,hb,hn,hC,hci,hbK⟩ :=
+    exists_fundCircuit_avoiding hc he.1 ha disjoint_sdiff_right
+  obtain ⟨A,hA,hnA,hK,hki,hAB⟩ := exists_fundCircuit_avoiding hk.isCircuit he.2
+    (_root_.Matroid.dual_coindep_iff.mpr (hb.indep.subset (sdiff_subset (t := K))))
+    disjoint_sdiff_right
+  have hs : A ⊆ M.E := hA.subset_ground
+  refine ⟨B,M.E \ A,hb,hA.compl_isBase_of_dual,hn,⟨hc.subset_ground he.1,hnA⟩,hC,?_,?_⟩
+  · rw [_root_.Matroid.fundCocircuit,_root_.Matroid.dual_ground,sdiff_sdiff_cancel_left hs,hK]
+  ext f
+  by_cases h : f = e
+  · subst f
+    simp [he.1,he.2]
+  simp only [mem_sdiff,mem_insert_iff,mem_singleton_iff,mem_inter_iff,h,false_or,not_false_eq_true,
+    and_true]
+  constructor
+  · rintro ⟨hf,hd⟩
+    have hfA : f ∈ A := Classical.byContradiction fun h' ↦ hd ⟨hb.subset_ground hf,h'⟩
+    have hfK : f ∈ K := Classical.byContradiction fun h' ↦ disjoint_left.mp hAB hfA ⟨hf,h'⟩
+    exact ⟨Classical.byContradiction fun h' ↦ disjoint_left.mp hbK hf ⟨hfK,h'⟩,hfK⟩
+  · rintro ⟨hf,hg⟩
+    exact ⟨(hci hf).resolve_left h,fun hd ↦ hd.2 ((hki hg).resolve_left h)⟩
 
 theorem exists_fundCocircuit (hk : M.IsCocircuit K) (he : e ∈ K) :
     ∃ D, M.IsBase D ∧ e ∈ D ∧ K = M.fundCocircuit e D := by
@@ -69,15 +112,24 @@ theorem termSupport_intersection (hs : ∀ B, M.IsBase B ↔ p.IsBase B)
     (by simp),_root_.Matroid.fundCocircuit_isCocircuit (mem_insert z _) hD,
     termSupport_eq_inter hs hx hz⟩
 
-/-- Every nonempty intersection occurs. The chosen label is the head
-of the long tuple and is removed from a basis to form the short tuple. -/
-theorem realize_intersection (hs : ∀ B, M.IsBase B ↔ p.IsBase B)
+/-- Supported labels must belong to the indexing difference, even for
+noninjective tuples. -/
+theorem termSupport_subset_sdiff (p : PluckerCoordinates F E (n+1))
+    (x : Fin (n+2) → E) (y : Fin n → E) :
+    p.termSupport x y ⊆ range x \ range y := by
+  rintro _ ⟨i,hi,rfl⟩
+  have hd := ((p.term_ne_zero_iff x y i).mp hi).2
+  rw [← Fin.range_cons,p.isBase_range] at hd
+  exact ⟨mem_range_self i,(Fin.cons_injective_iff.mp (p.injective_of_ne_zero hd)).1⟩
+
+/-- Compatible choices realize the whole intersection without extra zero terms
+in the indexing difference. -/
+theorem realize_intersection_exact (hs : ∀ B, M.IsBase B ↔ p.IsBase B)
     (hc : M.IsCircuit C) (hk : M.IsCocircuit K) (hn : (C ∩ K).Nonempty) :
     ∃ (x : Fin (n+2) → E) (y : Fin n → E), Function.Injective x ∧
-      Function.Injective y ∧ p.termSupport x y = C ∩ K := by
-  obtain ⟨z,hzc,hzk⟩ := hn
-  obtain ⟨B,hb,hzb,he⟩ := exists_fundCircuit hc hzc
-  obtain ⟨D,hd,hzd,he'⟩ := exists_fundCocircuit hk hzk
+      Function.Injective y ∧ range x \ range y = C ∩ K ∧ p.termSupport x y = C ∩ K := by
+  obtain ⟨z,hz⟩ := hn
+  obtain ⟨B,D,hb,hd,hzb,hzd,he,he',heq⟩ := compatible_bases hc hk hz
   obtain ⟨v,rfl,hv⟩ := (hs _).mp hb
   obtain ⟨w,rfl,hw⟩ := (hs _).mp hd
   obtain ⟨i,rfl⟩ := hzd
@@ -94,7 +146,18 @@ theorem realize_intersection (hs : ∀ B, M.IsBase B ↔ p.IsBase B)
   have hpiv : w i ∈ p.termSupport x y := by
     rw [p.mem_termSupport_iff x y hx,hxB,hyD]
     exact ⟨⟨0,rfl⟩,(hs _).mp hb,(hs _).mp hd⟩
-  exact ⟨x,y,hx,hy,by rw [termSupport_eq_inter hs hx hpiv,hxB,hyD,he,he']⟩
+  refine ⟨x,y,hx,hy,?_,by rw [termSupport_eq_inter hs hx hpiv,hxB,hyD,he,he']⟩
+  unfold x y
+  rw [Fin.range_cons,range_delete (p.injective_of_ne_zero hw),heq]
+
+/-- Every nonempty intersection occurs. The chosen label is the head
+of the long tuple and is removed from a basis to form the short tuple. -/
+theorem realize_intersection (hs : ∀ B, M.IsBase B ↔ p.IsBase B)
+    (hc : M.IsCircuit C) (hk : M.IsCocircuit K) (hn : (C ∩ K).Nonempty) :
+    ∃ (x : Fin (n+2) → E) (y : Fin n → E), Function.Injective x ∧
+      Function.Injective y ∧ p.termSupport x y = C ∩ K := by
+  obtain ⟨x,y,hx,hy,_,he⟩ := realize_intersection_exact hs hc hk hn
+  exact ⟨x,y,hx,hy,he⟩
 
 end PluckerCoordinates
 end Applications.Matroid

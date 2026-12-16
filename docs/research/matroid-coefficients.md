@@ -323,10 +323,28 @@ the remaining circuit labels to a basis and prepend the pivot to a
 listing of that basis. Dependence keeps the pivot out of the basis.
 Do the same extension in the dual for the cocircuit, then remove the
 pivot from a listing of the complementary primal basis. Both tuples
-are injective and recover the exact intersection.
+are injective and the nonzero terms recover the exact intersection.
+The indexing difference can be larger. For binary columns alternating
+between two parallel classes, take the long tuple (0,2,1) and short
+tuple (3). Label 1 lies in the difference but gives a zero product
+because 1 and 3 are parallel.
 
-Thus if nullity depends only on the nonzero count, [strong relations](../../Applications/Matroid/CountingIntersections.lean)
-are equivalent to allowing every circuit–cocircuit intersection size.
+To make the difference exact, use the compatible extensions in
+[Baker and Bowler, proof of Lemma 4.7](https://arxiv.org/pdf/1709.09707#page=26).
+For circuit C and cocircuit K meeting at e, choose a basis B extending
+C minus e while avoiding K outside C. This works because the avoided
+set is coindependent, so its complement spans. Dually extend K minus e
+to a dual basis A avoiding B outside K. Then B and A share exactly
+the labels in both C and K other than e. With D the primal complement
+of A in the ground, the long set B with e added differs from the short
+set D with e removed by precisely C ∩ K. The basis argument works
+even on infinite grounds.
+
+Thus if nullity depends only on the nonzero count, [relations bounded
+by m](../../Applications/Matroid/CountingIntersections.lean) are equivalent
+to allowing every circuit–cocircuit intersection size up to m. In one
+direction use compatible extensions. In the other, contributing labels
+always lie in the indexing difference. Strong relations test all sizes.
 Repeated labels are covered by the reduction to injective tuples.
 Zero is always allowed, and rank zero has no nonempty intersections.
 For weak coordinates over the counting tract on finite labels, only

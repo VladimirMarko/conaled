@@ -1,5 +1,6 @@
 import Applications.Matroid.CountingIntersections
 import Examples.MatroidUniformObstruction
+import Examples.MatroidWeakField
 
 /-! # Four contributing labels, a parallel pair, a loop and a coloop -/
 
@@ -85,5 +86,50 @@ theorem zero_rank {E : Type*} [Finite E] (p : PluckerCoordinates (Carrier (2+1))
     ∀ C K, M.IsCircuit C → M.IsCocircuit K → (C ∩ K).ncard ≤ 3 :=
   (strong_iff_intersections (p.strong_of_rank_le_one (by decide)).weak).mp
     (p.strong_of_rank_le_one (by decide))
+
+theorem exact_pair :
+    ∃ (x : Fin 2 → Fin 3) (y : Fin 0 → Fin 3), Function.Injective x ∧
+      Function.Injective y ∧ range x \ range y = {0,1} ∧ parallel.termSupport x y = {0,1} := by
+  obtain ⟨C,K,hc,hk,he⟩ := parallel_pair
+  rw [← he]
+  exact PluckerCoordinates.realize_intersection_exact
+    (parallel.native_isBase parallel_strong.weak) hc hk (by rw [he]; simp)
+
+theorem four_required : ¬ (obstruction 2).Bounded 4 := by
+  obtain ⟨C,K,hc,hk,he⟩ := four_labels
+  intro hp
+  have h := (PluckerCoordinates.bounded_iff_intersections_of_count
+    ((obstruction 2).native_isBase six_labels.2.2.1)
+    (fun k ↦ k ≠ 1 ∧ k ≤ 3) null_iff 4).mp hp C K hc hk he.le
+  omega
+
+/-- Picking representatives independently from two parallel classes
+leaves an extra label in the indexing difference. -/
+theorem strict_gap :
+    let x : Fin 3 → ℕ := ![0,2,1]
+    let y : Fin 1 → ℕ := ![3]
+    Function.Injective x ∧ Function.Injective y ∧
+      0 ∈ MatroidWeakField.binary.termSupport x y ∧
+      MatroidWeakField.binary.termSupport x y ⊂ range x \ range y := by
+  intro x y
+  refine ⟨?_,Function.injective_of_subsingleton _,⟨0,?_,rfl⟩,?_,?_⟩
+  · intro i j
+    fin_cases i <;> fin_cases j <;> simp [x]
+  · simp [PluckerCoordinates.relationTerms,MatroidWeakField.binary,FieldPlucker.rankTwo,
+      FieldPlucker.minorTwo,MatroidWeakField.columns,x,y,Fin.succAbove]
+  · exact PluckerCoordinates.termSupport_subset_sdiff _ _ _
+  intro h
+  have h1 : 1 ∈ range x \ range y := by
+    refine ⟨⟨2,rfl⟩,?_⟩
+    rintro ⟨i,hi⟩
+    fin_cases i
+    simp [y] at hi
+  obtain ⟨i,hi,hi'⟩ := h h1
+  fin_cases i
+  · simp [x] at hi'
+  · simp [x] at hi'
+  · exact hi (by
+      simp [PluckerCoordinates.relationTerms,MatroidWeakField.binary,FieldPlucker.rankTwo,
+        FieldPlucker.minorTwo,MatroidWeakField.columns,x,y,Fin.succAbove])
 
 end Examples.MatroidIntersections
