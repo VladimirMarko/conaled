@@ -414,6 +414,32 @@ difference. These arguments require only finite ground. In the
 parallel pair and a loop needs both circuits. On the uniform four-point
 line two triples differ by an independent pair.
 
+### Bicycles and basis parity
+
+For a binary matroid on finite labels with full ground, the cycle space
+is the binary circuit span. The cocycle space is the corresponding span
+for the dual. By field duality these are dot-product annihilators of each
+other. Their intersection is the [bicycle space](../../Applications/Matroid/Bicycle.lean).
+Since the dimensions add to the number of labels, a trivial intersection
+is equivalent to every vector having a unique expression as a cycle
+plus a cocycle. Full ground matters because neither span can contribute
+at an unused label.
+
+To detect this intersection, write A for a full row rank matrix of the
+representation. The rows span the cocycle space, and the kernel is the
+cycle space. Applying A to the rows gives the columns of the bilinear
+[Gram matrix](../../Applications/Matroid/Gram.lean) A Aᵀ. Its determinant
+is nonzero precisely when those images remain independent.
+
+[Cauchy–Binet](../../Applications/Matroid/CauchyBinet.lean) expands this
+determinant as the sum of squared maximal minors, one per basis.
+Choosing the same order in both factors makes permutation signs cancel.
+Over the two-element field every basis contributes one. Thus a unique
+splitting exists exactly when the number of bases is odd. The
+[examples](../../Examples/MatroidBicycle.lean) include a parallel pair
+whose cycle space equals its own annihilator and a triangle with a loop
+where every vector splits uniquely.
+
 ### Circuit vectors and the column kernel
 
 Take spanning columns over a field on a finite enumeration of labels.
