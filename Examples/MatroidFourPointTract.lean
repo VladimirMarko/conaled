@@ -47,7 +47,7 @@ example {K : Type*} [Field K] [CharP K 2] (o : StrongOrbits K) :
     (strongPairEquiv o).val.2 = 1 + (strongEquiv o).val := by
   rw [strongPairEquiv_field, CharTwo.sub_eq_add]
 
-example : IsEmpty (NullPair (ZMod 2)) :=
+theorem no_binary_nullPair : IsEmpty (NullPair (ZMod 2)) :=
   ⟨fun z ↦ MatroidFourPoint.empty_parameter.false (weakEquiv (weakPairEquiv.symm z))⟩
 
 end Examples.MatroidFourPointTract

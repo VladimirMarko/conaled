@@ -17,14 +17,14 @@ open Applications.Matroid Applications.Matroid.Coefficients PluckerCharts
 open MatroidCharts
 
 /-- The coefficientwise construction permits a product of nonzero coefficients to vanish. -/
-example (n m : ℤ) :
+theorem monomial_product_mod_four (n m : ℤ) :
     LaurentBand.monomial (ZMod 4) 2 n * LaurentBand.monomial (ZMod 4) 2 m = 0 := by
   rw [LaurentBand.monomial_mul]
   have h : (2 : ZMod 4) * 2 = 0 := by decide
   rw [h, LaurentBand.monomial_zero]
 
 /-- Coefficient changes may kill an entire nonzero homogeneous monomial. -/
-example (n : ℤ) :
+theorem monomial_killed_mod_two (n : ℤ) :
     LaurentBand.monomial ℤ 2 n ≠ 0 ∧
     LaurentBand.map modTwo (LaurentBand.monomial ℤ 2 n) = 0 := by
   constructor
@@ -42,7 +42,7 @@ example : Subsingleton (LaurentBand.Carrier (ZMod 1)) := inferInstance
 
 open FusionCounterexample in
 /-- Taking Laurent monomials does not add the separating fusion relation. -/
-example (n : ℤ) : ¬ IsNull ((positive ::ₘ positive ::ₘ positive ::ₘ negative ::ₘ 0).map
+theorem fusion_monomial_not_null (n : ℤ) : ¬ IsNull ((positive ::ₘ positive ::ₘ positive ::ₘ negative ::ₘ 0).map
     (fun a => LaurentBand.monomial _ a n)) := by
   rw [LaurentBand.null_monomial_iff]
   exact four_not_null

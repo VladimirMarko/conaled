@@ -41,7 +41,7 @@ theorem no_sign_map {K : Type*} [Field K] [CharP K 2] : IsEmpty (Hom K SignType)
   rw [CharTwo.neg_eq, f.map_one] at h
   exact absurd h (by decide)
 
-example : IsEmpty (SignTract.Ordering (ZMod 2)) :=
+theorem no_binary_ordering : IsEmpty (SignTract.Ordering (ZMod 2)) :=
   ⟨fun P ↦ no_sign_map.false (orderingEquiv.symm P)⟩
 
 end Examples.MatroidFieldOrder

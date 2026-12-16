@@ -471,7 +471,7 @@ theorem krasner_universalRing_one_eq_zero :
   rw [h2, zero_add] at h3
   exact h3
 
-example : ¬ Function.Injective (UniversalRing.unit Krasner) := by
+theorem krasner_unit_not_injective : ¬ Function.Injective (UniversalRing.unit Krasner) := by
   intro h
   have he : UniversalRing.unit Krasner 1 = UniversalRing.unit Krasner 0 := by
     rw [Hom.map_one, Hom.map_zero]
@@ -482,12 +482,12 @@ end Examples.MatroidCoefficients
 namespace Examples.MatroidCoefficients
 open PointedMonoidSemiring
 
-example : generator (ZMod 6) 2 * generator (ZMod 6) 3 = 0 := by
+theorem generator_product_mod_six : generator (ZMod 6) 2 * generator (ZMod 6) 3 = 0 := by
   rw [← map_mul]
   have h : (2 : ZMod 6) * 3 = 0 := by decide
   rw [h, map_zero]
 
-example : generator (ZMod 6) 2 ≠ 0 := by
+theorem generator_two_ne_zero_mod_six : generator (ZMod 6) 2 ≠ 0 := by
   intro h
   have he : generator (ZMod 6) 2 = generator (ZMod 6) 0 := by simpa using h
   exact (by decide : (2 : ZMod 6) ≠ 0) (generator_injective (ZMod 6) he)
@@ -497,7 +497,7 @@ example : (1 : Free (ZMod 1)) = 0 := by
   simpa using h
 
 /-- A pointed map can kill a nonzero coefficient; free extension erases its image. -/
-example : map (Int.castRingHom (ZMod 2)).toMonoidWithZeroHom (generator ℤ 2) = 0 := by
+theorem generator_two_killed_mod_two : map (Int.castRingHom (ZMod 2)).toMonoidWithZeroHom (generator ℤ 2) = 0 := by
   rw [map_generator]
   change generator (ZMod 2) (2 : ZMod 2) = 0
   have h : (2 : ZMod 2) = 0 := by decide
@@ -596,11 +596,11 @@ namespace Examples.MatroidCoefficients
 open Applications.Matroid.Coefficients
 
 /-- The initial tract's two signs collapse in characteristic two. -/
-example : InitialTract.hom (F := ZMod 2) InitialTract.epsilon = 1 := by
+theorem initial_signs_collapse_mod_two : InitialTract.hom (F := ZMod 2) InitialTract.epsilon = 1 := by
   rw [InitialTract.hom_epsilon, field_epsilon]
   decide
 
-example : InitialTract.epsilon ≠ (1 : InitialTract.Carrier) := by
+theorem initial_tract_signs_distinct : InitialTract.epsilon ≠ (1 : InitialTract.Carrier) := by
   intro h
   have := congrArg InitialTract.evaluation h
   norm_num at this
@@ -627,25 +627,25 @@ example (s : Multiset InitialTract.Carrier) :
       SignedNull.Closure InitialTract.epsilon s := InitialBand.null_map_iff s
 
 /-- The pair-only tract does not inherit the additive completion's null sums. -/
-example : ¬ IsNull ((1 : InitialTract.Carrier) ::ₘ InitialTract.epsilon ::ₘ
+theorem two_pairs_not_null_in_tract : ¬ IsNull ((1 : InitialTract.Carrier) ::ₘ InitialTract.epsilon ::ₘ
     1 ::ₘ InitialTract.epsilon ::ₘ 0) := by
   intro h
   have := SignedPairNull.nonzeroCount_le_two h
   simp [nonzeroCount_cons] at this
 
-example : IsNull ((1 : InitialBand.Carrier) ::ₘ InitialBand.epsilon ::ₘ
+theorem two_pairs_null_in_band : IsNull ((1 : InitialBand.Carrier) ::ₘ InitialBand.epsilon ::ₘ
     1 ::ₘ InitialBand.epsilon ::ₘ 0) := by
   have h := Band.add (Band.null_pair (1 : InitialBand.Carrier)) (Band.null_pair 1)
   simpa only [FreeBand.negative_one, Multiset.cons_add, Multiset.zero_add,
     Multiset.cons_swap] using h
 
 open FusionCounterexample in
-example : FusionClosure (positive ::ₘ positive ::ₘ positive ::ₘ negative ::ₘ 0) ∧
+theorem fusion_strictly_extends_nullity : FusionClosure (positive ::ₘ positive ::ₘ positive ::ₘ negative ::ₘ 0) ∧
     ¬ IsNull (positive ::ₘ positive ::ₘ positive ::ₘ negative ::ₘ 0) :=
   ⟨four_fusion, four_not_null⟩
 
 open FusionCounterexample in
-example : positive ≠ negative := by
+theorem fusion_signs_distinct : positive ≠ negative := by
   intro h
   exact epsilon_ne_one (coefficient_injective h).symm
 end Examples.MatroidCoefficients

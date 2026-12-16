@@ -47,7 +47,7 @@ example : Unique (Hom Carrier Krasner) where
     exact (Hom.id_comp f).symm.trans (h ▸ support_comp f)
 
 /-- In the initial tract even a triple with repeated values has too many nonzero terms. -/
-example : IsEmpty (Hom Carrier InitialTract.Carrier) := by
+theorem no_initial_tract_map : IsEmpty (Hom Carrier InitialTract.Carrier) := by
   constructor
   intro f
   obtain ⟨⟨x,y⟩, hx, hy, h⟩ := pairEquiv f
