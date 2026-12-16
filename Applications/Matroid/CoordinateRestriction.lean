@@ -7,7 +7,6 @@ set_option warningAsError true
 namespace Applications.Matroid.FieldPlucker
 open Function Set Module
 
-
 /-- Read only the coordinates in S. -/
 def readCoordinates {k E : Type*} [Semiring k] (W : Submodule k (E → k)) (S : Set E) : W →ₗ[k] (S → k) :=
   (LinearMap.funLeft k k Subtype.val).comp W.subtype
@@ -27,21 +26,59 @@ theorem bijective_of_read [Finite S] (hs : S.ncard = finrank k W)
   refine ⟨hi,(LinearMap.injective_iff_surjective_of_finrank_eq_finrank ?_).mp hi⟩
   rw [finrank_pi,← Nat.card_eq_fintype_card,Nat.card_coe_set_eq,hs]
 
+private theorem basis_minor_iff {r : ℕ} (b : Basis (Fin r) k W) (f : Fin r → E) :
+    minor (fun e i ↦ (b i).val e) f ≠ 0 ↔ Injective (readCoordinates W (range f)) := by
+  let L := (LinearMap.funLeft k k f).comp W.subtype
+  change (Matrix.of fun i j ↦ (b j).val (f i)).det ≠ 0 ↔ _
+  rw [← isUnit_iff_ne_zero,← Matrix.isUnit_iff_isUnit_det,
+    ← Matrix.mulVec_injective_iff_isUnit,Matrix.mulVec_injective_iff]
+  change LinearIndependent k (L ∘ b) ↔ _
+  constructor
+  · intro hl
+    have hd := Submodule.range_ker_disjoint hl
+    rw [b.span_eq,disjoint_iff,top_inf_eq,LinearMap.ker_eq_bot] at hd
+    exact fun _ _ he ↦ hd (funext fun i ↦ congrFun he ⟨f i,mem_range_self i⟩)
+  intro hi
+  apply b.linearIndependent.map' L
+  rw [LinearMap.ker_eq_bot]
+  intro x y he
+  apply hi
+  funext i
+  obtain ⟨_,j,rfl⟩ := i
+  exact congrFun he j
+
+/-- The coordinate matroid of a subspace has as bases exactly the
+coordinate sets on which restriction is an isomorphism. -/
+theorem isBase_ofSubspace_iff [Fintype E] {r : ℕ} (V : RankSubspace k E r) :
+    (ofSubspace V).native.IsBase S ↔ Bijective (readCoordinates V.val S) := by
+  let b := finBasisOfFinrankEq k V.val V.property
+  rw [ofSubspace_eq_basis V b]
+  change (∃ f, range f = S ∧ minor (fun e i ↦ (b i).val e) f ≠ 0) ↔ _
+  constructor
+  · rintro ⟨f,rfl,hf⟩
+    have hi := (maximalMinors _ (subspace_basis_minor V.val b)).injective_of_ne_zero hf
+    apply bijective_of_read _ _ _ ((basis_minor_iff V.val b f).mp hf)
+    rw [ncard_range_of_injective hi,Nat.card_fin,V.property]
+  intro hs
+  let := Fintype.ofFinite S
+  have hd := (LinearEquiv.ofBijective _ hs).finrank_eq
+  rw [finrank_pi,V.property] at hd
+  let e := (Fintype.equivFinOfCardEq hd.symm).symm
+  have he : range (Subtype.val ∘ e) = S := by rw [e.surjective.range_comp,Subtype.range_coe]
+  exact ⟨_,he,(basis_minor_iff V.val b _).mpr (by rw [he]; exact hs.1)⟩
+
 /-- A nonzero maximal minor of a basis supplies a set of coordinates
 on which restriction is an isomorphism. -/
 theorem exists_readCoordinates [Finite E] :
     ∃ S : Set E, S.ncard = finrank k W ∧ Bijective (readCoordinates W S) := by
   let := Fintype.ofFinite E
-  let b := finBasis k W
-  obtain ⟨f,hf⟩ := subspace_basis_minor W b
-  have hi := (maximalMinors _ (subspace_basis_minor W b)).injective_of_ne_zero hf
-  have hs : (range f).ncard = finrank k W := by rw [ncard_range_of_injective hi,Nat.card_fin]
-  refine ⟨range f,hs,bijective_of_read W _ hs ?_⟩
-  let L := (LinearMap.funLeft k k f).comp W.subtype
-  have hl : LinearIndependent k (L ∘ b) := Matrix.linearIndependent_cols_of_det_ne_zero hf
-  have hd := Submodule.range_ker_disjoint hl
-  rw [b.span_eq,disjoint_iff,top_inf_eq,LinearMap.ker_eq_bot] at hd
-  exact fun _ _ he ↦ hd (funext fun i ↦ congrFun he ⟨f i,mem_range_self i⟩)
+  let V : RankSubspace k E (finrank k W) := ⟨W,rfl⟩
+  obtain ⟨S,hs⟩ := (ofSubspace V).native.exists_isBase
+  have hb := (isBase_ofSubspace_iff S V).mp hs
+  let := Fintype.ofFinite S
+  have hd := (LinearEquiv.ofBijective _ hb).finrank_eq
+  rw [finrank_pi,← Nat.card_eq_fintype_card,Nat.card_coe_set_eq] at hd
+  exact ⟨S,hd.symm,hb⟩
 
 variable [Fintype E]
 local notation "D" => W.orthogonalBilin (dotProductBilin k k)

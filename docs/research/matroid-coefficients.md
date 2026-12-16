@@ -468,6 +468,32 @@ d is two. Taking one label per pair works, whereas taking both from the
 same pair fails. A deletion lowering rank leaves no original basis even
 though the resulting matroid has bases of smaller size.
 
+### Exchanging feasible constraints
+
+Call a forbidden set feasible if an odd number of bases avoid it.
+On finite full binary ground these sets form a [delta-matroid](../../Applications/Matroid/BinaryDelta.lean).
+Given feasible S and T and a label e where they differ, toggle e in S.
+Either this already gives a feasible set, or toggling a second differing
+label f as well restores feasibility. The same holds for required sets
+by duality. The two families have the same minimum-cardinality members.
+They are the bases of the bicycle space’s [coordinate matroid](../../Applications/Matroid/CoordinateRestriction.lean),
+so ordinary basis exchange also applies among those members.
+
+The [pairing argument](../../Applications/Matroid/MaskedExchange.lean)
+works over any field. If the first toggle fails, its radical contains
+a nonzero vector p. Any vector in this radical vanishing at e was already
+in the original radical for S and hence is zero. Thus p spans the new
+radical. Since T is feasible, p must be nonzero at some remaining
+difference f. Pairing p with a radical vector after toggling f shows
+that the product of their f-coordinates vanishes. The latter vector
+therefore vanishes at f, so it still lies in the line spanned by p and
+must be zero.
+
+Both outcomes are [necessary](../../Examples/MatroidBinaryDelta.lean).
+A loop can be toggled alone. For a parallel pair, the two singletons
+are feasible but the empty set is infeasible. Removing the sole
+forbidden label forces the other label to be added.
+
 ### Circuit vectors and the column kernel
 
 Take spanning columns over a field on a finite enumeration of labels.
