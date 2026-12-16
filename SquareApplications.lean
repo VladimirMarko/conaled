@@ -893,6 +893,8 @@ import Examples.UnaryCertificate
 import Examples.UnaryDepth
 import Examples.UnaryOrbit
 import Examples.BranchingAlarm
+import Examples.BranchingVote
+import Examples.BranchingTags
 import Examples.UnaryBranch
 import Examples.WordLookup
 import Examples.SlotLibrary.Demand
