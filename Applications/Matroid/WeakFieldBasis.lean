@@ -4,8 +4,8 @@ import Applications.Matroid.FieldRepresentation
 set_option autoImplicit false
 set_option warningAsError true
 namespace Applications.Matroid.FieldPlucker
-open Set
-variable {k E : Type*} [Field k] {r : ℕ} {p q : PluckerCoordinates k E r}
+open Set Coefficients
+variable {k E : Type*} [CommGroupWithZero k] [NullRelation k] [Tract k] {r : ℕ} {p q : PluckerCoordinates k E r}
 
 /-- Agreement on the basis and all its single replacements, independently of ordering. -/
 def AgreeNear (p q : PluckerCoordinates k E r) (B : Set E) : Prop :=

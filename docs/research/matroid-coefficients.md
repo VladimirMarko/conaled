@@ -891,6 +891,47 @@ magnitudes. Opposite columns allow the signs of 2 and −3 together
 although the values cannot occur together. For identical columns even
 one prescribed zero rules out strict positivity at another copy.
 
+### Three presentations of realizable signs
+
+For two spanning column families of the same rank on the same finite labels,
+the [projective chirotope](../../Applications/Matroid/Chirotope.lean),
+the signed circuits and the set of all row signs determine one another.
+The fields may differ, provided each is linearly ordered. The chirotope
+records the signs of ordered maximal minors up to one global sign. All
+three presentations are invariant under strictly increasing field maps.
+
+The [comparison between circuits and rows](../../Applications/Matroid/SignedDuality.lean)
+even allows dependent rows and different row counts. Row sign equality
+gives equality of the sign families on the annihilators by orthogonality.
+Taking minimal nonempty supports recovers signed circuits. Conversely
+the signed circuits test every row sign, including its prescribed zeros.
+
+To read a [normalized replacement](../../Applications/Matroid/SignedChart.lean),
+fix a basis tuple and a position i. The row taking value one there and zero
+at the other basis labels is unique. Its value at a label e is the minor
+with e in position i divided by the original minor. A matching sign pattern
+in another representation gives a positive value at i, so normalization
+preserves its signs. The basis sets themselves are detected by whether
+restriction to those labels kills any nonzero row.
+
+Conversely a minimal nonzero row support is a cocircuit. Removing any
+one of its labels leaves a set missed by some basis. That basis meets
+the original support in just the removed label. The row is therefore
+a scalar multiple of one normalized row. Transporting these minimal
+signs both ways suffices to identify the dependency signs.
+
+The [ratio argument](../../Applications/Matroid/ProjectiveRatios.lean)
+works over any tract when the first support satisfies basis exchange.
+Match one nonzero tuple by global scaling, then propagate equality along
+paths of bases using the ratios at each step. Permutations change both
+values together. Repeated labels give zero, and rank zero has just the
+empty tuple.
+
+[On a rational line with two parallel labels and a loop](../../Examples/MatroidChirotope.lean),
+negating the whole row reverses a raw minor sign while preserving the
+projective class. Negating just one nonzero column preserves the native
+matroid but changes all three sign descriptions.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and

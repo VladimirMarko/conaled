@@ -366,7 +366,8 @@ theorem chart_basis_diag (p : PluckerCoordinates k E (n+1)) (hp : p.Strong)
   change (Matrix.of (fun i j => chart p b (b i) j)).det = 1
   rw [he, Matrix.det_one]
 
-theorem tuple_perm_eq (p q : PluckerCoordinates k E (n+1)) {x : Fin (n+1) → E}
+theorem tuple_perm_eq {F : Type*} [CommGroupWithZero F] [Coefficients.NullRelation F]
+    [Coefficients.Tract F] (p q : PluckerCoordinates F E (n+1)) {x : Fin (n+1) → E}
     (hx : p x = q x) (σ : Equiv.Perm (Fin (n+1))) : p (x ∘ σ) = q (x ∘ σ) := by
   induction σ using Equiv.Perm.swap_induction_on' with
   | one => exact hx
