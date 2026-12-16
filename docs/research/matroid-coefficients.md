@@ -322,6 +322,35 @@ uniform. For parameter p and the p-adic valuation, the first cross ratio
 maps to exp(−1) in the multiplicative copy of the integers with zero.
 Thus increasing additive p-adic order decreases the multiplicative value.
 
+### Which tropical four-point configurations lift?
+
+For a field parameter x, the two ordered ratios become v(x) and
+v(1−x). Over tropical coefficients the maximum among the two ratios
+and one must occur at least twice. Thus the labelled uniform four-point
+classes up to rescaling form a
+[tripod](../../Applications/Matroid/FourPointTropical.lean).
+For each 0 < a < 1 its three points have pairs (a,1), (1,a) and
+(a⁻¹,a⁻¹). At a = 1 they meet at the single point (1,1).
+Permuting the labels identifies exactly the pairs of the same radius a.
+This gives an equivalence of the unlabelled quotient with (0,1] in
+the target group. These are classifications of sets of orbits.
+
+The [lifting test](../../Applications/Matroid/FourPointTropicalLift.lean)
+is the same with and without labels. Relabelling a lifted representative
+over the source field realizes every permutation of its image.
+For a < 1, it suffices to lift (a,1). This requires a = v(x) for some x
+in the field, which already implies v(1−x) = 1. At the center, both x
+and 1−x must be units of the valuation ring. By the
+[residue criterion](../../Applications/Matroid/TropicalResidue.lean),
+this is possible exactly when the residue field has an element other
+than zero and one.
+
+[Checked cases](../../Examples/MatroidFourPointTropical.lean) show that
+the center lifts over the trivially valued three-element field and fails
+over the two-element field. Over the rationals the p-adic valuation lifts
+all three points at exp(−1). The trivial valuation into that same target
+misses the entire radius.
+
 ## Stabilizers of the label action
 
 For a projective coefficient matroid on a finite label type, a family of units
