@@ -274,6 +274,35 @@ assigning value one to all six increasing pairs on four labels gives
 a system satisfying the bound two but violating a three-term relation
 with three nonzero summands.
 
+### The smallest weak systems that fail a strong relation
+
+A failure after bound m on a finite ground requires
+[both rank and corank at least m](../../Applications/Matroid/CorankRelations.lean).
+For positive rank r, the long tuple has r + 1 positions and an
+injective short tuple uses r − 1 distinct labels. The set difference
+therefore has size at most the smaller of r + 1 and corank plus one.
+Repeated tuples already give null relations. Thus fewer than 2m labels
+suffice to turn the bound m into strong coordinates. In particular,
+every weak system on at most five labels is strong.
+
+This threshold is sharp even with a single basis component. In the
+[counting tract](../../Applications/Matroid/CountingTract.lean) with
+bound m, the only nonzero coefficient is one. A formal sum is null
+when it has zero nonzero summands or between two and m inclusive.
+The unique partner of one is one. Every unit acts trivially.
+
+Give every injective tuple value one and all others zero. On any
+[uniform support](../../Applications/Matroid/UniformCoordinates.lean),
+exchange holds and the nonzero summands for injective relation tuples
+correspond bijectively to the long labels absent from the short tuple.
+For m at least three this gives a weak system satisfying the bound m.
+On 2m labels in rank m, choose disjoint tuples of lengths m + 1 and
+m − 1. Their [relation](../../Applications/Matroid/UniformObstruction.lean)
+has m + 1 nonzero terms and fails. In the [six-label case](../../Examples/MatroidUniformObstruction.lean)
+these are four terms. Changing coefficients to Krasner preserves all
+bases and makes the system strong by allowing every sum with at least
+two nonzero terms.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
