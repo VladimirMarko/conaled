@@ -1,4 +1,4 @@
-import Applications.Matroid.SeparatedRelations
+import Applications.Matroid.WeakDecomposition
 import Applications.Matroid.ThreeTermComponents
 
 /-! # Decomposition of three-term field coordinates into strong systems -/
@@ -33,11 +33,8 @@ theorem replacementMinors_glue (h : Separated q) {i : ι} (hi : (q i).Strong)
 
 theorem basisPath_glue_iff (h : Separated q) (hs : ∀ i, (q i).Strong)
     {i : ι} {B : Set E} (hb : (q i).IsBase B) (D : Set E) :
-    BasisPath h.glue.IsBase B D ↔ (q i).IsBase D := by
-  obtain ⟨x,rfl,hx⟩ := hb
-  have ht := h.threeTerm fun j ↦ (q j).strong_threeTerm (hs j)
-  rw [← replacementMinors_isBase_iff _ ht (show h.glue x ≠ 0 by rw [h.glue_eq hx]; exact hx),
-    replacementMinors_glue h (hs i) hx]
+    BasisPath h.glue.IsBase B D ↔ (q i).IsBase D :=
+  h.basisPath_glue_iff (hs i).exchange hb D
 
 variable (p : PluckerCoordinates k E r)
 
@@ -50,18 +47,21 @@ instance components_nonempty : Nonempty (components p) := by
   obtain ⟨x,hx⟩ := p.nonzero
   exact ⟨⟨_,⟨⟨x,hx⟩,rfl⟩⟩⟩
 
-/-- Gluing strong members and reconstructing recovers the original set of
-systems, with their actual values. -/
-theorem components_glue (h : Separated q) (hs : ∀ i, (q i).Strong) :
-    components h.glue = range q := by
+/-- The matrix construction and intrinsic decomposition have the same image. -/
+theorem components_eq_componentSet (hp : p.ThreeTerm) : components p = p.componentSet := by
   ext c
   constructor
   · rintro ⟨⟨b,hb⟩,rfl⟩
-    obtain ⟨i,hi⟩ := (h.glue_isBase_iff _).mp ((h.glue.isBase_range b).mpr hb)
-    exact ⟨i,(replacementMinors_glue h (hs i) (((q i).isBase_range b).mp hi)).symm⟩
-  · rintro ⟨i,rfl⟩
-    obtain ⟨x,hx⟩ := (q i).nonzero
-    exact ⟨⟨x,by rw [h.glue_eq hx]; exact hx⟩,replacementMinors_glue h (hs i) hx⟩
+    exact ⟨_,_,(replacementMinors_eq_component p hp hb).symm⟩
+  · rintro ⟨_,⟨x,rfl,hx⟩,rfl⟩
+    exact ⟨⟨x,hx⟩,replacementMinors_eq_component p hp hx⟩
+
+/-- Gluing strong members and reconstructing recovers the original set of
+systems, with their actual values. -/
+theorem components_glue (h : Separated q) (hs : ∀ i, (q i).Strong) :
+    components h.glue = range q :=
+  (components_eq_componentSet _ (h.threeTerm fun i ↦ (hs i).weak.2)).trans
+    (h.componentSet_glue fun i ↦ (hs i).exchange)
 
 theorem components_strong (c : components p) : c.val.Strong := by
   obtain ⟨_,⟨x,hx⟩,rfl⟩ := c
@@ -69,25 +69,14 @@ theorem components_strong (c : components p) : c.val.Strong := by
 
 theorem components_separated (hp : p.ThreeTerm) :
     Separated (fun c : components p ↦ c.val) := by
-  rintro ⟨_,⟨x,hx⟩,rfl⟩ ⟨_,⟨y,hy⟩,rfl⟩ B D hb hd hle
-  have hxB := (replacementMinors_isBase_iff p hp hx B).mp hb
-  have hyD := (replacementMinors_isBase_iff p hp hy D).mp hd
-  have hDB := basisPath_of_sdiff_le_two p hp hyD.finish hxB.finish hle
-  exact Subtype.ext (replacementMinors_independent p hp hx hy
-    ((hxB.trans hDB.symm).trans hyD.symm))
+  rw [components_eq_componentSet p hp]
+  exact hp.isDecomposition.separated
 
 theorem glue_components (hp : p.ThreeTerm) : (components_separated p hp).glue = p := by
-  apply PluckerCoordinates.ext
-  intro x
-  by_cases hx : p x = 0
-  · rw [hx, Separated.glue_eq_zero_iff]
-    rintro ⟨_,⟨b,hb⟩,rfl⟩
-    exact (replacementMinors_eq_zero_iff p hp hb x).mpr
-      (fun path ↦ ((p.isBase_range x).mp path.finish) hx)
-  let c : components p := ⟨replacementMinors p hx, ⟨⟨x,hx⟩,rfl⟩⟩
-  have he : c.val x = p x := ((agreeNear_replacement p hx) x (by simp)).symm
-  exact ((components_separated p hp).glue_eq (i := c) (x := x)
-    (show c.val x ≠ 0 by rw [he]; exact hx)).trans he
+  have h := components_separated p hp
+  apply (h.threeTerm fun c ↦ (components_strong p c).weak.2).eq_of_componentSet_eq hp
+  exact (h.componentSet_glue fun c ↦ (components_strong p c).exchange).trans
+    (Subtype.range_coe.trans (components_eq_componentSet p hp))
 
 /-- Exact equality of coordinates, including the relative scales of the
 components. No finite ground or finite family is required. -/

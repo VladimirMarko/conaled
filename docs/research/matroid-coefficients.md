@@ -189,6 +189,32 @@ units agree. For [two disjoint rational triples](../../Examples/MatroidSeparated
 changing the sign on just one triple preserves the support and all
 three-term equations but changes the projective class.
 
+### Classification over tracts and change of coefficients
+
+The [decomposition equivalence](../../Applications/Matroid/WeakDecomposition.lean)
+pairs each three-term system over a tract with the nonempty set of its
+distinct component restrictions. These systems are weak by the local
+exchange argument. That argument establishes the support condition
+and the three-term equations, leaving longer relations open in general.
+The inverse glues any nonempty separated set of weak systems. Paths
+cannot leave a member because one replacement cannot cross the gap
+between supports. Exchange in that member reaches all its bases, so
+restriction recovers exactly that member. Conversely every supported
+tuple occurs in its own component with its original value. This gives
+both inverse laws before taking any quotient by units. Over fields
+the set coincides with the set computed using replacement minors.
+
+[Changing coefficients](../../Applications/Matroid/ComponentTransport.lean)
+along a tract homomorphism preserves and reflects nonzero values.
+It fixes the basis graph, commutes with individual restrictions and
+takes the set of components to its direct image. Gluing that image
+gives the coefficient change of the original glued system. Even a
+non-injective homomorphism acts injectively on the members of any one
+decomposition, since equal images would share a basis. It can still
+identify different decompositions. For the [two rational triples](../../Examples/MatroidComponentTransport.lean),
+the map to Krasner forgets the relative sign and leaves exactly two
+components in the common image.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
