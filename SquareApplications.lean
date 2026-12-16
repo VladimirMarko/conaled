@@ -176,6 +176,7 @@ import Examples.ReachWork
 import Examples.CutWork
 import Examples.BranchWork
 import Examples.SiblingWork
+import Examples.AdjacencyWork
 import Examples.Coordinates
 import Examples.UnivalentAuthorTrial.DirectOracle
 import Examples.UnivalentAuthorTrial.FacadeOracle
