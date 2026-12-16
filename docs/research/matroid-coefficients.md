@@ -440,6 +440,34 @@ splitting exists exactly when the number of bases is odd. The
 whose cycle space equals its own annihilator and a triangle with a loop
 where every vector splits uniquely.
 
+### Measuring the whole bicycle space
+
+Let d be the dimension of the bicycle space of a binary matroid on
+finite labels with full ground. Then d is the [minimum number of labels](../../Applications/Matroid/BicycleDimension.lean)
+to forbid to leave an odd number of bases. The same minimum works for
+requiring labels, by complementing bases in the dual. At size d, either
+count is odd exactly when restriction to those labels gives a bijection
+from bicycles to all binary assignments there.
+
+Indeed, omit the labels S from the dot product on the row space.
+The [resulting Gram determinant](../../Applications/Matroid/MaskedGram.lean)
+counts modulo two the original bases avoiding S. Every bicycle vanishing
+on S remains in the radical of this modified form. Nondegeneracy thus
+forces restriction of bicycles to S to be injective.
+
+Conversely, choose [coordinates](../../Applications/Matroid/CoordinateRestriction.lean)
+making restriction of the original radical bijective. Any vector in the
+modified radical pairs to zero with every original radical vector both
+before and after the omission. Subtraction gives zero pairing on S alone.
+Surjectivity lets us test each omitted coordinate separately, so all
+those coordinates vanish. The vector therefore belongs to the original
+radical and injectivity makes it zero. This argument works over any field.
+
+With [two disjoint parallel pairs](../../Examples/MatroidBicycleDimension.lean),
+d is two. Taking one label per pair works, whereas taking both from the
+same pair fails. A deletion lowering rank leaves no original basis even
+though the resulting matroid has bases of smaller size.
+
 ### Circuit vectors and the column kernel
 
 Take spanning columns over a field on a finite enumeration of labels.
