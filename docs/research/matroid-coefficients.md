@@ -406,6 +406,26 @@ lies in the column kernel, and both have dimension equal to the corank.
 Thus the span is exactly the space of vectors pairing to zero with
 every row-space vector.
 
+### Decomposing dependencies inside their supports
+
+In any field subspace of functions, start with a finitely supported
+vector and [choose any nonzero coordinate](../../Applications/Matroid/MinimalVectors.lean).
+Among vectors supported inside the original support and matching that
+coordinate, choose one with minimal support. This support is minimal
+even without the matching requirement. A nonzero vector on a strictly
+smaller support could either be rescaled to match the coordinate or,
+if zero there, be used to cancel another coordinate while preserving
+the chosen one.
+
+Subtracting the chosen vector strictly shrinks support. Iteration
+gives a sum of at most as many minimal vectors as there were nonzero
+coordinates. For [field dependencies](../../Applications/Matroid/DependencyDecomposition.lean)
+each summand is supported on a circuit. Over the binary field subtraction
+clears every label of the summand, so these circuits are disjoint.
+For three equal nonzero rational columns the [dependency with coefficients
+1, 1, −2](../../Examples/MatroidDecomposition.lean) has no such partition.
+Every circuit is a pair, and the support has three labels.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
