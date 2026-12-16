@@ -354,6 +354,35 @@ include rank zero and a parallel pair with a loop. In rank two on
 four labels, taking every pair as a basis gives a three-label
 intersection, excluding a binary row space.
 
+### Testing one basis
+
+Take the [binary span of circuit indicators](../../Applications/Matroid/CircuitSpan.lean)
+on finite labels, even before a binary representation is known.
+For any basis, each fundamental circuit has its own single label
+outside the basis. Reading those coordinates proves independence,
+so the dimension is at least the corank. Here corank counts labels
+in the ground outside the basis. Ambient labels outside the ground
+always have coordinate zero.
+
+[Equality characterizes even intersections](../../Applications/Matroid/BinaryDimension.lean).
+At equality the fundamental circuits span for every basis. Make the
+cocircuit being tested fundamental by a suitable choice of basis.
+Each fundamental circuit of that basis meets it in zero or two labels,
+since only the two defining labels are possible and a singleton
+intersection is impossible. The dot product over the binary field
+therefore vanishes on the whole span.
+
+Conversely, fix just one basis and test all circuits against its
+fundamental cocircuits. If all tests pass, restriction to the
+complementary ground labels is injective on the circuit span.
+Indeed, for a vector supported on the basis, pairing with each
+fundamental cocircuit reads the corresponding basis coordinate.
+This gives the reverse dimension bound. A failure therefore yields
+an odd intersection for every choice of basis, as in the
+[four-label example](../../Examples/MatroidCircuitSpan.lean).
+Restricting both families to fundamental sets for the same basis
+would make the test pass in every matroid.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
