@@ -676,6 +676,33 @@ positive circuits, respectively. In the [four-column example](../../Examples/Mat
 the loop and opposite pair require separate circuits, yet one dependency
 covers all three labels. Only the coloop is available to a nonnegative row.
 
+### Prescribed zeros and signed orthogonality
+
+A sign pattern on finite labels occurs in a subspace over a linearly
+ordered field exactly when its products with the signs of every
+support-minimal annihilator vector form a null family in the sign tract.
+Equivalently, the products all vanish or include both signs.
+For a row space the [signed circuits](../../Applications/Matroid/SignedOrthogonality.lean)
+therefore determine the whole family of row signs. A full-rank
+presentation also identifies the dependency supports being tested
+with circuits of the native matroid.
+
+For necessity, apply the ordering map to the zero dot product.
+For sufficiency, [encode the signs](../../Applications/Matroid/SignPattern.lean)
+with two copies of the coordinates. At a nonzero sign, orient the
+first coordinate accordingly and require strict positivity there.
+At a zero sign require both the coordinate and its negative to be
+nonnegative. If simultaneous realization fails, the positive alternative
+gives a nonnegative annihilator vector positive at a required label.
+Pulling back gives an obstruction agreeing with the target wherever
+both are nonzero. Conformal reduction keeps the required label while
+making the obstruction support-minimal.
+
+The [examples](../../Examples/MatroidSignPattern.lean) separate signs from
+magnitudes. Opposite columns allow the signs of 2 and −3 together
+although the values cannot occur together. For identical columns even
+one prescribed zero rules out strict positivity at another copy.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and

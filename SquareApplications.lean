@@ -1470,6 +1470,7 @@ import Examples.MatroidPositive
 import Examples.MatroidRowSupport
 import Examples.MatroidFieldDuality
 import Examples.MatroidStrictComplementarity
+import Examples.MatroidSignPattern
 import Examples.MatroidCharts
 import Examples.MatroidChartOverlap
 import Examples.MatroidChartRing
