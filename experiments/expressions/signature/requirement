@@ -1,0 +1,3 @@
+A caller split the old initial word into a Boolean annotation and a separate word seed. Keep the new parameter list, including the annotation for compatibility. Return the result of visiting trail from first bit to last, accumulating from seed with step. The annotation must have no effect. Correct only the failed body and keep both library selections.
+
+Syntax reminder. A library line selects a declaration under its final local name. Write a call as (name arg other) in prefix order. An all form binds typed parameters from left to right before its result.

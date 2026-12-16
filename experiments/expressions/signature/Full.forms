@@ -1,0 +1,7 @@
+(library (Starter) (Starter Word) Word)
+(library (Starter) (Bool) Bit)
+(library (Starter) (List foldl) left)
+(library (Starter) (List foldr) right)
+(def gather ((step (all ((acc Word) (item Bit)) Word))
+             (mark Bit) (seed Word) (trail Word)) Word
+  (left step seed trail))
