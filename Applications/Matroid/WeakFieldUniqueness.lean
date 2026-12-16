@@ -1,3 +1,4 @@
+import Applications.Matroid.BasisReachability
 import Applications.Matroid.WeakFieldExchange
 
 /-! # Determination of weak field coordinates by one basis and its replacements -/
@@ -7,32 +8,31 @@ namespace Applications.Matroid.FieldPlucker
 open Set
 variable {k E : Type*} [Field k] {r : ℕ} {p q : PluckerCoordinates k E r}
 
+/-- Propagate agreement along any path in the first support. Neither
+support needs to satisfy exchange. -/
+theorem AgreeNear.along (hp : p.ThreeTerm) (hq : q.ThreeTerm)
+    {B D : Set E} (h : AgreeNear p q B) (path : BasisPath p.IsBase B D) :
+    AgreeNear p q D := by
+  induction path with
+  | refl => exact h
+  | step path x y _ _ _ ih => exact ih.exchange hp hq path.finish x y
+
 /-- Move the basis of agreement toward a chosen nonzero coordinate of p.
 Only p needs basis exchange for this direction, even over an infinite ground. -/
 theorem AgreeNear.on_support (hp : p.Weak) (hq : q.ThreeTerm)
     {B : Set E} (hb : p.IsBase B) (h : AgreeNear p q B)
     (x : Fin r → E) (hx : p x ≠ 0) : p x = q x := by
   have ht := (p.isBase_range x).mpr hx
-  by_cases hs : B ⊆ range x
-  · exact h x (by simp [hp.1.antichain hb ht hs])
-  obtain ⟨e,he,hen⟩ := not_subset.mp hs
-  obtain ⟨f,⟨hf,hfn⟩,hb'⟩ := hp.1 B (range x) hb ht e ⟨he,hen⟩
-  exact AgreeNear.on_support hp hq hb' (h.exchange hp.2 hq hb e f) x hx
-termination_by (B \ range x).ncard
-decreasing_by
-  have hfin : B.Finite := by
+  have hf : B.Finite := by
     obtain ⟨y,rfl,_⟩ := hb
     exact finite_range y
-  apply ncard_lt_ncard _ hfin.sdiff
-  rw [insert_sdiff_of_mem _ hf]
-  exact ⟨fun _ ha ↦ ⟨ha.1.1,ha.2⟩, fun hs ↦ (hs ⟨he,hen⟩).1.2 rfl⟩
+  exact h.along hp.2 hq (BasisPath.of_exchange hp.1 hb ht hf) x (by simp)
 
 /-- The supports need not be given equal. Propagation on each support rules
 out disagreement at every tuple that is nonzero on either side. -/
-theorem eq_of_update (hp : p.Weak) (hq : q.Weak) {b : Fin r → E}
-    (hb : p b ≠ 0) (he : p b = q b)
-    (hu : ∀ i e, p (Function.update b i e) = q (Function.update b i e)) : p = q := by
-  have h := agreeNear_of_update hb he hu
+theorem AgreeNear.eq (hp : p.Weak) (hq : q.Weak) {b : Fin r → E}
+    (hb : p b ≠ 0) (h : AgreeNear p q (range b)) : p = q := by
+  have he := h b (by simp)
   apply PluckerCoordinates.ext
   intro x
   by_cases hx : p x = 0
@@ -40,6 +40,11 @@ theorem eq_of_update (hp : p.Weak) (hq : q.Weak) {b : Fin r → E}
     · exact hx.trans hy.symm
     · exact (h.symm.on_support hq hp.2 ((q.isBase_range b).mpr (he ▸ hb)) x hy).symm
   · exact h.on_support hp hq.2 ((p.isBase_range b).mpr hb) x hx
+
+theorem eq_of_update (hp : p.Weak) (hq : q.Weak) {b : Fin r → E}
+    (hb : p b ≠ 0) (he : p b = q b)
+    (hu : ∀ i e, p (Function.update b i e) = q (Function.update b i e)) : p = q :=
+  (agreeNear_of_update hb he hu).eq hp hq hb
 
 /-- The normalized replacements on a common nonzero basis determine the
 projective class. No order or finiteness of the ground is required. -/

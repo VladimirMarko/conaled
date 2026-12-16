@@ -90,6 +90,37 @@ on labels. Scalar extension agrees with coefficient change.
 rank-three binary matrix with a dependent triple, parallel classes on
 an infinite ground, the empty ground, full rank and excess rank.
 
+### Three-term relations and the graph on bases
+
+Over a field, the three-term relations alone recover a strong system
+on each [component of the basis graph](../../Applications/Matroid/ThreeTermComponents.lean).
+Vertices are sets supporting nonzero coordinates. An edge replaces one
+label and retains all others. These components partition the supported
+bases. Matroid components defined by common circuits partition the
+ground elements.
+
+Choose a nonzero tuple and scale its replacement minors by its value.
+The identity block and single replacements match without any relations.
+Propagating this agreement along [paths](../../Applications/Matroid/BasisReachability.lean)
+in the original support recovers every coordinate in the component.
+For the reverse inclusion, the minors themselves satisfy exchange.
+Every basis they support can therefore be reached from the starting
+basis through other bases of the minors. Agreement along this path puts
+all its vertices in the original support. The scaled minors vanish
+outside the chosen component and are independent of the starting tuple
+within it. Thus strong coordinates are exactly three-term coordinates
+whose basis graph is connected, in any rank and on any ground type.
+
+Agreement already extends to two replacements, so bases in different
+components must differ by at least three. This proves sufficiency in
+ranks zero through two. In rank three, give value one to orderings of
+[either of two disjoint triples](../../Examples/MatroidThreeTerm.lean)
+over the binary field and zero elsewhere. A nonzero product in a relation
+would use the same triple twice or use both triples. The former gives
+at most one label in the set difference and the latter gives four.
+Neither occurs in a three-term relation. Each triple reconstructs only
+itself and exchange fails.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and

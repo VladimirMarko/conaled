@@ -47,16 +47,28 @@ theorem minor_replacement_basis (hb : p b ≠ 0) : minor (replacementChart p b) 
 theorem replacement_full (hb : p b ≠ 0) : ∃ x, minor (replacementChart p b) x ≠ 0 :=
   ⟨b, by rw [minor_replacement_basis p hb]; exact one_ne_zero⟩
 
-/-- Matching the basis and single replacements suffices, without assuming
-that any other maximal minor has the prescribed support. -/
-theorem replacement_eq (hp : p.Weak) (hb : p b ≠ 0) :
-    p = (maximalMinors (replacementChart p b) (replacement_full p hb)).scale (Units.mk0 (p b) hb) := by
-  refine eq_of_update hp ((maximalMinors_strong _ _).scale _).weak hb ?_ ?_
+/-- Maximal minors rescaled to recover the original basis value. -/
+def replacementMinors (hb : p b ≠ 0) : PluckerCoordinates k E r :=
+  (maximalMinors (replacementChart p b) (replacement_full p hb)).scale (Units.mk0 (p b) hb)
+
+theorem replacementMinors_strong (hb : p b ≠ 0) : (replacementMinors p hb).Strong :=
+  (maximalMinors_strong _ _).scale _
+
+theorem agreeNear_replacement (hb : p b ≠ 0) :
+    AgreeNear p (replacementMinors p hb) (Set.range b) := by
+  unfold replacementMinors
+  refine agreeNear_of_update hb ?_ ?_
   · simp [minor_replacement_basis p hb]
   · intro i e
     simp only [PluckerCoordinates.scale_apply, Units.val_mk0, maximalMinors_apply,
       minor_update _ (replacementChart_basis p hb), replacementChart]
     exact (mul_div_cancel₀ _ hb).symm
+
+/-- Matching the basis and single replacements suffices, without assuming
+that any other maximal minor has the prescribed support. -/
+theorem replacement_eq (hp : p.Weak) (hb : p b ≠ 0) :
+    p = (maximalMinors (replacementChart p b) (replacement_full p hb)).scale (Units.mk0 (p b) hb) := by
+  exact (agreeNear_replacement p hb).eq hp (replacementMinors_strong p hb).weak hb
 
 theorem minor_replacement (hp : p.Weak) (hb : p b ≠ 0) (x : Fin r → E) :
     minor (replacementChart p b) x = p x / p b := by

@@ -1,3 +1,4 @@
+import Applications.Matroid.BasisReachability
 import Applications.Matroid.Presentations
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
@@ -70,17 +71,12 @@ theorem invariant_of_exchange {P : Set E → A}
     (step : ∀ B, M.IsBase B → ∀ x ∈ B, ∀ y ∉ B, M.IsBase (insert y (B \ {x})) →
       P B = P (insert y (B \ {x})))
     {B D : Set E} (hb : M.IsBase B) (hd : M.IsBase D) (hf : B.Finite) : P B = P D := by
-  by_cases h : B ⊆ D
-  · rw [hb.eq_of_subset_isBase hd h]
-  obtain ⟨x, hx, hxD⟩ := not_subset.mp h
-  obtain ⟨y, ⟨hyD, hy⟩, he⟩ := hb.exchange hd ⟨hx, hxD⟩
-  have hlt : (insert y (B \ {x}) \ D) ⊂ B \ D := by
-    rw [insert_sdiff_of_mem _ hyD]
-    exact ⟨fun _ hz ↦ ⟨hz.1.1, hz.2⟩, fun hs ↦ (hs ⟨hx, hxD⟩).1.2 rfl⟩
-  exact (step B hb x hx y hy he).trans
-    (invariant_of_exchange step he hd (hf.sdiff.insert _))
-termination_by (B \ D).ncard
-decreasing_by exact ncard_lt_ncard hlt hf.sdiff
+  have path := BasisPath.of_exchange (P := M.IsBase)
+    (fun _ _ h₁ h₂ _ h ↦ h₁.exchange h₂ h) hb hd hf
+  clear hd
+  induction path with
+  | refl => rfl
+  | step path x y hx hy hn ih => exact ih.trans (step _ path.finish x hx y hy hn)
 
 variable {D : Type*} {N : _root_.Matroid D}
 
