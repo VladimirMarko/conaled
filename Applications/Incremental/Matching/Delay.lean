@@ -161,13 +161,18 @@ def update (e : Expr) (choose : Pick n) (d : Device n) (q : Batch n) :=
     let m := choose d.live q
     (run e d.live m d.index q,m.active)
 
-def fire (e : Expr) (choose : Pick n) (d : Device n) (p : Batch n) : Device n × Output :=
-  let (w,q) := group d.scratch p
+/-- Consume grouped changes with the scratch returned by the producer. -/
+def prepared (e : Expr) (choose : Pick n) (d : Device n) (w : Slots n) (q : Batch n) :
+    Device n × Output :=
   let ok := check (fun i => (lookup d.index.rows i).1) q
   let z := if ok then update e choose d q else (d.index,d.live)
   let delta := z.1.total - d.index.total
   let r := testPositive.repair d.downstream delta
   (⟨z.1,z.2,w,r.1⟩,ok,z.1.total,delta,r.2)
+
+def fire (e : Expr) (choose : Pick n) (d : Device n) (p : Batch n) : Device n × Output :=
+  let (w,q) := group d.scratch p
+  prepared e choose d w q
 
 theorem update_ok {d : Device n} (h : Safe x d.live d.index) (f : Pick n) (q : Batch n) :
     let z := update (lower cross) f d q
@@ -191,7 +196,7 @@ theorem fire_ok {d : Device n} {x : World n} (h : Correct x d) (f : Pick n) (p :
   dsimp only [group] at v
   rw [eq] at v
   conv_lhs at ok => rw [← read]
-  simp only [fire,group,← score_cross,h.2.2,add_sub_cancel,ok]
+  simp only [fire,prepared,group,← score_cross,h.2.2,add_sub_cancel,ok]
   unfold submit
   split
   · rename_i l

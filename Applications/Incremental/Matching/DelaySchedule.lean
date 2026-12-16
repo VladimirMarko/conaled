@@ -5,6 +5,11 @@ namespace Incremental.Matching.Delay
 open Dijkstra.Store VectorSum
 variable {n : Nat}
 
+theorem eq_blank {q : Slots n} (ok : Clear q) : q = blank n := by
+  apply Vector.ext
+  intro i hi
+  exact (ok ⟨i,hi⟩).trans (clear_blank n ⟨i,hi⟩).symm
+
 def width (y : World n) (p : Batch n) :=
   let q := (group (blank n) p).2
   if check y.val q then q.length else 0
@@ -37,12 +42,9 @@ theorem active_step {y : World n} {d : Device n} (h : Correct y d) (p : Batch n)
     let z := fire (lower cross) (fun _ _ => m) d p
     (z.1.live,charge d p m) =
       if width y p = 0 then (d.live,0) else (m.active,price n (width y p) d.live m) := by
-  have b : d.scratch = blank n := by
-    apply Vector.ext
-    intro i hi
-    exact (h.2.1 ⟨i,hi⟩).trans (clear_blank n ⟨i,hi⟩).symm
+  have b := eq_blank h.2.1
   have read : (fun i => (lookup d.index.rows i).1) = y.val := funext h.1.1.1
-  simp only [fire,charge,width,update,read,b]
+  simp only [fire,prepared,charge,width,update,read,b]
   by_cases ok : check y.val (group (blank n) p).2 = true
   · simp [ok]
     split <;> simp_all
@@ -180,10 +182,7 @@ theorem online_expense {y : World n} {d : Device n} (h : Correct y d) (ps : List
       simp only [zero,ite_true]
       rw [step.1,step.2,zero_add]
     · have eq : width y p = q.length := by
-        have b : d.scratch = blank n := by
-          apply Vector.ext
-          intro i hi
-          exact (h.2.1 ⟨i,hi⟩).trans (clear_blank n ⟨i,hi⟩).symm
+        have b := eq_blank h.2.1
         simp only [width,q,b] at *
         split <;> simp_all
       simp only [zero,ite_false,Prod.mk.injEq] at step
