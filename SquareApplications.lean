@@ -1457,6 +1457,7 @@ import Examples.MatroidUniformObstruction
 import Examples.MatroidIntersections
 import Examples.MatroidBinary
 import Examples.MatroidCircuitSpan
+import Examples.MatroidDependencySupport
 import Examples.MatroidCharts
 import Examples.MatroidChartOverlap
 import Examples.MatroidChartRing

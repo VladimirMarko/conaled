@@ -383,6 +383,29 @@ an odd intersection for every choice of basis, as in the
 Restricting both families to fundamental sets for the same basis
 would make the test pass in every matroid.
 
+### Circuit vectors and the column kernel
+
+Take spanning columns over a field on a finite enumeration of labels.
+A [dependency](../../Applications/Matroid/DependencySupport.lean)
+assigns a coefficient to each label so that the weighted columns sum
+to zero. A set is dependent exactly when it contains the support of
+a nonzero dependency. Extending a relation by zeros and restricting
+back to its support connect the kernel condition with linear
+independence on a set. Circuits are the minimal nonempty supports.
+
+In any field subspace of functions, two vectors with the same minimal
+nonempty support differ by a unit. Match one nonzero coordinate by
+scaling and subtract. A nonzero difference would have strictly
+smaller support. The [examples](../../Examples/MatroidDependencySupport.lean)
+force the ratio for two parallel rational columns and show how adding
+a loop coefficient gives a larger support that fails minimality.
+
+Over the binary field the vector on each circuit is its indicator.
+The [circuit span](../../Applications/Matroid/BinaryKernel.lean) therefore
+lies in the column kernel, and both have dimension equal to the corank.
+Thus the span is exactly the space of vectors pairing to zero with
+every row-space vector.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
