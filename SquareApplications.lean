@@ -320,6 +320,7 @@ import Examples.StyleRepairs
 import Examples.StyleLinkedCases
 import Examples.StylePublicationCases
 import Examples.NarrowComparison
+import Examples.OwnerCases
 import Examples.StyleCursorCases
 import Examples.StyleBatchCases
 import Examples.StyleRetryCases
