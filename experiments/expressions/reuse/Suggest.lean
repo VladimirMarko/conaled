@@ -18,6 +18,8 @@ private def collect (g : Globals) (xs : List String) (t : AuthorSource.Term) (va
     Except String (List String) :=
   match t, value.consumeMData with
   | .ref _, _ => pure []
+  -- Explicit quantified arguments are fixed. The driver rejects guesses in them.
+  | .all .., .forallE .. => pure []
   | .lam x _ b, .lam _ _ e _ => collect g (x :: xs) b e
   | .app f a, .app l r => do
     let before ← collect g xs f l

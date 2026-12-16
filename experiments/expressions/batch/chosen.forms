@@ -1,0 +1,8 @@
+(use Small Truth Equal Both pair along)
+(prove choose ((A Small) (P (all ((a A)) Truth)) (x A) (y A) (z A)
+    (f (Equal A x y)) (g (Equal A y z))
+    (p (P x)) (q (P x)) (r (P y)) (s (P y)))
+  (Both (all ((h (P y))) (P z)) (Both (P y) (P y)))
+  (pair (all ((h (P y))) (P z)) (Both (P y) (P y))
+    (fn ((h (P y))) (along A P y z g h))
+    (pair (P y) (P y) (along A P x y f q) r)))

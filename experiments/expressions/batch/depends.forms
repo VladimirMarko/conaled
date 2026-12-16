@@ -1,0 +1,4 @@
+(use Small Truth Both pair)
+(prove dependent ((A Small) (P (all ((a A)) Truth)) (x A) (u (P x)))
+  (Both (P x) (P x))
+  (pair ?prop (P x) ?proof u))
