@@ -450,6 +450,27 @@ For [three equal rational columns](../../Examples/MatroidConformal.lean),
 minimal and agree at the shared label. The circuit vector (1, −1, 0)
 lies inside the same support but fails the sign test.
 
+### Strong signed circuit elimination
+
+A conformal decomposition must have a summand through each nonzero
+label of its input. This gives [control of a second label](../../Applications/Matroid/ConformalElimination.lean)
+when eliminating opposite signs. Suppose vectors x and y have
+opposite nonzero signs at e. At f, suppose x is nonzero and y either
+vanishes or agrees in sign. Add a positive multiple of y to x to
+cancel e. The sum keeps the sign of x at f. Select a conformal minimal
+summand through f. It vanishes at e and each of its nonzero signs
+comes from at least one of the inputs at the same label.
+
+For ordered-field columns on finite labels, [signed circuits](../../Applications/Matroid/SignedCircuits.lean)
+are the sign patterns of minimal dependencies. Elimination can be
+stated entirely in these signs. For spanning columns their supports
+are exactly the native circuits. This argument depends on a field
+realization. In the [three-column example](../../Examples/MatroidSignedCircuits.lean)
+eliminating the last label from (+, 0, −) and (0, −, +) while
+retaining the first forces (+, −, 0). Using the opposite of the first
+pattern instead leaves only a singleton available, which cannot
+support a circuit of these columns.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and

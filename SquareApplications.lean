@@ -1460,6 +1460,7 @@ import Examples.MatroidCircuitSpan
 import Examples.MatroidDependencySupport
 import Examples.MatroidDecomposition
 import Examples.MatroidConformal
+import Examples.MatroidSignedCircuits
 import Examples.MatroidCharts
 import Examples.MatroidChartOverlap
 import Examples.MatroidChartRing
