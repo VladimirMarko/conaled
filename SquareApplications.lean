@@ -102,6 +102,7 @@ import Examples.SmoothNativeBibundle
 import Examples.SmoothNativeBibundleGlobal
 import Examples.GroupoidCardinality
 import Examples.StackRealization
+import Examples.StreamBlocks
 import Examples.MeasuredStackRealization
 import Examples.ExecutableHigherOrder
 import Examples.RecursiveCarrierComparison
