@@ -1,0 +1,2 @@
+K : {x : A} → (p : x ≡ x) → (u : B x) → p ≡ refl
+K refl u = refl

@@ -1,0 +1,8 @@
+universe a b
+variable {A : Type a} {B : A → Type b}
+def identity (x : A) : A := x
+def J {x : A} (P : (y : A) → Id x y → Type b) (d : P x refl) {y : A} (p : Id x y) : P y p := by cases p exact d
+def jBeta {x : A} (P : (y : A) → Id x y → Type b) (d : P x refl) : Id (J P d refl) d := refl
+def v {x y z : A} (p : Id x y) (q : Id y z) (u : B x) : B z := transport B q (transport B p u)
+def again {x y z : A} (p : Id x y) (q : Id y z) (r : Id z x) (u : B x) : B x := transport B r (v p q u)
+def loop {x : A} (p : Id x x) (q : Id x x) (u : B x) : B x := transport B q (transport B p u)

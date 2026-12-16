@@ -1,0 +1,15 @@
+variable a b : Level
+variable A : Set a
+variable B : A → Set b
+identity : (x : A) → A
+identity x = x
+J : {x : A} → (P : (y : A) → x ≡ y → Set b) → (d : P x refl) → {y : A} → (p : x ≡ y) → P y p
+J P d refl = d
+jBeta : {x : A} → (P : (y : A) → x ≡ y → Set b) → (d : P x refl) → J P d refl ≡ d
+jBeta P d = refl
+v : {x y z : A} → (p : x ≡ y) → (q : y ≡ z) → (u : B x) → B z
+v p q u = transport B q (transport B p u)
+again : {x y z : A} → (p : x ≡ y) → (q : y ≡ z) → (r : z ≡ x) → (u : B x) → B x
+again p q r u = transport B r (v p q u)
+loop : {x : A} → (p : x ≡ x) → (q : x ≡ x) → (u : B x) → B x
+loop p q u = transport B q (transport B p u)

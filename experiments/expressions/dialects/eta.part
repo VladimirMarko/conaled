@@ -1,0 +1,2 @@
+eta : {x y z : A} → (p : x ≡ y) → (q : y ≡ z) → (u : B x) → v p q u ≡ transport B (p ∙ q) u
+eta refl refl u = refl
