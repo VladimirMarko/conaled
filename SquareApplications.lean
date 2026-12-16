@@ -1437,6 +1437,7 @@ import Examples.MatroidCoefficients
 import Examples.MatroidWeakField
 import Examples.MatroidWeakFieldRecovery
 import Examples.MatroidThreeTerm
+import Examples.MatroidSeparated
 import Examples.MatroidCharts
 import Examples.MatroidChartOverlap
 import Examples.MatroidChartRing

@@ -121,6 +121,39 @@ at most one label in the set difference and the latter gives four.
 Neither occurs in a three-term relation. Each triple reconstructs only
 itself and exchange fails.
 
+### Gluing separated systems
+
+Conversely, take a nonempty family of alternating coordinate systems
+of the same rank on the same labels over a tract. Require every basis
+from one member to have at least three labels outside every basis from
+another. [Gluing](../../Applications/Matroid/SeparatedCoordinates.lean)
+takes the unique nonzero value on the union of the supports and zero
+elsewhere. Neither the family nor the ground needs to be finite.
+Through rank two the family necessarily has a single member.
+
+Each [three-term relation](../../Applications/Matroid/SeparatedRelations.lean)
+agrees term by term with one member's relation. Choose a supported
+deletion of the longer tuple. Every other deletion differs from it by
+at most one replacement. When the head of the shorter augmented tuple
+occurs in its tail, repetition kills that term. Otherwise the head
+accounts for one of the three labels in the set difference, leaving
+at most two labels of the chosen deletion outside the augmented tuple.
+Separation therefore forces agreement with the chosen member on both
+factors whenever needed. If no deletion is supported, every term is zero.
+
+Over fields this gives an
+[exact classification](../../Applications/Matroid/ThreeTermDecomposition.lean).
+Gluing the distinct strong systems recovered by the replacement charts
+returns the original three-term coordinates. Starting from separated
+strong systems, the same charts recover precisely those systems.
+Each member's bases form one component of the glued basis graph.
+
+The relative scales matter. Independently multiplying each member by
+a unit gives the same global projective class exactly when all the
+units agree. For [two disjoint rational triples](../../Examples/MatroidSeparated.lean),
+changing the sign on just one triple preserves the support and all
+three-term equations but changes the projective class.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
