@@ -1693,6 +1693,7 @@ import Examples.BalancedWork
 import Examples.SignedHit
 import Examples.SignedProfile
 import Examples.IndexView
+import Examples.Ternary
 import Examples.GroupoidCorrespondence
 import Examples.FiniteDependentCorrespondence
 import Examples.ExceptionalInternalHom
