@@ -35,8 +35,8 @@ theorem added {q : Queue} {xs : List Nat} (h : Matches q xs) (x : Nat) :
     grind
   next => simp [Has,Std.TreeMap.mem_insert]; grind
 
-def pop (q : Queue) : Option (Nat × Queue) :=
-  match q.front,q.later.minKey? with
+def popUsing (q : Queue) (low : Option Nat) : Option (Nat × Queue) :=
+  match q.front,low with
   | [],none => none
   | i::is,none => some (i,⟨is,q.later⟩)
   | [],some j => some (j,⟨[],q.later.erase j⟩)
@@ -45,6 +45,8 @@ def pop (q : Queue) : Option (Nat × Queue) :=
     | .lt => some (i,⟨is,q.later⟩)
     | .eq => some (j,⟨is,q.later.erase j⟩)
     | .gt => some (j,⟨q.front,q.later.erase j⟩)
+
+def pop (q : Queue) := popUsing q q.later.minKey?
 
 def Removed (q : Queue) (x : Nat) (u : Queue) : Prop :=
   Sorted u.front ∧ Has q x ∧ (∀ i, Has q i → x ≤ i) ∧
@@ -60,7 +62,7 @@ theorem removes (q : Queue) (h : Sorted q.front) :
     | none => ∀ i, ¬ Has q i
     | some (x,u) => Removed q x u := by
   rcases q with ⟨l,t⟩
-  simp only [pop] at *
+  simp only [pop,popUsing] at *
   cases a : t.minKey? with
   | none =>
     have h0 := Std.TreeMap.isEmpty_iff_forall_not_mem.mp

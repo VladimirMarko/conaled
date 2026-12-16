@@ -54,7 +54,9 @@ def weave (n : Nat) : (k : Nat) → Network (n+k)
       .push (weave n k) p p
     else .push (weave n k) .one .one
 
-def onGraph {n : Nat} (net : Network n) (expected : List (Nat × Bool))
+def checkGraph {Q : Type} (start : List Nat → Q) (pop : Q → Option (Nat × Q))
+    (push : Q → List Nat → Q) (probe : Reverse.Index → List Nat → List Event → Except String (List Nat))
+    {n : Nat} (net : Network n) (expected : List (Nat × Bool))
     (swap : Bool := false) : Except String (List Nat) := do
   let g := graph net
   let d := Reverse.build g
@@ -65,13 +67,17 @@ def onGraph {n : Nat} (net : Network n) (expected : List (Nat × Bool))
   let z := together d true true
   let read := fun i => g[i]?
   let a := Reader.run read seed (Reverse.users d) n t z.queue
-  let b := Split.run read seed (Reverse.users d) n t (Split.beginWith z.queue)
+  let b := FrontierRun.run pop push read seed (Reverse.users d) n t (start z.queue)
   unless Reader.visits a.2 == b.2 && b.2 == expected do throw "layers"
   let fresh := load seed net
   for j in List.range n do
     if changed (PositiveTrie.get b.1 j) (PositiveTrie.get a.1 j) ||
       changed (PositiveTrie.get b.1 j) (PositiveTrie.get fresh j) then throw "store"
-  measure d z.queue a.2
+  probe d z.queue a.2
+
+def onGraph {n : Nat} (net : Network n) (expected : List (Nat × Bool))
+    (swap : Bool := false) :=
+  checkGraph Split.beginWith Split.pop Split.pushAll measure net expected swap
 
 def asLayers (n : Nat) (shape : Nat) (swap : Bool := false) : Except String (List Nat) := do
   let net := if shape = 0 then layer n n else if shape = 1 then reversedLayer n n else weave n n
