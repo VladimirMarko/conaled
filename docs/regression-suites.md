@@ -547,3 +547,10 @@ recovery boundary. It starts with archived source trees and a working
 Lean distribution. It requires a disposable Linux root with networking
 disabled. The ordinary bootstrap test above starts after upstream
 packages have been built.
+
+Use the [full offline comparison](research/offline-audit.md#reproduce-the-comparison)
+to test a recovery point for the entire default library. Retain an
+independent source inventory. Check the recovered roots with and
+without one source while keeping its compiled output available.
+The report gives the archived inputs, graph and expected counts
+for the pinned revision.

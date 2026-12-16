@@ -268,5 +268,6 @@ package or recovery-driver change, build the new generation and rerun
 the fail-and-restore drill before retiring its predecessor. A monthly
 two-core rehearsal of the short slice would use about fifteen CPU
 minutes at the observed rates. Keep the existing full fresh build as a
-separate check. A full offline build still needs an inventory of hooks,
-additional native tools and reference roots beyond this slice.
+separate check. The [full offline library drill](offline-audit.md) covers
+the default library, including the hook assumptions, and tests for
+a missing module against a separately retained source inventory.
