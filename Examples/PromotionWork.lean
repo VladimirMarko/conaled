@@ -123,7 +123,8 @@ def measure (label : String) (s : Vertex n) (base ds : List (Edit n)) : Except S
     cost+total (fun c => min c.list c.indexed),cost+total (fun c => min c.mixed c.indexed)]
   return s!"{label} {meters} {prices}"
 
-def report : Except String (List String) := do
+def workloads (run : String → Vertex 32 → List (Edit 32) → List (Edit 32) → Except String String) :
+    Except String (List String) := do
   let s : Vertex 32 := 0
   let dense := ((List.finRange 32).take 31).flatMap fun i =>
     ((List.finRange 32).take 31).map fun j => (⟨i,j,true⟩ : Edit 32)
@@ -140,18 +141,20 @@ def report : Except String (List String) := do
   let bridge := (⟨0,1,true⟩ : Edit 32)
   let promoted := repeated 21 ([⟨0,1,true⟩] : List (Edit 32))
   return [
-    ← measure "core" s dense cuts,
-    ← measure "short" s star rows,
-    ← measure "rotate" s star (repeated 8 rows),
-    ← measure "front" s star (repeated 248 front),
-    ← measure "reversed" s star (repeated 4 rows ++ repeated 124 front),
-    ← measure "long" s star (repeated 24 rows),
-    ← measure "incoming" s rev (repeated 8 (visit rev)),
-    ← measure "occupied" s star (repeated 16 star),
-    ← measure "promote" s star promoted,
-    ← measure "switch" s star (promoted ++ repeated 512 [⟨0,31,true⟩]),
-    ← measure "hot" s (bridge::fan) hot,
-    ← measure "reads" s (bridge::fan) (hot ++ repeated 248 openFan)]
+    ← run "core" s dense cuts,
+    ← run "short" s star rows,
+    ← run "rotate" s star (repeated 8 rows),
+    ← run "front" s star (repeated 248 front),
+    ← run "reversed" s star (repeated 4 rows ++ repeated 124 front),
+    ← run "long" s star (repeated 24 rows),
+    ← run "incoming" s rev (repeated 8 (visit rev)),
+    ← run "occupied" s star (repeated 16 star),
+    ← run "promote" s star promoted,
+    ← run "switch" s star (promoted ++ repeated 512 [⟨0,31,true⟩]),
+    ← run "hot" s (bridge::fan) hot,
+    ← run "reads" s (bridge::fan) (hot ++ repeated 248 openFan)]
+
+def report := workloads measure
 
 def display : IO Unit := do
   match report with
