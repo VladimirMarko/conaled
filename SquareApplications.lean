@@ -168,6 +168,7 @@ import Examples.DelayWork
 import Examples.RecognitionWork
 import Examples.CodeWork
 import Examples.DirectWork
+import Examples.SparseWork
 import Examples.ReachWork
 import Examples.CutWork
 import Examples.BranchWork
