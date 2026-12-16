@@ -1448,6 +1448,7 @@ import Examples.MatroidSeparated
 import Examples.MatroidLocalExchange
 import Examples.MatroidComponentTransport
 import Examples.MatroidBounded
+import Examples.MatroidDegenerate
 import Examples.MatroidCharts
 import Examples.MatroidChartOverlap
 import Examples.MatroidChartRing

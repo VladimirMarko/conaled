@@ -245,6 +245,35 @@ fails for each choice of outgoing label between those bases. Otherwise
 exchange would bring them closer. [Two disjoint rational blocks](../../Examples/MatroidBounded.lean)
 of size r realize this first failure at r + 1 for every r at least three.
 
+### Automatic cancellation over any tract
+
+The [low-index relations](../../Applications/Matroid/LowRankRelations.lean)
+through bound two hold for every alternating system over a tract.
+A repeated label in the short tuple kills every term. If two long
+positions carry the same label, only deleting one of them can yield
+a nonzero term. For injective tuples at bound two, exactly two long
+labels are absent from the short tuple. Only those positions can
+contribute, and deleting both leaves a permutation of the short tuple.
+
+To compare the signs, [move one label to the front](../../Applications/Matroid/DeletionSigns.lean)
+of each deletion, retaining the order of the common tail. For original
+positions i before j, the surviving distinguished label has index j − 1
+after deleting i, and index i after deleting j. The sign exponents,
+including the signs of the relation, therefore differ by one. The
+products after moving the labels agree because the labels coincide
+or because permuting the common tail contributes the same factor
+on both sides. A [single opposite pair padded with zeros](../../Applications/Matroid/DegenerateRelations.lean)
+is null without any assumption of additive closure.
+
+One may thus check only injective tuples with at least three exceptional
+labels. Over every tract the exact three-term test is equivalent to the
+bound three. All rank-zero and rank-one systems are strong, and in rank
+two the three-term test alone is equivalent to strong. The threshold
+is sharp. In the [initial tract](../../Examples/MatroidDegenerate.lean),
+assigning value one to all six increasing pairs on four labels gives
+a system satisfying the bound two but violating a three-term relation
+with three nonzero summands.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and

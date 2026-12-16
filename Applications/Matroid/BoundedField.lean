@@ -1,3 +1,4 @@
+import Applications.Matroid.LowRankRelations
 import Applications.Matroid.BoundedComponents
 import Applications.Matroid.WeakFieldChart
 
@@ -17,8 +18,6 @@ theorem bounded_iff_threeTerm_gap (hm : 3 ≤ m) :
   exact (p.bounded_iff_components (by omega)).mpr ⟨hg,fun _ hb ↦
     ((weak_iff_strong _).mp (hp.component_weak hb)).bounded m⟩
 
-theorem bounded_three_iff : p.Bounded 3 ↔ p.ThreeTerm := by
-  rw [bounded_iff_threeTerm_gap p le_rfl]
-  exact ⟨And.left,fun hp ↦ ⟨hp,hp.componentGap⟩⟩
+theorem bounded_three_iff : p.Bounded 3 ↔ p.ThreeTerm := p.bounded_three_iff
 
 end Applications.Matroid.FieldPlucker
