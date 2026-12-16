@@ -185,6 +185,9 @@ the product comparison, Cantor example or authored bit stream.
 For [instance selection](research/language-programme/projects/aliases.md),
 run `bash experiments/expressions/aliases/replay.sh` after changing
 type emission, the counter, selected operations or the Lean version.
+For the [filtered zip](research/language-programme/projects/held.md),
+run `bash experiments/expressions/held/replay.sh` after changing the
+counter clock, progress semantics or interruption policy.
 For [finite policy comparisons](research/language-programme/projects/visibility.md#replay-and-work),
 pass both stream output directories to the visibility replay after changes
 to those policies, finite generation, explanations or continuation answers.
