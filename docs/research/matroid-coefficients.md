@@ -546,6 +546,25 @@ empty ground, zero and full rank, and a loop exchanging roles with a
 coloop. Over the binary field the line spanned by (1, 1) equals its
 own annihilator. Complementary dimensions need not give a direct sum.
 
+### Simultaneous positive supports
+
+For a subspace over a linearly ordered field, [positiveSupport](../../Applications/Matroid/PositiveSupport.lean)
+collects labels where some nonnegative vector is positive. Any finite subset
+can be covered by one vector. Adding a witness preserves positivity at
+every previously covered label. On finite ground this realizes the whole
+set, and the coordinate alternative identifies its complement with the
+corresponding set for the dot-product annihilator. Thus a nonnegative pair
+from the two spaces can have sum strictly positive at every coordinate.
+Every such pair realizes exactly these supports.
+
+For [rows and dependencies](../../Applications/Matroid/StrictComplementarity.lean)
+this gives a strictly positive row exactly when there is no nonzero
+nonnegative dependency. No rank hypothesis enters this test. For spanning
+columns the two supports are the unions of the positive cocircuits and
+positive circuits, respectively. In the [four-column example](../../Examples/MatroidStrictComplementarity.lean)
+the loop and opposite pair require separate circuits, yet one dependency
+covers all three labels. Only the coloop is available to a nonnegative row.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
