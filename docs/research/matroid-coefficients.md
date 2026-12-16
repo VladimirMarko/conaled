@@ -330,6 +330,30 @@ The [examples](../../Examples/MatroidIntersections.lean) recover the
 four-term obstruction on six labels and exhibit an intersection
 consisting of a parallel pair on a ground with a loop.
 
+### Binary representation and parity
+
+For a finite matroid, give a tuple of native rank value one exactly
+when its range is a basis, and zero otherwise. This [basis indicator](../../Applications/Matroid/Krasner.lean)
+is alternating whenever the swap factor is one. The construction
+makes no assumption that changing back from Krasner coefficients
+preserves the relations.
+
+Over the [binary field](../../Applications/Matroid/Binary.lean) a
+multiset sum is the nonzero count reduced modulo two. Hence the
+indicator is strong precisely when every circuit meets every cocircuit
+in an even number of labels. This also gives necessity for any binary
+system with those bases.
+
+On fixed finite labels with full ground, parity therefore characterizes
+both strong and weak binary realizability, using the field equivalence.
+With a finite enumeration the subspace correspondence gives a row
+space of native rank. It is unique because each nonzero coordinate is
+forced to be one. A choice of basis for that space can still change
+the representing matrix. The [checks](../../Examples/MatroidBinary.lean)
+include rank zero and a parallel pair with a loop. In rank two on
+four labels, taking every pair as a basis gives a three-label
+intersection, excluding a binary row space.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and

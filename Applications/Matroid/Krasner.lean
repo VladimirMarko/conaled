@@ -204,8 +204,12 @@ theorem injective_of_base_range {x : Fin M.eRank.toNat → α}
     ⟨Set.rangeFactorization_surjective, hc⟩).injective
   exact fun _ _ h => hi (Subtype.ext h)
 
-/-- Native bases determine the unique possible Krasner tuple coordinates. -/
-noncomputable def coordinates : PluckerCoordinates Krasner α M.eRank.toNat := by
+variable (F : Type*) [CommGroupWithZero F] [NullRelation F] [Tract F]
+
+/-- The basis indicator is alternating when swaps preserve values.
+Its Plücker relations still need to be checked in the target tract. -/
+noncomputable def basisIndicator (he : Tract.epsilon (F := F) = 1) :
+    PluckerCoordinates F α M.eRank.toNat := by
   classical
   exact {
     toFun x := if M.IsBase (Set.range x) then 1 else 0
@@ -222,8 +226,27 @@ noncomputable def coordinates : PluckerCoordinates Krasner α M.eRank.toNat := b
       classical
       have hr : Set.range (x ∘ Equiv.swap i j) = Set.range x :=
         (Equiv.swap i j).surjective.range_comp x
-      simp [hr]
+      simp [hr,he]
   }
+
+variable (he : Tract.epsilon (F := F) = 1)
+
+theorem basisIndicator_ne_zero (x : Fin M.eRank.toNat → α) :
+    basisIndicator M F he x ≠ 0 ↔ M.IsBase (Set.range x) := by
+  classical
+  simp [basisIndicator]
+
+theorem basisIndicator_isBase (B : Set α) :
+    (basisIndicator M F he).IsBase B ↔ M.IsBase B := by
+  constructor
+  · rintro ⟨x,rfl,hx⟩; exact (basisIndicator_ne_zero M F he x).mp hx
+  · intro hB
+    obtain ⟨x,_,hx⟩ := base_tuple M hB
+    exact ⟨x,hx,(basisIndicator_ne_zero M F he x).mpr (hx.symm ▸ hB)⟩
+
+/-- Native bases determine the unique possible Krasner tuple coordinates. -/
+noncomputable def coordinates : PluckerCoordinates Krasner α M.eRank.toNat :=
+  basisIndicator M Krasner (by simp)
 
 @[simp] theorem coordinates_apply (x : Fin M.eRank.toNat → α) :
     coordinates M x = @ite Krasner (M.IsBase (Set.range x)) (Classical.propDecidable _) 1 0 := rfl
@@ -233,12 +256,8 @@ noncomputable def coordinates : PluckerCoordinates Krasner α M.eRank.toNat := b
   classical
   simp [coordinates_apply]
 
-@[simp] theorem coordinates_isBase (B : Set α) : (coordinates M).IsBase B ↔ M.IsBase B := by
-  constructor
-  · rintro ⟨x,rfl,hx⟩; exact (coordinates_ne_zero M x).mp hx
-  · intro hB
-    obtain ⟨x,_,hx⟩ := base_tuple M hB
-    exact ⟨x,hx,(coordinates_ne_zero M x).mpr (hx.symm ▸ hB)⟩
+@[simp] theorem coordinates_isBase (B : Set α) : (coordinates M).IsBase B ↔ M.IsBase B :=
+  basisIndicator_isBase M Krasner (by simp) B
 end Applications.Matroid.KrasnerRecovery
 
 namespace Applications.Matroid.KrasnerRecovery
@@ -378,8 +397,12 @@ theorem coordinates_native [Finite α] (M : _root_.Matroid α) [M.Finite]
     rw [← hB.encard_eq_eRank, ← Set.ncard_def]
     exact PluckerCoordinates.IsBase.ncard ⟨x,rfl,hx⟩
 
- theorem native_injective [Finite α] {r : ℕ} :
-    Function.Injective (StrongCoefficientMatroid.native (F := Krasner) (E := α) (r := r)) := by
+/-- On fixed labels in a fixed rank, the native matroid determines the
+projective coordinates when one is the only nonzero value. -/
+theorem native_injective_of_eq_zero_or_one [Finite α] {r : ℕ}
+    {F : Type*} [CommGroupWithZero F] [NullRelation F] [Tract F]
+    (hF : ∀ a : F, a = 0 ∨ a = 1) :
+    Function.Injective (StrongCoefficientMatroid.native (F := F) (E := α) (r := r)) := by
   intro p q h
   induction p using Quotient.inductionOn with
   | _ p =>
@@ -398,11 +421,15 @@ theorem coordinates_native [Finite α] (M : _root_.Matroid α) [M.Finite]
             have hb : (q.val.native q.property.weak).IsBase (Set.range x) := ⟨x,rfl,hx⟩
             rw [← show p.val.native p.property.weak = q.val.native q.property.weak from h] at hb
             exact (p.val.isBase_range_iff (q.val.injective_of_ne_zero hx)).mp hb
-        rcases Krasner.eq_zero_or_one (p.val x) with hp | hp <;>
-          rcases Krasner.eq_zero_or_one (q.val x) with hq | hq <;> simp_all
+        rcases hF (p.val x) with hp | hp <;>
+          rcases hF (q.val x) with hq | hq <;> simp_all
       change p.val.ScalarEquivalent q.val
       rw [he]
       exact PluckerCoordinates.scalarEquivalent_refl q.val
+
+ theorem native_injective [Finite α] {r : ℕ} :
+    Function.Injective (StrongCoefficientMatroid.native (F := Krasner) (E := α) (r := r)) :=
+  native_injective_of_eq_zero_or_one Krasner.eq_zero_or_one
 
 /-- Full native grounds are used as coordinate types; ambient labels stay outside. -/
 noncomputable def ofFiniteMatroid (M : FiniteMatroid α) : LabelledStrongMatroid Krasner α := by
