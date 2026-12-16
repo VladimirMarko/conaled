@@ -2,6 +2,11 @@
 
 This is an implementation checkpoint for [#737](https://github.com/VladimirMarko/conaled/issues/737), following the [framework comparison](f1-framework-comparison.md). It supplies coefficient laws, Grassmann–Plücker coordinates, derived native support, the full weak and strong Krasner equivalences with labelled finite matroids, the arbitrary-rank weak and strong field/subspace equivalences, and separating examples. It also supplies natural ordinary-ring recovery from the actual universal null-equation quotient. The positive ordered-blueprint comparison and its independently constructed ring-route equivalence are also proved. The initial tract and band universal properties, additive-completion comparison and ordinary-null-ideal/fusion separation are now proved. Generalized coefficient circuits, remaining transport and sign/tropical successors remain required work in #737.
 
+[Minimum changes and bounded Grassmann–Plücker relations](matroid-minima-and-relation-bounds.md)
+compares the optimization results with lower matroids and relative bicycle
+matroids, and relates the hierarchy of Plücker tests to restricted
+circuit–cocircuit orthogonality.
+
 ## Implemented contracts
 
 [Coefficients](../../Applications/Matroid/Coefficients.lean) stores one predicate on multisets. Zero insertion does not affect nullity; multiplicity remains observable. `NullFamily` expresses the same relation on a finite indexed family and has a reindexing theorem. `Band` adds null-sum addition, scalar closure and unique additive partners. Its negative operation and laws are derived. `Idyll` is the band capability on a commutative group with zero, so it retains the same predicate. `Tract` requires unit scaling and the unique partner of one, without additive closure. Epsilon, its nonzero property and square, singleton rejection and the existence of a second nonzero term in a null family are proved.
