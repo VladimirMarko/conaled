@@ -1659,6 +1659,7 @@ import Examples.RetainedFirstHit
 import Examples.StoreHit
 import Examples.BalancedWork
 import Examples.SignedHit
+import Examples.SignedProfile
 import Examples.GroupoidCorrespondence
 import Examples.FiniteDependentCorrespondence
 import Examples.ExceptionalInternalHom
