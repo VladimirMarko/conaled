@@ -188,6 +188,11 @@ type emission, the counter, selected operations or the Lean version.
 For the [filtered zip](research/language-programme/projects/held.md),
 run `bash experiments/expressions/held/replay.sh` after changing the
 counter clock, progress semantics or interruption policy.
+
+For [open sequence pipelines](research/language-programme/projects/fusion.md),
+run `bash experiments/expressions/fusion/replay.sh` after changing the
+demand order, progress contracts or installed counter comparison. This
+includes the filtered zip replay.
 For [finite policy comparisons](research/language-programme/projects/visibility.md#replay-and-work),
 pass both stream output directories to the visibility replay after changes
 to those policies, finite generation, explanations or continuation answers.
