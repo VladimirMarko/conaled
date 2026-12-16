@@ -878,6 +878,7 @@ import Examples.FirstOrderContext
 import Examples.FirstOrderRepresentation
 import Examples.FirstOrderSupport
 import Examples.CompactSupport
+import Examples.DemandSupport
 import Examples.StackAssembly
 import Examples.RepresentativeSelection
 import Examples.EquationSelection

@@ -425,6 +425,9 @@ reification or the unary target. It includes the capability replay.
 For [shared bindings](research/language-programme/compact.md#replay), run
 `bash experiments/expressions/compact/replay.sh` after changing the translation,
 stack budget or partial client. It includes the missing operations replay.
+For [dead bindings and product demand](research/language-programme/projects/dedup.md),
+run `bash experiments/expressions/dedup/replay.sh` after changes to layouts,
+the demand compiler or its prices. It includes the compact replay.
 For [stack assembly](research/language-programme/assembly.md#replay), run
 `bash experiments/expressions/assembly/replay.sh` after changing the stack
 builder, the assembly cost model or the compilation order.
