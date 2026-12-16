@@ -300,6 +300,11 @@ pass the same contextual directory to
 `bash experiments/expressions/batch/replay.sh "$base"` after changes to
 grouped fills, placement of locals or expansion of quantified types.
 
+For [partial assignments](research/language-programme/conditional.md#replay),
+pass the contextual replay directory to
+`bash experiments/expressions/conditional/replay.sh "$base"` after changes to
+conditional inspection, module selection or dual readback.
+
 For [discovery by goal](research/language-programme/discovery.md#replay),
 pass the contextual replay directory to
 `bash experiments/expressions/discovery/replay.sh "$base"` after changes

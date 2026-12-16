@@ -28,6 +28,10 @@ def display(items):
 
 def inspect(text, sites, root):
     rows = goals.contexts(text, sites, root)
+    show(text, sites, rows)
+
+
+def show(text, sites, rows):
     contexts = {k: [(n, t) for n, (t, _) in row["context"]] for k, row in rows.items()}
     common = []
     for group in zip(*contexts.values()):
@@ -50,7 +54,7 @@ def render(expr):
     return expr if isinstance(expr, str) else "(" + " ".join(map(render, expr)) + ")"
 
 
-def read(data, digest, sites):
+def partial(data, digest, sites):
     header, _, body = data.partition("\n")
     if header != digest:
         raise ValueError("stale submission")
@@ -64,6 +68,11 @@ def read(data, digest, sites):
         if label not in sites:
             raise ValueError(f"line {line}: unknown {label}")
         terms[label] = render(row[1])
+    return terms
+
+
+def read(data, digest, sites):
+    terms = partial(data, digest, sites)
     missing = [s for s in sites if s not in terms]
     if missing:
         raise ValueError("missing " + " ".join(missing))
@@ -93,7 +102,7 @@ def diagnose(text, sites, terms, root):
               "instead of", terms[key], "goal", rows[key]["goal"].replace("user_", ""))
 
 
-def run(args, root):
+def run(args, root, offer=assist.offer):
     raw = args.source.read_bytes()
     text = raw.decode()
     sites, _ = goals.parse(text)
@@ -117,7 +126,7 @@ def run(args, root):
     proposal = splice(text, sites, terms)
     try:
         with contextlib.redirect_stdout(io.StringIO()):
-            assist.offer(proposal.encode(), root, [])
+            offer(proposal.encode(), root, [])
     except ValueError as exc:
         if args.diagnose and str(exc).startswith("proposal failed"):
             diagnose(text, sites, terms, root)

@@ -1,0 +1,1 @@
+Complete relay without changing its signature or existing choices. Use v carried along e for the outer left proof. Keep p as the first proof of the inner pair. For the second, carry q along f. Write the two transports directly with along, and make all arguments explicit, including the inferred proposition.

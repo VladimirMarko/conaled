@@ -23,11 +23,11 @@ def run(out, label, *args, cwd=None):
     return log.read_text()
 
 
-def project(out, name, lean):
+def project(out, name, lean, module="Project"):
     root = out / name
     root.mkdir()
-    (root / "Project.lean").write_bytes(lean)
-    run(out, name, "-o", "Project.olean", "Project.lean", cwd=root)
+    (root / f"{module}.lean").write_bytes(lean)
+    run(out, name, "-o", f"{module}.olean", f"{module}.lean", cwd=root)
     return root
 
 
@@ -54,7 +54,7 @@ def validate(raw):
                 raise ValueError(f"line {line}: {name} expects guess only in proof arguments")
 
 
-def offer(raw, out, refs):
+def expand(raw, out, module="Project"):
     validate(raw)
     draft = out / "draft.forms"
     draft.write_bytes(raw)
@@ -69,7 +69,12 @@ def offer(raw, out, refs):
     explicit = re.sub(r"\bguess\b", lambda _: next(holes), raw.decode()).encode()
     full = out / "expanded.forms"
     full.write_bytes(explicit)
-    ordinary = project(out, "ordinary", forms.translate(explicit))
+    ordinary = project(out, "ordinary", forms.translate(explicit), module)
+    return draft, full, root, ordinary, fills
+
+
+def offer(raw, out, refs):
+    draft, full, root, ordinary, fills = expand(raw, out)
     for module in (root, ordinary):
         run(out, module.name + "-check", "--run", "Inspect.lean", draft, full, module, *refs)
     print(f"accepted {len(fills)} arguments in {full}")
