@@ -1,0 +1,6 @@
+def State := Nat × Nat
+
+theorem pair_eta (x : State) : x = (x.1, x.2) := rfl
+
+def compareState (a b : List State) := a == b
+def displayState (a : List State) := reprStr a

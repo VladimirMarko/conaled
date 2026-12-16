@@ -182,6 +182,9 @@ guarded evaluator, cost model, session protocol or counter projects.
 For [stream transport](research/language-programme/projects/transport.md),
 run `bash experiments/expressions/transport/replay.sh` when changing
 the product comparison, Cantor example or authored bit stream.
+For [instance selection](research/language-programme/projects/aliases.md),
+run `bash experiments/expressions/aliases/replay.sh` after changing
+type emission, the counter, selected operations or the Lean version.
 For [finite policy comparisons](research/language-programme/projects/visibility.md#replay-and-work),
 pass both stream output directories to the visibility replay after changes
 to those policies, finite generation, explanations or continuation answers.

@@ -876,3 +876,14 @@ This differs from [substituting a proposition alias](#substituting-through-a-pro
 Replacing `def State` with `abbrev State` also passed the small instance
 test. [#1164](https://github.com/VladimirMarko/conaled/issues/1164)
 compares the recurring caller cost with explicit choices of interface.
+
+### A transparent alias can select a different observer (#1164)
+
+The [emitted consumer comparison](language-programme/projects/aliases.md)
+reproduces both failures above. Replacing only the generated state
+definition by an abbreviation in an isolated copy recovers both instances.
+It also makes a higher priority local state instance apply to plain pairs.
+The same function on (2,3) now selects 3 instead of 2. Specialize the
+operation at the representation before entering the local scope if the
+choice matters. The dependent coordinate proof uses `List.get_of_eq`
+with the installed prefix equality and works in both cases.
