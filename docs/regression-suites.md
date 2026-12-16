@@ -287,6 +287,11 @@ For [dependent proof slots](research/language-programme/contextual.md#replay),
 run `bash experiments/expressions/contextual/replay.sh` after changes to
 the draft probe, Forms translation, expansion or witness review.
 
+For [joint proof proposals](research/language-programme/batch.md#replay),
+pass the same contextual directory to
+`bash experiments/expressions/batch/replay.sh "$base"` after changes to
+grouped fills, placement of locals or expansion of quantified types.
+
 For [discovery by goal](research/language-programme/discovery.md#replay),
 pass the contextual replay directory to
 `bash experiments/expressions/discovery/replay.sh "$base"` after changes

@@ -1,8 +1,6 @@
 """Read-only proof search. Every successful query leaves the source open."""
 import argparse
-import contextlib
 import hashlib
-import io
 import json
 from pathlib import Path
 import subprocess
@@ -21,18 +19,7 @@ def query(raw, label, mode, root):
     if label not in sites:
         raise ValueError("unknown proof slot")
     print("revision", hashlib.sha256(raw).hexdigest())
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        goals.probe(text, sites, root)
-    lines = buf.getvalue().splitlines()
-    # Local types can wrap onto a line beginning with any user identifier.
-    headers = [f"{goals.location(text, start)} {name} goal " for name, (start, _) in sites.items()]
-    index = list(sites).index(label)
-    start = next(i for i, line in enumerate(lines) if line.startswith(headers[index]))
-    stop = len(lines)
-    if index + 1 < len(headers):
-        stop = next(i for i, line in enumerate(lines) if line.startswith(headers[index + 1]))
-    print(*lines[start:stop], sep="\n")
+    goals.probe(text, sites, root, selected=label)
     print("selected", *providers)
     print("guess count", sum(1 for _ in goals.guesses(text)))
     if mode == "inspect":

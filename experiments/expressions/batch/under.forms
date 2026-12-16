@@ -1,0 +1,4 @@
+(use Small Truth Both pair)
+(prove extra ((A Small) (P (all ((a A)) Truth)) (x A) (u (P x)))
+  (Both (all ((v (P x))) (P x)) (P x))
+  (pair (all ((v (P x))) (P x)) guess (fn ((v (P x))) ?inside) ?guess))

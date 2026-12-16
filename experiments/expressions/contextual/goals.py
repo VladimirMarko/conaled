@@ -65,7 +65,7 @@ def location(text, start):
     return f"{len(prefix)}:{len(prefix[-1])+1}"
 
 
-def probe(text, sites, root):
+def contexts(text, sites, root):
     prefix = "OpenSite"
     while prefix in text:
         prefix += "Z"
@@ -96,7 +96,14 @@ def probe(text, sites, root):
     expected = ["open goal " + label for label in sites]
     if result.returncode != 1 or sorted(errors) != sorted(expected) or rows.keys() != sites.keys():
         raise ValueError("blocked draft\n" + "\n".join(errors) + result.stderr)
+    return rows
+
+
+def probe(text, sites, root, *, selected=None):
+    rows = contexts(text, sites, root)
     for label, (start, _) in sites.items():
+        if selected is not None and label != selected:
+            continue
         row = rows[label]
         context = row["context"]
         print(location(text, start), label, "goal", row["goal"].replace("user_", ""))
