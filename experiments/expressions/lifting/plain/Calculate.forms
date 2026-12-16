@@ -1,0 +1,10 @@
+(library (Starter) (Starter Small) Small)
+(library (Starter) (Nat) N)
+(library (Starter) (SquareKit Author Raw) Raw)
+(library (Compute) (SquareKit Author computeRaw) evaluate)
+(from Regs lang lang)
+(from Regs Env Env)
+(from Regs varSpec varSpec)
+(from Regs stepSpec stepSpec)
+(def calculate ((V Small) (t (Raw lang V)) (e (Env V))) N
+  (evaluate lang (fn ((W Small)) (all ((v (Env W))) N)) varSpec stepSpec V t e))
