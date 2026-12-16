@@ -215,6 +215,10 @@ For [scoped extensions](research/language-programme/projects/extension.md#replay
 keep both draw output directories. Run the extension replay after changing
 the sum construction, the tape actions, the interpretation theorem or
 the project interface.
+
+For [scoped reindexing](research/language-programme/projects/alignment.md#replay),
+keep all three directories above. Replay after changes to substitution,
+child or slot layout, handler restriction or the selected project bindings.
 For [open compilation](research/language-programme/scopes.md#replay), run
 `bash experiments/expressions/scope/replay.sh`,
 `bash experiments/expressions/scope/challenge/replay.sh` and `python3 scripts/test-forms.py`.
