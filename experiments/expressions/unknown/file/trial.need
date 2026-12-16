@@ -1,0 +1,6 @@
+(need field x)
+(use oak field (succ (double n)))
+(use ash field (double (succ (succ n))))
+(review oak)
+(choose field (succ (double (succ x))))
+(supply field (t (double (succ x))))

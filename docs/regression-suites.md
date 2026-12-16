@@ -309,6 +309,10 @@ For [contextual substitution and projection](research/language-programme/graft.m
 run `bash experiments/expressions/graft/replay.sh` after changes to the
 packet reader, typed environment lifting or projection proof translation.
 
+For [unknown indices](research/language-programme/unknown.md#replay),
+run `bash experiments/expressions/unknown/replay.sh` after changes to
+packet choices, the projection template or the staged stack program.
+
 For [source correspondence](research/language-programme/correspondence.md#faults-and-costs),
 run `bash experiments/expressions/correspondence/replay.sh`.
 For [kernel acceptance](research/language-programme/materialize.md#replay), run

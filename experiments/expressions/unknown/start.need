@@ -1,0 +1,4 @@
+(need field x)
+(use red field (double n))
+(use blue field n)
+(review blue)
