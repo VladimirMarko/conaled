@@ -8,7 +8,35 @@ noncomputable section
 namespace Applications.Matroid
 open Coefficients PluckerCoordinates
 variable {F G E D : Type*} [CommGroupWithZero F] [NullRelation F] [Tract F]
-  [CommGroupWithZero G] [NullRelation G] [Tract G] {r s : ℕ} [Fintype E] [Fintype D]
+  [CommGroupWithZero G] [NullRelation G] [Tract G] {r s : ℕ}
+
+namespace PluckerCoordinates
+variable (p : PluckerCoordinates F E r) (a : (Fin r ⊕ Fin s) ≃ E)
+
+/-- Every set-difference bound is reflected, including when the
+complementary rank is smaller than the bound. -/
+theorem signedComplement_bounded_iff (m : ℕ) :
+    (p.signedComplement a).Bounded m ↔ p.Bounded m := by
+  refine ⟨fun h => ?_, fun h => h.signedComplement a⟩
+  simpa only [signedComplement_twice] using h.signedComplement ((Equiv.sumComm _ _).trans a)
+
+theorem signedComplement_threeTerm_iff :
+    (p.signedComplement a).ThreeTerm ↔ p.ThreeTerm := by
+  rw [← bounded_three_iff, ← bounded_three_iff, signedComplement_bounded_iff]
+
+theorem signedComplement_weak_iff :
+    (p.signedComplement a).Weak ↔ p.Weak := by
+  refine ⟨fun h => ?_, fun h => h.signedComplement a⟩
+  simpa only [signedComplement_twice] using h.signedComplement ((Equiv.sumComm _ _).trans a)
+
+theorem signedComplement_strong_iff :
+    (p.signedComplement a).Strong ↔ p.Strong := by
+  refine ⟨fun h => ?_, fun h => h.signedComplement a⟩
+  simpa only [signedComplement_twice] using h.signedComplement ((Equiv.sumComm _ _).trans a)
+
+end PluckerCoordinates
+
+variable [Fintype E] [Fintype D]
 
 private def orderFor (p : PluckerCoordinates F E r) :
     (Fin r ⊕ Fin (Fintype.card E - r)) ≃ E :=

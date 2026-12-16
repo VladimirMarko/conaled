@@ -896,8 +896,29 @@ after rank transport. Forgetting strong relations commutes with duality.
 
 [Doubling one label on a rational line](../../Examples/MatroidTractDuality.lean)
 detects the error of keeping the original weights on the dual. Passing
-to Krasner loses that distinction. The comparison with the field
-annihilator construction remains in #1254.
+to Krasner loses that distinction. Applying preservation twice with
+swapped references also reflects each bound, the three-term condition,
+weak exchange together with triples, and strong relations. In particular
+the first failed bound is unchanged.
+
+### Why the field constructions agree
+
+For a nonzero basis tuple and its ordered complement, normalize both
+[replacement charts](../../Applications/Matroid/ComplementAnnihilator.lean).
+In that label order the matrices of coordinate rows have the forms
+$[I\ A]$ and $[-A^T\ I]$ by the single-exchange law. The two contributions
+to each dot product cancel. The complementary dimensions make the second
+row space the entire annihilator. This chart calculation already works
+for alternating nonzero field coordinates at the chosen pivot.
+
+For weak field data the replacement theorem recovers the subspaces, so
+the tract dual corresponds to the dot-product annihilator. For strong
+data this gives equality with the existing projective field dual. Any
+coefficient map therefore carries the annihilator to the dual of the
+image. The [checked instances](../../Examples/MatroidComplementAnnihilator.lean)
+include signs of maximal minors and multiplicative tropical valuations.
+On two parallel rational columns the unsigned row $(1,1)$ fails to be a
+dependency, while $(-1,1)$ is one.
 
 ### Transporting duality
 

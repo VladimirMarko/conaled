@@ -1500,6 +1500,7 @@ import Examples.MatroidChirotope
 import Examples.MatroidSignedComplement
 import Examples.MatroidComplementRelations
 import Examples.MatroidTractDuality
+import Examples.MatroidComplementAnnihilator
 import Examples.MatroidHomogeneous
 import Examples.SubmodularRank
 import Examples.CircuitElimination
