@@ -236,6 +236,11 @@ argument assistance or the pattern language.
 For [selected local proof arguments](research/language-programme/choices/README.md#replay),
 run `bash experiments/expressions/choices/replay.sh` after changes to those selections,
 the omission or correspondence readers, auxiliary paths or explicit universe choices.
+
+For [selection histories](research/language-programme/history/README.md#replay),
+pass the absolute evidence directory printed by the preceding choices suite
+as `base`. Run `bash experiments/expressions/history/replay.sh "$base"`
+after changes to edit replay, selected arguments or omitted applications.
 For [source correspondence](research/language-programme/correspondence.md#faults-and-costs),
 run `bash experiments/expressions/correspondence/replay.sh`.
 For [kernel acceptance](research/language-programme/materialize.md#replay), run
