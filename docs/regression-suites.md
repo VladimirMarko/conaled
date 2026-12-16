@@ -317,6 +317,9 @@ stateful stack interpreter, network index, word lookup, either grouping,
 [repair after input changes](research/word-refresh.md#replay) or
 [sparse propagation](research/sparse-words.md#replay).
 This separate route exercises a large count without direct expansion.
+For [balanced chunk indexing](research/language-programme/projects/indexed.md#replay),
+run `bash experiments/expressions/indexed/replay.sh` after changes to that
+index or its stack adapter. This includes the compressed replay.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.

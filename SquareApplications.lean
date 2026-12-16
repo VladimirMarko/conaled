@@ -912,6 +912,7 @@ import Examples.BranchingVote
 import Examples.BranchingTags
 import Examples.UnaryBranch
 import Examples.WordLookup
+import Examples.WordChunks
 import Examples.SlotLibrary.Demand
 import Examples.SlotLibrary.Necessary
 import Examples.SlotLibrary.Splice
