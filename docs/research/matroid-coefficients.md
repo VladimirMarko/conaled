@@ -30,6 +30,39 @@ The converse is now proved. `chart` uses the signed deletion-coordinate ratios a
 
 `Hom.ofRingHom` supplies coefficient maps from ring homomorphisms, with identity/composition laws. `scalarExtend` takes the target-field span of the pointwise subspace image and proves that its dimension stays r. `toSubspace_map` proves compatibility for RingHom-induced coefficient maps. `Hom.toRingHom` now derives additivity of every null-preserving map between ordinary commutative-ring instances from the null triple a,b,−(a+b), after deriving preservation of negatives from null pairs. `Hom.ringHomEquiv` proves both conversion round trips and identity/composition/naturality. `toSubspace_map_hom` therefore supplies field scalar-extension naturality for every coefficient Hom between the ordinary field instances.
 
+## Determination from a single basis
+
+For two weak field coordinate systems of the same rank, choose an ordered
+tuple b where both coordinates are nonzero. If they agree at b and on
+every tuple obtained by replacing one entry of b, they agree everywhere.
+Dividing each replacement by the corresponding basis value gives the
+[projective criterion](../../Applications/Matroid/WeakFieldUniqueness.lean).
+This works in any characteristic and on arbitrary ground types.
+
+[Local agreement](../../Applications/Matroid/WeakFieldBasis.lean) means
+agreement on all tuples having at most one label outside the basis.
+A repeated label forces zero. On injective tuples, permutation changes
+both sides by the same sign, so the ordered replacements suffice.
+
+For a tuple x with two labels outside the basis, take a missing basis
+label e and list the other basis labels in w. The relation indexed by
+(e :: x, w) has exactly three labels in the required set difference.
+Its leading term contains the unknown coordinate at x multiplied by a
+signed nonzero basis coordinate. Each remaining term either vanishes
+by repetition or compares two known single replacements. Thus the
+[three-term law](../../Applications/Matroid/WeakFieldExchange.lean)
+extends agreement to two replacements and hence to the neighborhood
+of any adjacent basis.
+
+Basis exchange now moves this neighborhood toward any nonzero tuple.
+Each step removes one basis label outside the target. Propagating once
+on each support avoids assuming the supports coincide.
+[Examples](../../Examples/MatroidWeakField.lean) include a binary
+configuration on the natural numbers with parallel labels, the empty
+basis in rank zero and a rank-one pair where omitting just one
+replacement loses projective uniqueness. Constructing a strong system
+matching the given replacements remains a separate existence problem.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
