@@ -227,7 +227,7 @@ def trial (names : List Char) (initial : Env) (ds : List Edit) : Except String (
     v.probes,v.leaves,v.joins,v.visibility,resolved,visibleRows,masks,firsts,
     common+fresh,charge true v,charge false u]
 
-def reports := do
+def reportsWith (run : List Char → Env → List Edit → Except String (List Nat)) := do
   let masked : Env := ([('x',true)],some true)
   let header : List Edit := [(none,none),(none,some true)]
   let localEdit : List Edit := [(some 'x',none),(some 'x',some false)]
@@ -236,15 +236,17 @@ def reports := do
   let one := List.replicate 63 'z' ++ ['x']
   let few := (List.replicate 8 ('x' :: List.replicate 7 'z')).flatten
   let repeatEdits := fun (es : List Edit) => (List.replicate 16 es).flatten
-  return [← trial many masked header, ← trial many masked (repeatEdits header),
-    ← trial many ([],none) (repeatEdits header),
-    ← trial one masked header, ← trial one masked (repeatEdits header),
-    ← trial few masked (repeatEdits header),
-    ← trial one masked (repeatEdits localEdit),
-    ← trial one masked (repeatEdits churn),
-    ← trial many masked (repeatEdits churn),
-    ← trial few masked (repeatEdits (churn ++ header)),
-    ← trial many ([],none) (repeatEdits [(some 'z',some true),(some 'z',none)])]
+  return [← run many masked header, ← run many masked (repeatEdits header),
+    ← run many ([],none) (repeatEdits header),
+    ← run one masked header, ← run one masked (repeatEdits header),
+    ← run few masked (repeatEdits header),
+    ← run one masked (repeatEdits localEdit),
+    ← run one masked (repeatEdits churn),
+    ← run many masked (repeatEdits churn),
+    ← run few masked (repeatEdits (churn ++ header)),
+    ← run many ([],none) (repeatEdits [(some 'z',some true),(some 'z',none)])]
+
+def reports := reportsWith trial
 
 def display : IO Unit := do
   match reports with
