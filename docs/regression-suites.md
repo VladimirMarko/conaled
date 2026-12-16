@@ -258,6 +258,11 @@ or its cost and expressibility controls. This includes the frozen family trial.
 For the [named reader](research/language-programme/named/README.md#replay), run
 `bash experiments/expressions/named/replay.sh` after changing the resolved
 program rows, the selected links or the length interpretation.
+For [named selection evidence](research/language-programme/plan.md),
+run `bash experiments/expressions/plan/replay.sh "$named"` after changes
+to capture, application indices or realization. Set `named` to the evidence
+directory printed by the named reader. Append `trial0` for the smallest
+project with all replacement controls.
 For [ordered queries](research/language-programme/ordered/README.md#design-and-replay),
 run `bash experiments/expressions/ordered/replay.sh` after changes to the
 shared picker, ordered network construction or its indexing laws.
