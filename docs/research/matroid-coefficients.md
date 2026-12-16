@@ -351,6 +351,33 @@ over the two-element field. Over the rationals the p-adic valuation lifts
 all three points at exp(−1). The trivial valuation into that same target
 misses the entire radius.
 
+### Recovering the radius from J
+
+For an unlabelled field class o, let a be the radius after coefficient
+change by v. The [comparison theorem](../../Applications/Matroid/FourPointValuedInvariant.lean)
+gives
+
+$$\max(1,v(J(o))) = (a^{-1})^2.$$
+
+Relabel over the field to obtain v(x) = a and v(1−x) = 1.
+When a < 1, the numerator base 1 − x(1−x) has value one.
+At a = 1, its value is at most one. Thus two field classes have
+equal tropical images exactly when the maxima on the left agree.
+Injectivity of squaring on positive values suffices for this test.
+
+A strict drop v(J) < 1 occurs precisely at the center with
+equianharmonic reduction. The reduced parameter satisfies
+x² − x + 1 = 0 in the residue field. In residue characteristic
+three this says x = −1. In residue characteristic two the reduced
+parameter is a primitive cube root of unity.
+
+[Checked examples](../../Examples/MatroidFourPointValuedInvariant.lean)
+compare rational parameters 2 and 3 at the prime 7. Both give the
+center. The numerator bases are 3 and 7, respectively, so the first
+invariant has value one and the second has strictly smaller value.
+At the prime 2 the parameter 2 gives an invariant of value greater
+than one and lies off the center.
+
 ## Stabilizers of the label action
 
 For a projective coefficient matroid on a finite label type, a family of units

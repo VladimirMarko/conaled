@@ -1446,6 +1446,7 @@ import Examples.MatroidFourPointTract
 import Examples.MatroidFieldOrder
 import Examples.MatroidTropical
 import Examples.MatroidFourPointTropical
+import Examples.MatroidFourPointValuedInvariant
 import Examples.MatroidUniversalTract
 import Examples.MatroidFourPointSymmetry
 import Examples.MatroidFourPointRelabel
