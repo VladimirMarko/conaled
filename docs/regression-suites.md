@@ -204,6 +204,9 @@ the open sequence pipeline replay.
 For [finite policy comparisons](research/language-programme/projects/visibility.md#replay-and-work),
 pass both stream output directories to the visibility replay after changes
 to those policies, finite generation, explanations or continuation answers.
+For [minimum tagger state](research/language-programme/tagmemory.md#replay),
+pass the stream, challenge and visibility directories to the tagmemory replay
+after changes to monitor verification, finite search or these grammar examples.
 For [single evaluation and finite draws](research/language-programme/projects/draw.md),
 run both replays in that guide after changing the open fold, sequencing,
 compiler bridge or author project tools. The challenge replay takes the
