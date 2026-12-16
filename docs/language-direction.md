@@ -546,6 +546,12 @@ denotation. These are several checked contracts, not one universal lifting
 mechanism. The new theory-extension, coherence and proof-transport programmes
 must recover these capabilities or explain their different scope.
 
+The [stream author trials](research/language-programme/projects/stream-design.md)
+trace a changed pair of counters through unfolding, mutual delays and
+prefix execution. A bit observation also tests transport to two settings.
+Keep these proofs in libraries and test cheaper access to related operations
+before adding specialized syntax.
+
 Completed #279 provides independent author evidence for the tested vector and
 parser interfaces. It does not measure equation-table authoring, discovering a
 proof's requirements, or general dependent reasoning. Those remain distinct
