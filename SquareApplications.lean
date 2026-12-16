@@ -1497,6 +1497,7 @@ import Examples.MatroidChartRing
 import Examples.MatroidChartField
 import Examples.MatroidChirotope
 import Examples.MatroidSignedComplement
+import Examples.MatroidComplementRelations
 import Examples.MatroidHomogeneous
 import Examples.SubmodularRank
 import Examples.CircuitElimination

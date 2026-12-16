@@ -844,8 +844,37 @@ $$
 The [parallel pair over the rationals](../../Examples/MatroidSignedComplement.lean)
 has ratio $-1$ where an unsigned complement would give $1$. A loop gives a
 zero numerator. These calculations use only alternation and nonvanishing.
-Preservation of weak and strong relations and comparison to annihilators
-remain separate questions in #1254.
+
+### How complementary relations match
+
+For a relation of $q$ with injective long tuple $X$ and short tuple $Y$,
+enumerate their respective complements by $V$ and $U$. The relation of
+$p$ uses long tuple $U$ and short tuple $V$. Both differences consist
+of exactly the same labels, since $X\setminus Y=U\setminus V$ on ranges.
+
+At $X_i=U_j$, [read the two minors](../../Applications/Matroid/ComplementTerms.lean)
+of $q$ using these ordered partitions of the ground
+
+$$
+((X_i,V),X\text{ deleting }i),\qquad
+(U\text{ deleting }j,(U_j,Y)).
+$$
+
+Moving each selected label to the head of its long tuple contributes
+$\epsilon^i$ and $\epsilon^j$ with zero-based positions. The first sign cancels
+the position dependence in $\epsilon^{i+1}$, leaving $\epsilon^{j+1}$
+as in the original relation. The two fixed block moves give one common
+unit. This works when some or all products vanish.
+
+[Pad both families by zeros](../../Applications/Matroid/ComplementRelations.lean)
+and reindex on the ground. Terms outside the common difference vanish by
+repetition. Pointed nullity and unit scaling suffice. Repetitions in the
+input tuples are covered by the degenerate relations, and rank zero has
+no positive-rank obligations. Thus every set-difference bound survives,
+including the three-term and strong cases. Dual bases give exchange for
+weak coordinates. [The six-label counting example](../../Examples/MatroidComplementRelations.lean)
+remains weak and still fails a four-term relation after complementation.
+Projective transport and the comparison to annihilators remain in #1254.
 
 ### Transporting duality
 
