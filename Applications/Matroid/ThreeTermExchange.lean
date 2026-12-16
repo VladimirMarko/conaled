@@ -14,6 +14,20 @@ theorem IsBase.finite {B : Set E} (hb : p.IsBase B) : B.Finite := by
   obtain ⟨x,rfl,_⟩ := hb
   exact finite_range x
 
+/-- The relation exchanging a specified label has one more label outside
+the short tuple than the target basis has outside the source. -/
+theorem exchange_index_size {n : ℕ} {v w : Fin (n+1) → E}
+    (hv : Function.Injective v) (i : Fin (n+1)) (hi : v i ∉ range w) :
+    (range (Fin.cons (v i) w) \ range (v ∘ i.succAbove)).ncard =
+      (range w \ range v).ncard + 1 := by
+  rw [Fin.range_cons, range_delete hv]
+  have he : insert (v i) (range w) \ (range v \ {v i}) =
+      insert (v i) (range w \ range v) := by
+    ext
+    simp only [mem_insert_iff,mem_sdiff,mem_singleton_iff]
+    grind
+  rw [he,ncard_insert_of_notMem (fun h ↦ hi h.1) (finite_range w).sdiff]
+
 /-- The relation exchanging a specified label between bases at distance
 two has exactly three labels outside the shorter tuple. -/
 theorem ThreeTerm.localExchange (hp : p.ThreeTerm) : LocalExchange p.IsBase := by
@@ -25,13 +39,7 @@ theorem ThreeTerm.localExchange (hp : p.ThreeTerm) : LocalExchange p.IsBase := b
     rintro _ _ ⟨v,rfl,hv⟩ ⟨w,rfl,hw⟩ _ hd _ ⟨⟨i,rfl⟩,hi⟩
     apply p.exchange_of_null hv hw i hi
     apply hp
-    rw [Fin.range_cons, range_delete (p.injective_of_ne_zero hv)]
-    have he : insert (v i) (range w) \ (range v \ {v i}) =
-        insert (v i) (range w \ range v) := by
-      ext
-      simp only [mem_insert_iff,mem_sdiff,mem_singleton_iff]
-      grind
-    rw [he,ncard_insert_of_notMem (fun h ↦ hi h.1) (finite_range w).sdiff,hd]
+    rw [exchange_index_size (p.injective_of_ne_zero hv) i hi,hd]
 
 theorem ThreeTerm.basisPath (hp : p.ThreeTerm) {B D : Set E}
     (hb : p.IsBase B) (hd : p.IsBase D) (hle : (D \ B).ncard ≤ 2) :

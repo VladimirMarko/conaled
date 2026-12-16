@@ -9,23 +9,30 @@ noncomputable section
 namespace Examples.MatroidSeparated
 open Applications.Matroid Applications.Matroid.FieldPlucker MatroidThreeTerm Set
 
-/-- One identity block and three zero rows. -/
-def rows (a : Bool) (z : Label) (i : Fin 3) : ℚ :=
+/-- One identity block and an equally large block of zero rows. -/
+def rows {r : ℕ} (a : Bool) (z : Bool × Fin r) (i : Fin r) : ℚ :=
   if z.1 = a ∧ z.2 = i then 1 else 0
 
-theorem minor_block (a : Bool) : minor (rows a) (block a) = 1 := by
-  have he : Matrix.of (fun i j ↦ rows a (block a i) j) = 1 := by
+theorem minor_identity (r : ℕ) (a : Bool) :
+    minor (rows a) (fun i : Fin r ↦ (a,i)) = 1 := by
+  have he : Matrix.of (fun i : Fin r ↦ fun j ↦ rows a (a,i) j) = 1 := by
     ext i j
-    simp [rows,block,Matrix.one_apply]
+    simp [rows,Matrix.one_apply]
   exact (congrArg Matrix.det he).trans Matrix.det_one
 
-def triple (a : Bool) : PluckerCoordinates ℚ Label 3 :=
-  maximalMinors (rows a) ⟨block a,by rw [minor_block]; exact one_ne_zero⟩
+theorem minor_block (a : Bool) : minor (rows a) (block a) = 1 := minor_identity 3 a
 
-theorem strong (a : Bool) : (triple a).Strong := maximalMinors_strong _ _
+def system (r : ℕ) (a : Bool) : PluckerCoordinates ℚ (Bool × Fin r) r :=
+  maximalMinors (rows a) ⟨fun i ↦ (a,i), by rw [minor_identity r a]; exact one_ne_zero⟩
 
-theorem label_of_base {a : Bool} {B : Set Label} (hb : (triple a).IsBase B)
-    {z : Label} (hz : z ∈ B) : z.1 = a := by
+theorem system_strong (r : ℕ) (a : Bool) : (system r a).Strong := maximalMinors_strong _ _
+
+def triple := system 3
+
+theorem strong (a : Bool) : (triple a).Strong := system_strong 3 a
+
+theorem label_of_base {r : ℕ} {a : Bool} {B : Set (Bool × Fin r)} (hb : (system r a).IsBase B)
+    {z : Bool × Fin r} (hz : z ∈ B) : z.1 = a := by
   obtain ⟨x,rfl,hx⟩ := hb
   obtain ⟨i,rfl⟩ := hz
   by_contra h
@@ -36,13 +43,20 @@ theorem label_of_base {a : Bool} {B : Set Label} (hb : (triple a).IsBase B)
   intro j
   simp [rows,h]
 
-theorem separated : PluckerCoordinates.Separated triple := by
-  intro a b B D hb hd hle
-  by_contra h
+theorem distance {r : ℕ} {a b : Bool} {B D : Set (Bool × Fin r)}
+    (hb : (system r a).IsBase B) (hd : (system r b).IsBase D) (h : a ≠ b) :
+    (B \ D).ncard = r := by
   have he : B \ D = B := Subset.antisymm sdiff_subset fun z hz ↦
     ⟨hz,fun hzd ↦ h ((label_of_base hb hz).symm.trans (label_of_base hd hzd))⟩
-  rw [he,hb.ncard] at hle
+  rw [he,hb.ncard]
+
+theorem separated_system {r : ℕ} (hr : 3 ≤ r) : PluckerCoordinates.Separated (system r) := by
+  intro a b B D hb hd hle
+  by_contra h
+  rw [distance hb hd h] at hle
   omega
+
+theorem separated : PluckerCoordinates.Separated triple := separated_system le_rfl
 
 def signs (a : Bool) : ℚˣ := if a then -1 else 1
 

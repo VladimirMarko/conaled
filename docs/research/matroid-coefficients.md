@@ -215,6 +215,36 @@ identify different decompositions. For the [two rational triples](../../Examples
 the map to Krasner forgets the relative sign and leaves exactly two
 components in the common image.
 
+### Which longer relations detect distinct components?
+
+[Bounded relations](../../Applications/Matroid/BoundedRelations.lean)
+through m require nullity whenever at most m distinct labels of the
+long tuple are absent from the short one. The sum retains repeated
+indices and signs. Rank zero imposes no equations. In rank r the
+bound r + 1 includes every relation.
+
+For m at least two, the [component criterion](../../Applications/Matroid/BoundedComponents.lean)
+over any tract has two parts. Each component restriction must satisfy
+the same bound, and bases in distinct components must differ by at
+least m replacements. Indeed, a gap of d replacements gives an
+exchange relation with index difference d + 1. Whenever d is less
+than m, exchange reduces the gap and iteration yields a path.
+Conversely, a supported deletion in a bounded relation determines
+a component. Other deletions differ by at most one replacement.
+Unless a repeated head kills the term, the head uses one of the m
+available labels, leaving fewer than m outside the augmented tuple.
+This gives termwise agreement with the component restriction.
+Without a supported deletion the sum vanishes.
+
+[Over fields](../../Applications/Matroid/BoundedField.lean), once the
+three-term equations hold, each component satisfies every relation.
+Thus the bound three holds even for degenerate tuples, and all further
+bounds test only the separation of components. If distinct components
+attain distance d, with no closer pair, a relation of difference d + 1
+fails for each choice of outgoing label between those bases. Otherwise
+exchange would bring them closer. [Two disjoint rational blocks](../../Examples/MatroidBounded.lean)
+of size r realize this first failure at r + 1 for every r at least three.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
