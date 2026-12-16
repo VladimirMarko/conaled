@@ -196,6 +196,15 @@ For [bounded histories](research/language-programme/projects/windows.md),
 pass the directory printed by that replay to
 `bash experiments/expressions/windows/replay.sh DIRECTORY` after changing
 the wiring, lag analysis, feedback bodies or source tariffs.
+For [selected imports and shared prefix laws](research/language-programme/projects/groups.md),
+run `bash experiments/expressions/groups/replay.sh GUARDED DRAW` on evidence
+directories from the guarded and draw replays after changing library
+selection, the providers or the prefix consumers.
+For [affected lexical lookups](research/lexical.md#replay), run
+`lake build Examples.LexicalWork` and
+`lake env python3 experiments/expressions/lexical/test_lookup.py`
+after changing those catalogs or selectors, the Cross or TapeExample
+fixtures, resolution policy, read masks or occurrence reporting.
 For [stream transport](research/language-programme/projects/transport.md),
 run `bash experiments/expressions/transport/replay.sh` when changing
 the product comparison, Cantor example or authored bit stream.
@@ -273,6 +282,16 @@ For [selection histories](research/language-programme/history/README.md#replay),
 pass the absolute evidence directory printed by the preceding choices suite
 as `base`. Run `bash experiments/expressions/history/replay.sh "$base"`
 after changes to edit replay, selected arguments or omitted applications.
+
+For [dependent proof slots](research/language-programme/contextual.md#replay),
+run `bash experiments/expressions/contextual/replay.sh` after changes to
+the draft probe, Forms translation, expansion or witness review.
+
+For [discovery by goal](research/language-programme/discovery.md#replay),
+pass the contextual replay directory to
+`bash experiments/expressions/discovery/replay.sh "$base"` after changes
+to search, selected declarations, context or inferred arguments.
+
 For [source correspondence](research/language-programme/correspondence.md#faults-and-costs),
 run `bash experiments/expressions/correspondence/replay.sh`.
 For [kernel acceptance](research/language-programme/materialize.md#replay), run
@@ -308,6 +327,9 @@ stateful stack interpreter, network index, word lookup, either grouping,
 [repair after input changes](research/word-refresh.md#replay) or
 [sparse propagation](research/sparse-words.md#replay).
 This separate route exercises a large count without direct expansion.
+For [balanced chunk indexing](research/language-programme/projects/indexed.md#replay),
+run `bash experiments/expressions/indexed/replay.sh` after changes to that
+index or its stack adapter. This includes the compressed replay.
 For [scoped substitution](research/language-programme/scoped.md#replay),
 also build `Examples.ValuePositions` and `SquareKit.DependentContextualSemantics`.
 Replay the expression and tree comparisons together as linked.

@@ -44,7 +44,7 @@ theorem active_step {y : World n} {d : Device n} (h : Correct y d) (p : Batch n)
       if width y p = 0 then (d.live,0) else (m.active,price n (width y p) d.live m) := by
   have b := eq_blank h.2.1
   have read : (fun i => (lookup d.index.rows i).1) = y.val := funext h.1.1.1
-  simp only [fire,prepared,charge,width,update,read,b]
+  simp only [fire,prepared,finishStep,charge,width,update,read,b]
   by_cases ok : check y.val (group (blank n) p).2 = true
   · simp [ok]
     split <;> simp_all

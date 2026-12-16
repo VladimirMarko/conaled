@@ -1,0 +1,10 @@
+(from Running running run)
+(from Cross values cross)
+(from Rapid values rapid)
+@Counter N first Stream lift
+(def slowX () (Stream N) (lift first cross))
+(def fastX () (Stream N) (lift first rapid))
+(def slowB () (Stream N) (run slowX))
+(def fastB () (Stream N) (run fastX))
+(def slowE () (Stream N) (run slowB))
+(def fastE () (Stream N) (run fastB))

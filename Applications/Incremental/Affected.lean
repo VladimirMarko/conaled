@@ -25,6 +25,11 @@ def flags (v : K → Bool) (a : A) : First K × Bits :=
 
 def miss (i : Nat) (x : First K × Bits) := !(x.2.value.testBit i)
 
+theorem miss_mul (i : Nat) (a b : First K × Bits) (h : miss i (a*b)) :
+    miss i a ∧ miss i b := by
+  change !((a.2.value ||| b.2.value).testBit i) = true at h
+  simpa [miss,Nat.testBit_or] using h
+
 theorem repair {t : Segment A (First K × Bits)} {xs : List A} {v w : K → Bool}
     (h : t.Represents (flags m bucket v) xs) (i : Nat)
     (off : ∀ k, bucket k ≠ i → v k = w k) :
@@ -36,9 +41,7 @@ theorem repair {t : Segment A (First K × Bits)} {xs : List A} {v w : K → Bool
     | some k =>
       simp [flags,miss,e,Nat.testBit_two_pow] at ha
       simp [flags,weight,e,Option.filter,off k ha]
-  · intro a b h
-    change !((a.2.value ||| b.2.value).testBit i) = true at h
-    simpa [miss,Nat.testBit_or] using h
+  · exact miss_mul i
 end
 
 variable {A K : Type} [DecidableEq K]

@@ -1,0 +1,1 @@
+Prove the two equalities in the stated order. For the first, use a single selected theorem applied only to local variables, carrying the second witness for the first input change and the first witness for the second input change. For the second, preserve the first witness of the first input change directly. Spell out the missing proposition using the target's exact notation.

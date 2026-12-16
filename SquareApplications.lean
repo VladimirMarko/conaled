@@ -167,6 +167,7 @@ import Examples.SwitchWork
 import Examples.DelayWork
 import Examples.PacketWork
 import Examples.FrameWork
+import Examples.PairWork
 import Examples.RecognitionWork
 import Examples.CodeWork
 import Examples.DirectWork
@@ -178,6 +179,7 @@ import Examples.CutWork
 import Examples.BranchWork
 import Examples.SiblingWork
 import Examples.AdjacencyWork
+import Examples.PromotionWork
 import Examples.Coordinates
 import Examples.UnivalentAuthorTrial.DirectOracle
 import Examples.UnivalentAuthorTrial.FacadeOracle
@@ -356,6 +358,8 @@ import Examples.StyleBalanced
 import Examples.StyleHints
 import Examples.StyleFirsts
 import Examples.StyleTouch
+import Examples.StyleFallback
+import Examples.LexicalWork
 import Examples.StyleWarmCases
 import Examples.StyleRestartCases
 import Examples.StyleFlushCases
@@ -910,6 +914,7 @@ import Examples.BranchingVote
 import Examples.BranchingTags
 import Examples.UnaryBranch
 import Examples.WordLookup
+import Examples.WordChunks
 import Examples.SlotLibrary.Demand
 import Examples.SlotLibrary.Necessary
 import Examples.SlotLibrary.Splice
