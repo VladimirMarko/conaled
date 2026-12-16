@@ -168,6 +168,7 @@ import Examples.DelayWork
 import Examples.PacketWork
 import Examples.FrameWork
 import Examples.PairWork
+import Examples.BlockWork
 import Examples.RecognitionWork
 import Examples.CodeWork
 import Examples.DirectWork

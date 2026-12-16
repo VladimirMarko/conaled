@@ -81,7 +81,8 @@ def compare (name : String) (ps : List (Batch n)) : Except String String := do
   let totals := [common+y.direct,common+y.scan,supplied,supplied+count+b,common+rawBill+fee+2*b,total]
   return s!"{name} {[n,b,r,count,checked,inc,gap,bad]} {totals}"
 
-def rows : Except String (List String) := do
+def runWith (report : {m : Nat} → String → List (Batch m) → Except String String) :
+    Except String (List String) := do
   let dense := (List.finRange 64).map (·,((1,1) : Counts))
   let pos : Batch 64 := [(0,(1,1))]
   let undo (p : Batch 64) := p.map fun a => (a.1,-a.2)
@@ -95,19 +96,21 @@ def rows : Except String (List String) := do
   let narrow := (List.finRange 16).map (·,((1,1) : Counts))
   let empty : List (Batch 0) := [[]]
   return [
-    ← compare "empty" empty,
-    ← compare "small" (List.replicate 15 medium),
-    ← compare "boundary" (List.replicate 16 (narrow.take 13)),
-    ← compare "dense" (List.replicate 16 narrow),
-    ← compare "repeat" (List.replicate 16 (List.replicate 16 (0,(1,1)) : Batch 16)),
-    ← compare "prefix" (List.replicate 2 hidden),
-    ← compare "mixed" (pair hidden ++ pair dense),
-    ← compare "cancels" (pair (pos ++ undo pos) ++ [undo copies,copies,undo copies]),
-    ← compare "late" [late,late,undo dense],
-    ← compare "threshold" (pair (dense.take 48) ++ pair edge ++ pair (dense.take 50)),
-    ← compare "helpful" (short ++ pair dense),
-    ← compare "padded" (pair (edge ++ (List.replicate 15 pos).flatten) ++ pair dense),
-    ← compare "sparse" (alternating pos)]
+    ← report "empty" empty,
+    ← report "small" (List.replicate 15 medium),
+    ← report "boundary" (List.replicate 16 (narrow.take 13)),
+    ← report "dense" (List.replicate 16 narrow),
+    ← report "repeat" (List.replicate 16 (List.replicate 16 (0,(1,1)) : Batch 16)),
+    ← report "prefix" (List.replicate 2 hidden),
+    ← report "mixed" (pair hidden ++ pair dense),
+    ← report "cancels" (pair (pos ++ undo pos) ++ [undo copies,copies,undo copies]),
+    ← report "late" [late,late,undo dense],
+    ← report "threshold" (pair (dense.take 48) ++ pair edge ++ pair (dense.take 50)),
+    ← report "helpful" (short ++ pair dense),
+    ← report "padded" (pair (edge ++ (List.replicate 15 pos).flatten) ++ pair dense),
+    ← report "sparse" (alternating pos)]
+
+def rows := runWith compare
 
 def display : IO Unit := do
   match rows with
