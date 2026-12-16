@@ -548,6 +548,7 @@ import Examples.ShapeComposition
 import Examples.HoleSensitivity
 import Examples.RepeatedSensitivity
 import Examples.ScopedSites
+import Examples.ScopedPairs
 import Applications.Parallel.Examples
 import Applications.Parallel.FFT
 import Applications.Parallel.Polynomial
