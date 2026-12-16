@@ -1,0 +1,4 @@
+One correct body is (upper s b (lower s c a)). This computes (c * a) * b. Another valid association is (upper s (lower s a b) c).
+One type-correct mistake is (upper s (lower s c a) b). It computes b * (c * a).
+Take the images under observe of a=01, b=1, c=0 and s=0011. The target 0011 occurs, while 1001 does not, so the latter is zero.
+With the same a,b,c and s=0101 all three pieces occur but neither full word does, so both results are zero. With a=b=c=0 and s=000 both return the exact 000.

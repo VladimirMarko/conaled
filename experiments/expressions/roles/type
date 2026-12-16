@@ -1,0 +1,9 @@
+Segment.Word : Type
+Segment.Summary : Segment.Word → Type
+Segment.carry : (s : Segment.Word) → Segment.Summary s → Segment.Summary s → Segment.Summary s
+Segment.roll : (s : Segment.Word) → Segment.Summary s → Segment.Summary s → Segment.Summary s
+Segment.read : (s : Segment.Word) → Segment.Word → Segment.Summary s
+def Projects.P_Client.user_link : (user_s : Segment.Word) →
+  Segment.Summary user_s → Segment.Summary user_s → Segment.Summary user_s → Segment.Summary user_s :=
+fun user_s user_a user_b user_c => Segment.carry user_s user_a (Segment.roll user_s user_b user_c)
+'Projects.P_Client.user_link' depends on axioms: [propext, Quot.sound]

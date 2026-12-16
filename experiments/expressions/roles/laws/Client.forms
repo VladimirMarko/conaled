@@ -1,0 +1,7 @@
+(library (Summary) (Segment Word) Tape)
+(library (Summary) (Segment Summary) Part)
+(library (Summary) (Segment carry) lower)
+(library (Summary) (Segment roll) upper)
+(library (Summary) (Segment read) observe)
+(def link ((s Tape) (a (Part s)) (b (Part s)) (c (Part s))) (Part s)
+  (upper s (lower s a b) c))
