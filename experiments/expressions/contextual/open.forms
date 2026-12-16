@@ -1,0 +1,5 @@
+(use Small Truth Equal Both pair along)
+(prove predicate ((A Small) (P (all ((a A)) Truth)) (x A) (y A)
+    (e (Equal A x y)) (u (P x)) (v (P x)))
+  (Both (P y) (P y))
+  (pair guess (P y) (along A P x y e ?left) (along A P x y e ?right)))

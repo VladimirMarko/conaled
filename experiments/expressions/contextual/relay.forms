@@ -1,0 +1,8 @@
+(use Small Truth Equal Both pair along)
+(prove relay ((A Small) (P (all ((a A)) Truth)) (x A) (y A) (z A)
+    (e (Equal A x y)) (f (Equal A y z))
+    (u (P x)) (v (P x)) (w (P y)))
+  (Both (P z) (Both (P y) (P z)))
+  (pair (P z) (Both (P y) (P z))
+    (along A P y z f ?left)
+    (pair guess (P z) ?middle (along A P y z f ?right))))

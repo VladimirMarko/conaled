@@ -277,6 +277,11 @@ For [selection histories](research/language-programme/history/README.md#replay),
 pass the absolute evidence directory printed by the preceding choices suite
 as `base`. Run `bash experiments/expressions/history/replay.sh "$base"`
 after changes to edit replay, selected arguments or omitted applications.
+
+For [dependent proof slots](research/language-programme/contextual.md#replay),
+run `bash experiments/expressions/contextual/replay.sh` after changes to
+the draft probe, Forms translation, expansion or witness review.
+
 For [source correspondence](research/language-programme/correspondence.md#faults-and-costs),
 run `bash experiments/expressions/correspondence/replay.sh`.
 For [kernel acceptance](research/language-programme/materialize.md#replay), run
