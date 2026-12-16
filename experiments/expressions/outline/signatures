@@ -1,0 +1,16 @@
+same : ∀ (A : Type) (x : A), Equal A x x
+along : ∀ (A : Type) (P : A → Prop) (x y : A), Equal A x y → P x → P y
+pair : ∀ (p q : Prop), p → q → Both p q
+branches : ∀ (A : Type) (P : Option A → Prop), P none → (∀ (i : A), P (some i)) → ∀ (x : Option A), P x
+entry : ∀ (seed : Point) (f : Point → Point) (i : Point),
+  SquareKit.FiniteTheory.applyTable (table seed f) SquareKit.FiniteTheory.Translation.Paths.start () = seed ∧
+    SquareKit.FiniteTheory.applyTable (table seed f) SquareKit.FiniteTheory.Translation.Paths.step i = f i
+enclose : ∀ (a : Expr) (b : Box) (x : Rational), Inside b x → Inside (image a b) (point a x)
+symmetry : ∀ (A : Type) (x y : A), x = y → y = x
+congruence2 : ∀ (A : Type) (f : A → A → A) (p q a b : A), p = a → q = b → f p q = f a b
+associativity : ∀ (X : Type) (p q r : NonemptyWord X), glue X (glue X p q) r = glue X p (glue X q r)
+branching : ∀ (X : Type) (P : Trees X → Prop),
+  (∀ (x : X), P (leafOf X x)) → (∀ (p q : Trees X), P p → P q → P (forkOf X p q)) → ∀ (p : Trees X), P p
+multiplicative : ∀ (X A : Type) (f : A → A → A) (law : ∀ (a b c : A), f (f a b) c = f a (f b c)) (r : X → A)
+  (p q : NonemptyWord X),
+  foldNonempty X A f law r (glue X p q) = f (foldNonempty X A f law r p) (foldNonempty X A f law r q)

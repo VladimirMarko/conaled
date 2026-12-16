@@ -1,0 +1,13 @@
+(use Expr Box Rational input zero plus opposite Inside image point unit wide origin)
+(use Equal Different Both pair along enclose cancel)
+
+(def sum () Expr (plus input (opposite input)))
+(def literal () Expr zero)
+
+(prove common ((p Expr) (q Expr)
+    (agree (all ((t Rational)) (Equal Rational (point p t) (point q t))))
+    (b Box) (x Rational) (h (Inside b x)))
+  (Both (Inside (image p b) (point q x)) (Inside (image q b) (point q x)))
+  (pair (Inside (image p b) (point q x)) (Inside (image q b) (point q x))
+    ?outer
+    (enclose q b x h)))

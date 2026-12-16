@@ -301,6 +301,11 @@ use `bash experiments/expressions/chains/replay.sh "$base"` with the
 contextual replay directory after changes to branch rollback,
 provider selection or application checking.
 
+For [data and proof applications](research/language-programme/outline.md#replay),
+also run `bash experiments/expressions/outline/replay.sh "$chains"` with
+the chains replay directory after changes to the pool, application
+checks or the surrounding Forms probes.
+
 For [joint proof proposals](research/language-programme/batch.md#replay),
 pass the same contextual directory to
 `bash experiments/expressions/batch/replay.sh "$base"` after changes to
