@@ -559,6 +559,40 @@ pure rank loss when both are forbidden and a pure bicycle contribution
 when neither is forbidden. With two parallel pairs and one pair forbidden,
 both contributions are one.
 
+### Keeping the most constraints among shortest repairs
+
+For a binary matroid on finite labels with full ground, every repair of
+a forbidden set S to an odd avoiding count must withdraw at least as many
+labels as the rank lost by deletion. A [shortest repair](../../Applications/Matroid/BinaryWithdrawal.lean)
+can attain this bound. Choose the withdrawals as a coordinate basis of
+the dual matroid’s cycle space restricted to cycles supported in S.
+Independently choose the additions as a basis of the bicycle matroid
+of the deletion. These choices give exactly the shortest repairs with
+the fewest withdrawals. For required labels the minimum is the nullity
+of S. Use the original cycles supported in S and the bicycle matroid
+of the contraction. The bicycle matroids retain the ambient label type,
+with zeros on removed labels, so those labels cannot be chosen again.
+
+Over any field, let K and B be the kernel and image of erasure on the
+masked radical for S. For every feasible target T the changed coordinates
+determine each radical vector. Only withdrawals can detect vectors in K.
+At equality the withdrawals give a coordinate basis of K. Now suppose
+a projected radical vector vanishes on the additions. Lift it and subtract
+a vector in K matching the lift on the withdrawals. The difference vanishes
+on every changed coordinate, so the lift was already in K. At minimum
+total distance the additions therefore give a coordinate basis of B.
+
+Conversely the [two coordinate tests](../../Applications/Matroid/CoordinateSplit.lean)
+together detect all radical vectors, first in the image and then in the
+kernel. Rank-nullity gives the correct total size. Removing the first
+basis and adding the second [recovers the unique target](../../Applications/Matroid/MaskedWithdrawal.lean)
+with these differences.
+
+[Three parallel labels](../../Examples/MatroidWithdrawal.lean) show why
+the second minimum matters. Forbidding one leaves two bases. Withdrawing
+the prohibition leaves three, while forbidding a second label leaves one.
+Both changes are shortest, but only the second preserves the prohibition.
+
 ### Circuit vectors and the column kernel
 
 Take spanning columns over a field on a finite enumeration of labels.

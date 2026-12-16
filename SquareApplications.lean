@@ -1453,6 +1453,7 @@ import Examples.MatroidPresentations
 import Examples.MatroidCoefficients
 import Examples.MatroidWeakField
 import Examples.MatroidWeakFieldRecovery
+import Examples.MatroidWithdrawal
 import Examples.MatroidThreeTerm
 import Examples.MatroidSeparated
 import Examples.MatroidLocalExchange
