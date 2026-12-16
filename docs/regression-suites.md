@@ -192,6 +192,10 @@ equations, the underlying counter projects or the guarded compiler.
 For [productive prefix delivery](research/language-programme/projects/delivery.md),
 run `bash experiments/expressions/delivery/replay.sh` after changing the
 guarded evaluator, cost model, session protocol or counter projects.
+For [bounded histories](research/language-programme/projects/windows.md),
+pass the directory printed by that replay to
+`bash experiments/expressions/windows/replay.sh DIRECTORY` after changing
+the wiring, lag analysis, feedback bodies or source tariffs.
 For [stream transport](research/language-programme/projects/transport.md),
 run `bash experiments/expressions/transport/replay.sh` when changing
 the product comparison, Cantor example or authored bit stream.
