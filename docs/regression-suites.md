@@ -316,6 +316,9 @@ changing transfer, captured record equality or the alarm and word controls.
 For [proof extraction](research/language-programme/auxiliary/README.md#replay),
 run `bash experiments/expressions/auxiliary/replay.sh` for changes to permitted
 expansion, source capture or the installed proof comparisons.
+For changes to [proof origin diagnostics](research/language-programme/projects/provenance.md#replay),
+pass the directory printed by that auxiliary replay to
+`bash experiments/expressions/provenance/replay.sh "$aux"`.
 
 For [operation requirements](research/language-programme/capability/README.md#replay),
 run `bash experiments/expressions/capability/replay.sh` after changing
