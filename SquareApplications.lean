@@ -1067,6 +1067,8 @@ import Examples.PartialSpineProgress
 import Examples.PartialSpineScans
 import Examples.PartialSpineTakeWhile
 import Examples.PartialSpineZip
+import Examples.SequencePrograms
+import Applications.Progress.SequenceTotal
 import Examples.PermutationSearch
 import Examples.Permutations
 import Examples.RankedIteration
