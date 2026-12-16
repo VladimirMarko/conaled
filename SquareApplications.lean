@@ -873,6 +873,7 @@ import Examples.FirstOrderSupport
 import Examples.CompactSupport
 import Examples.StackAssembly
 import Examples.RepresentativeSelection
+import Examples.EquationSelection
 import Examples.FinitePower
 import Examples.InverseExpansion
 import Examples.BoundedPrefix
