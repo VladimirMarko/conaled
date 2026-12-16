@@ -1469,6 +1469,7 @@ import Examples.MatroidSignedCircuits
 import Examples.MatroidPositive
 import Examples.MatroidRowSupport
 import Examples.MatroidFieldDuality
+import Examples.MatroidDualTransport
 import Examples.MatroidStrictComplementarity
 import Examples.MatroidSignPattern
 import Examples.MatroidCharts

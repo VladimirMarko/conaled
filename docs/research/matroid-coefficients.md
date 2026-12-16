@@ -657,6 +657,29 @@ empty ground, zero and full rank, and a loop exchanging roles with a
 coloop. Over the binary field the line spanned by (1, 1) equals its
 own annihilator. Complementary dimensions need not give a direct sum.
 
+### Transporting duality
+
+A label equivalence transports [rows and their subspace](../../Applications/Matroid/FieldTransport.lean)
+by precomposition with its inverse. Independent label units multiply
+each row coordinate by the corresponding weight. Both actions transport
+[projective field duality](../../Applications/Matroid/DualTransport.lean)
+by preserving the pairing. Relabel both arguments alike and identify
+the complementary ranks by equality of cardinalities. For diagonal
+scaling the two arguments use inverse weights, so each product stays
+unchanged.
+
+Under scalar extension, an annihilating vector still annihilates all
+the mapped generators and hence their entire target-field span.
+The span of the mapped annihilator has the complementary dimension,
+giving equality. This applies to every coefficient homomorphism between
+fields via its induced ring map.
+
+The [rational example](../../Examples/MatroidDualTransport.lean) doubles
+one of two opposite columns. Doubling the same label on the dependency
+side gives a pairing of three, whereas halving it preserves zero.
+Both choices have the same native support, so support alone cannot
+verify the projective law.
+
 ### Simultaneous positive supports
 
 For a subspace over a linearly ordered field, [positiveSupport](../../Applications/Matroid/PositiveSupport.lean)
