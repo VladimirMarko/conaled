@@ -149,6 +149,9 @@ run `bash experiments/expressions/bindings/replay.sh` and the scoped replay belo
 For [independent binding languages](research/language-programme/fresh/README.md#replay),
 run the starter check and both stages after changes to binding library exports,
 project imports, the entry inspector or these standalone clients.
+For [induction and valuation support](research/language-programme/lifting.md#replay),
+run `bash experiments/expressions/lifting/replay.sh` after changing the recursor,
+the binding signatures, these authors' dependencies or the project emitter.
 For [project imports and checked entries](research/language-programme/projects/entries.md),
 run `bash experiments/expressions/scope/projects.sh` and then
 `python3 scripts/test-forms-project.py` when changing the driver, inspector,
