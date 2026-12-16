@@ -176,6 +176,7 @@ import Examples.SparseWork
 import Examples.OddWork
 import Examples.OutWork
 import Examples.AnchorWork
+import Examples.MarginWork
 import Examples.ReachWork
 import Examples.CutWork
 import Examples.BranchWork
