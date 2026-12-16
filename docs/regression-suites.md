@@ -323,6 +323,11 @@ For [the matched transport edits](research/language-programme/matched.md#replay)
 use the same build, then run `bash experiments/expressions/matched/replay.sh`
 after changing the trial corpus, reader or grading controls.
 
+For [ordered transport](research/language-programme/orderedtransport.md#replay),
+run `bash experiments/expressions/orderedtransport/replay.sh` after
+the same build when changing the route checker, trial assignments
+or two-step calls in the matched scripts.
+
 For [unknown indices](research/language-programme/unknown.md#replay),
 run `bash experiments/expressions/unknown/replay.sh` after changes to
 packet choices, the projection template or the staged stack program.

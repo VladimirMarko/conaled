@@ -1,0 +1,24 @@
+import Trial
+import Candidate
+
+namespace Transfer
+open Passage Passage.Trial Point Path
+open SquareKit SquareKit.Internal.DependentJudgments.Contextual
+open SquareKit.Internal.DependentJudgments.Contextual.Reference
+
+-- REQUEST
+
+-- SOURCE
+
+def diagnosis := report goal src
+
+private theorem accepted : check goal x x trial ["v"] src := by decide
+
+variable {V : Type} {Ξ : List (Declaration V)} {Γ A B u : Expression V}
+  (d : Assignment Ξ Γ A B trial)
+  (hu : Derives Ξ (.has (.tm Γ (d.fiber x)) u))
+
+theorem compare : run d hu accepted =
+    Surface.decl1 d.family (d.point x) (d.point y) (d.point z)
+      (d.path p) (d.path q) (d.path r) (d.path s) (d.path t) hu := rfl
+end Transfer

@@ -1,0 +1,1 @@
+Keep the existing signature. Traverse p first, then s, then q, then r, then p, then t, then s, and finally q followed by r. Use a call to v beginning at step seven (one-based) for s followed by q, in that order. All remaining grouping is up to you.
