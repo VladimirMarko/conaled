@@ -1,0 +1,4 @@
+Keep name field. Review slate.
+base(x) = double (succ (succ (double x)))
+pine = succ (succ (double (double n)))
+slate = double (double (double (succ n)))

@@ -1,0 +1,5 @@
+(require field ((x N) (p (B (double (succ (succ (double x))))))) (snd (pack (double (succ (succ (double x)))) p)))
+(use pine field ((x (succ (succ (double (double n))))) (p value)))
+(use slate field ((x (double (double (double (succ n))))) (p value)))
+(review slate)
+(solve field (native (double (succ (succ (double x))))))

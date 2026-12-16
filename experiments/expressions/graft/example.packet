@@ -1,0 +1,5 @@
+(require field ((x N) (p (B (succ x)))) (snd (pack (succ x) p)))
+(use red field ((x (double n)) (p value)))
+(use blue field ((x n) (p value)))
+(review blue)
+(solve field (native (succ x)))
