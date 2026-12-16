@@ -383,6 +383,7 @@ import Examples.WordUnionWork
 import Examples.WordPendingWork
 import Examples.WordSplitWork
 import Examples.WordSwitch
+import Examples.WaitWork
 import Examples.ExternalInteraction
 import Examples.InteractionTransport
 import Examples.InteractionInterfaces
