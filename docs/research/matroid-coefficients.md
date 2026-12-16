@@ -426,6 +426,30 @@ For three equal nonzero rational columns the [dependency with coefficients
 1, 1, −2](../../Examples/MatroidDecomposition.lean) has no such partition.
 Every circuit is a pair, and the support has three labels.
 
+### Overlap without cancellation
+
+Over a linearly ordered field, call a vector y [conformal](../../Applications/Matroid/ConformalVectors.lean)
+to x when every nonzero coordinate of y has the same sign as in x.
+Equivalently, the ratio yᵢ / xᵢ is positive there. This compares the
+signs given by the coefficient map to the sign tract.
+
+For a nonzero x of finite support, choose a nonzero conformal vector
+y in the same subspace with minimal support. Suppose a nonzero vector
+z in the subspace has support strictly contained in that of y.
+Scale z to agree with y at one nonzero coordinate of z. The largest
+ratio zᵢ / yᵢ on the support of y is then positive. Subtract z scaled
+by the reciprocal of this maximum from y. This clears a coordinate
+without reversing any sign. A label outside the support of z survives,
+contradicting minimality.
+
+The same scaling step now [removes a minimal summand](../../Applications/Matroid/ConformalDecomposition.lean)
+from x. Both the summand and the remainder conform to x, so iteration
+gives a sum without cancellation. Only a finite maximum is needed.
+For [three equal rational columns](../../Examples/MatroidConformal.lean),
+(1, 1, −2) splits as (1, 0, −1) + (0, 1, −1). Both summands are
+minimal and agree at the shared label. The circuit vector (1, −1, 0)
+lies inside the same support but fails the sign test.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and

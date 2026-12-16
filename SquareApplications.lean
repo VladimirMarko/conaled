@@ -1459,6 +1459,7 @@ import Examples.MatroidBinary
 import Examples.MatroidCircuitSpan
 import Examples.MatroidDependencySupport
 import Examples.MatroidDecomposition
+import Examples.MatroidConformal
 import Examples.MatroidCharts
 import Examples.MatroidChartOverlap
 import Examples.MatroidChartRing
