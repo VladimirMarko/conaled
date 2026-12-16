@@ -333,6 +333,7 @@ import Examples.NarrowComparison
 import Examples.OwnerCases
 import Examples.PoolCases
 import Examples.ServiceCases
+import Examples.SlotCases
 import Examples.StyleCursorCases
 import Examples.StyleBatchCases
 import Examples.StyleRetryCases
