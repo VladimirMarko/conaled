@@ -11,6 +11,11 @@ at repository revision `ee31fe7b`. The experiment below is a proposal.
 I inspected sources without rebuilding the external formalizations or
 benchmarking their compilers.
 
+The [held value trial](language-programme/projects/held.md) now proves
+the exact match schedule, arbitrary resumption and a smaller hand-written
+scheduler for the counter filters below. Derivation and generated code
+inspection remain open.
+
 ## What cancels
 
 [Coutts, Leshchinskiy and Stewart (2007), §§2–7](https://www.cs.tufts.edu/~nr/cs257/archive/duncan-coutts/stream-fusion.pdf)
