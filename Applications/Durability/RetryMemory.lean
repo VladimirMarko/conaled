@@ -55,17 +55,20 @@ theorem must_buy {s : S} (high : 2 ≤ e) (g : Twice step e B s) :
   rw [Nat.mul_comm,Nat.succ_mul] at lo
   omega
 
-theorem memory {s : S} {c t : Nat} (size : HoldsAtMost S c)
-    (high : 2 ≤ e) (g : Twice step e (t+1) s) : t ≤ c*e := by
-  obtain ⟨n,h⟩ := must_buy step e _ high g
+theorem purchase_floor {s : S} {n t : Nat} (g : Twice step e (t+1) s)
+    (h : Delay step s n) : t ≤ (n+1)*e := by
   have u := g n
   rw [← Nat.add_zero (n+1),at_purchase step e _ h] at u
   have a := (optimal e n (t+1)).2.1
   unfold defer at a
-  have v := Nat.mul_le_mul_right e (delay_bound step size h)
   rw [Nat.mul_add,Nat.mul_one,Nat.succ_mul] at u
-  rw [Nat.succ_mul] at v
+  rw [Nat.succ_mul]
   omega
+
+theorem memory {s : S} {c t : Nat} (size : HoldsAtMost S c)
+    (high : 2 ≤ e) (g : Twice step e (t+1) s) : t ≤ c*e := by
+  obtain ⟨n,h⟩ := must_buy step e _ high g
+  exact Nat.le_trans (purchase_floor step e g h) (Nat.mul_le_mul_right e (delay_bound step size h))
 
 variable (c t : Nat)
 
@@ -154,11 +157,25 @@ theorem sharp {s : S} (size : HoldsAtMost S c)
     (h : Twice step 2 (t+1) s) : t ≤ c*2 :=
   memory step 2 size (Nat.le_refl _) h
 
-def varying (i : Fin (c+1)) : List Nat → Nat
+variable (rule : Nat → S → Option S)
+
+/-- Pay a fetch and its excess, then either buy once or pay for a changed
+state. The selector sees only the current state and excess. -/
+def bill (i : S) : List Nat → Nat
   | [] => 0
-  | x::xs => 1+x + match meter c t x i with
-    | none => t+1+xs.length
-    | some j => (if i = j then 0 else 1) + varying j xs
+  | e::es => 1+e + match rule e i with
+    | none => t+1+es.length
+    | some j => (if i = j then 0 else 1) + bill j es
+
+theorem bill_replicate (i : S) (x n : Nat) :
+    bill t rule i (List.replicate n x) = charged (rule x) x (t+1) i n := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.replicate_succ,bill,charged]
+    cases rule x i <;> simp [ih]
+
+abbrev varying := bill t (meter c t)
 
 def blocks (m : Nat) : Nat → List Nat
   | 0 => []
@@ -187,10 +204,11 @@ theorem batch (n x : Nat) (i : Fin (c+1)) (h : i.val+n ≤ c)
     have g : meter c t x i = some j := by simp [meter,u,v,a,j]
     have eq : j.val+n = i.val+(n+1) := by dsimp [j]; omega
     have ne : i ≠ j := by simp [Fin.ext_iff,j]
-    rw [List.replicate_succ,List.cons_append,varying,g]
+    rw [List.replicate_succ,List.cons_append,varying,bill,g]
     simp only [ne,ite_false,ih j (by omega) (by rw [eq]; exact small),Nat.succ_mul]
     have f : (⟨j.val+n,by omega⟩ : Fin (c+1)) = ⟨i.val+(n+1),by omega⟩ := Fin.ext eq
     rw [f]
+    unfold varying
     omega
 
 theorem blocks_cost (m j : Nat) (le : j ≤ m) (xs : List Nat)
@@ -233,11 +251,12 @@ theorem unbounded (k : Nat) :
   refine ⟨m,blocks_head _ _,?_⟩
   have len := blocks_length m m
   have cost := blocks_cost (2^m) (2^m*2+1) m m (Nat.le_refl _) [] (by omega) (by omega)
-  simp only [List.append_nil,varying,Nat.add_zero] at cost
+  simp only [List.append_nil,varying,bill,Nat.add_zero] at cost
   have u := Nat.mul_le_mul_left k (show (blocks m m).length+2^m+(2^m*2+2) ≤ 5*2^m by omega)
   rw [← Nat.mul_assoc,Nat.mul_comm k 5] at u
   have eq : m*2^m = 5*k*2^m+2^m := Nat.succ_mul _ _
   change k*((blocks m m).length+2^m+(2^m*2+2)) < varying (2^m) (2^m*2+1) 0 (blocks m m)
+  unfold varying
   omega
 
 theorem attainable {m j e : Nat} (h : e ∈ blocks m j) : e < 2^m*2+1 := by
@@ -252,11 +271,7 @@ theorem attainable {m j e : Nat} (h : e ∈ blocks m j) : e < 2^m*2+1 := by
     omega
 
 theorem uniform (e n : Nat) (i : Fin (c+1)) :
-    varying c t i (List.replicate n e) = charged (meter c t e) e (t+1) i n := by
-  induction n generalizing i with
-  | zero => rfl
-  | succ n ih =>
-    rw [List.replicate_succ,varying,charged]
-    cases meter c t e i <;> simp [ih]
+    varying c t i (List.replicate n e) = charged (meter c t e) e (t+1) i n :=
+  bill_replicate t (meter c t) i e n
 
 end Durability.RetryChoice

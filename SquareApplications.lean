@@ -359,6 +359,7 @@ import Examples.StyleFlushCases
 import Examples.StylePolicyWork
 import Examples.RetryBudgetWork
 import Examples.RetryMemory
+import Examples.PairedWork
 import Examples.WordRefreshCases
 import Examples.WordSparseCases
 import Examples.WordRewireWork
