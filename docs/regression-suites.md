@@ -165,6 +165,11 @@ To check [compiled callers](research/language-programme/projects/closure.md)
 after changes to the pinned toolchain or session experiment, run
 `bash experiments/expressions/closure/replay.sh` on Linux. The deliberate
 generation changes take place only in temporary directories.
+
+Repeat the [ordered importer trial](research/language-programme/projects/importer.md)
+on Linux when changing coordinate queries, project loading or Lean header
+handling. Run `bash experiments/expressions/importer/replay.sh` from the
+repository root. Keep the artificial mixed installation isolated.
 For [repeated project requests](research/language-programme/projects/session.md),
 run `bash experiments/expressions/session/replay.sh` on Linux after
 changes to selection, the project driver or the session. It uses the
