@@ -375,6 +375,7 @@ import Examples.RetryBudgetWork
 import Examples.RetryMemory
 import Examples.PairedWork
 import Examples.Balance
+import Examples.MinimumReader
 import Examples.WordRefreshCases
 import Examples.WordSparseCases
 import Examples.WordRewireWork
