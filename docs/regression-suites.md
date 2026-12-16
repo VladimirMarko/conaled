@@ -431,6 +431,10 @@ For [equation completeness and selected proofs](research/language-programme/proj
 run `bash experiments/expressions/derivation/replay.sh` after changes to
 the completion or its certificate clients. It includes the relative and
 restoration replays.
+For [positive equation proof search](research/language-programme/enumerate.md),
+run `bash experiments/expressions/enumerate/replay.sh` after changes to the
+search, its signature enumeration or selected proof clients. It includes
+the derivation replay.
 For [missing operations](research/language-programme/partial.md#replay), run
 `bash experiments/expressions/partial/replay.sh` after changes to availability,
 reification or the unary target. It includes the capability replay.
