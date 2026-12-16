@@ -522,6 +522,30 @@ why signs matter. They form a cocircuit, yet every row supported on
 that pair has entries summing to zero. The positive witness here
 is a dependency.
 
+### Field duality on the same labels
+
+Take the [dot-product annihilator](../../Applications/Matroid/FieldDuality.lean)
+of the rank-r subspace corresponding to a strong projective field
+system. For maximal minors of spanning columns this is exactly their
+dependency space. Its dimension is the number of labels minus r.
+Symmetry of the pairing gives inclusion in the double annihilator.
+Equality follows by dimension, using the rank bound supplied by the
+original subspace. Transporting back through the subspace equivalence
+gives an involution after identifying the double complementary rank
+with r.
+
+The [support comparison](../../Applications/Matroid/DualSupport.lean)
+uses a basis of the row subspace to present any projective system by
+maximal minors. Circuits are the minimal nonempty supports in the
+annihilator. Cocircuits are the minimal nonempty supports in the
+original space. Thus forgetting field coefficients after dualizing
+gives the native dual on the same labels.
+
+The [checks](../../Examples/MatroidFieldDuality.lean) include the
+empty ground, zero and full rank, and a loop exchanging roles with a
+coloop. Over the binary field the line spanned by (1, 1) equals its
+own annihilator. Complementary dimensions need not give a direct sum.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
