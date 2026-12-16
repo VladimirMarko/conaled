@@ -471,6 +471,35 @@ retaining the first forces (+, −, 0). Using the opposite of the first
 pattern instead leaves only a singleton available, which cannot
 support a circuit of these columns.
 
+### A positive circuit or a separating row
+
+Fix a label e in a finite enumeration and a subspace W of functions
+over a linearly ordered field. Exactly one of W and its dot-product
+annihilator contains a nonnegative vector positive at e. The
+[coordinate alternative](../../Applications/Matroid/PositiveAlternative.lean)
+also allows requiring nonnegativity in W only on a subset S. The
+other side then requires a nonnegative vector supported inside
+S together with e. A positive dot product rules out simultaneous
+witnesses.
+
+Induct on S. With no constraints, either a vector in W can be made
+positive at e or every vector vanishes there, giving a unit vector
+in the annihilator. When adding i, suppose the old witness x is
+negative at i. Apply the smaller problem to the subspace of W
+vanishing at i. A witness there works immediately. Otherwise the
+separating vector y pairs positively with x. Add −(x · y) / xᵢ
+to its coordinate at i. This positive correction makes the pairing
+zero while preserving vanishing on the restricted subspace. Together
+with x that subspace spans W.
+
+A [conformal summand through e](../../Applications/Matroid/PositiveCircuits.lean)
+gives a minimal witness on either side of the full alternative.
+For the row space of spanning columns, this yields either a nonnegative
+row-space vector positive at e or a nonnegative circuit dependency
+positive there. The [examples](../../Examples/MatroidPositive.lean)
+give both outcomes on a single configuration and show the effect
+of dropping a constraint.
+
 ## Independent label rescaling and cross ratios
 
 [Rescaling](../../Applications/Matroid/Rescaling.lean) equips the weak and
