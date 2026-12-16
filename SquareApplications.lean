@@ -349,6 +349,7 @@ import Examples.StyleNameCases
 import Examples.StyleRelativeCases
 import Examples.StyleBalanced
 import Examples.StyleHints
+import Examples.StyleFirsts
 import Examples.StyleWarmCases
 import Examples.StyleRestartCases
 import Examples.StyleFlushCases
