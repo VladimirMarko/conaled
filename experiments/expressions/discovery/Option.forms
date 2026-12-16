@@ -1,0 +1,5 @@
+(use Small Truth PlusOne latest older Equal Both pair branches along)
+(prove cover ((A Small) (P (all ((i (PlusOne A))) Truth))
+    (p (P (latest A))) (q (P (latest A)))
+    (s (all ((a A)) (P (older A a)))) (i (PlusOne A)))
+  (Both (P i) (P i)) (pair guess (P i) ?left ?right))

@@ -1,0 +1,4 @@
+(use Small Truth Equal along)
+(prove large ((A Small) (P (all ((x A)) Truth)) (x A) (y A)
+ (a A) (b A) (c A) (d A) (j A) (k A) (l A) (m A) (n A) (o A)
+ (e (Equal A x y)) (u (P x)) (v (P x))) (P y) ?answer)

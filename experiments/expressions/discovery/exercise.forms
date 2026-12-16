@@ -1,0 +1,7 @@
+(use Small Truth Equal Both pair along same symmetry congruence2)
+(prove combine ((A Small) (f (all ((i A) (j A)) A))
+    (x A) (y A) (z A) (w A)
+    (s (Equal A x z)) (t (Equal A x z)) (u (Equal A y w))
+    (v (Equal A y w)))
+  (Both (Equal A (f x y) (f z w)) (Equal A x z))
+  (pair guess (Equal A x z) ?lifted ?saved))

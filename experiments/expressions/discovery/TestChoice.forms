@@ -1,0 +1,5 @@
+(use Small Truth Equal Both pair along same symmetry congruence2)
+(prove return ((A Small) (P (all ((x A)) Truth)) (x A) (y A)
+    (e (Equal A y x)) (u (P x)) (v (P x)))
+  (Both (P x) (P y))
+  (pair guess (P y) u ?goal))

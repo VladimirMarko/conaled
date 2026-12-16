@@ -287,6 +287,11 @@ For [dependent proof slots](research/language-programme/contextual.md#replay),
 run `bash experiments/expressions/contextual/replay.sh` after changes to
 the draft probe, Forms translation, expansion or witness review.
 
+For [discovery by goal](research/language-programme/discovery.md#replay),
+pass the contextual replay directory to
+`bash experiments/expressions/discovery/replay.sh "$base"` after changes
+to search, selected declarations, context or inferred arguments.
+
 For [source correspondence](research/language-programme/correspondence.md#faults-and-costs),
 run `bash experiments/expressions/correspondence/replay.sh`.
 For [kernel acceptance](research/language-programme/materialize.md#replay), run

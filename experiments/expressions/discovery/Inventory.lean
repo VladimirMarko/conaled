@@ -1,0 +1,13 @@
+import Examples.ExpressionLibrary
+open SquareKit.Author
+#check @same
+#check @along
+#check @pair
+#check @branches
+#check @entry
+#check @enclose
+#check @symmetry
+#check @congruence2
+#check @associativity
+#check @branching
+#check @multiplicative
