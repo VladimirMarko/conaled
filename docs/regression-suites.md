@@ -161,6 +161,11 @@ For [native scoped execution](research/language-programme/runtime/README.md)
 after changes to translation, word compilation, the pinned toolchain or
 the proof bridge, run `bash experiments/expressions/runtime/replay.sh`
 on Linux. The suite builds rejected replacements as controls too.
+
+For [effective supplier choices](research/language-programme/projects/effective.md#replay),
+retain the runtime directory and run the effective replay on Linux when
+changing the evidence reader, compiler or word supplier contracts. The
+pinned scope and backend comparisons deliberately reject unknown inputs.
 To check [compiled callers](research/language-programme/projects/closure.md)
 after changes to the pinned toolchain or session experiment, run
 `bash experiments/expressions/closure/replay.sh` on Linux. The deliberate
