@@ -63,6 +63,35 @@ theorem cut (hi : i ≤ n) (a : ℤ) (x : Input n) (t : ℤ) {j : Nat} (lt : j <
   rw [profile,ite_eq_left lt]
   exact within (fresh_spec hi a _) (by simpa [tail] using lt)
 
+def proper (i : Nat) (x : Input n) (j : Fin (n-i)) := profile i x j
+
+theorem index_iff (hi : i ≤ n) (a : ℤ) (x y : Input n) :
+    (∀ t, (fresh i a (ask x t)).steps = (fresh i a (ask y t)).steps) ↔
+      proper i x = proper i y := by
+  constructor
+  · intro eq
+    funext j
+    have e (t : ℤ) : t-a ≤ profile i x j ↔ t-a ≤ profile i y j := by
+      rw [← cut hi a x _ j.isLt,eq,cut hi a y _ j.isLt]
+    have := e (a+profile i x j)
+    have := e (a+profile i y j)
+    unfold proper
+    omega
+  · intro h t
+    have bx := (fresh_spec hi a (ask x t)).1
+    have byy := (fresh_spec hi a (ask y t)).1
+    simp only [tail,List.length_drop,Vector.length_toList] at bx byy
+    have g (j : Nat) (l : j < n-i) :=
+      (cut hi a x t l).trans ((show t-a ≤ profile i x j ↔ t-a ≤ profile i y j by
+        rw [show profile i x j = profile i y j from congrFun h ⟨j,l⟩]).trans (cut hi a y t l).symm)
+    apply le_antisymm
+    · by_cases e : (fresh i a (ask y t)).steps < n-i
+      · exact (g _ e).mpr le_rfl
+      · omega
+    · by_cases e : (fresh i a (ask x t)).steps < n-i
+      · exact (g _ e).mp le_rfl
+      · omega
+
 theorem all_targets (hi : i ≤ n) (a : ℤ) (x y : Input n) :
     (∀ t, meaning i a (ask x t) = meaning i a (ask y t)) ↔ profile i x = profile i y := by
   have len (z : Input n) : (tail i z).length = n-i := by simp [tail]
@@ -72,11 +101,7 @@ theorem all_targets (hi : i ≤ n) (a : ℤ) (x y : Input n) :
     have eq (t : ℤ) : (fresh i a (ask x t)).steps = (fresh i a (ask y t)).steps :=
       Nat.add_left_cancel (congrArg Prod.fst (all t))
     by_cases lt : j < n-i
-    · have e (t : ℤ) : t-a ≤ profile i x j ↔ t-a ≤ profile i y j := by
-        rw [← cut hi a x _ lt,eq,cut hi a y _ lt]
-      have := e (a+profile i x j)
-      have := e (a+profile i y j)
-      omega
+    · exact congrFun ((index_iff hi a x y).mp eq) ⟨j,lt⟩
     · let t := a+1+(summary weight (tail i x)).high
       have b := fresh_spec hi a (ask x t)
       have final : n-i ≤ (fresh i a (ask x t)).steps := by
@@ -93,19 +118,7 @@ theorem all_targets (hi : i ≤ n) (a : ℤ) (x y : Input n) :
       simp only [profile,lt,ite_false]
       exact add_left_cancel e
   · intro h t
-    have eq : (fresh i a (ask x t)).steps = (fresh i a (ask y t)).steps := by
-      have bx := (fresh_spec hi a (ask x t)).1
-      have byy := (fresh_spec hi a (ask y t)).1
-      rw [len] at bx byy
-      have g (j : Nat) (l : j < n-i) :=
-        (cut hi a x t l).trans ((show t-a ≤ profile i x j ↔ t-a ≤ profile i y j by rw [h]).trans (cut hi a y t l).symm)
-      apply le_antisymm
-      · by_cases e : (fresh i a (ask y t)).steps < n-i
-        · exact (g _ e).mpr le_rfl
-        · omega
-      · by_cases e : (fresh i a (ask x t)).steps < n-i
-        · exact (g _ e).mp le_rfl
-        · omega
+    have eq := (index_iff hi a x y).mpr (by funext j; unfold proper; rw [h]) t
     have p : profile i (ask x t) = profile i (ask y t) := h
     simp only [meaning,out,amount_profile hi,p,eq]
 
@@ -178,12 +191,18 @@ theorem one_test (hi : i ≤ n) (a : ℤ) (x : Input n) (lt : 1 < n-i) (v : ℤ)
   rw [profile,ite_eq_left lt,eq,summary_singleton] at g
   simpa only [weight,max_eq_right pos.le] using! g
 
-theorem recover_mode (hi : i ≤ n) (h : SameTwo i a x y) :
+def stopAt (i : Nat) (a : ℤ) (x : Input n) := i+(fresh i a x).steps
+
+def ProbeTwo (i : Nat) (a : ℤ) (x y : Input n) :=
+  ∀ es : List (Edit n), es.length ≤ 2 →
+    answers change (stopAt i a) x es = answers change (stopAt i a) y es
+
+theorem recover_index_mode (hi : i ≤ n) (h : ProbeTwo i a x y) :
     mode (n-i) (x.threshold-a) = mode (n-i) (y.threshold-a) := by
   by_cases e : n-i = 0
   · simp [mode,e]
   have cur : (fresh i a x).steps = (fresh i a y).steps :=
-    Nat.add_left_cancel (congrArg Prod.fst (h [] (by simp)))
+    Nat.add_left_cancel (h [] (by simp))
   have g : x.threshold-a ≤ 0 ↔ y.threshold-a ≤ 0 := by
     rw [← at_zero hi a x (by omega),cur,at_zero hi a y (by omega)]
   by_cases b : x.threshold-a ≤ 0
@@ -194,34 +213,40 @@ theorem recover_mode (hi : i ≤ n) (h : SameTwo i a x y) :
   have test (v : ℤ) (p : 0 < v) : x.threshold-a ≤ v ↔ y.threshold-a ≤ v := by
     let j : Fin n := ⟨i,by omega⟩
     have z : (fresh i a (touch x j v)).steps = (fresh i a (touch y j v)).steps :=
-      Nat.add_left_cancel (congrArg Prod.fst (h [.set j v] (by simp)))
+      Nat.add_left_cancel (h [.set j v] (by simp))
     rw [← one_test hi a x (by omega) v p,z,one_test hi a y (by omega) v p]
   have := test (x.threshold-a) (by omega)
   have := test (y.threshold-a) (by omega)
   simp [mode,e,b,d,u]
   omega
 
+theorem recover_mode (hi : i ≤ n) (h : SameTwo i a x y) :
+    mode (n-i) (x.threshold-a) = mode (n-i) (y.threshold-a) := by
+  exact recover_index_mode hi (fun es l => congrArg Prod.fst (h es l))
+
+theorem steps_eq_of_mode (hi : i ≤ n) (e : proper i x = proper i y)
+    (m : mode (n-i) (x.threshold-a) = mode (n-i) (y.threshold-a)) :
+    (fresh i a x).steps = (fresh i a y).steps := by
+  have b (z : Input n) : (fresh i a z).steps ≤ n-i := by
+    simpa [tail] using (fresh_spec hi a z).1
+  have bx := b x
+  have byy := b y
+  by_cases t : n-i = 0
+  · omega
+  have u := at_zero hi a x (by omega)
+  have v := at_zero hi a y (by omega)
+  by_cases q : x.threshold = y.threshold
+  · have z := (index_iff hi a x y).mpr e x.threshold
+    rw [show ask x x.threshold = x from rfl,q] at z
+    exact z
+  unfold mode at m
+  split_ifs at m <;> omega
+
 theorem key_read (hi : i ≤ n) (h : editKey i a x = editKey i a y) :
     meaning i a x = meaning i a y := by
   obtain ⟨p,m⟩ := Prod.mk.injEq .. |>.mp h
   have e : profile i x = profile i y := by funext j; simp [profile,p]
-  have g : (fresh i a x).steps = (fresh i a y).steps := by
-    have b (z : Input n) : (fresh i a z).steps ≤ n-i := by
-      simpa [tail] using (fresh_spec hi a z).1
-    have bx := b x
-    have byy := b y
-    by_cases t : n-i = 0
-    · omega
-    have u := at_zero hi a x (by omega)
-    have v := at_zero hi a y (by omega)
-    by_cases q : x.threshold = y.threshold
-    · have w := (all_targets hi a x y).mpr e x.threshold
-      have z : (fresh i a (ask x x.threshold)).steps =
-          (fresh i a (ask y x.threshold)).steps := Nat.add_left_cancel (congrArg Prod.fst w)
-      rw [show ask x x.threshold = x from rfl,q] at z
-      exact z
-    unfold mode at m
-    split_ifs at m <;> omega
+  have g := steps_eq_of_mode hi (x := x) (y := y) (by funext j; unfold proper; rw [e]) m
   simp only [meaning,out,amount_profile hi,e,g]
 
 theorem key_stable (hi : i ≤ n) (a : ℤ) : Stable change (meaning i a) (@editKey n i a) where

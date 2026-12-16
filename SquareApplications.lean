@@ -1675,6 +1675,7 @@ import Examples.StoreHit
 import Examples.BalancedWork
 import Examples.SignedHit
 import Examples.SignedProfile
+import Examples.IndexView
 import Examples.GroupoidCorrespondence
 import Examples.FiniteDependentCorrespondence
 import Examples.ExceptionalInternalHom
