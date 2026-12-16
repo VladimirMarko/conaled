@@ -362,6 +362,7 @@ import Examples.StyleHints
 import Examples.StyleFirsts
 import Examples.StyleTouch
 import Examples.StyleFallback
+import Examples.StyleGate
 import Examples.LexicalWork
 import Examples.NestedLookup
 import Examples.StyleWarmCases
