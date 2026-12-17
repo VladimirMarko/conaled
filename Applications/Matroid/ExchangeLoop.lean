@@ -45,9 +45,12 @@ local notation "P" => Subtype.val (universal hE hi)
 
 def loopUnit (p : Path M x x) := p.weight L P (universal hE hi).property
 
-theorem loopUnit_degree (p : Path M x x) : labelDegree hE hi (loopUnit hE hi L p) = 1 := by
-  apply (StrongFoundation.degree_iff_probes hE hi _).mpr
-  intro e
+/-- For an arbitrary label path all intermediate exponents cancel. -/
+theorem path_degree {y : E} (p : Path M x y)
+    (e : E) [DecidableEq E] :
+    labelDegree hE hi (p.weight L P (universal hE hi).property) e =
+      (if y = e then Multiplicative.ofAdd 1 else 1) /
+        (if x = e then Multiplicative.ofAdd 1 else 1) := by
   let f := trivialPoint hE hi
   let g := rescaled hE hi f (probe e)
   have he : (classify hE hi g) =
@@ -55,9 +58,20 @@ theorem loopUnit_degree (p : Path M x x) : labelDegree hE hi (loopUnit hE hi L p
     Subtype.ext (classify_rescaled hE hi f (probe e))
   have hw := congrArg (fun R ↦ p.weight L R.val R.property) he
   dsimp only at hw
-  rw [Path.weight_smul L (classify hE hi f).val (classify hE hi f).property,div_self',one_mul] at hw
-  exact (p.weight_map L P (universal hE hi).property g).symm.trans
-    (hw.trans (p.weight_map L P (universal hE hi).property f))
+  rw [Path.weight_smul L (classify hE hi f).val (classify hE hi f).property] at hw
+  let u := p.weight L P (universal hE hi).property
+  have h : g.onUnits u = probe e y / probe e x * f.onUnits u :=
+    (p.weight_map L P (universal hE hi).property g).symm.trans
+      (hw.trans (congrArg (_ * ·) (p.weight_map L P (universal hE hi).property f)))
+  change exponent (g.onUnits u / f.onUnits u) = _
+  rw [h,mul_div_cancel_right,map_div]
+  by_cases hx : x = e <;> by_cases hy : y = e <;> simp [probe,hx,hy]
+
+theorem loopUnit_degree (p : Path M x x) : labelDegree hE hi (loopUnit hE hi L p) = 1 := by
+  classical
+  funext e
+  rw [loopUnit,path_degree,div_self']
+  rfl
 
 theorem ratio_loop (Q : BasisQuadrangle M) :
     quadrangleRatio hE hi L Q = loopUnit hE hi L Q.loop := by

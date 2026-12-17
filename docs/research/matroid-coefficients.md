@@ -2567,6 +2567,71 @@ same line the sign is fixed and differs from one, as witnessed over
 the rationals, while its binary specialization is one. In rank zero
 every unit is fixed.
 
+## Splitting the label degree
+
+Write A for the strong universal idyll on a finite full ground E with
+a chosen ordered basis, B for its split foundation and C for the set
+of exchange components. The sequence
+
+```
+1 → Bˣ → Aˣ → ℤ^E → ℤ^C → 0
+```
+
+is exact. The last map [sums the entries on each component](../../Applications/Matroid/ComponentDegree.lean).
+It is onto by concentrating each total at a root. Rescaling by an
+integer probe constant on each component fixes the projective point,
+so each component total of a degree vanishes.
+
+Conversely, choose a root in each component and a path from each label
+to its root. [The path weight](../../Applications/Matroid/ExchangeLoop.lean)
+has degree equal to the terminal indicator minus the initial indicator.
+For each nonroot x take the **inverse** weight at the universal point.
+Its degree is +1 at x and −1 at the root. Multiplying these units to
+the powers given by the nonroot entries gives a [section on the kernel
+of the totals](../../Applications/Matroid/DegreeSection.lean). The root
+entries are forced. This section projects to one in B, so the
+[unit equivalence](../../Applications/Matroid/DegreeSplitting.lean)
+sends u to its foundation projection and its nonroot degrees. With
+the same paths, changing pivot transports both the parameters and the
+degree. Changing roots changes the coordinates. Changing paths can
+change the lifts, but two lifts of the same degree differ by a
+foundation unit. The degree image and kernel are independent of these
+normalization choices under the pivot comparison.
+
+[On strong projective points over a tract](../../Applications/Matroid/RootParameters.lean),
+the inverse weights recover the scalars taking the normalized
+representative back to the given point. One slot per root is set to
+one. Thus the number of free slots is the number of labels less the
+number of components, including singleton components in the count.
+[Two parallel pairs, a loop and a coloop](../../Examples/MatroidDegreeSplitting.lean)
+give two free slots among six labels.
+
+For any band R, [restriction and evaluation](../../Applications/Matroid/RescalingParameters.lean)
+give a natural bijection
+
+```
+Hom(A,R) ≃ Hom(B,R) × (Nonroot → Rˣ).
+```
+
+Over idylls the inverse extends the foundation map along the projection
+and rescales. Evaluation of a unit multiplies the foundation value by
+the character of its nonroot degrees. For a nontrivial band, maps out
+of either idyll factor through the units and zero with the induced
+null relations. The trivial target follows separately. The point
+argument checks preservation of null relations through classification.
+A group splitting alone says nothing about which sums are null. This
+calculation concerns fixed-support coefficient maps. It does not yet
+identify a Laurent presentation or glue a product of band schemes.
+
+Compare [Baker and Lorscheid, Lemma 7.23 and Corollaries 7.24 and
+7.26](https://arxiv.org/pdf/1809.03542#page=74) on the Tutte group
+degree, free extension of the weak universal pasture and rescaling
+stabilizers, and [Baker, Jin and Lorscheid](https://arxiv.org/pdf/2601.02582#page=21)
+on the inner Tutte group as foundation units. Here we work directly
+with strong coefficients and their full null relations. The exact
+sequence gives the analogous kernel and cokernel without identifying
+the two presentations of the Tutte group.
+
 ## Generators and observations
 
 Choose one ordering for each basis. For a [quadrangle](../../Applications/Matroid/BasisQuadrangle.lean)

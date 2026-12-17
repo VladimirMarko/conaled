@@ -1548,6 +1548,7 @@ import Examples.MatroidWeakFoundation
 import Examples.MatroidQuadrangles
 import Examples.MatroidLabelDegree
 import Examples.MatroidQuadrangleRatios
+import Examples.MatroidDegreeSplitting
 import Examples.MatroidTractRatios
 import Examples.MatroidHomogeneous
 import Examples.SubmodularRank
