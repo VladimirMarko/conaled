@@ -363,9 +363,53 @@ exactly when the map reflects zero on those coordinates. In the
 [integer example](../../Examples/MatroidAffinePoints.lean) the 14 entry
 is two. It belongs to the support, fails the pivot test and vanishes
 modulo two. Doubling the whole tuple leaves a nonzero cone point without
-a unit coordinate. [Fixed-matroid families](https://github.com/VladimirMarko/conaled/issues/1372)
-will require units on bases and zero sections on nonbases, conditions
-preserved under arbitrary band maps.
+a unit coordinate.
+
+## Fixed-matroid realization spaces
+
+For a matroid M on all of a finite type E, take r to be its rank and U
+the ordered r-tuples whose ranges are bases. A
+[fixed family](../../Applications/Geometry/RealizationFamily.lean)
+is a strong ordered family in which each section indexed by U is a
+global frame and every other section is zero. Both properties survive
+isomorphism and pullback. The frame and zero requirements are imposed
+separately, so they also give the expected vacuous conditions on the
+empty base. Any chosen basis j trivializes the line, even over a
+nonaffine scheme. Reading all sections in that frame identifies family
+classes with normalized tuples over the global sections of the base.
+A line map preserving the sections respects this normalization.
+
+The [representing band](../../Applications/Matroid/RealizationBand.lean)
+starts from the chart at j. Invert the coordinates in U simultaneously.
+For each remaining coordinate impose the relation that the singleton
+multiset containing it is null. This is equivalent to setting that
+coordinate to zero. Localizing first reuses the existing universal
+property for units and the pivot transitions. Taking the quotient
+first would require transporting those denominators and establishing
+the transitions again. Presenting individual inverse generators also
+requires proving that their images are uniquely determined. The
+quotient after localization needs just the singleton test. A change
+of pivot rescales by a unit, so preserves the zero equations. Its map
+on the quotient commutes with the original localization transition.
+
+The [spectrum](../../Applications/Geometry/RealizationSpace.lean)
+represents fixed family classes on arbitrary band schemes in the same
+universe. The proof works for any U with j in U. Pivot isomorphisms
+compose and identify the same family. The map to the ordered scheme
+is the composite of the quotient spectrum map, the patch inclusion and
+the chart inclusion. The quotient map is surjective on coefficients,
+which suffices for monicity on spaces by the global section test for
+maps to affines. The two inclusions are open immersions. Composing
+with this monomorphism forgets the fixed conditions. Local closedness
+would require a further result about closed immersions.
+
+Actual vanishing matters. In the [example over the integers modulo
+four](../../Examples/MatroidRealizationSpace.lean), take U to be the
+unit positions of the tuple. Its 13 entry is two and its square is
+zero. Every band map to a field kills this entry and all the other
+nonunits in this example, so every field probe factors through the
+fixed space. The original point fails the zero condition at 13.
+Testing the field probes alone would give the wrong answer.
 
 ## Completion and future comparison contracts
 
@@ -406,7 +450,6 @@ Existing local chart/order/ring diagrams and field point recovery do not supply
 that global scheme functor or line comparison. These missing proofs remain
 owned by #738 and are not silently absorbed into affine point agreement.
 
-The wider #738 programme retains geometric relabelling, the weak and
-perfect-idyll boundaries, ordinary row and kernel conventions, Grassmannian
-and Krasner recovery, fixed-matroid realization spaces, universal pastures
-and foundations, and regular, binary and orientable classifications.
+The wider #738 programme retains geometric relabelling and base extension,
+the weak and perfect-idyll boundaries, universal pastures and foundations,
+and regular, binary and orientable classifications.

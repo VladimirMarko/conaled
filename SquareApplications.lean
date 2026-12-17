@@ -1509,6 +1509,7 @@ import Examples.MatroidPluckerBand
 import Examples.MatroidOrderedCharts
 import Examples.MatroidOrderedFamilies
 import Examples.MatroidAffinePoints
+import Examples.MatroidRealizationSpace
 import Examples.MatroidOrderedGeometry
 import Examples.MatroidPositive
 import Examples.MatroidRowSupport
