@@ -717,6 +717,34 @@ bases. The [examples](../../Examples/MatroidExecutableMask.lean)
 include a negative loop and a singular Gram block requiring a change
 at zero cost.
 
+### Odd spanning-tree counts
+
+Give each undirected edge its own ID. Represent vertex zero by the zero
+vector and each other vertex by its own coordinate vector. A [reduced
+incidence column](../../Applications/Matroid/ReducedIncidence.lean) is the
+difference of the two endpoint vectors over the binary field. Along a
+path the differences telescope. If no path joins two vertices, the
+indicator of the first component, shifted to vanish at zero, gives a
+linear form vanishing on every available edge and separating the
+vertices. Thus a set of edges spans exactly when it connects the graph.
+On a connected graph the bases are precisely the inclusion-minimal
+connected edge sets. Each such set contributes one tree.
+
+The [Kruskal comparison](../../Examples/MatroidOddTrees.lean)
+preserves reachability for injective vertex names. The spanning-edges
+test erases an edge by its weighted triple. To compare it with deletion
+by ID, use a duplicate-free listing with injective triples. The
+[optimizer](../../Applications/Matroid/OddTrees.lean) itself handles
+identical triples with distinct IDs. Given a covering list it returns
+`none` exactly on disconnected graphs. Otherwise the output is a mask
+of minimum signed cost among sets avoided by an odd number of spanning
+trees. With two parallel edges, the empty mask leaves two trees and
+forbidding either edge leaves one. The [checks](../../Examples/MatroidOddTrees.lean)
+count singleton choices directly and run a doubled path on 17 vertices.
+The containing variant is tracked in #1327.
+
+### Binary masks and duality
+
 For [odd counts on finite full binary ground](../../Applications/Matroid/BinaryOptimization.lean),
 use the dual circuit span for forbidden labels and the circuit span
 for required labels. [Two parallel labels](../../Examples/MatroidOptimization.lean)
