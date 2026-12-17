@@ -326,9 +326,46 @@ retain the nonfree projective-line family and read 1, −1 and 0 in a
 rational rank-three frame. There is one class on an empty base in every
 rank and one class in rank zero on every base. Excessive rank forces the
 base to be empty, consistent with the example over the trivial band.
-[Affine recovery](https://github.com/VladimirMarko/conaled/issues/1366)
-asks for the further comparison with primitive tuples and their
-specializations.
+
+## Affine points and support
+
+For a band B and finite labels in the same universe, a
+[primitive tuple](../../Applications/Matroid/PrimitivePlucker.lean)
+is a strong ordered tuple with a unit coordinate or with B trivial.
+These are precisely the tuples whose constant sections generate the free
+line. On a nontrivial affine spectrum, every neighborhood of the prime
+of nonunits is the whole space. Thus a local frame there gives a global
+frame and a generating section there gives a unit pivot. In the trivial
+case the spectrum is empty, so generation is vacuous even when no tuple
+exists. In particular, the zero tuple works exactly over trivial bands.
+
+[Reading a frame](../../Applications/Geometry/OrderedAffineFamilies.lean)
+and applying the global sections isomorphism produces a primitive tuple.
+A frame change multiplies every coordinate by one unit. Conversely such
+a multiplication induces a section-preserving isomorphism. This proves
+the common-unit quotient classification. Scalar extension of the free
+line carries each constant section to the corresponding constant for
+the image tuple, including over a trivial target.
+
+[`affinePointEquiv`](../../Applications/Geometry/OrderedAffinePoints.lean)
+composes that classification with representability. It is natural for
+band homomorphisms. For a normalized tuple the classifier is exactly the
+spectrum map of its chart evaluation followed by inclusion. A point
+factors through chart i exactly when its i-coordinate is a unit.
+[Alternating extension](../../Applications/Geometry/OrderedAffineQuadric.lean)
+of six primitive coordinates agrees with this construction through the
+four-label isomorphism in universe zero on nontrivial bands, the scope
+of the original six-coordinate affine equivalence.
+
+Support is the set of ordered tuples with nonzero coordinate. It descends
+to the quotient and can shrink under coefficient maps. It stays unchanged
+exactly when the map reflects zero on those coordinates. In the
+[integer example](../../Examples/MatroidAffinePoints.lean) the 14 entry
+is two. It belongs to the support, fails the pivot test and vanishes
+modulo two. Doubling the whole tuple leaves a nonzero cone point without
+a unit coordinate. [Fixed-matroid families](https://github.com/VladimirMarko/conaled/issues/1372)
+will require units on bases and zero sections on nonbases, conditions
+preserved under arbitrary band maps.
 
 ## Completion and future comparison contracts
 
