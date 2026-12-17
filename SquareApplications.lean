@@ -1497,6 +1497,7 @@ import Examples.MatroidDependencySupport
 import Examples.MatroidDecomposition
 import Examples.MatroidConformal
 import Examples.MatroidSignedCircuits
+import Examples.FiniteSharing
 import Examples.MatroidPluckerBand
 import Examples.MatroidPositive
 import Examples.MatroidRowSupport

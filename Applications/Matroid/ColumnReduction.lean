@@ -1,3 +1,4 @@
+import Applications.Matroid.PivotScan
 import Applications.Matroid.ColumnGeometry
 import Applications.Matroid.GreedyBasis
 
@@ -21,16 +22,13 @@ private structure Reduction (k : Type*) [Field k] (r : ℕ) where
   linear : ∃ f : (Fin r → k) →ₗ[k] (Fin r → k), ∀ x, (run x).get = f x
 
 private def extend (R : Reduction k r) (b : Vector k r) (i : Fin r) : Reduction k r where
-  run y :=
-    let x := R.run y
-    let c := x.get i / b.get i
-    Vector.ofFn (fun j => x.get j - c * b.get j)
+  run := PivotScan.vectorExtend (· / ·) R.run b i
   linear := by
     obtain ⟨f,hf⟩ := R.linear
     refine ⟨(eliminate b.get i).comp f, fun y => ?_⟩
     rw [LinearMap.comp_apply,← hf]
     funext j
-    simp [Vector.get,eliminate]
+    simp [PivotScan.vectorExtend,Vector.get,eliminate]
     rfl
 
 private structure State (k E : Type*) [Field k] (r : ℕ) where
@@ -105,7 +103,7 @@ private theorem pivot_valid {s : State k E r} (h : Valid v s) (e : E) (i : Fin r
     have step_eq : ((extend s.reduce b i).run x).get =
         eliminate b.get i (s.reduce.run x).get := by
       funext j
-      simp [extend,Vector.get,eliminate]
+      simp [PivotScan.vectorExtend,extend,Vector.get,eliminate]
       rfl
     obtain ⟨f,hf⟩ := s.reduce.linear
     rw [step_eq,eliminate_eq_zero _ _ hi,labels_cons,Set.image_insert_eq,
@@ -207,6 +205,83 @@ theorem independent_iff [DecidableEq E] (xs : List E) :
   rw [show labels (start (k := k) (E := E) (r := r)).chosen = ∅ from labels_nil,empty_union] at he
   intro e he'
   exact List.mem_reverse.mpr (show e ∈ labels (xs.foldl (step v) start).chosen from he.symm ▸ he')
+
+/-- The function model of a production state. Pivot history additionally
+records the row for each accepted label. -/
+private def Agrees (s : State k E r) (t : PivotScan.State k E r) : Prop :=
+  t.pivots.map Prod.fst = s.chosen ∧ t.reduce = fun y => (s.reduce.run y).get
+
+private theorem step_agrees {s : State k E r} {t : PivotScan.State k E r}
+    (h : Agrees s t) (e : E) :
+    Agrees (step v s e) (PivotScan.step (· / ·) v .projected t e) := by
+  unfold PivotScan.step step
+  rw [h.2]
+  dsimp only
+  split
+  · rename_i hi
+    rw [hi]
+    exact h
+  · rename_i i hi
+    rw [hi]
+    refine ⟨by simp only [List.map_cons, h.1], ?_⟩
+    rfl
+
+private theorem fold_agrees {s : State k E r} {t : PivotScan.State k E r}
+    (h : Agrees s t) (xs : List E) :
+    Agrees (xs.foldl (step v) s) (xs.foldl (PivotScan.step (· / ·) v .projected) t) := by
+  induction xs generalizing s t with
+  | nil => exact h
+  | cons e xs ih => exact ih (step_agrees v h e)
+
+/-- Erasing the observed pivot rows yields exactly the production result,
+including scan order and any rejected repetitions. -/
+theorem trace_labels (m : PivotScan.Mode) (xs : List E) :
+    (PivotScan.trace (· / ·) v m xs).map Prod.fst = orderedBasis v xs := by
+  rw [PivotScan.trace_eq, ← PivotScan.trace_eq _ _ .projected, PivotScan.trace,
+    List.map_reverse, orderedBasis]
+  exact congrArg List.reverse (fold_agrees (s := start)
+    (t := ⟨[], PivotScan.initial .projected⟩) v ⟨rfl,rfl⟩ xs).1
+
+theorem trace_decision [DecidableEq E] (m : PivotScan.Mode) (xs : List E) :
+    xs.all (fun e => decide (e ∈ (PivotScan.trace (· / ·) v m xs).map Prod.fst)) =
+      independent v xs := by
+  rw [trace_labels, independent]
+
+/-- Reference elimination by composition of linear maps. -/
+private structure LinearState (k E : Type*) [Field k] (r : ℕ) where
+  pivots : List (E × Fin r)
+  reduce : (Fin r → k) →ₗ[k] (Fin r → k)
+
+private def linearStep (s : LinearState k E r) (e : E) : LinearState k E r :=
+  let b := s.reduce (v e)
+  match (List.finRange r).find? (fun i => decide (b i ≠ 0)) with
+  | none => s
+  | some i => ⟨(e,i) :: s.pivots, (eliminate b i).comp s.reduce⟩
+
+/-- Full accepted pivot trace of the linear reference scan. -/
+def linearTrace (xs : List E) : List (E × Fin r) :=
+  (xs.foldl (linearStep v) ⟨[],LinearMap.id⟩).pivots.reverse
+
+private def observe (s : LinearState k E r) : PivotScan.State k E r :=
+  ⟨s.pivots, s.reduce⟩
+
+private theorem observe_step (s : LinearState k E r) (e : E) :
+    observe (linearStep v s e) = PivotScan.step (· / ·) v .composed (observe s) e := by
+  unfold linearStep PivotScan.step
+  dsimp only [observe]
+  split <;> (rename_i h; rw [h])
+  rfl
+
+theorem trace_linear (m : PivotScan.Mode) (xs : List E) :
+    PivotScan.trace (· / ·) v m xs = linearTrace v xs := by
+  have h (s : LinearState k E r) (ys : List E) :
+      ys.foldl (PivotScan.step (· / ·) v .composed) (observe s) =
+        observe (ys.foldl (linearStep v) s) := by
+    induction ys generalizing s with
+    | nil => rfl
+    | cons e ys ih => rw [List.foldl_cons, ← observe_step, ih, List.foldl_cons]
+  rw [PivotScan.trace_eq, PivotScan.trace]
+  exact congrArg (fun t => t.pivots.reverse) (h ⟨[],LinearMap.id⟩ xs)
 
 open FieldPlucker
 variable [Finite E] (hv : ∃ b, minor v b ≠ 0)
