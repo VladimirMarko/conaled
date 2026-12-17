@@ -1505,6 +1505,7 @@ import Examples.MatroidSignedCircuits
 import Examples.FiniteSharing
 import Examples.MatroidPluckerBand
 import Examples.MatroidOrderedCharts
+import Examples.MatroidOrderedGeometry
 import Examples.MatroidPositive
 import Examples.MatroidRowSupport
 import Examples.MatroidFieldDuality

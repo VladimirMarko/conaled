@@ -1829,8 +1829,55 @@ different frame section on each open. Global normalization requires
 one section that is a frame everywhere. Even the ordinary unit-ideal
 test for two and three over the integers fails to characterize generation
 on the band spectrum, as the [line-family examples](band-line-families.md)
-explain. The arbitrary-rank overlap maps still need geometric gluing
-and comparison with families of sections.
+explain.
+
+### The ordered Plücker scheme
+
+For a finite set of denominators, a homomorphism inverts each generator
+exactly when it inverts their product. Applying this twice gives inverse
+[band homomorphisms](../../Applications/Geometry/BandFiniteLocalization.lean)
+between the simultaneous and principal localizations, commuting with
+the original maps. On spectra the simultaneous localization therefore
+gives an open immersion with image the intersection of the basic opens.
+The empty product gives the whole space. A zero product gives the empty
+open, including when the individual factors are nonzero zero divisors.
+
+The [ordered patches](../../Applications/Geometry/OrderedPatchGeometry.lean)
+combine a change of pivot and restriction in a single map. A map from
+an affine band space factors through a patch exactly when every selected
+coordinate becomes a unit on global sections. For a pair only the other
+pivot needs testing. The integral example fails at the entry two. The inclusion
+of the triple patch in a pair is the open lift of its chart map. Its
+image is exactly the inverse image of the other pair. This proves the
+pullback property for intrinsic band spaces and for native band sheaves.
+[`BandSpace.OpenAtlas`](../../Applications/Geometry/BandOpenAtlas.lean)
+transports the rotation and cocycle to the canonical pullbacks used
+in sheaf gluing.
+
+For finite E in `Type u`, the [glued scheme](../../Applications/Geometry/OrderedPluckerGeometry.lean)
+has band spaces and chart bands in universe u. Its charts cover, and
+their pairwise intersections recover the specified patches. In rank
+zero the empty tuple gives a single chart isomorphic to the whole
+space. A prime of a chart makes its coordinate band nontrivial, so its
+pivot tuple must be injective. Thus repeated tuples give empty opens
+and excessive rank gives an empty space. Permuting a tuple leaves the
+open unchanged. The chart map multiplies each coordinate by the sign
+of the permutation and commutes with the inclusions into the scheme.
+
+To define a morphism out of this space, give maps on normalized tuples
+over affine bands in the same universe, natural in the band and
+independent of the chosen invertible pivot. Evaluate on the universal
+charts and verify agreement on the universal overlaps. This gives the
+[isomorphism with the six-chart space](../../Applications/Geometry/OrderedQuadricGeometry.lean)
+in universe zero. Choose an increasing pair with invertible coordinate,
+normalize there and restrict to increasing pairs. Such a pivot exists
+by reordering the given pair, or by triviality of the band. Alternating
+extension defines the inverse. Checking the composites on the covering
+charts gives both inverse laws on the glued spaces. The
+[examples](../../Examples/MatroidOrderedGeometry.lean) include the
+rational pivot change with value one half. Classification of arbitrary
+line families with ordered sections still requires the universal line
+and descent over the base.
 
 ## Universal ring recovery
 
