@@ -1110,8 +1110,6 @@ can have different orders and even different row counts. For a linear
 code given by a generator matrix, the computed dual is a parity check
 matrix. The [binary example](../../Examples/MatroidComputedDual.lean)
 recovers the single equation that the sum of three bits vanishes.
-[#1379](https://github.com/VladimirMarko/conaled/issues/1379) follows
-the residual test toward reconstruction at known erasure positions.
 
 For odd containing counts on spanning columns, prepare the table and
 its runtime row count together. This avoids replaying elimination to
@@ -1159,6 +1157,36 @@ def main : IO Unit := do
         times := times.push (finish - start)
       IO.println (r,n,b,(times.qsort (· < ·))[5]!)
 ```
+
+### Codewords with known erasure positions
+
+Let H be a parity check matrix, E the erased labels and y the received
+word with zeros at E. The [decoder](../../Applications/Matroid/Erasure.lean)
+reduces −Hy against the columns indexed by E. Any completion differs
+from y only at E, so its correction must express −Hy in these columns.
+A nonzero residual rules this out. Otherwise the stored coefficients
+give a correction, and adding the fundamental dependency of a rejected
+label gives a second completion if one exists. Changing the supplied
+values at erased positions leaves even the chosen witnesses unchanged.
+
+On the partial list E the computed dual rows span the dependencies
+supported in E. This is the shortened code, with zeros retained on
+the complementary labels. Translating it by one completion gives all
+completions. The identity block on the distinct free labels gives the
+dimension d, hence q^d choices over a field with q elements. In the
+[three-bit parity example](../../Examples/MatroidErasure.lean), erasing
+one bit twice leaves one completion. Erasing all three bits leaves
+four, of which the decoder returns two as evidence of ambiguity.
+
+The remaining coordinates determine every codeword precisely when
+the erased columns are independent. To [maximize the weight of a safe
+set](../../Applications/Matroid/ErasureChoice.lean), replace negative
+weights by zero, negate, run minimum basis selection and discard labels
+of original weight at most zero. Every independent competitor extends
+to a basis whose clipped weight is at least the original competitor's
+weight. Filtering the selected basis preserves its clipped weight.
+This proof uses a full-row-rank check matrix. Starting with a generator,
+the computed dual supplies one even when the generator has redundant rows.
 
 ### Binary masks and duality
 

@@ -67,33 +67,65 @@ theorem computedDual_full : ∃ b, minor w b ≠ 0 := by
   rw [h,Matrix.det_one]
   exact one_ne_zero
 
+/-- Shorten a linear code to a set of labels, retaining zeros on the
+other labels so the result still lives in the original ambient space. -/
+noncomputable def shorten (C : Submodule k (E → k)) (S : Set E) : Submodule k (E → k) :=
+  (C ⊓ LinearMap.ker (eraseCoordinates k S)).copy {x | x ∈ C ∧ support x ⊆ S} (by
+    ext x
+    exact and_congr_right' (mem_ker_eraseCoordinates S).symm)
+
+omit [DecidableEq k] [DecidableEq E] [Fintype E] in
+theorem shorten_eq (C : Submodule k (E → k)) (S : Set E) :
+    shorten C S = C ⊓ LinearMap.ker (eraseCoordinates k S) :=
+  Submodule.copy_eq _ _ _
+
+/-- Every rejected column gives a dependency supported on the input labels. -/
+theorem fundamental_mem {e : E} (he : e ∈ xs) :
+    Pi.single e 1 - coordinates p v xs (v e) ∈ shorten (dependencySpace v) (labels xs) := by
+  have hc := coordinates_spec p v xs (Submodule.subset_span
+    (mem_image_of_mem v (show e ∈ labels xs from he)))
+  constructor
+  · change columnMap v _ = 0
+    rw [map_sub,Recovery.columnMap_single,hc.1,sub_self]
+  apply (support_sub _ _).trans
+  refine union_subset ?_ (hc.2.trans (orderedBasis_span v xs).1)
+  intro i hi
+  by_cases h : i = e
+  · exact h.symm ▸ he
+  exact (hi (by simp [h])).elim
+
 theorem computedDual_dependency (i : Fin (ds).length) :
     (fun e ↦ w e i) ∈ dependencySpace v := by
   rw [computedDual_row]
-  change columnMap v _ = 0
-  rw [map_sub,Recovery.columnMap_single,sub_eq_zero]
-  exact (coordinates_spec p v xs (Submodule.subset_span (mem_image_of_mem v
-    (((mem_freeLabels p v xs _).mp ((ds).get_mem i)).1 : (ds).get i ∈ labels xs)))).1.symm
+  exact (fundamental_mem p v xs ((mem_freeLabels p v xs _).mp ((ds).get_mem i)).1).1
+
+/-- On a partial list the computed rows generate exactly those dependencies
+that vanish off the list. -/
+theorem computedDual_shorten : rowSpace w = shorten (dependencySpace v) (labels xs) := by
+  apply Submodule.eq_of_le_of_finrank_le
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨i,rfl⟩
+    change (fun e ↦ w e i) ∈ shorten (dependencySpace v) (labels xs)
+    rw [computedDual_row]
+    exact fundamental_mem p v xs ((mem_freeLabels p v xs _).mp ((ds).get_mem i)).1
+  rw [rowSpace_finrank _ (computedDual_full p v xs)]
+  have hr : Injective (readCoordinates (shorten (dependencySpace v) (labels xs)) (range (ds).get)) := by
+    rw [injective_read_iff]
+    intro x hx hz
+    apply (linearIndepOn_iff_dependency v _).mp (orderedBasis_indep v xs) _ hx.1
+    intro e he
+    by_contra hn
+    exact he (hz e (List.mem_iff_get.mp ((mem_freeLabels p v xs e).mpr ⟨hx.2 he,hn⟩)))
+  have h := finrank_le_ncard_of_read _ _ hr
+  rwa [ncard_range_of_injective (List.nodup_iff_injective_get.mp (freeLabels_nodup p v xs)),
+    Nat.card_fin] at h
 
 variable (hc : ∀ e, e ∈ xs)
 include hc
 
 theorem computedDual_rowSpace : rowSpace w = dependencySpace v := by
-  apply Submodule.eq_of_le_of_finrank_le
-  · apply Submodule.span_le.mpr
-    rintro _ ⟨i,rfl⟩
-    exact computedDual_dependency p v xs i
-  rw [rowSpace_finrank _ (computedDual_full p v xs)]
-  have hr : Injective (readCoordinates (dependencySpace v) (range (ds).get)) := by
-    rw [injective_read_iff]
-    intro x hx hz
-    apply (linearIndepOn_iff_dependency v _).mp (orderedBasis_indep v xs) _ hx
-    intro e he
-    by_contra hn
-    exact he (hz e (List.mem_iff_get.mp ((mem_freeLabels p v xs e).mpr ⟨hc e,hn⟩)))
-  have h := finrank_le_ncard_of_read _ _ hr
-  rwa [ncard_range_of_injective (List.nodup_iff_injective_get.mp (freeLabels_nodup p v xs)),
-    Nat.card_fin] at h
+  rw [computedDual_shorten]
+  exact le_antisymm (fun _ h ↦ h.1) (fun _ h ↦ ⟨h,fun {e} _ ↦ hc e⟩)
 
 theorem freeLabels_length (hv : ∃ b, minor v b ≠ 0) :
     (ds).length = Fintype.card E - r := by
