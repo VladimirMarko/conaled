@@ -411,6 +411,13 @@ nonunits in this example, so every field probe factors through the
 fixed space. The original point fails the zero condition at 13.
 Testing the field probes alone would give the wrong answer.
 
+For a full-ground finite matroid the representing algebra itself is an
+[idyll](matroid-coefficients.md#universal-strong-idyll). Its universal
+representation classifies strong projective representations by coefficient
+maps. The ambient Grassmannian still allows nonunit coordinates. The
+fixed locus instead forces units or zero on every ordered tuple, and
+the universal property propagates this constraint to the entire algebra.
+
 ## Completion and future comparison contracts
 
 | #787 requirement | Definitions and proof entry points |
