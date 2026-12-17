@@ -448,8 +448,39 @@ Their argument uses [Maurer's elementary path moves](https://arxiv.org/pdf/1005.
 Here descent proves the group product criterion directly. A path reduction
 sequence would be stronger evidence. The [binary examples](../../Examples/MatroidBasisGraph.lean)
 detect an inconsistent sign around a triangle and around a square from
-two parallel pairs. Deriving the labelled edges, including permutation
-signs, from abstract circuit and cocircuit signatures remains separate.
+two parallel pairs.
+
+### Recovering listed basis values
+
+Start with [two signatures](../../Applications/Matroid/SignatureRatios.lean)
+over a tract, one full unit orbit on each circuit and cocircuit support.
+For an exchange from A to A − x + y the fundamental circuit C of y and
+fundamental cocircuit D of x meet exactly in x and y. Orthogonality
+through two labels with the identity involution therefore gives
+
+`D(y) / D(x) = ε C(x) / C(y)`.
+
+Either side may use any representative. This ratio measures replacement
+in a fixed slot. Multiply by the [sign of the position permutation](../../Applications/Matroid/ExchangeSigns.lean)
+to measure the change between the chosen listings. Reordering either
+endpoint acts by its permutation sign.
+
+The [local laws](../../Applications/Matroid/SignaturePotential.lean) explain
+why the distinction matters. On a triangle with a common tail, a single
+cocircuit gives telescoping quotients. On one with a common union, use a
+single circuit. The extra factor ε cancels the sign of the transposition
+of the two affected slots. On a chordless square the two outgoing
+replacements use disjoint labels. Either crossed replacement, if legal,
+supplies a fifth basis adjacent to all four corners. Compare both paths
+through that basis using triangles. If both fail, each insertion has
+the same fundamental circuit on the opposite edge, and the slot changes
+commute. The graph criterion now gives unit values unique up to one
+common multiplier on bases. Nonbases remain unconstrained.
+
+The [examples](../../Examples/MatroidSignatureRatios.lean) distinguish both
+triangle signs over the rationals, reverse one listing, and compare the
+two paths on a square of parallel pairs. Extending these values to all
+tuples and recovering the two signatures still requires a separate step.
 
 ### Binary representation and parity
 
