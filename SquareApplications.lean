@@ -1544,6 +1544,7 @@ import Examples.MatroidShortNull
 import Examples.MatroidWeakIdyll
 import Examples.MatroidWeakFoundation
 import Examples.MatroidQuadrangles
+import Examples.MatroidLabelDegree
 import Examples.MatroidHomogeneous
 import Examples.SubmodularRank
 import Examples.CircuitElimination

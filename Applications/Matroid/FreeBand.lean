@@ -193,29 +193,39 @@ theorem monomial_add (d e : ι →₀ ℕ) : monomial (d+e) = monomial d * monom
 @[simp] theorem hom_epsilon (f : Hom (Carrier ι) B) : f (epsilon ι) = negative 1 := by
   rw [← negative_one, f.map_bandNegative, f.map_one]
 
-/-- Agreement on the free coordinates determines every band morphism. -/
-@[ext] theorem hom_ext {f g : Hom (Carrier ι) B}
-    (h : ∀ i, f (generator ι i) = g (generator ι i)) : f = g := by
-  have hm (d : ι →₀ ℕ) : f (monomial d) = g (monomial d) := by
+/-- Signed monomials are built from zero, one, the sign and the
+generators by multiplication. -/
+theorem induction_on {P : Carrier ι → Prop} (a : Carrier ι) (zero : P 0) (one : P 1)
+    (sign : P (epsilon ι)) (gen : ∀ i, P (generator ι i))
+    (mul : ∀ {x y}, P x → P y → P (x * y)) : P a := by
+  have hm (d : ι →₀ ℕ) : P (monomial d) := by
     induction d using Finsupp.induction_linear with
-    | zero => simp
-    | add d e hd he => simp only [monomial_add, map_mul, hd, he]
+    | zero => exact one
+    | add d e hd he => rw [monomial_add]; exact mul hd he
     | single i n =>
       induction n with
-      | zero => simp
+      | zero => simpa using one
       | succ n ih =>
-        rw [Finsupp.single_add, monomial_add, map_mul, map_mul, ih]
-        exact congrArg (fun x => g (monomial (Finsupp.single i n)) * x) (h i)
-  ext a
+        rw [Finsupp.single_add,monomial_add]
+        exact mul ih (gen i)
   induction a using WithZero.recZeroCoe with
-  | zero => simp
+  | zero => exact zero
   | coe a =>
     obtain ⟨s,d⟩ := a
     rcases Int.units_eq_one_or s with rfl | rfl
     · exact hm d.toAdd
     · have he : (((-1,d) : ℤˣ × Multiplicative (ι →₀ ℕ)) : Carrier ι) =
           epsilon ι * monomial d.toAdd := by simp [epsilon, monomial, ← WithZero.coe_mul]
-      rw [he, map_mul, map_mul, hom_epsilon, hom_epsilon, hm]
+      rw [he]
+      exact mul sign (hm d.toAdd)
+
+/-- Agreement on the free coordinates determines every band morphism. -/
+@[ext] theorem hom_ext {f g : Hom (Carrier ι) B}
+    (h : ∀ i, f (generator ι i) = g (generator ι i)) : f = g := by
+  ext a
+  refine induction_on (P := fun x ↦ f x = g x) a (by simp) (by simp) (by simp) h ?_
+  intro x y hx hy
+  rw [map_mul,map_mul,hx,hy]
 
 /-- The constructed signed free band represents arbitrary generator values. -/
 def homEquiv : Hom (Carrier ι) B ≃ (ι → B) where

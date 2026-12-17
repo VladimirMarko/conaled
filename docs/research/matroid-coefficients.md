@@ -2338,9 +2338,9 @@ A degree approach assigns each normalized minor the difference of the
 basis and pivot indicator vectors. Products of degree zero cancel the
 label weights, as do cross ratios. The split construction proves
 completeness of restriction to the fixed elements without needing
-generators for that subgroup. Proving that degree zero describes all
-fixed units and that signs and generalized cross ratios generate them
-is a separate [generation problem](https://github.com/VladimirMarko/conaled/issues/1378).
+generators for that subgroup. The [label degree calculation](#label-degree-and-the-fixed-units)
+below identifies this subgroup with the degree kernel. Whether signs
+and generalized cross ratios generate it remains a separate [generation problem](https://github.com/VladimirMarko/conaled/issues/1378).
 
 ### Weak rescaling classes
 
@@ -2432,6 +2432,49 @@ the whole matroid. The intended application is to quotient units by
 signs and quadrangle ratios, then factor the resulting basis values.
 This step allows torsion and uses division throughout. It gives no
 quadratic generation assertion for a polynomial toric ideal.
+
+## Label degree and the fixed units
+
+Fix an ordered pivot I of a matroid on a finite label type E with full
+ground. For each label e take the [trivial tropical valuation](../../Applications/Matroid/TropicalKrasner.lean)
+of the Krasner point, rescale just e by the tropical unit of exponent
+one and restore the pivot value to one. Define the e-coordinate of
+[the degree](../../Applications/Matroid/LabelDegree.lean) of a universal
+unit u to be the exponent of the quotient of the new and original
+evaluations. This constructs a homomorphism to the free abelian group
+on E without choosing a monomial expression for u. Lean uses
+`E → Multiplicative ℤ`, so the identity represents the zero vector.
+
+The sign has degree zero. An ordered basis unit at J has degree
+`1_{range J} − 1_{range I}`. For every evaluation f into an idyll and
+every family t of target units, the evaluation g classifying the
+rescaled representation satisfies
+
+```
+g(u) = f(u) ∏_{e ∈ E} t(e) ^ deg(u)(e).
+```
+
+Indeed the pivot determines the common scalar. This gives the formula
+on basis units. [Induction on units](../../Applications/Matroid/UniversalUnits.lean)
+extends it to all u by clearing denominators and decomposing the signed
+numerator. A zero factor would contradict invertibility.
+
+Thus degree zero gives invariance in every target. Conversely the
+single-label tests suffice. Two maps giving the same rescaling class
+agree on the image of the foundation, so every fixed unit passes these
+tests. Normalization itself is a rescaling and fixes every degree-zero
+unit. Consequently [the image of the foundation units](../../Applications/Matroid/FixedDegree.lean)
+is exactly the degree kernel for every choice of exchange paths.
+This is the label grading of [Baker and Lorscheid, §7.3,
+Definition 7.11](https://arxiv.org/pdf/1809.03542#page=71) on normalized
+generators. Identifying a presentation by cross ratios and determining
+the null relations are separate questions.
+
+[The rank-one example](../../Examples/MatroidLabelDegree.lean) gives
+a unit of degree (−1, 1) invisible to all Krasner rescalings. On the
+same line the sign is fixed and differs from one, as witnessed over
+the rationals, while its binary specialization is one. In rank zero
+every unit is fixed.
 
 ## Universal ring recovery
 
