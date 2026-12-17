@@ -20,21 +20,26 @@ theorem replacement_mem {b : Fin r → E} (hb : p b ≠ 0) (i : Fin r) :
     (fun f ↦ replacementChart p b f i) ∈ p.cocircuitVectors :=
   ⟨b,hb,i,1,by simp⟩
 
-theorem cocircuitVectors_support [Finite E] (hp : p.Weak) (K : Set E) :
-    K ∈ support '' p.cocircuitVectors ↔ (p.native hp).IsCocircuit K := by
+theorem cocircuitVectors_support_of_bases {M : _root_.Matroid E}
+    (hg : M.E = univ) (hs : ∀ A, M.IsBase A ↔ p.IsBase A) (K : Set E) :
+    K ∈ support '' p.cocircuitVectors ↔ M.IsCocircuit K := by
   constructor
   · rintro ⟨_,⟨b,hb,i,a,rfl⟩,rfl⟩
     have he : support (fun f ↦ a.val * replacementChart p b f i) =
         support (fun f ↦ replacementChart p b f i) := by ext; simp [mem_support,a.ne_zero]
-    rw [he,replacementChart_support hp hb]
+    rw [he,replacementChart_support_of_bases hg hs hb]
     exact _root_.Matroid.fundCocircuit_isCocircuit (mem_range_self i)
-      ((p.native_isBase hp _).mpr ((p.isBase_range _).mpr hb))
+      ((hs _).mpr ((p.isBase_range _).mpr hb))
   intro hk
   obtain ⟨e,he⟩ := hk.isCircuit.nonempty
   obtain ⟨B,hB,heB,hK⟩ := exists_fundCocircuit hk he
-  obtain ⟨b,rfl,hb⟩ := (p.native_isBase hp _).mp hB
+  obtain ⟨b,rfl,hb⟩ := (hs _).mp hB
   obtain ⟨i,rfl⟩ := heB
-  exact ⟨_,replacement_mem hb i,(replacementChart_support hp hb i).trans hK.symm⟩
+  exact ⟨_,replacement_mem hb i,(replacementChart_support_of_bases hg hs hb i).trans hK.symm⟩
+
+theorem cocircuitVectors_support [Finite E] (hp : p.Weak) (K : Set E) :
+    K ∈ support '' p.cocircuitVectors ↔ (p.native hp).IsCocircuit K :=
+  cocircuitVectors_support_of_bases (p.native_ground hp) (p.native_isBase hp) K
 
 private theorem tail_presentation {n : ℕ} {p : PluckerCoordinates F E (n+1)}
     (hx : x ∈ p.cocircuitVectors) :

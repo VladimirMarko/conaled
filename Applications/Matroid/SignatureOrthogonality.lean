@@ -149,22 +149,31 @@ theorem bounded_iff_termSupport (hp : p.Weak) (m : ℕ) :
 
 variable {p : PluckerCoordinates F E r} (a : (Fin r ⊕ Fin s) ≃ E)
 
+/-- Recover bounded relations without first assuming weak coordinates. -/
+theorem bounded_of_orthogonal {m : ℕ}
+    (ho : OrthogonalUpTo (p.circuitVectors a) p.cocircuitVectors m) : p.Bounded m := by
+  cases r with
+  | zero => trivial
+  | succ r =>
+    cases s with
+    | zero => exact (p.signedComplement_bounded_iff a m).mp trivial
+    | succ s => exact of_orthogonal a ho
+
 /-- For weak coordinates every indexing cutoff agrees with the same
 cutoff on overlaps of circuit and cocircuit vectors. -/
 theorem bounded_iff_orthogonal (hp : p.Weak) (m : ℕ) :
     p.Bounded m ↔ OrthogonalUpTo (p.circuitVectors a) p.cocircuitVectors m := by
+  refine ⟨?_,bounded_of_orthogonal a⟩
   cases r with
   | zero =>
-    refine ⟨fun _ _ _ _ hy ↦ ?_,fun _ ↦ trivial⟩
-    obtain ⟨_,_,i,_⟩ := hy
+    rintro _ _ _ _ ⟨_,_,i,_⟩
     exact Fin.elim0 i
   | succ r =>
     cases s with
     | zero =>
-      refine ⟨fun _ _ hx ↦ ?_,fun _ ↦ (p.signedComplement_bounded_iff a m).mp trivial⟩
-      obtain ⟨_,_,i,_⟩ := hx
+      rintro _ _ ⟨_,_,i,_⟩
       exact Fin.elim0 i
-    | succ s => exact ⟨orthogonal_of_bounded a hp,of_orthogonal a⟩
+    | succ s => exact orthogonal_of_bounded a hp
 
 /-- Unit saturation after changing coefficients preserves the cutoff
 because a tract homomorphism preserves and reflects zero. -/

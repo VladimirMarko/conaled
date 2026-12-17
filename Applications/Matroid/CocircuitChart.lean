@@ -120,30 +120,36 @@ theorem replacementChart_eq_cons (p : PluckerCoordinates F E (n+1))
 variable {r : ℕ} {q : PluckerCoordinates F E r} {b : Fin r → E}
 
 /-- The nonzero entries are exactly the labels that can replace the pivot. -/
-theorem replacementChart_support [Finite E] (hq : q.Weak) (hb : q b ≠ 0) (i : Fin r) :
+theorem replacementChart_support_of_bases {M : _root_.Matroid E} (hg : M.E = univ)
+    (hs : ∀ A, M.IsBase A ↔ q.IsBase A) (hb : q b ≠ 0) (i : Fin r) :
     Function.support (fun f ↦ replacementChart q b f i) =
-      (q.native hq).fundCocircuit (b i) (range b) := by
+      M.fundCocircuit (b i) (range b) := by
   cases r with
   | zero => exact Fin.elim0 i
   | succ n =>
-    have hB : (q.native hq).IsBase (range b) := by rwa [native_isBase,isBase_range]
+    have hB : M.IsBase (range b) := by rwa [hs,isBase_range]
     ext f
     by_cases he : f = b i
     · subst f
       exact iff_of_true (by simp [Function.mem_support,replacementChart_basis q hb])
-        ((q.native hq).mem_fundCocircuit _ _)
+        (M.mem_fundCocircuit _ _)
     by_cases hf : f ∈ range b
     · obtain ⟨j,rfl⟩ := hf
       have hji : j ≠ i := fun h ↦ he (congrArg b h)
       exact iff_of_false (by simp [Function.mem_support,replacementChart_basis q hb,hji])
-        (fun h ↦ ((q.native hq).fundCocircuit_subset_insert_compl _ _ h |>.resolve_left he).2
+        (fun h ↦ (M.fundCocircuit_subset_insert_compl _ _ h |>.resolve_left he).2
           (mem_range_self j))
-    have hc : f ∈ (q.native hq).closure (range b) := by rw [hB.closure_eq,native_ground]; trivial
+    have hc : f ∈ M.closure (range b) := by rw [hB.closure_eq,hg]; trivial
     have hn := mul_ne_zero (pow_ne_zero i.val (Tract.epsilon_ne_zero (F := F))) hb
     rw [Function.mem_support,replacementChart_eq_cons,q.cons_delete,div_ne_zero_iff,
       and_iff_left hn,← q.isBase_range,Fin.range_cons,range_delete (q.injective_of_ne_zero hb),
-      insert_sdiff_singleton_comm he,← q.native_isBase hq,hB.mem_fundCocircuit_iff_mem_fundCircuit,
+      insert_sdiff_singleton_comm he,← hs,hB.mem_fundCocircuit_iff_mem_fundCircuit,
       hB.indep.mem_fundCircuit_iff hc hf]
     exact ⟨fun h ↦ h.indep,hB.exchange_isBase_of_indep' (mem_range_self i) hf⟩
+
+theorem replacementChart_support [Finite E] (hq : q.Weak) (hb : q b ≠ 0) (i : Fin r) :
+    Function.support (fun f ↦ replacementChart q b f i) =
+      (q.native hq).fundCocircuit (b i) (range b) :=
+  replacementChart_support_of_bases (q.native_ground hq) (q.native_isBase hq) hb i
 
 end Applications.Matroid.PluckerCoordinates
