@@ -334,6 +334,10 @@ For [argument order in finite summaries](research/language-programme/roles.md#re
 run `bash experiments/expressions/roles/replay.sh` after changing the factor
 model, root library bindings, query or independent meaning checks.
 
+For [calculated word programs](research/language-programme/projects/words.md#replay),
+run `bash experiments/expressions/words/replay.sh` after changes to the
+provider equations, order calculation, installation or stack compiler.
+
 For [discovery by goal](research/language-programme/discovery.md#replay),
 pass the contextual replay directory to
 `bash experiments/expressions/discovery/replay.sh "$base"` after changes
