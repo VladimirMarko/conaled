@@ -96,6 +96,7 @@ import Examples.SheafPredicateInterpretation
 import Examples.RestrictedGroupNerveNaturality
 import Examples.SelectedObservation
 import Examples.ExecutionChoices
+import Examples.ObservationRequirements
 import Examples.ObservationFrontend
 import Examples.BandNullLocality
 import Examples.BandGeometry
