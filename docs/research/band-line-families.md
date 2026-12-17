@@ -1,11 +1,11 @@
-# Band scalar lines and six-section families
+# Band scalar lines and Plücker families
 
 Issue [#787](https://github.com/VladimirMarko/conaled/issues/787) constructs
 rank-one scalar sheaves and the rank-two, four-label family theorem under
-#738/#743. The fixed implementation baseline is
-`f3fa2b0038a0fd7d7080e2f4513ee044551f6536`. This report records constructed
-interfaces and their checked limits. Independent acceptance of the complete
-child remains outstanding.
+#738/#743. The [published result](https://github.com/VladimirMarko/conaled/issues/787#issuecomment-7448523063)
+includes independent reviews and exhaustive validation. The
+[ordered construction](#ordered-families-of-arbitrary-rank) extends
+classification to arbitrary ranks on finite labelled grounds.
 
 ## Scalar lines and exact nullity
 
@@ -275,12 +275,62 @@ line remains nonfree, and its tensor comparison retains the nonzero section
 `st` (`Examples.PluckerBandFamilies.projectiveDisplay_not_free` and
 `projectiveDisplayTensor_nonzero`).
 
-## Completion and future comparison contracts
+## Ordered families of arbitrary rank
 
-The source supplies the #787 constructions and controls mapped below.
-Independent Standards/Spec review and the exact integrated proof audit remain
-required before acceptance. The implementation checkpoint
-is not acceptance of the full child.
+Fix a finite type E in the universe of the base band scheme and a natural
+number r. A [family](../../Applications/Geometry/OrderedLineFamily.lean)
+is a scalar line L with global sections indexed by all ordered r-tuples.
+Their frame loci cover the base. Repetition gives zero and transposition
+negates the section. In positive rank, for each tuple x of length r+1
+and y of length r−1, take one term per position i in x. Pair the section
+obtained by deleting that position with the section obtained by prepending
+xᵢ to y. Apply the sign (−1)^(i+1) for zero-based i. The resulting
+multiset must be null in L ⊗ L, with repeated terms retained. Rank zero
+has no quadratic equations and its only section generates globally.
+
+The [frame test](../../Applications/Geometry/OrderedLineRelations.lean)
+is an equivalence for any covering family of frames. In a tensor frame
+each signed pair reads as the corresponding signed product. Restriction
+and locality of nullity give the two implications. The pullback tensor
+comparison carries each term to the term for the pulled sections. A
+section-preserving linear map is unique by generation in the source.
+In the target, a generating image supplies a preimage of a local frame.
+[Local bijectivity](../../Applications/Geometry/GeneratedLine.lean) then
+gives invertibility, also for the original six-section construction.
+
+On the frame locus of section j, use that section as frame. Write
+pⱼ(i) for the coefficient of section i. On an overlap pⱼ(k) is a unit
+and pⱼ(i) = pⱼ(k) pₖ(i). The [classifier](../../Applications/Geometry/OrderedFamilyClassifier.lean)
+uses the affine target equivalence on these opens. The overlap pullback
+identifies agreement of maps with exactly this change of normalization.
+In reverse, the [universal line](../../Applications/Geometry/OrderedUniversalLine.lean)
+uses pⱼ(k) as the gluing unit on the chart images. The same equality
+glues the sections and gives the cocycle law.
+
+[Recovery](../../Applications/Geometry/OrderedFamilyRecovery.lean)
+identifies local frames by matching all coefficients, then glues the
+maps. Conversely, pulling the universal sections back along a morphism
+recovers its chart maps on the inverse images of the chart opens.
+[`classificationNatIso`](../../Applications/Geometry/OrderedFamilyClassification.lean)
+identifies the presheaf of family isomorphism classes with the represented
+functor, up to universe lift. This retains labels. Ground permutations
+and elementwise rescalings have not been quotiented out.
+
+On the original four-label scheme in universe zero,
+[`Six.family`](../../Applications/Geometry/OrderedFamilyQuadric.lean)
+extends six sections on their given line by zero and negation.
+`Six.classifier_pair` commutes with the actual geometry isomorphism.
+`Six.universalIso` identifies the extension of the universal six sections
+with pullback along the inverse isomorphism. The [examples](../../Examples/MatroidOrderedFamilies.lean)
+retain the nonfree projective-line family and read 1, −1 and 0 in a
+rational rank-three frame. There is one class on an empty base in every
+rank and one class in rank zero on every base. Excessive rank forces the
+base to be empty, consistent with the example over the trivial band.
+[Affine recovery](https://github.com/VladimirMarko/conaled/issues/1366)
+asks for the further comparison with primitive tuples and their
+specializations.
+
+## Completion and future comparison contracts
 
 | #787 requirement | Definitions and proof entry points |
 | --- | --- |
@@ -319,10 +369,7 @@ Existing local chart/order/ring diagrams and field point recovery do not supply
 that global scheme functor or line comparison. These missing proofs remain
 owned by #738 and are not silently absorbed into affine point agreement.
 
-The wider #738 programme also retains arbitrary ranks and finite actual
-labelled grounds, boundary cases and relabelling; full strong relations and
-the exact weak/perfect-idyll boundaries; ordinary row/kernel conventions,
-Grassmannian/subspace and Krasner recovery; fixed-matroid realization spaces;
-universal pastures/foundations with exact universal properties and revised
-conventions; and regular/binary/orientable classifications. Completing this
-child does not close that parent programme.
+The wider #738 programme retains geometric relabelling, the weak and
+perfect-idyll boundaries, ordinary row and kernel conventions, Grassmannian
+and Krasner recovery, fixed-matroid realization spaces, universal pastures
+and foundations, and regular, binary and orientable classifications.

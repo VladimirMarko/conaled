@@ -1,3 +1,4 @@
+import Applications.Geometry.GeneratedLine
 import Applications.Matroid.PluckerChartField
 import Applications.Matroid.Krasner
 import Applications.Geometry.BandLinePullback
@@ -280,26 +281,20 @@ def chartOpen (j : Coordinate) : Opens X := A.line.frameLocus (A.sections j)
 theorem chartOpen_cover (x : X) : ∃ j, x ∈ A.chartOpen j := by
   apply Opens.mem_iSup.mp
   change x ∈ iSup (fun j => A.line.frameLocus (A.sections j))
-  have hcover : iSup (fun j => A.line.frameLocus (A.sections j)) = ⊤ := by
-    apply top_unique
-    intro y _
-    obtain ⟨j, V, hV, hy, hj⟩ := A.generates y
-    exact Opens.mem_iSup.mpr ⟨j, A.line.le_frameLocus (A.sections j) hj hy⟩
-  rw [hcover]
+  rw [(A.line.generates_iff_frameLocus_cover A.sections).mp A.generates]
   trivial
+
 def chartFrame (j : Coordinate) : Frame A.line.action (A.chartOpen j) :=
-  (A.line.frameLocus_isFrameSection (A.sections j)).choose
+  Line.pivotFrame A.sections j
 theorem chartFrame_one (j : Coordinate) :
     (A.chartFrame j).equiv (A.chartOpen j) le_rfl 1 =
       A.line.action.restrict (show A.chartOpen j ≤ ⊤ from le_top) (A.sections j) :=
-  (A.line.frameLocus_isFrameSection (A.sections j)).choose_spec
+  Line.pivotFrame_one A.sections j
 
 def chartTuple (j i : Coordinate) : O.1.obj (op (A.chartOpen j)) :=
-  ((A.chartFrame j).equiv (A.chartOpen j) le_rfl).symm
-    (A.line.action.restrict le_top (A.sections i))
-theorem chartTuple_self (j : Coordinate) : A.chartTuple j j = 1 := by
-  unfold chartTuple
-  rw [← A.chartFrame_one j, Equiv.symm_apply_apply]
+  Line.pivotCoefficient A.sections j i
+theorem chartTuple_self (j : Coordinate) : A.chartTuple j j = 1 :=
+  Line.pivotCoefficient_self A.sections j
 
 theorem chartTuple_null (j : Coordinate) : IsNull (quadric (A.chartTuple j)) := by
   let cover : ∀ x : X, ∃ i : ULift.{u} Coordinate, x ∈ A.chartOpen i.down := by
@@ -335,35 +330,20 @@ def normalizedChart (j : Coordinate) : Chart j (O.1.obj (op (A.chartOpen j))) :=
 
 theorem chartTuple_restrict (j i : Coordinate) {V : Opens X} (h : V ≤ A.chartOpen j) :
     O.1.map (homOfLE h).op (A.chartTuple j i) =
-      ((A.chartFrame j).equiv V h).symm (A.line.action.restrict le_top (A.sections i)) := by
-  unfold chartTuple
-  rw [← Frame.symm_naturality, Action.restrict_restrict]
+      ((A.chartFrame j).equiv V h).symm (A.line.action.restrict le_top (A.sections i)) :=
+  Line.pivotCoefficient_restrict A.sections j i h
 
 theorem chartTuple_overlap_unit (j k : Coordinate) {V : Opens X}
     (hj : V ≤ A.chartOpen j) (hk : V ≤ A.chartOpen k) :
-    IsUnit (O.1.map (homOfLE hj).op (A.chartTuple j k)) := by
-  rw [A.chartTuple_restrict]
-  apply (A.line.isFrameSection_iff_unit ((A.chartFrame j).restrict hj) _).mp
-  exact (A.line.le_frameLocus_iff (A.sections k) V).mp hk
+    IsUnit (O.1.map (homOfLE hj).op (A.chartTuple j k)) :=
+  Line.pivotCoefficient_overlap_unit A.sections j k hj hk
 
 theorem chartTuple_change (j k i : Coordinate) {V : Opens X}
     (hj : V ≤ A.chartOpen j) (hk : V ≤ A.chartOpen k) :
     O.1.map (homOfLE hj).op (A.chartTuple j i) =
       O.1.map (homOfLE hj).op (A.chartTuple j k) *
-        O.1.map (homOfLE hk).op (A.chartTuple k i) := by
-  rw [A.chartTuple_restrict, A.chartTuple_restrict, A.chartTuple_restrict]
-  have he : (A.chartFrame k).equiv V hk 1 =
-      A.line.action.restrict (show V ≤ ⊤ from le_top) (A.sections k) := by
-    have h := (A.chartFrame k).naturality hk le_rfl (1 : O.1.obj (op (A.chartOpen k)))
-    rw [A.chartFrame_one, Action.restrict_restrict, (O.1.map (homOfLE hk).op).map_one] at h
-    exact h.symm
-  have h := Frame.coefficient_change ((A.chartFrame j).restrict hj)
-    ((A.chartFrame k).restrict hk) V le_rfl (A.line.action.restrict le_top (A.sections i))
-  rw [Frame.transitionUnit_val] at h
-  change ((A.chartFrame j).equiv V hj).symm _ =
-    ((A.chartFrame j).equiv V hj).symm ((A.chartFrame k).equiv V hk 1) * _ at h
-  rw [he] at h
-  exact h
+        O.1.map (homOfLE hk).op (A.chartTuple k i) :=
+  Line.pivotCoefficient_change A.sections j k i hj hk
 end PluckerBandFamilies.Family
 namespace PluckerBandFamilies.Family
 open BandLine Applications.Matroid.PluckerCharts
@@ -580,25 +560,11 @@ variable {X : TopCat.{u}} {O : TopCat.Sheaf BandCat.{u} X} {A B : Family O}
 omit GP in
 theorem Hom.locally_frame_preimage (f : A ⟶ B) (x : X) :
     ∃ (W : Opens X), x ∈ W ∧ ∃ (_e : Frame A.line.action W) (d : Frame B.line.action W)
-      (s : A.line.Sections W), f.linear.hom.app (op W) s = d.equiv W le_rfl 1 := by
-  obtain ⟨i, U, hU, hx, ⟨d, hd⟩⟩ := B.generates x
-  obtain ⟨V, hV, hxV, ⟨e⟩⟩ := A.line.exists_frame x hx
-  refine ⟨V, hxV, e, d.restrict hV, A.line.action.restrict le_top (A.sections i), ?_⟩
-  rw [f.linear.naturality, f.section_eq]
-  have he := d.naturality hV le_rfl (1 : O.1.obj (op U))
-  rw [hd, Action.restrict_restrict, (O.1.map (homOfLE hV).op).map_one] at he
-  exact he
+      (s : A.line.Sections W), f.linear.hom.app (op W) s = d.equiv W le_rfl 1 :=
+  Line.locally_frame_preimage f.linear A.sections B.sections B.generates f.section_eq x
 
-def Hom.lineIso (f : A ⟶ B) : A.line ≅ B.line := by
-  choose W hx e d s hs using f.locally_frame_preimage
-  have hb : ∀ x V (h : V ≤ W x), Function.Bijective (f.linear.hom.app (op V)) := by
-    intro x V h
-    apply Line.bijective_of_frame_preimage f.linear ((e x).restrict h) ((d x).restrict h)
-      (A.line.action.restrict h (s x))
-    rw [f.linear.naturality, hs x, (d x).naturality, (O.1.map (homOfLE h).op).map_one]
-    rfl
-  let E := LocalHom.isoOfLocallyBijective (U := W) f.linear hb (fun x => ⟨x, hx x⟩)
-  exact { hom := E.hom, inv := E.inv, hom_inv_id := E.hom_inv_id, inv_hom_id := E.inv_hom_id }
+def Hom.lineIso (f : A ⟶ B) : A.line ≅ B.line :=
+  Line.isoOfGeneratingImage f.linear A.sections B.sections B.generates f.section_eq
 
 def Hom.toIso (f : A ⟶ B) : A ≅ B :=
   LineIso.toIso { lineIso := f.lineIso, section_eq := f.section_eq }
@@ -613,10 +579,8 @@ open Applications.Matroid.PluckerCharts
 variable {X : TopCat.{u}} {O : TopCat.Sheaf BandCat.{u} X} {A B : Family O}
 omit GP in
 theorem chartFrame_one_restrict (A : Family O) (j : Coordinate) {V : Opens X} (h : V ≤ A.chartOpen j) :
-    (A.chartFrame j).equiv V h 1 = A.line.action.restrict (show V ≤ ⊤ from le_top) (A.sections j) := by
-  have he := (A.chartFrame j).naturality h le_rfl (1 : O.1.obj (op (A.chartOpen j)))
-  rw [A.chartFrame_one, Action.restrict_restrict, (O.1.map (homOfLE h).op).map_one] at he
-  exact he.symm
+    (A.chartFrame j).equiv V h 1 = A.line.action.restrict (show V ≤ ⊤ from le_top) (A.sections j) :=
+  Line.pivotFrame_one_restrict A.sections j h
 
 omit GP in
 theorem Hom.chartOpen_eq (f : A ⟶ B) (j : Coordinate) : A.chartOpen j = B.chartOpen j := by
@@ -628,15 +592,8 @@ theorem Hom.chartOpen_eq (f : A ⟶ B) (j : Coordinate) : A.chartOpen j = B.char
 omit GP in
 theorem Hom.chartTuple_eq (f : A ⟶ B) (j i : Coordinate) {V : Opens X}
     (hA : V ≤ A.chartOpen j) (hB : V ≤ B.chartOpen j) :
-    O.1.map (homOfLE hA).op (A.chartTuple j i) = O.1.map (homOfLE hB).op (B.chartTuple j i) := by
-  rw [A.chartTuple_restrict, B.chartTuple_restrict]
-  have hf : f.linear.hom.app (op V) ((A.chartFrame j).equiv V hA 1) =
-      (B.chartFrame j).equiv V hB 1 := by
-    rw [A.chartFrame_one_restrict, B.chartFrame_one_restrict, f.linear.naturality, f.section_eq]
-  have h := Line.frameCoefficient_map f.linear ((A.chartFrame j).restrict hA)
-    ((B.chartFrame j).restrict hB) hf (A.line.action.restrict le_top (A.sections i))
-  rw [f.linear.naturality, f.section_eq] at h
-  exact h.symm
+    O.1.map (homOfLE hA).op (A.chartTuple j i) = O.1.map (homOfLE hB).op (B.chartTuple j i) :=
+  Line.pivotCoefficient_map f.linear A.sections B.sections f.section_eq j i hA hB
 end PluckerBandFamilies.Family
 namespace PluckerBandFamilies.Family
 open Applications.Matroid.PluckerCharts
@@ -884,13 +841,8 @@ theorem chartTuple_in_frame (j i : Coordinate) {V : Opens X} (h : V ≤ A.chartO
     (e : Frame A.line.action V)
     (he : e.equiv V le_rfl 1 = A.line.action.restrict (show V ≤ ⊤ from le_top) (A.sections j)) :
     O.1.map (homOfLE h).op (A.chartTuple j i) =
-      (e.equiv V le_rfl).symm (A.line.action.restrict le_top (A.sections i)) := by
-  rw [A.chartTuple_restrict]
-  have hf : (𝟙 A.line : A.line ⟶ A.line).hom.app (op V)
-      (((A.chartFrame j).restrict h).equiv V le_rfl 1) = e.equiv V le_rfl 1 := by
-    change (A.chartFrame j).equiv V h 1 = e.equiv V le_rfl 1
-    rw [A.chartFrame_one_restrict, he]
-  exact (Line.frameCoefficient_map (𝟙 A.line) ((A.chartFrame j).restrict h) e hf _).symm
+      (e.equiv V le_rfl).symm (A.line.action.restrict le_top (A.sections i)) :=
+  Line.pivotCoefficient_in_frame A.sections j i h e he
 end PluckerBandFamilies.Family
 namespace PluckerBandFamilies
 theorem universalSection_frame_one (j : Coordinate) (V : Opens GP.scheme.space.toMonoid) (h : V ≤ universalOpen j) :

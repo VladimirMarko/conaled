@@ -1907,9 +1907,10 @@ by reordering the given pair, or by triviality of the band. Alternating
 extension defines the inverse. Checking the composites on the covering
 charts gives both inverse laws on the glued spaces. The
 [examples](../../Examples/MatroidOrderedGeometry.lean) include the
-rational pivot change with value one half. Classification of arbitrary
-line families with ordered sections still requires the universal line
-and descent over the base.
+rational pivot change with value one half. The [ordered family theorem](band-line-families.md#ordered-families-of-arbitrary-rank)
+identifies maps into this scheme with isomorphism classes of generated
+lines satisfying the strong equations. The comparison with six charts
+preserves the actual universal sections under alternating extension.
 
 ## Universal ring recovery
 
