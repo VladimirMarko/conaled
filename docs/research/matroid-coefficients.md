@@ -1003,7 +1003,81 @@ of minimum signed cost among sets avoided by an odd number of spanning
 trees. With two parallel edges, the empty mask leaves two trees and
 forbidding either edge leaves one. The [checks](../../Examples/MatroidOddTrees.lean)
 count singleton choices directly and run a doubled path on 17 vertices.
-The containing variant is tracked in #1327.
+
+[Prescribing edges](../../Applications/Matroid/ContainingMask.lean)
+uses the same connectivity check. On a path with a loop, a negative
+loop and a negative bridge separate the two tasks. Every tree avoids
+the loop and contains the bridge. An odd containing count forbids
+requiring the loop, and the optimum requires the negative bridge.
+
+### Contracting a block instead of computing a dual
+
+Let A have r independent rows and n labelled columns over a field.
+Let P zero the coordinates in S, the set of negative-cost labels.
+To optimize odd containing counts over the binary field, use the
+dependency space of A in place of its row space. The
+[symmetric block](../../Applications/Matroid/DependencyBlock.lean)
+works over any field. Adjoin the labelled unit columns on the right.
+
+```text
+[ 0  A | 0 ]
+[ Aᵀ P | I ]
+```
+
+A row combination with coefficients (y,x) vanishes on the left block
+exactly when Ax = 0 and Aᵀy = −Px. The first equation says x is a
+dependency. The second has a solution precisely when Px is orthogonal
+to all dependencies, by double orthogonality. This makes x a member of
+the masked radical. Full row rank gives uniqueness of y. The remaining
+columns read x, so a combination vanishing everywhere is zero.
+
+For [either block construction](../../Applications/Matroid/GramContraction.lean),
+a set D of labels spans after contraction precisely when no nonzero
+row vanishes on the block and on D. This is injectivity of restriction
+to D on the projected row space. Consequently the contraction represents
+its coordinate matroid. The executable scan for containing masks thus
+selects the same labels as a Gram scan given any spanning dual matrix
+with that row space, including at ties. The storage enumeration and the
+covering list that orders ties are separate arguments.
+
+The block scan has r+n rows and r+2n columns before any repeated visits.
+A dual Gram scan has n−r rows and 2n−r columns. For systematic columns
+[I D] the [direct dual](../../Examples/MatroidContainingMask.lean)
+[−Dᵀ I] needs no elimination. The example checks its row space and
+compares both executions with signed costs on 16 labels.
+
+| Rank | Block median (ms) | Direct dual median (ms) |
+| ---: | ---: | ---: |
+| 4 | 14.37 | 17.87 |
+| 8 | 21.63 | 9.08 |
+| 12 | 29.73 | 2.79 |
+
+These are Lean 4.35 interpreter measurements on dalco. After building
+the example, run the following file with `lake env lean --run`.
+Read the input afresh on each iteration. Reusing a pure call on a
+fixed argument allowed reuse of its result and timed only clock reads.
+The sixth sorted sample of eleven gives the median in nanoseconds.
+These data include forming the Gram entries. They exclude finding and
+normalizing an initial basis for unsystematic input, the subject of #1375.
+
+```lean
+import Examples.MatroidContainingMask
+open Examples.MatroidContainingMask
+def main : IO Unit := do
+  for (r,s) in [(4,12),(8,8),(12,4)] do
+    for b in [true,false] do
+      let answer := run r s b
+      let input ← IO.mkRef (r,s,b)
+      let mut timings := #[]
+      for _ in [:11] do
+        let (a,c,t) ← input.get
+        let start ← IO.monoNanosNow
+        let actual := run a c t
+        let finish ← IO.monoNanosNow
+        unless answer == actual do throw <| IO.userError "unstable result"
+        timings := timings.push (finish - start)
+      IO.println (r,s,b,answer,timings.qsort (· < ·))
+```
 
 ### Binary masks and duality
 
