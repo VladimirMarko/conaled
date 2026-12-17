@@ -34,6 +34,14 @@ theorem signedComplement_strong_iff :
   refine ⟨fun h => ?_, fun h => h.signedComplement a⟩
   simpa only [signedComplement_twice] using h.signedComplement ((Equiv.sumComm _ _).trans a)
 
+theorem native_signedComplement [Finite E] (hp : p.Weak) :
+    (p.signedComplement a).native (hp.signedComplement a) = (p.native hp)✶ := by
+  apply _root_.Matroid.ext_isBase
+  · simp
+  intro B _
+  rw [_root_.Matroid.dual_isBase_iff (by simp),PluckerCoordinates.native_ground,
+    native_isBase,native_isBase,signedComplement_isBase,
+    show (Set.univ : Set E) \ B = Bᶜ by ext; simp]
 end PluckerCoordinates
 
 variable [Fintype E] [Fintype D]
@@ -87,12 +95,7 @@ theorem native_dual (P : WeakCoefficientMatroid F E r) : P.dual.native = P.nativ
   | _ p =>
     change (p.val.signedComplement (orderFor p.val)).native
       (p.property.signedComplement _) = (p.val.native p.property)✶
-    apply _root_.Matroid.ext_isBase
-    · simp
-    intro B _
-    rw [_root_.Matroid.dual_isBase_iff (by simp),PluckerCoordinates.native_ground,
-      native_isBase,native_isBase,signedComplement_isBase,
-      show (Set.univ : Set E) \ B = Bᶜ by ext; simp]
+    exact PluckerCoordinates.native_signedComplement _ _ _
 
 theorem dual_map (f : Hom F G) (P : WeakCoefficientMatroid F E r) :
     (map f P).dual = map f P.dual := by

@@ -59,7 +59,9 @@ private theorem deletion (i : Fin (s+2)) :
     Fin.sign_cycleRange,map_pow,show InitialTract.signMap (F := F) (-1) = Tract.epsilon from
       InitialTract.evaluateMonoid_epsilon]
 
-private theorem insertion (j : Fin (r+2)) :
+/-- Inserting a long-tuple label into the complementary tail recovers
+the signed deletion coordinate up to one fixed orientation. -/
+theorem insertion (j : Fin (r+2)) :
     p.signedComplement a (Fin.cons (e (Sum.inl j)) (e ∘ Sum.inr)) =
       orientation a ((shift (r+1) s).symm.trans e) * Tract.epsilon ^ j.val *
         p ((e ∘ Sum.inl) ∘ j.succAbove) := by

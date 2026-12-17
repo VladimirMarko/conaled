@@ -231,36 +231,37 @@ transport, give native duality and invert label weights.
 [`tractDual_eq_dual`](../../Applications/Matroid/ComplementAnnihilator.lean)
 compares with the field annihilator.
 
-The following is a proposed derivation for weak coordinates on a finite
-ground containing all labels. The coefficient-level equivalence is still to be formalized.
+For weak coordinates on a finite labelled ground the
+[formal comparison](../../Applications/Matroid/SignatureOrthogonality.lean)
+identifies `Bounded m` with orthogonality of the associated circuit
+and cocircuit signatures on overlaps of size at most m.
 
-1. [#1299](https://github.com/VladimirMarko/conaled/issues/1299) can sharpen
-   the realization using [Baker and Bowler, proof of Lemma 4.7, p. 26](https://arxiv.org/pdf/1709.09707#page=26).
-   For e in C ∩ K extend C ∖ {e} to a basis B avoiding K ∖ C.
-   This is possible since K ∖ C is coindependent. Dually extend
-   K ∖ {e} to a dual basis D avoiding B ∖ K, which is independent
-   in the original matroid. For I = B ∪ {e} and J = E ∖ (D ∪ {e}),
-   now **I ∖ J = C ∩ K = L**. The avoidance conditions exclude all
-   extra labels, regardless of intersection size.
-2. For the circuit side of [#1286](https://github.com/VladimirMarko/conaled/issues/1286)
-   normalize a circuit at e. For f distinct in C, take a basis
-   (f,b) extending C ∖ {e}. Prove X(f)/X(e) = ε p(e,b)/p(f,b)
-   independent of extension by three-term relations along basis
-   exchanges. Apply this to the signed complement to obtain the
-   cocircuits of the original system.
-   See [Lemma 4.5 and Definition 4.6, p. 25](https://arxiv.org/pdf/1709.09707#page=25).
-   [`scalarEquivalent_iff_ratios`](../../Applications/Matroid/ProjectiveRatios.lean)
-   supplies projective uniqueness once every replacement ratio,
-   including zero, is recovered.
-3. At any surviving pivot compare each signed product divided by
-   the pivot product with X(f)Y(f)/(X(e)Y(e)). Then nullity transfers
-   by unit scaling. Compare [equations (4.8)–(4.12), pp. 26–27](https://arxiv.org/pdf/1709.09707#page=26).
-   For m ≥ 3 this should identify `Bounded m` with (DP3)ₘ by step 1.
-   In the reverse direction L ⊆ I ∖ J suffices. In fact the argument
-   would give nullity whenever at most m products survive. This
-   conclusion depends on the signatures and weak support. Constructing
-   coordinates from abstract dual pairs still requires consistency
-   around cycles of basis exchanges.
+1. [Compatible bases](../../Applications/Matroid/IntersectionRelations.lean)
+   realize each nonempty intersection as the entire indexing difference.
+   As in [Baker and Bowler, proof of Lemma 4.7, p. 26](https://arxiv.org/pdf/1709.09707#page=26),
+   extend C ∖ {e} to a basis B avoiding K ∖ C. In the dual extend
+   K ∖ {e} to a basis D avoiding B ∖ K. For I = B ∪ {e} and
+   J = E ∖ (D ∪ {e}) we have I ∖ J = C ∩ K.
+2. The [normalized replacements](../../Applications/Matroid/CocircuitChart.lean)
+   give cocircuit vectors. Applying them to the signed complement
+   gives circuit vectors. Short relations transport the ratios across
+   basis exchanges, so any two vectors on the same support in either
+   family differ by a unit. Compare [Lemma 4.5 and Definition 4.6, p. 25](https://arxiv.org/pdf/1709.09707#page=25).
+3. Complete the injective long tuple to an ordering of the ground.
+   In the complementary system prepend a varying label to the remaining
+   tuple. In the original system prepend the same label to the short
+   tuple. The [product of these two entries](../../Applications/Matroid/CircuitVectors.lean)
+   is the corresponding signed term times a fixed unit, with zeros
+   outside the long tuple. Dividing by a contributing pivot gives the
+   product of normalized entries as in [equations (4.8)–(4.12), pp. 26–27](https://arxiv.org/pdf/1709.09707#page=26).
+   The fixed-unit identity also covers all-zero families.
+
+Compatible bases give the forward implication. For the reverse
+implication only contributing labels matter. In positive rank
+`bounded_iff_termSupport` shows that even a relation with a larger
+indexing difference is null when at most m labels contribute.
+Reconstructing coordinates from abstract signatures still requires
+[consistency around basis exchanges](https://github.com/VladimirMarko/conaled/issues/1323).
 
 The search for [#1296](https://github.com/VladimirMarko/conaled/issues/1296)
 covered isodistance, lower matroids, signed greedy, relative bicycles,
