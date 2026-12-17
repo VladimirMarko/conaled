@@ -614,6 +614,38 @@ involution conventions above. The [examples](../../Examples/MatroidModularElimin
 check signed cancellation, zero and full rank including the empty
 ground, and strict gaps at every cutoff from two onward.
 
+### Transport of primitive circuit vectors
+
+The [primitive correspondence](../../Applications/Matroid/ModularTransport.lean)
+works without a chosen enumeration. Each input supplies the rank bound
+needed to order the ground into two blocks. The resulting equivalence
+agrees with every such ordering. Relabelling precomposes the vectors
+by the inverse bijection. A coefficient map sends the vectors entrywise
+and then takes every unit multiple over the target. These operations
+respect identity and composition and commute with label rescaling,
+transporting the label units as well.
+
+Multiplying each minor by the product of its label units changes a
+[replacement ratio](../../Applications/Matroid/SignatureRescaling.lean)
+by the factor t(e)/t(bᵢ). The denominator is common to the whole row
+and is absorbed by unit saturation. Thus cocircuits acquire the factors
+t(e). Signed complementation replaces them by their inverses for
+circuits, up to a common unit which again disappears. The two factors
+cancel in each product and preserve supports. Rescaling and relabelling
+therefore preserve and reflect every modular elimination cutoff.
+Coefficient change preserves all cutoffs. In the [six-label example](../../Examples/MatroidCircuitTransport.lean)
+the map from the counting tract to Krasner restores four-term
+elimination on the same support matroid. The map is injective on
+values. Krasner allows the additional null sum with four nonzero terms.
+
+Already for a saturated minimal family the [fixed-point test](../../Applications/Matroid/CircuitStabilizer.lean)
+requires constancy of t on the support of each vector. A diagonal change
+leaves the support unchanged, so minimality makes the result proportional
+to the original. Conversely a constant factor on each support can be
+absorbed separately. For primitive modular circuits this criterion
+agrees with constancy on exchange components. The stabilizer subgroup
+is unchanged under projective reconstruction.
+
 ### Binary representation and parity
 
 For a finite matroid, give a tuple of native rank value one exactly
@@ -1942,7 +1974,7 @@ The five substantive #737 components remain owned here:
 | Coefficients and GP transport | General repeated-tuple zero/two-term reduction without additive closure; finish ambient relabelling and rank transport for labelled families. Fixed-ground weak and strong projective objects carry the label action. Weak/strong coefficient maps and fixed-ground relabelling/rank transport are now supplied; characteristic-two and rank-three maximal-minor controls are checked. |
 | Labelled Krasner recovery | Both weak and strong labelled equivalences, inverse laws and native support are proved, including weak/strong coincidence. Strong recovery has explicit standard-constructor/observable compatibility. Extend the remaining relabelling/transport API consistently with these results. |
 | Field recovery | The strong arbitrary-rank equivalence, every-minor chart reconstruction, both inverse laws, chart/basis independence and RingHom scalar-extension naturality are proved. The column-kernel/row-space comparison, dependency quotient and native quotient-rank Grassmannian bridge with explicit rank bound are now proved, with convention and boundary controls. Weak-field coincidence, reconstruction from single replacements and weak subspace recovery are proved above. Arbitrary null-preserving coefficient Homs between ordinary field instances now satisfy scalar-extension naturality through the ring-Hom comparison. |
-| Generalized circuits | The signature-pair and circuit expansion presentations agree on a given support matroid. Primitive modular elimination recovers ordinary supports and agrees at every expansion cutoff. Compare transport directly on primitive presentations. |
+| Generalized circuits | The signature-pair and circuit expansion presentations agree on a given support matroid. Primitive modular elimination recovers ordinary supports and agrees at every expansion cutoff. Primitive transport now computes the actual circuit sets and their stabilizers. |
 | Coefficient comparison | Ordinary-ring Hom recovery and the actual universal null-equation quotient, its Hom universal property and natural ring recovery are proved. Free pointed sums, positive embedding/extraction, the Hom adjunction/full faithfulness, finite null/GP reflection, coefficient round trips and independent natural ring-route comparison are now proved. Initiality for the signed tract and initial band, their additive-closure comparison, and an actual ordinary-null-ideal/fusion counterexample are now proved. No general reversible recovery or recovery of arbitrary ambient blueprint data is claimed. |
 
 The explicitly permitted sign/oriented and tropical/valuated successors also retain their full model, correspondence and pushforward obligations. Sign nullity must admit the all-zero relation for a nonzero loop-containing Plücker vector. The tropical model above uses multiplicative maxima. Its valuation maps supply field pushforwards. A general comparison with valuated matroid axioms remains open. Neither successor is discharged by the present coefficient records. Scheme geometry is not a prerequisite for any of this algebraic work.
