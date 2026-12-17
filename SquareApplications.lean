@@ -1540,6 +1540,7 @@ import Examples.MatroidOddTrees
 import Examples.MatroidContainingMask
 import Examples.MatroidComputedDual
 import Examples.MatroidErasure
+import Examples.MatroidShortNull
 import Examples.MatroidHomogeneous
 import Examples.SubmodularRank
 import Examples.CircuitElimination

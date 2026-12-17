@@ -2141,6 +2141,37 @@ recovers cross ratio two before erasure to Krasner.
 Normalization removes common scaling. Elementwise rescaling is still
 visible to this functor.
 
+### Ordinary generation by short null sums
+
+Given an idyll F, keep its group with zero and take finite sums of
+its null sums with at most three nonzero terms. Each summand can
+already be scaled and padded with zeros. Removing one zero from a
+sum removes it from one summand. This [ordinary closure](../../Applications/Matroid/ShortNull.lean)
+therefore gives an idyll with exactly the original short relations.
+Maps from it to any band correspond to multiplicative maps with zero
+preserving the short relations of F.
+
+The identity into F induces a [bijection of weak projective
+points](../../Applications/Matroid/ShortPlucker.lean). For injective
+tuples the nonzero term count is bounded by the size of the indexing
+difference. Repeated tuples are covered by alternation. Thus short
+preservation suffices for the three-term test, and the bases are
+unchanged. A multiplicative map preserving short sums acts on weak
+points by lifting along this bijection and then using a full map.
+For a full coefficient map this agrees with the existing action.
+
+The [rational example](../../Examples/MatroidShortNull.lean) takes the
+three standard vectors, their sum, (0, 1, −1) and (1, −1, 0). With the
+first four columns in the long tuple and the last two in the short
+tuple, the four signed products of minors are 1, 1, 1 and −3. A sum
+assembled by ordinary addition would contain a nonempty short null
+subsum. Checking every submultiset rules this out. The weak lift fails
+the long relation, although its image over the rationals is strong.
+Fusion restores this particular relation by cancelling −2 and 2
+between (−2, 1, 1) and (2, 1, −3). The map characterization above
+uses ordinary ideal generation. It makes no identification with
+fusion closure or generation of an order by ternary relations.
+
 ### Universal strong idyll
 
 For a nontrivial band B, [adjoin zero to its group of units](../../Applications/Matroid/UnitIdyll.lean).
