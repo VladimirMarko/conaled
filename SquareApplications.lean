@@ -1514,6 +1514,7 @@ import Examples.MatroidComplementRelations
 import Examples.MatroidTractDuality
 import Examples.MatroidComplementAnnihilator
 import Examples.MatroidExecutableGreedy
+import Examples.MatroidExecutableMask
 import Examples.MatroidHomogeneous
 import Examples.SubmodularRank
 import Examples.CircuitElimination

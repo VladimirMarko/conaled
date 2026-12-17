@@ -693,8 +693,29 @@ extensions. With a dependent prefix the scan keeps an independent sublist.
 The constrained optimality guarantee requires independence. The
 [binary examples](../../Examples/MatroidExecutableGreedy.lean) include
 negative weights, ties, zero columns and zero rows. The executable path
-takes no classical oracle. Computing the optimal mask from the Gram
-matrix and the original columns is tracked in #1314.
+takes no classical oracle. The [mask solver](../../Applications/Matroid/ExecutableMask.lean)
+uses this same executable scan.
+
+For a spanning configuration v, form the Gram matrix G outside the
+negative labels. A row is the evaluation of a linear form L on v.
+Its masked pairing with each generating row is exactly the value of
+L on the corresponding Gram column. Thus a nonzero radical vector
+vanishes on D precisely when the Gram columns together with v on D
+fail to span. The [coordinate matroid of the radical](../../Applications/Matroid/GramContraction.lean)
+therefore agrees with the contraction of the Gram block in the augmented
+configuration, pulled back to the original label type.
+
+[Scanning that block first](../../Applications/Matroid/ContractScan.lean)
+retains a basis of its span even if the block is singular. A subsequent
+independence test is then precisely a test in the contraction. Process
+the original labels in stable order of absolute cost, and toggle the
+retained original labels in the initial negative mask. The resulting
+set agrees with the abstract greedy mask even at ties. Repeated labels
+count only once in the Gram sum. For binary columns, the output
+minimizes signed cost among masks leaving an odd number of original
+bases. The [examples](../../Examples/MatroidExecutableMask.lean)
+include a negative loop and a singular Gram block requiring a change
+at zero cost.
 
 For [odd counts on finite full binary ground](../../Applications/Matroid/BinaryOptimization.lean),
 use the dual circuit span for forbidden labels and the circuit span
