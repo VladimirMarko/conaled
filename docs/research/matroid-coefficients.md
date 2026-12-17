@@ -1513,6 +1513,53 @@ side gives a pairing of three, whereas halving it preserves zero.
 Both choices have the same native support, so support alone cannot
 verify the projective law.
 
+### Removing a label over a tract
+
+On a finite set of labels, [the minor operations](../../Applications/Matroid/TractMinors.lean)
+take values on the subtype of labels different from e (#1294).
+Their signatures specify the resulting rank in each case.
+
+| Operation | Hypothesis | Coordinate on tuple x | Rank |
+|---|---|---|---|
+| `delete` | e is not a coloop | p(x) | unchanged |
+| `contract` | e is a nonloop | p(e,x) | lower by one |
+| `deleteColoop` | e is a coloop | p(e,x) | lower by one |
+| `contractLoop` | e is a loop | p(x) | unchanged |
+
+Here x is read in the original ground by the subtype inclusion.
+A nonloop belongs to a basis, hence the original rank is positive.
+For the two rank-lowering operations write that rank as r+1.
+[Native support](../../Applications/Matroid/MinorSupport.lean) is the
+Mathlib deletion or contraction transported along the inclusion by
+`onRemaining`. This removes the old ambient slot even for a loop.
+
+[Restriction](../../Applications/Matroid/RestrictCoordinates.lean)
+works on any set containing a basis. Inclusion preserves the difference
+of the two tuple ranges and its cardinality. Basis exchange stays within
+the two retained bases. For [insertion](../../Applications/Matroid/InsertCoordinates.lean),
+extend the two-block order on the remaining labels by placing e first
+in the left block. Comparing two extended orders gives the old
+permutation with one fixed point, so its sign is unchanged. Consequently
+the signed complement of the inserted coordinates equals the restriction
+of the signed complement, even before taking the projective quotient.
+Duality now transfers every set-difference bound, as well as weak and
+strong validity, from restriction to insertion.
+
+[Weak](../../Applications/Matroid/WeakMinors.lean) and
+[strong](../../Applications/Matroid/StrongMinors.lean) projective
+operations commute with coefficient changes and restrict label weights.
+The extra factor at e in an inserted tuple is a common scalar.
+[Projective duality](../../Applications/Matroid/MinorDuality.lean)
+interchanges the operations. The parameter of `dualAt` witnesses that
+the two ranks add up to the cardinality of the relevant ground.
+
+In the [sign example](../../Examples/MatroidTractMinors.lean),
+contracting the loop of (1,±1,0) leaves two parallel labels. The two
+outputs have the same support but opposite relative signs. Contracting
+the coloop in the dual example retains the distinction too. The last
+coloop and its dual loop give the empty ground. Comparison with
+puncturing and shortening actual linear codes belongs to #1380.
+
 ### Simultaneous positive supports
 
 For a subspace over a linearly ordered field, [positiveSupport](../../Applications/Matroid/PositiveSupport.lean)

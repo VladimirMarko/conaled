@@ -1533,6 +1533,7 @@ import Examples.MatroidSignatureOrthogonality
 import Examples.MatroidSignedComplement
 import Examples.MatroidComplementRelations
 import Examples.MatroidTractDuality
+import Examples.MatroidTractMinors
 import Examples.MatroidComplementAnnihilator
 import Examples.MatroidExecutableGreedy
 import Examples.MatroidExecutableMask
