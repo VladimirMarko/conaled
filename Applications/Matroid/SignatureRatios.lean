@@ -115,6 +115,22 @@ def ratio (M : _root_.Matroid E) (Y : Set (E → F)) (A : Set E) (x y : E) : F :
 
 variable [NullRelation F] [Tract F] [Fintype E]
 
+/-- A single two-term null product determines the exchange ratio. -/
+theorem Exchange.ratio_eq (e : Exchange M A B x y) {u v : E → F}
+    (hc : support u = M.fundCircuit y A) (hk : support v = M.fundCocircuit x A)
+    (hn : NullFamily (fun i => u i * v i)) :
+    v y / v x = Tract.epsilon * (u x / u y) := by
+  have hi : support u ∩ support v = {x,y} := by rw [hc,hk,e.inter]
+  have hx : v x ≠ 0 := by change x ∈ support v; rw [hk]; exact M.mem_fundCocircuit _ _
+  have hy : u y ≠ 0 := by change y ∈ support u; rw [hc]; exact M.mem_fundCircuit _ _
+  have hz (i : E) (hix : i ≠ x) (hiy : i ≠ y) : u i * v i = 0 := by
+    by_contra h
+    have hm : i ∈ support u ∩ support v := ⟨left_ne_zero_of_mul h,right_ne_zero_of_mul h⟩
+    rw [hi] at hm
+    simp [hix,hiy] at hm
+  have h := (Tract.nullFamily_pair_iff _ e.ne hz).mp hn
+  rw [← mul_div_assoc, div_eq_div_iff hx hy, mul_comm (v y), h, mul_assoc]
+
 structure SignaturePair (M : _root_.Matroid E) (X Y : Set (E → F)) : Prop where
   circuits : IsSignature M.IsCircuit X
   cocircuits : IsSignature M.IsCocircuit Y
@@ -128,17 +144,8 @@ theorem ratio_eq (e : Exchange M A B x y) {u v : E → F}
     (hu : u ∈ X) (hv : v ∈ Y) (hc : support u = M.fundCircuit y A)
     (hk : support v = M.fundCocircuit x A) :
     v y / v x = Tract.epsilon * (u x / u y) := by
-  have hi : support u ∩ support v = {x,y} := by rw [hc,hk,e.inter]
-  have hx : v x ≠ 0 := by change x ∈ support v; rw [hk]; exact M.mem_fundCocircuit _ _
-  have hy : u y ≠ 0 := by change y ∈ support u; rw [hc]; exact M.mem_fundCircuit _ _
-  have hn := p.orthogonal u hu v hv (by rw [hi,ncard_pair e.ne])
-  have hz (i : E) (hix : i ≠ x) (hiy : i ≠ y) : u i * v i = 0 := by
-    by_contra h
-    have hm : i ∈ support u ∩ support v := ⟨left_ne_zero_of_mul h,right_ne_zero_of_mul h⟩
-    rw [hi] at hm
-    simp [hix,hiy] at hm
-  have h := (Tract.nullFamily_pair_iff _ e.ne hz).mp hn
-  rw [← mul_div_assoc, div_eq_div_iff hx hy, mul_comm (v y), h, mul_assoc]
+  apply e.ratio_eq hc hk
+  exact p.orthogonal u hu v hv (by rw [hc,hk,e.inter,ncard_pair e.ne])
 
 theorem ratio_circuit (e : Exchange M A B x y) {u : E → F}
     (hu : u ∈ X) (hc : support u = M.fundCircuit y A) :

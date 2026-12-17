@@ -1,6 +1,6 @@
 # Finite null coefficients and labelled Krasner recovery
 
-This is an implementation checkpoint for [#737](https://github.com/VladimirMarko/conaled/issues/737), following the [framework comparison](f1-framework-comparison.md). It supplies coefficient laws, Grassmann–Plücker coordinates, derived native support, the full weak and strong Krasner equivalences with labelled finite matroids, the arbitrary-rank weak and strong field/subspace equivalences, and separating examples. It also supplies natural ordinary-ring recovery from the actual universal null-equation quotient. The positive ordered-blueprint comparison and its independently constructed ring-route equivalence are also proved. The initial tract and band universal properties, additive-completion comparison and ordinary-null-ideal/fusion separation are now proved. Circuit-only axioms, remaining transport and sign/tropical successors remain required work in #737.
+This is an implementation checkpoint for [#737](https://github.com/VladimirMarko/conaled/issues/737), following the [framework comparison](f1-framework-comparison.md). It supplies coefficient laws, Grassmann–Plücker coordinates, derived native support, the full weak and strong Krasner equivalences with labelled finite matroids, the arbitrary-rank weak and strong field/subspace equivalences, and separating examples. It also supplies natural ordinary-ring recovery from the actual universal null-equation quotient. The positive ordered-blueprint comparison and its independently constructed ring-route equivalence are also proved. The initial tract and band universal properties, additive-completion comparison and ordinary-null-ideal/fusion separation are now proved. Primitive modular elimination, remaining transport and sign/tropical successors remain required work in #737.
 
 [Minimum changes and bounded Grassmann–Plücker relations](matroid-minima-and-relation-bounds.md)
 compares the optimization results with lower matroids and relative bicycle
@@ -513,6 +513,50 @@ Relabeling simply transports the entries. The [examples](../../Examples/MatroidS
 check opposite signs on parallel elements, a failed exchange into a loop,
 rank zero, full rank and the empty ground. Deriving a second signature
 from circuit elimination alone is a further question.
+
+### When the circuits determine a partner
+
+Fix the ordinary support matroid on full finite labels and a circuit
+signature over a tract. For a basis B and outside label y normalize
+the fundamental circuit Cᵧ to one at y. The [row](../../Applications/Matroid/FundamentalRows.lean)
+at x in B is one at x, zero on the rest of B and ε Cᵧ(x) at each y
+outside B. Its support is the fundamental cocircuit. Any partner
+orthogonal through two labels must give this very row when normalized
+at x. Indeed, on each legal exchange the product with Cᵧ has precisely
+two contributing terms. Thus if the rows pass the two-label test they
+already agree up to scale on each support. Their unit multiples give
+the unique partner.
+
+For [bounded expansion](../../Applications/Matroid/CircuitExpansion.lean)
+test a circuit u only when fewer than m support labels lie outside B.
+At each position x require nullity of u(x) together with the terms
+ε u(y) Cᵧ(x) for y outside B. The outside positions give opposite pairs
+automatically. On B this is the row product. This convention matches
+the unrestricted formula in [Baker and Bowler, Theorem 3.12 and Remark 3.13](https://arxiv.org/pdf/1709.09707#page=16).
+
+At every cutoff m ≥ 3 the expansion test is equivalent to testing
+all intersections of size at most m with the rows. One direction
+counts the pivot and the outside labels. Conversely, the fundamental
+circuits at one basis have at most two labels outside any adjacent
+basis. This compares presentations of the same cocircuit across one
+exchange. Change the pivot first if necessary, then exchange the other
+basis labels toward the target, keeping the same cocircuit. Now use a
+basis adapted to the circuit and cocircuit. Its outside labels in the
+circuit are exactly their intersection with the pivot removed. This
+argument for ratio independence uses the expansion condition directly.
+[Baker and Bowler, Theorem 4.15](https://arxiv.org/pdf/1709.09707#page=29)
+start instead with modular elimination.
+
+The [projective equivalences](../../Applications/Matroid/CircuitCorrespondence.lean)
+therefore require only the circuit signature on the given matroid.
+The weak test allows at most two outside labels. The strong test has
+no bound. At m = 2 the expansion condition is automatic, since the
+circuit is already fundamental. A [rational example](../../Examples/MatroidCircuitExpansion.lean)
+on three parallel labels separates this condition from the two-label
+row test. Equal entries on each pair would require three nonzero
+cocircuit entries to be pairwise opposite. For every m ≥ 3 the uniform
+obstructions transfer to strict gaps between successive expansion tests.
+The comparison with primitive modular elimination remains separate.
 
 ### Binary representation and parity
 
@@ -1776,7 +1820,7 @@ The invariant excludes the count vector `(3,1)`. Thus `four_not_null` proves tha
 - Every minor of the rational U₂,₄ configurations is reconstructed by the public chart API. Their distinct projective classes give distinct actual subspaces. Field recovery checks empty/rank-zero and full-rank subspaces, and rejects rank four on three labels. Scalar-extension checks use arbitrary target-field multiples and the RingHom naturality law.
 - The nonadditive tract control uses the public primitive laws and rejects an unintended band instance.
 
-These examples use the public constructors and recovery equivalences. The circuit-only presentation remains open.
+These examples use the public constructors and recovery equivalences. The comparison with primitive modular elimination remains open.
 
 ## Sources and conventions
 
@@ -1795,7 +1839,7 @@ The five substantive #737 components remain owned here:
 | Coefficients and GP transport | General repeated-tuple zero/two-term reduction without additive closure; finish ambient relabelling and rank transport for labelled families. Fixed-ground weak and strong projective objects carry the label action. Weak/strong coefficient maps and fixed-ground relabelling/rank transport are now supplied; characteristic-two and rank-three maximal-minor controls are checked. |
 | Labelled Krasner recovery | Both weak and strong labelled equivalences, inverse laws and native support are proved, including weak/strong coincidence. Strong recovery has explicit standard-constructor/observable compatibility. Extend the remaining relabelling/transport API consistently with these results. |
 | Field recovery | The strong arbitrary-rank equivalence, every-minor chart reconstruction, both inverse laws, chart/basis independence and RingHom scalar-extension naturality are proved. The column-kernel/row-space comparison, dependency quotient and native quotient-rank Grassmannian bridge with explicit rank bound are now proved, with convention and boundary controls. Weak-field coincidence, reconstruction from single replacements and weak subspace recovery are proved above. Arbitrary null-preserving coefficient Homs between ordinary field instances now satisfy scalar-extension naturality through the ring-Hom comparison. |
-| Generalized circuits | The weak and strong correspondences for pairs of signatures are proved above. Derive the primitive circuit-only predicates and their equivalence with the two signature presentations. |
+| Generalized circuits | The signature-pair and circuit expansion presentations agree on a given support matroid. Compare with primitive modular elimination and derive ordinary supports from the primitive axioms. |
 | Coefficient comparison | Ordinary-ring Hom recovery and the actual universal null-equation quotient, its Hom universal property and natural ring recovery are proved. Free pointed sums, positive embedding/extraction, the Hom adjunction/full faithfulness, finite null/GP reflection, coefficient round trips and independent natural ring-route comparison are now proved. Initiality for the signed tract and initial band, their additive-closure comparison, and an actual ordinary-null-ideal/fusion counterexample are now proved. No general reversible recovery or recovery of arbitrary ambient blueprint data is claimed. |
 
 The explicitly permitted sign/oriented and tropical/valuated successors also retain their full model, correspondence and pushforward obligations. Sign nullity must admit the all-zero relation for a nonzero loop-containing Plücker vector. The tropical model above uses multiplicative maxima. Its valuation maps supply field pushforwards. A general comparison with valuated matroid axioms remains open. Neither successor is discharged by the present coefficient records. Scheme geometry is not a prerequisite for any of this algebraic work.
