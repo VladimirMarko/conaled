@@ -1232,6 +1232,63 @@ opposite symbols. On this pair, shortening to one label gives zero
 while puncturing to it retains a nonzero word. The repeated erasure
 list (0,1,0) with two identical check rows has ambiguity dimension one.
 
+### Minimal states across a code cut
+
+Fix a linear code C over a field and partition the labels into S and T.
+Read S first. Write P(S) for the projection of C to S and D(S) for
+the shortened code there. The [state space](../../Applications/Matroid/CodeState.lean)
+is P(S) / D(S). Two feasible partial words sharing even one continuation
+differ by a word whose extension by zero lies in C. Conversely adding
+such a word preserves every completion. Thus the quotient identifies
+exactly the feasible prefixes with equal sets of continuations.
+An infeasible prefix has empty continuation set. The total observation
+returns `none` for it and `some` of a quotient class otherwise.
+
+[Complementary states](../../Applications/Matroid/CodeConnectivity.lean)
+are linearly equivalent by pairing the two states of the same word.
+For any linear check H with kernel C, the [partial syndrome](../../Applications/Matroid/CodeSyndrome.lean)
+applies H to the extension by zero of a feasible prefix. Its kernel
+on P(S) is D(S), so its reachable image represents the quotient.
+The complementary contribution is its negative. Redundant check
+rows need no special treatment.
+
+On finite labels the state dimension is
+
+```
+dim P(S) − dim D(S) = dim P(S) + dim P(T) − dim C
+                     = r(S) + r(T) − r(E).
+```
+
+Here r is rank in the coordinate matroid. Duality exchanges shortening
+and puncturing with orthogonal complements, preserving the dimension
+difference. We use [Kashyap’s connectivity convention](https://arxiv.org/pdf/0705.1384#page=4)
+with no additive constant.
+
+For an ordering of all labels, a [trellis](../../Applications/Matroid/CodeTrellis.lean)
+accepts words labelling complete paths. At each cut choose a path for
+one word per quotient class. If two paths share a vertex there, joining
+the first prefix to the second suffix gives an accepted word. This
+forces equality of their states, even in a nondeterministic trellis.
+Conversely, take the quotient spaces themselves as vertices and keep
+the edges witnessed by codewords. A path prefix can be completed by
+any codeword through its last vertex, by induction using the same
+joining criterion. Thus local edges introduce no extra words. The
+endpoint stages each have one vertex and the next vertex is unique
+given a vertex and a symbol whenever that transition exists.
+
+This gives the [optimal peak vertex count](../../Applications/Matroid/CodeTrellisWidth.lean)
+q^w over a field of q elements, where w is the maximum connectivity
+of a prefix in the specified order. It counts feasible vertices and
+uses missing transitions for rejection. Compare [Forney, §10.2.2](https://ocw.mit.edu/courses/6-451-principles-of-digital-communication-ii-spring-2005/bb895c1dee9ce0b39d6846e0aa984981_MIT6_451S05_FullLecNotes.pdf#page=136)
+on simultaneous minimality. Optimizing the order and running a
+decoder are separate questions.
+
+[The binary repetition example](../../Examples/MatroidCodeTrellis.lean)
+uses two identical parity checks. Its two middle states are necessary.
+At the end both valid words occupy one state and a nonconstant word
+is rejected. Other examples test the empty path, a loop, a coloop
+and a cut separating parallel labels.
+
 ### Binary masks and duality
 
 For [odd counts on finite full binary ground](../../Applications/Matroid/BinaryOptimization.lean),

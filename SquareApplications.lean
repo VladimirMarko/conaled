@@ -1542,6 +1542,7 @@ import Examples.MatroidContainingMask
 import Examples.MatroidComputedDual
 import Examples.MatroidErasure
 import Examples.MatroidCodeMinors
+import Examples.MatroidCodeTrellis
 import Examples.MatroidShortNull
 import Examples.MatroidWeakIdyll
 import Examples.MatroidWeakFoundation
