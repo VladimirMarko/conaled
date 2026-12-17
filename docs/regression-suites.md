@@ -229,6 +229,10 @@ Run `bash experiments/expressions/emitted/replay.sh` for changes to
 the [emitted zip bodies](research/language-programme/projects/emitted.md),
 selected branch compiler or typed stack instructions. This includes
 the open sequence pipeline replay.
+For [derived pull code](research/language-programme/projects/typedpull.md#replay),
+run `bash experiments/expressions/typedpull/replay.sh` after changing typed
+loops, observation selection, transition lowering or replay. This includes
+the direct replay and the two new independent source checks.
 For [finite policy comparisons](research/language-programme/projects/visibility.md#replay-and-work),
 pass both stream output directories to the visibility replay after changes
 to those policies, finite generation, explanations or continuation answers.
