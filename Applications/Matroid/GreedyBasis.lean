@@ -12,7 +12,8 @@ variable {E : Type*} {M : _root_.Matroid E} {I B : Set E} {e : E}
 def greedyScan (M : _root_.Matroid E) [DecidablePred M.Indep] (I : Set E) (xs : List E) : Set E :=
   xs.foldl (fun A i ↦ if M.Indep (insert i A) then insert i A else A) I
 
-private theorem exchange_into (hb : M.IsBase B)
+/-- Insert an element while preserving a prescribed independent part of the basis. -/
+theorem exchange_into (hb : M.IsBase B)
     (he : M.Indep (insert e I)) (hn : e ∉ B) :
     ∃ f ∈ B \ I, M.IsBase (insert e (B \ {f})) := by
   obtain ⟨C,hc,hs⟩ := he.exists_isBase_superset

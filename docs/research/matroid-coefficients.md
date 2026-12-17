@@ -409,6 +409,48 @@ two directions. The [six-label example](../../Examples/MatroidSignatureOrthogona
 fails at four but passes after change to Krasner. Coefficient change
 preserves each bound and can make additional products null.
 
+### Integrating exchange ratios
+
+For reconstruction, suppose one ordered listing has been chosen per
+basis. The ratios between listings must fit together before they can
+define coordinates. The [basis graph result](../../Applications/Matroid/BasisGraph.lean)
+(#1323) treats this question for arbitrary group labels w. A potential p
+satisfies p(A) w(A,B) = p(B). Reversing an edge must invert its label.
+On a triangle the product of two successive labels must give the third
+edge from start to finish. On a square without diagonals the two routes
+between opposite vertices must agree. These conditions suffice. The
+product along every closed walk is one, in traversal order, and changing
+the initial value multiplies all basis values on the left by one common
+group element. The graph uses sets as vertices with nonbases isolated.
+Uniqueness concerns only bases, including for a disconnected matroid.
+
+The [graph argument](../../Applications/Graphs/WalkPotential.lean)
+assigns a value by following one chosen descent from each vertex, starting
+with one at local minima. Induct on the largest endpoint level. Two lower
+neighbours are equal, adjacent or joined through a vertex below the peak.
+The local laws then make every descent agree with the chosen one.
+A chord splits a square into triangles. A horizontal edge is handled last
+by going through a common lower neighbour.
+
+For a finite-rank matroid fix a basis R and count its elements absent
+from the current basis A. On a horizontal edge both exchanged elements
+are outside R or both inside. In the first case replace the removed
+element by one from R. In the second insert the incoming element while
+removing one outside R. Both operations give a common lower neighbour.
+For distinct descents A−x+y and A−z+w with four distinct labels, exchange
+z from the first basis toward the second. The incoming element is x or w,
+giving either A−z+y or the double replacement. Both are below A. Sharing
+the removed or inserted element gives a triangle immediately.
+
+[Baker and Bowler, Theorem 4.11](https://arxiv.org/pdf/1709.09707#page=27)
+refer the consistency step to [Anderson and Delucchi, Proposition 3.6](https://arxiv.org/pdf/1005.3560#page=16).
+Their argument uses [Maurer's elementary path moves](https://arxiv.org/pdf/1005.3560#page=31).
+Here descent proves the group product criterion directly. A path reduction
+sequence would be stronger evidence. The [binary examples](../../Examples/MatroidBasisGraph.lean)
+detect an inconsistent sign around a triangle and around a square from
+two parallel pairs. Deriving the labelled edges, including permutation
+signs, from abstract circuit and cocircuit signatures remains separate.
+
 ### Binary representation and parity
 
 For a finite matroid, give a tuple of native rank value one exactly
