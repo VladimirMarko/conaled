@@ -2339,8 +2339,8 @@ basis and pivot indicator vectors. Products of degree zero cancel the
 label weights, as do cross ratios. The split construction proves
 completeness of restriction to the fixed elements without needing
 generators for that subgroup. The [label degree calculation](#label-degree-and-the-fixed-units)
-below identifies this subgroup with the degree kernel. Whether signs
-and generalized cross ratios generate it remains a separate [generation problem](https://github.com/VladimirMarko/conaled/issues/1378).
+below identifies this subgroup with the degree kernel. The [generation theorem](#generators-and-observations)
+uses signs and generalized cross ratios.
 
 ### Weak rescaling classes
 
@@ -2428,8 +2428,8 @@ relations already imposed in the Tutte group. [Theorem 2.28 of
 *A modern perspective on Tutte’s homotopy theorem*](https://arxiv.org/pdf/2601.02582#page=32)
 uses Tutte’s path theorem and induction by deletion with hyperplane
 representations. Here the induction changes the basis while retaining
-the whole matroid. The intended application is to quotient units by
-signs and quadrangle ratios, then factor the resulting basis values.
+the whole matroid. We apply this to units modulo signs and quadrangle
+ratios and factor the resulting basis values.
 This step allows torsion and uses division throughout. It gives no
 quadratic generation assertion for a polynomial toric ideal.
 
@@ -2475,6 +2475,58 @@ a unit of degree (−1, 1) invisible to all Krasner rescalings. On the
 same line the sign is fixed and differs from one, as witnessed over
 the rationals, while its binary specialization is one. In rank zero
 every unit is fixed.
+
+## Generators and observations
+
+Choose one ordering for each basis. For a [quadrangle](../../Applications/Matroid/BasisQuadrangle.lean)
+with B as above, write A and C for its first and second single
+replacements and D for the double replacement. Its [universal ratio](../../Applications/Matroid/QuadrangleRatios.lean)
+is
+
+```
+q(B) q(D) / (q(A) q(C)).
+```
+
+Here q records the ordered basis units. A change of ordering can
+introduce a sign. If either crossed exchange fails, the Plücker
+relation on a followed by D against B with a removed has only the
+terms indexed by a and x left. [They cancel](../../Applications/Matroid/DegenerateQuadrangle.lean),
+so the ratio is one or the sign. This is the degenerate relation in
+the conventions of [Baker and Lorscheid, §7.3](https://arxiv.org/pdf/1809.03542#page=71),
+with sign retained separately to allow arbitrary listings.
+
+[The sign and nondegenerate ratios generate the fixed units](../../Applications/Matroid/FoundationGenerators.lean).
+Indeed any map of units to an abelian group killing those elements
+makes the listed values independent of order and balanced on all
+quadrangles. Integration supplies label weights. The pivot fixes the
+scalar, so on every basis unit the map is evaluation of the degree
+at those weights. Both maps also kill the sign. Unit induction extends
+the equality to every unit. Apply this argument to the quotient by
+the proposed generators to see that they generate the whole kernel.
+
+For the reverse inclusion, distinguish two graphs. On the basis graph
+the product of successive coordinate quotients telescopes. On the
+label graph each edge remembers a witnessing basis, which can change
+between steps. Taking b to y at A and returning at B yields exactly
+the displayed ratio. Every [closed label path](../../Applications/Matroid/ExchangeLoop.lean)
+has degree zero since the endpoint weights cancel. Allowing all these
+loops together with the sign therefore gives the same subgroup.
+
+[The observations](../../Applications/Matroid/CrossRatioObservation.lean)
+commute with coefficient maps of tracts. For strong representations
+over an idyll with the same labelled support, equality of all the
+nondegenerate ratios is equivalent to rescaling equivalence. Indeed
+the two classifying maps agree on the sign automatically and therefore
+on all foundation units, and both send zero to zero. The full induced
+null predicate remains in force. Multiplicative generation gives no
+presentation of that predicate by ternary sums.
+
+[The four-point check](../../Examples/MatroidQuadrangleRatios.lean)
+chooses listings for the two orders (0,1,2,3) and (0,3,2,1), recovering
+both entries of the existing null pair. A direct sum in rank three
+has two parallel pairs, a loop and a coloop. It admits a quadrangle
+but no nondegenerate one. Only the sign is needed there, and there is
+at most one strong rescaling class over any idyll.
 
 ## Universal ring recovery
 
