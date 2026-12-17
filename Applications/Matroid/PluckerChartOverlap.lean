@@ -1,3 +1,4 @@
+import Applications.Matroid.BandNormalization
 import Applications.Matroid.PluckerCharts
 import Applications.Matroid.BandLocalization
 
@@ -43,13 +44,8 @@ theorem Chart.rechart_rechart {j : Coordinate} (q : Chart j B) (k : Coordinate)
     (q.rechart k h).rechart j (q.rechart_old_unit k h) = q := by
   apply Subtype.ext
   funext i
-  have hu : (q.rechart_old_unit k h).unit = h.unit⁻¹ := by
-    apply Units.ext
-    simp only [IsUnit.unit_spec, Chart.rechart_apply, q.property.1, one_mul]
-  change (q.val i * (↑h.unit⁻¹ : B)) *
-    (↑(q.rechart_old_unit k h).unit⁻¹ : B) = q.val i
-  rw [hu]
-  simp [mul_assoc]
+  have hj : IsUnit (q.val j) := q.property.1.symm ▸ isUnit_one
+  exact (UnitRatio.trans (q.val i) h hj).trans (UnitRatio.one _ hj q.property.1)
 
 theorem Chart.rechart_unit {j : Coordinate} (q : Chart j B) (k l : Coordinate)
     (hk : IsUnit (q.val k)) (hl : IsUnit (q.val l)) :
@@ -61,13 +57,7 @@ theorem Chart.rechart_triple {j : Coordinate} (q : Chart j B) (k l : Coordinate)
     (q.rechart k hk).rechart l (q.rechart_unit k l hk hl) = q.rechart l hl := by
   apply Subtype.ext
   funext i
-  have hu : (q.rechart_unit k l hk hl).unit = hl.unit * hk.unit⁻¹ := by
-    apply Units.ext
-    rfl
-  change (q.val i * (↑hk.unit⁻¹ : B)) *
-    (↑(q.rechart_unit k l hk hl).unit⁻¹ : B) = q.val i * (↑hl.unit⁻¹ : B)
-  rw [hu, mul_inv_rev, inv_inv, Units.val_mul]
-  rw [mul_assoc, ← mul_assoc (↑hk.unit⁻¹ : B) (↑hk.unit : B), Units.inv_mul, one_mul]
+  exact UnitRatio.trans (q.val i) hk hl
 
 variable {C : Type v} [CommMonoidWithZero C] [NullRelation C] [Band C]
 
@@ -76,13 +66,7 @@ theorem Chart.rechart_map {j : Coordinate} (q : Chart j B) (k : Coordinate)
     (q.rechart k h).map f = (q.map f).rechart k (h.map f.toMonoidWithZeroHom) := by
   apply Subtype.ext
   funext i
-  have hu : (h.map f.toMonoidWithZeroHom).unit = Units.map f.toMonoidHom h.unit := by
-    apply Units.ext
-    rfl
-  change f (q.val i * (↑h.unit⁻¹ : B)) =
-    f (q.val i) * (↑(h.map f.toMonoidWithZeroHom).unit⁻¹ : C)
-  rw [hu, map_mul]
-  rfl
+  exact UnitRatio.map f.toMonoidHom (q.val i) h
 
 /-- Independent points on an overlap retain the unit condition. -/
 def OverlapPoint (j k : Coordinate) (B : Type u) [CommMonoidWithZero B]

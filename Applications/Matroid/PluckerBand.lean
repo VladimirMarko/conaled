@@ -74,7 +74,7 @@ private theorem quadratic_iff (q : (Fin r → E) → B) :
       rw [Multiset.map_map, terms_map, h]
       exact hq x y
 
-private theorem satisfies_iff (q : (Fin r → E) → B) :
+theorem satisfies_iff (q : (Fin r → E) → B) :
     FreeBand.Satisfies (relations E r) q ↔
       (∀ x i j, i ≠ j → x i = x j → q x = 0) ∧
       (∀ x i j, i ≠ j → q (x ∘ Equiv.swap i j) = negative (q x)) ∧ Strong q := by
