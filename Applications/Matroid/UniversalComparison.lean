@@ -55,36 +55,70 @@ def enlarged (s : Multiset F) : Prop := IsNull s ∨ 3 < nonzeroCount s
 
 instance : NullRelation (LongNull F) := ⟨enlarged (F := F)⟩
 
-private theorem add {s t : Multiset F} (hs : enlarged s) (ht : enlarged t) : enlarged (s+t) := by
-  rw [enlarged,nonzeroCount_add]
-  rcases hs with h|h <;> rcases ht with k|k
-  · exact Or.inl (Band.add h k)
-  all_goals exact Or.inr (by omega)
+section
+variable {K : Type*} [CommGroupWithZero K] [NullRelation K] [Tract K]
 
-private theorem scale (a : F) {s : Multiset F} (h : enlarged s) : enlarged (s.map (a * ·)) := by
+private theorem pad {s t : Multiset K} (h : IsNull s) (hz : nonzeroCount t = 0) :
+    IsNull (s + t) := by
+  classical
+  induction t using Multiset.induction_on with
+  | empty => simpa
+  | cons a t ih =>
+    have ha := (nonzeroCount_eq_zero _).mp hz a (by simp)
+    subst a
+    simp only [nonzeroCount_cons,ite_true,add_zero] at hz
+    simpa using ih hz
+
+private theorem add {s t : Multiset K} (hs : enlarged s) (ht : enlarged t) : enlarged (s+t) := by
+  rw [enlarged,nonzeroCount_add]
+  by_cases h : 3 < nonzeroCount s + nonzeroCount t
+  · exact .inr h
+  have ha := hs.resolve_right (by omega)
+  have hb := ht.resolve_right (by omega)
+  have := Tract.nonzeroCount_ne_one _ ha
+  have := Tract.nonzeroCount_ne_one _ hb
+  left
+  rcases show nonzeroCount s = 0 ∨ nonzeroCount t = 0 by omega with hz | hz
+  · rw [add_comm]; exact pad hb hz
+  exact pad ha hz
+
+private theorem scale (a : K) {s : Multiset K} (h : enlarged s) :
+    enlarged (s.map (a * ·)) := by
   by_cases ha : a = 0
   · exact Or.inl (by simp [ha])
   rcases h with h|h
-  · exact Or.inl (Band.scale a h)
+  · exact Or.inl (Tract.scale (Units.mk0 _ ha) h)
   exact Or.inr (by rwa [nonzeroCount_map _ (fun x ↦ by simp [ha])])
 
-private theorem partner (a : F) : ∃! b, enlarged (a ::ₘ b ::ₘ 0) := by
+private theorem partner (a : K) : ∃! b, enlarged (a ::ₘ b ::ₘ 0) := by
   classical
-  obtain ⟨b,hb,h⟩ := Band.unique_partner a
-  refine ⟨b,Or.inl hb,fun c hc ↦ h c (hc.resolve_right ?_)⟩
-  simp only [nonzeroCount_cons,nonzeroCount_zero]
-  split_ifs <;> decide
+  refine ⟨Tract.epsilon * a,Or.inl (Tract.null_pair _),fun b hb ↦ ?_⟩
+  have he := hb.resolve_right (by
+    simp only [nonzeroCount_cons,nonzeroCount_zero]
+    split_ifs <;> decide)
+  have e := (Tract.nullFamily_pair_iff ![a,b] (i := 0) (j := 1)
+    (by decide) (by intro k; fin_cases k <;> simp)).mp
+  apply e
+  simpa [NullFamily,Fin.univ_succ] using he
 
-private theorem zero_cons (s : Multiset F) : enlarged (0 ::ₘ s) ↔ enlarged s := by
+private theorem zero_cons (s : Multiset K) : enlarged (0 ::ₘ s) ↔ enlarged s := by
   classical
   simp [enlarged,nonzeroCount_cons]
 
-instance : Band (LongNull F) where
-  empty := Or.inl (null_empty (F := F))
-  zero_cons := zero_cons (F := F)
-  add := add (F := F)
-  scale := scale (F := F)
-  unique_partner := partner (F := F)
+/-- Enlarging a tract already gives an idyll. Keep this explicit so
+the usual band instance has only one inference path. -/
+theorem bandOfTract : Band (LongNull K) where
+  empty := Or.inl (null_empty (F := K))
+  zero_cons := zero_cons (K := K)
+  add := add (K := K)
+  scale := scale (K := K)
+  unique_partner := partner (K := K)
+
+end
+
+instance : Band (LongNull F) :=
+  let _ := tractOfBand F
+  bandOfTract
 
 instance : Tract (LongNull F) := tractOfBand _
 
@@ -96,30 +130,39 @@ omit [Band F] [Band G] in
 theorem cancel {f g : Hom G F} (h : (inclusion F).comp f = (inclusion F).comp g) : f = g :=
   Hom.ext fun x ↦ congrArg (fun a : Hom G (LongNull F) ↦ a x) h
 
+omit [Band F] in
+theorem short_iff (s : Multiset F) (h : nonzeroCount s ≤ 3) :
+    enlarged s ↔ IsNull s := or_iff_left (not_lt.mpr h)
+
+omit [Band F] [Band G] in
+/-- A multiplicative map to a group with zero carries all null sums
+into the enlargement precisely when it preserves the short sums. -/
+theorem preserves_iff (f : F →*₀ G) :
+    ShortNull.Preserves f ↔ ∀ s : Multiset F, IsNull s → enlarged (s.map f) := by
+  have hc := nonzeroCount_map f (fun _ ↦ map_eq_zero f)
+  constructor
+  · intro h s hs
+    by_cases hn : nonzeroCount s ≤ 3
+    · exact .inl (h s hs hn)
+    exact .inr ((lt_of_not_ge hn).trans_eq (hc s).symm)
+  intro h s hs hn
+  exact (short_iff _ ((hc s).trans_le hn)).mp (h s hs)
+
 /-- Moving the short restriction from source to target. -/
 def transfer : Hom (ShortNull G) F ≃ Hom G (LongNull F) where
   toFun f :=
     { toMonoidWithZeroHom := f.toMonoidWithZeroHom
-      map_null := by
-        intro t h
-        let a := ShortNull.homEquiv f
-        change enlarged (t.map a.val)
-        by_cases ht : nonzeroCount t ≤ 3
-        · exact Or.inl (a.property t h ht)
-        exact Or.inr (by rwa [nonzeroCount_map a.val (fun x ↦ f.map_eq_zero_iff x),← not_le]) }
-  invFun f := ShortNull.homEquiv.symm ⟨f.toMonoidWithZeroHom,by
-    intro t h ht
-    let a : G →*₀ F := f.toMonoidWithZeroHom
-    have ha : enlarged (t.map a) := f.map_null h
-    have hc := nonzeroCount_map (G := F) a (fun x ↦ f.map_eq_zero_iff x) t
-    exact ha.resolve_right (not_lt_of_ge (hc.trans_le ht))⟩
+      map_null := fun h ↦ (preserves_iff _).mp (ShortNull.homEquiv f).property _ h }
+  invFun f := ShortNull.homEquiv.symm ⟨f.toMonoidWithZeroHom,
+    (preserves_iff _).mpr fun _ h ↦ f.map_null h⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
 theorem transfer_square (f : Hom (ShortNull G) F) :
     (inclusion F).comp f = (transfer f).comp (ShortNull.forget G) := rfl
 
-theorem strong {E : Type*} [Finite E] {r : ℕ}
+omit [Band F] in
+theorem strong [Tract (LongNull F)] {E : Type*} [Finite E] {r : ℕ}
     (p : PluckerCoordinates (LongNull F) E r) (hp : p.Weak) : p.Strong := by
   let := Fintype.ofFinite E
   cases r with
@@ -133,7 +176,8 @@ theorem strong {E : Type*} [Finite E] {r : ℕ}
     have hc := (p.term_count_eq x y hx).symm ▸ Nat.lt_of_not_le h
     exact Or.inr hc
 
-theorem long {E : Type*} [Finite E] {r : ℕ} (P : WeakCoefficientMatroid (LongNull F) E r) :
+omit [Band F] in
+theorem long [Tract (LongNull F)] {E : Type*} [Finite E] {r : ℕ} (P : WeakCoefficientMatroid (LongNull F) E r) :
     P.Long := by
   induction P using Quotient.inductionOn with
   | _ p => exact ⟨StrongCoefficientMatroid.mk p.val (strong p.val p.property),rfl⟩

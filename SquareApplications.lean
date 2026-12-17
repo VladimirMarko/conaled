@@ -1546,6 +1546,7 @@ import Examples.MatroidWeakFoundation
 import Examples.MatroidQuadrangles
 import Examples.MatroidLabelDegree
 import Examples.MatroidQuadrangleRatios
+import Examples.MatroidTractRatios
 import Examples.MatroidHomogeneous
 import Examples.SubmodularRank
 import Examples.CircuitElimination
