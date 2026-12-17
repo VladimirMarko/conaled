@@ -8,7 +8,7 @@ out=$(sed -n '1s/^Evidence in //p' "$logs/base")
 echo "Evidence in $out"
 lake build Applications.Stack.Machine >"$logs/build" 2>&1 || { tail "$logs/build"; exit 1; }
 # Use the very modules just emitted and tested by the ordinary checker.
-cp "$here"/{Order,Source}.lean "$out"
+cp "$here"/{Order,Source,Wiring}.lean "$out"
 lake env bash -eu -s "$out" "$here" "$old" <<'RUN'
 out=$1 here=$2 old=$3
 export LEAN_PATH="$out:$LEAN_PATH"
@@ -30,6 +30,7 @@ inspect() {
   grep -Fx "\"$3\"" "$2/show"
 }
 build "$out" Order
+build "$out" Wiring
 build "$out" Source
 for item in types:abc laws:cab wrong:bca; do
   r=${item%:*}
