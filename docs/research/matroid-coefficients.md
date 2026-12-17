@@ -2079,9 +2079,67 @@ a ternary pasture requires checking [which closure generates the relations](f1-f
 Ordinary ideal generation, fusion and order generation can impose
 different tests. [#1377](https://github.com/VladimirMarko/conaled/issues/1377)
 tracks the comparison with weak representations.
-[#1376](https://github.com/VladimirMarko/conaled/issues/1376) asks for
-the further quotient by rescaling individual labels, the step towards
-the foundation.
+
+### An idyll for strong rescaling classes
+
+The first universal property retains rescaling by separate units on
+the labels. To divide out that action, choose one root per exchange
+component. Choose a path to the root for each label and an ordered
+listing of each basis. A step from x to y carries a basis B containing
+x and the basis C obtained by exchanging x for y. Its weight is the
+ordered coordinate of C divided by that of B. The common scalar
+cancels. A label rescaling t multiplies this weight by t(y)/t(x).
+
+The [path product](../../Applications/Matroid/ExchangeNormalization.lean)
+therefore changes by t(root)/t(x). Multiply each label by its path
+product, using the empty path at every root. The selected products
+become one. Any initial rescaling now contributes only a component
+constant, which acts trivially by the [stabilizer criterion](../../Applications/Matroid/RescalingStabilizer.lean).
+This includes isolated loops and coloops. Two projective representations
+have the same normalization exactly when they are in the same orbit.
+The [section of the orbit quotient](../../Applications/Matroid/RescalingClasses.lean)
+commutes with coefficient maps since each path retains its basis choices.
+
+A rooted spanning forest provides one possible set of paths. When the
+path at x starts with an exchange to y and continues along the chosen
+path at y, that exchange itself acquires weight one. The proof works
+with independent paths in the graph of **all** basis exchanges. It
+uses the same components as the stabilizer criterion and needs neither
+a comparison with the fundamental graph at a single basis nor a proof
+that arbitrary closed walks have weight one. Different choices can
+select different representatives.
+
+Apply normalization to the universal strong representation. Its unique
+classifying map is an idempotent endomorphism by naturality and the
+fact that normalizing twice agrees with normalizing once. Take its
+[fixed elements](../../Applications/Matroid/IdyllRetract.lean) with
+exactly the inherited null sums. The projection followed by inclusion
+is the endomorphism, and inclusion followed by projection is the identity.
+
+The [resulting idyll](../../Applications/Matroid/StrongFoundation.lean)
+represents strong rescaling classes. Restricting a coefficient map along
+the inclusion takes its orbit. Extending along the projection selects
+the normalized representative. In particular, two maps agree on the
+fixed elements precisely when their representations differ by label
+rescaling. The universal orbit determines unique comparison maps between
+choices of paths and pivots. They are inverse, compose coherently and
+commute with the inclusions after pivot change.
+
+In [rank zero](../../Examples/MatroidRescalingClasses.lean) there is one
+map into each idyll. In rank two on four uniform labels, the existing
+classification identifies maps with the ordered pair of nonzero cross
+ratios satisfying one ternary relation. Both identifications use the
+full coefficient category. The term *strong foundation* here refers to
+this representing property. No identification with a ternary pasture
+or a particular null-ideal presentation follows from it alone.
+
+A degree approach assigns each normalized minor the difference of the
+basis and pivot indicator vectors. Products of degree zero cancel the
+label weights, as do cross ratios. The split construction proves
+completeness of restriction to the fixed elements without needing
+generators for that subgroup. Proving that degree zero describes all
+fixed units and that signs and generalized cross ratios generate them
+is a separate [generation problem](https://github.com/VladimirMarko/conaled/issues/1378).
 
 ## Universal ring recovery
 

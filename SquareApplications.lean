@@ -1513,6 +1513,7 @@ import Examples.MatroidOrderedFamilies
 import Examples.MatroidAffinePoints
 import Examples.MatroidRealizationSpace
 import Examples.MatroidUniversalIdyll
+import Examples.MatroidRescalingClasses
 import Examples.MatroidOrderedGeometry
 import Examples.MatroidPositive
 import Examples.MatroidRowSupport
