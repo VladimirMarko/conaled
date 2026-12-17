@@ -95,6 +95,7 @@ import Examples.SmoothFiniteSubobject
 import Examples.SheafPredicateInterpretation
 import Examples.RestrictedGroupNerveNaturality
 import Examples.SelectedObservation
+import Examples.ExecutionChoices
 import Examples.ObservationFrontend
 import Examples.BandNullLocality
 import Examples.BandGeometry
