@@ -78,18 +78,25 @@ theorem first_gap : CircuitExpansion line flatSigns 2 ∧
 
 open MatroidUniformObstruction
 
-theorem sharp (m : ℕ) (hm : 3 ≤ m) :
+theorem sharp_full (m : ℕ) (hm : 3 ≤ m) :
     ∃ (F E : Type) (_ : CommGroupWithZero F) (_ : NullRelation F) (_ : Tract F)
       (_ : Fintype E) (M : Matroid E) (X : Set (E → F)), Nat.card E = 2*m ∧
-      IsSignature M.IsCircuit X ∧ CircuitExpansion M X m ∧ ¬ CircuitExpansion M X (m+1) := by
+      M.E = univ ∧ IsSignature M.IsCircuit X ∧ CircuitExpansion M X m ∧ ¬ CircuitExpansion M X (m+1) := by
   obtain ⟨F,E,g,n,t,p,hc,_,hp,hb,hf⟩ := MatroidUniformObstruction.sharp m hm
   have : Finite E := Nat.finite_of_card_ne_zero (by omega)
   let := Fintype.ofFinite E
   let a : (Fin m ⊕ Fin m) ≃ E := Fintype.equivOfCardEq (by
     rw [Nat.card_eq_fintype_card] at hc
     simp [hc,two_mul])
-  exact ⟨F,E,g,n,t,_,_,_,hc,(signaturePair a hp).circuits,
+  exact ⟨F,E,g,n,t,_,_,_,hc,p.native_ground hp,(signaturePair a hp).circuits,
     (expansion_iff_bounded a hp hm).mpr hb,mt (expansion_iff_bounded a hp (by omega)).mp hf⟩
+
+theorem sharp (m : ℕ) (hm : 3 ≤ m) :
+    ∃ (F E : Type) (_ : CommGroupWithZero F) (_ : NullRelation F) (_ : Tract F)
+      (_ : Fintype E) (M : Matroid E) (X : Set (E → F)), Nat.card E = 2*m ∧
+      IsSignature M.IsCircuit X ∧ CircuitExpansion M X m ∧ ¬ CircuitExpansion M X (m+1) := by
+  obtain ⟨F,E,g,n,t,f,M,X,hc,_,h⟩ := sharp_full m hm
+  exact ⟨F,E,g,n,t,f,M,X,hc,h⟩
 
 open MatroidSignedComplement
 
