@@ -1542,6 +1542,7 @@ import Examples.MatroidComputedDual
 import Examples.MatroidErasure
 import Examples.MatroidShortNull
 import Examples.MatroidWeakIdyll
+import Examples.MatroidWeakFoundation
 import Examples.MatroidHomogeneous
 import Examples.SubmodularRank
 import Examples.CircuitElimination
