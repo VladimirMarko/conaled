@@ -597,6 +597,8 @@ import Applications.Timing.Intervals
 import Compiler
 import Dependent
 import Examples.ArithmeticPipeline
+import Examples.UpdateStack
+import Examples.SecondIntegration
 import Examples.CategoryInstances
 import Examples.AlgebraicScalar
 import Examples.AlgebraicKL
