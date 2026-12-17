@@ -1,0 +1,1 @@
+Edit link so the concatenated pieces read c, then a, then b for every window and all summaries. Use upper for the outer application and lower for the nested application. Choose the argument positions yourself. Preserve the signature and all bindings.

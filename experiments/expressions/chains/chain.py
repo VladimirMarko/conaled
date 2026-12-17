@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -42,6 +43,11 @@ def query(args, root):
     if original.count(token) != 1:
         raise ValueError("ambiguous selection")
     tactic = f"chain_now {args.limit} {qualify(roots)} {qualify(children)}"
+    if args.pool or args.apply is not None:
+        if args.apply is not None and not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", args.apply):
+            raise ValueError("invalid local name")
+        tactic = tactic.replace("chain_now ", "pool_now ", 1)
+        tactic += " " + json.dumps(args.apply or "") + " " + qualify(providers)
     path.write_text("import Chains\n" + original.replace(token, tactic))
     job = subprocess.run(["lean", "-j1", "--json", path], capture_output=True, text=True)
     rows = [json.loads(line) for line in job.stdout.splitlines()]
@@ -56,8 +62,14 @@ def query(args, root):
     for _, key, owner in sources:
         print("use", providers.index(key.split(".")[-1]) + 1, key, owner)
     report = result[0]
-    print("heads", report["heads"], "locals", report["locals"], "checks", report["checks"],
+    label = "probes" if args.pool or args.apply is not None else "locals"
+    print("heads", report["heads"], label, report["locals"], "checks", report["checks"],
           "limit", args.limit, "cut" if report["cut"] else "finished")
+    if args.pool or args.apply is not None:
+        print("visits", report["visits"], "trials", report["trials"], "duplicates", report["repeated"])
+        if args.detail:
+            for choice in report["choices"]:
+                print("choice", choice)
     for term in report["terms"]:
         print("term", term)
     print(len(report["stops"]), "dead ends, local misses or unsupported arguments")
@@ -73,6 +85,8 @@ if __name__ == "__main__":
     parser.add_argument("--revision")
     parser.add_argument("--root")
     parser.add_argument("--child")
+    parser.add_argument("--pool", action="store_true")
+    parser.add_argument("--apply", metavar="LOCAL")
     parser.add_argument("--detail", action="store_true")
     parser.add_argument("--limit", type=int, default=1024)
     try:

@@ -1,0 +1,2 @@
+Read authority, guide, option, request, type and Client.forms once each. Prior exposure was inherited project and Forms coordination, including other trials and setter hashes. No prior sight of this client, order, laws or oracle.
+Types leave order open. Queried each law once. carry_read fixes lower a b as ab. roll_read reverses, placing c last in (upper s (lower s a b) c) to give cab. High confidence assuming the stated conventions and absorbing zero. Only link body edited once. First submit passed types only. No failures or repairs.
