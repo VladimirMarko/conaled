@@ -242,6 +242,17 @@ theorem trace_labels (m : PivotScan.Mode) (xs : List E) :
   exact congrArg List.reverse (fold_agrees (s := start)
     (t := ⟨[], PivotScan.initial .projected⟩) v ⟨rfl,rfl⟩ xs).1
 
+/-- The observed residual vanishes exactly on the span of the input.
+This permits augmenting the scan with additional outputs without
+exposing the private production state. -/
+theorem projected_kernel (xs : List E) (x : V) :
+    (xs.foldl (PivotScan.step (· / ·) v .projected)
+      ⟨[],PivotScan.initial .projected⟩).reduce x = 0 ↔
+      x ∈ Submodule.span k (v '' labels xs) := by
+  have h := fold_agrees (s := start) (t := ⟨[], PivotScan.initial .projected⟩) v ⟨rfl,rfl⟩ xs
+  rw [h.2,(scan_valid v (start_valid v) xs).kernel,(scan_span v (start_valid v) xs).2]
+  simp [start]
+
 theorem trace_decision [DecidableEq E] (m : PivotScan.Mode) (xs : List E) :
     xs.all (fun e => decide (e ∈ (PivotScan.trace (· / ·) v m xs).map Prod.fst)) =
       independent v xs := by

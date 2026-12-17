@@ -1536,6 +1536,7 @@ import Examples.MatroidExecutableGreedy
 import Examples.MatroidExecutableMask
 import Examples.MatroidOddTrees
 import Examples.MatroidContainingMask
+import Examples.MatroidComputedDual
 import Examples.MatroidHomogeneous
 import Examples.SubmodularRank
 import Examples.CircuitElimination

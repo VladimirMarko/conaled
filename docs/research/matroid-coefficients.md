@@ -1058,7 +1058,7 @@ Read the input afresh on each iteration. Reusing a pure call on a
 fixed argument allowed reuse of its result and timed only clock reads.
 The sixth sorted sample of eleven gives the median in nanoseconds.
 These data include forming the Gram entries. They exclude finding and
-normalizing an initial basis for unsystematic input, the subject of #1375.
+normalizing an initial basis for unsystematic input. The next experiment includes that cost.
 
 ```lean
 import Examples.MatroidContainingMask
@@ -1077,6 +1077,87 @@ def main : IO Unit := do
         unless answer == actual do throw <| IO.userError "unstable result"
         timings := timings.push (finish - start)
       IO.println (r,s,b,answer,timings.qsort (· < ·))
+```
+
+### Stored coordinates and a computed dual
+
+The [augmented scan](../../Applications/Matroid/StoredCoordinates.lean)
+stores a residual and a vector of coefficients supported on the
+retained labels. Their linear combination is exactly the input minus
+the residual. Suppose b is the column at the new pivot label e and
+a is the input being reduced. Subtract a multiple of the residual of
+b from the residual of a. Add the same multiple of the unit vector
+at e minus the stored coefficients of b to the coefficients of a.
+Forgetting the coefficients gives the original pivot scan step for
+step. Thus the residual vanishes exactly on the input span. There
+the coefficients are unique by independence of the retained labels.
+
+For each remaining label e, form the unit vector at e minus the
+coefficients recovered for column e. These are the rows of the
+[computed dual](../../Applications/Matroid/ComputedDual.lean), stored
+as vectors. The explicit enumeration indexes storage. The covering
+list determines the pivot order, and removing duplicates from the
+free labels keeps their last occurrences. The rows restrict to the
+identity on the free labels. On the pivots they read the negative
+transpose of the recovered coefficients. Each row is a dependency.
+A dependency vanishing on the free labels is supported on independent
+columns, hence zero. Injectivity of restriction bounds the dimension
+by the number of free labels, proving that the rows span the kernel.
+
+This argument also covers redundant rows in the input. Dualizing twice
+recovers the original row space by double orthogonality. Presentations
+can have different orders and even different row counts. For a linear
+code given by a generator matrix, the computed dual is a parity check
+matrix. The [binary example](../../Examples/MatroidComputedDual.lean)
+recovers the single equation that the sum of three bits vanishes.
+[#1379](https://github.com/VladimirMarko/conaled/issues/1379) follows
+the residual test toward reconstruction at known erasure positions.
+
+For odd containing counts on spanning columns, prepare the table and
+its runtime row count together. This avoids replaying elimination to
+obtain the dimension for subsequent scans. Each cost vector may have
+its own covering list, with exact agreement on the selected set even
+for ties. For the same 16-label inputs as above, first add the preceding
+row to each row after the first, simultaneously. This invertible lower
+bidiagonal transformation preserves dependencies and makes the pivot
+block nonsystematic. The checked executions compare the prepared and
+block answers at seven cyclic shifts of the costs.
+
+| Rank | Preparation alone (ms) | One block (ms) | One with preparation (ms) | Seven block (ms) | Seven with one preparation (ms) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 5.81 | 15.89 | 21.23 | 112.69 | 121.86 |
+| 8 | 9.95 | 23.97 | 17.90 | 169.40 | 66.30 |
+| 12 | 12.09 | 32.83 | 14.64 | 231.14 | 29.61 |
+
+At rank 12, most of the cost of one prepared solve is the initial
+elimination. Reusing it pays off here. At rank 4 the direct block
+wins even over seven solves. These measurements describe these inputs
+and interpreter only. Use the same interpreter protocol as above after
+building the computed dual example. The zero count measures preparation
+by reading the size of the returned array.
+
+```lean
+import Examples.MatroidComputedDual
+open Examples.MatroidComputedDual Applications.Matroid.ColumnReduction
+def sample (r s n : ℕ) (block : Bool) : List (List ℕ) :=
+  if n = 0 then
+    let xs := (List.finRange r).map Sum.inl ++ (List.finRange s).map Sum.inr
+    [[(prepareDual finSumFinEquiv (input r s) xs).1]]
+  else runMany r s n block
+def main : IO Unit := do
+  for (r,s) in [(4,12),(8,8),(12,4)] do
+    for (n,b) in [(0,false),(1,true),(1,false),(7,true),(7,false)] do
+      let answer := sample r s n b
+      let args ← IO.mkRef (r,s,n,b)
+      let mut times := #[]
+      for _ in [:11] do
+        let (a,c,m,t) ← args.get
+        let start ← IO.monoNanosNow
+        let actual := sample a c m t
+        let finish ← IO.monoNanosNow
+        unless answer == actual do throw <| IO.userError "unstable result"
+        times := times.push (finish - start)
+      IO.println (r,n,b,(times.qsort (· < ·))[5]!)
 ```
 
 ### Binary masks and duality
