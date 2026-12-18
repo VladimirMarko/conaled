@@ -347,6 +347,10 @@ For [calculated word programs](research/language-programme/projects/words.md#rep
 run `bash experiments/expressions/words/replay.sh` after changes to the
 provider equations, order calculation, installation or stack compiler.
 
+For [independent specification checks](research/specification-checks.md#replay-and-limits),
+run `bash experiments/expressions/adequacy/replay.sh` after changing
+window observations, delivery, or the independent reader and clock tests.
+
 For [discovery by goal](research/language-programme/discovery.md#replay),
 pass the contextual replay directory to
 `bash experiments/expressions/discovery/replay.sh "$base"` after changes
