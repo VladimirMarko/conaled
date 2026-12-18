@@ -249,6 +249,12 @@ Run `bash experiments/expressions/emitted/replay.sh` for changes to
 the [emitted zip bodies](research/language-programme/projects/emitted.md),
 selected branch compiler or typed stack instructions. This includes
 the open sequence pipeline replay.
+For [separate installation](research/installed-pull.md), run
+`bash experiments/expressions/install/replay.sh` after changing pull images,
+lookup order, module receipts or observation permissions. It includes the
+typed pull replay. Expect six releases compared with clean and combined
+builds, rejection of stale evidence and three standalone audits.
+
 For [derived pull code](research/language-programme/projects/typedpull.md#replay),
 run `bash experiments/expressions/typedpull/replay.sh` after changing typed
 loops, observation selection, transition lowering or replay. This includes
