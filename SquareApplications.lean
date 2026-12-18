@@ -1584,6 +1584,7 @@ import Examples.MatroidCappedOrder
 import Examples.MatroidTrellisGap
 import Examples.MatroidTrellisRatio
 import Examples.MatroidSimpleTrellis
+import Examples.MatroidSparseTrellis
 import Examples.MatroidShortNull
 import Examples.MatroidWeakIdyll
 import Examples.MatroidSixSupport

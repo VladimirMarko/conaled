@@ -1767,6 +1767,97 @@ small compared with the lower bound. The estimates give every factor k
 with k·32(s+1) < 2^s, including 2^a. The fixed primal distance is the
 limitation of this construction.
 
+### Growing both distances
+
+The [sparse construction](../../Applications/Matroid/TrellisSparseBounds.lean)
+answers [#1438](https://github.com/VladimirMarko/conaled/issues/1438).
+Put s = 2^a for a ≥ 12. For every d ≥ 2 with 8ad ≤ s there is a binary
+dependency code on at most s⁷ labels with
+
+* minimum width 4s and T(4s) > s T(4s+1),
+* primal distance greater than d and dual distance at least d.
+
+Thus both distances can grow on the scale of width divided by its
+logarithm while the guaranteed ratio grows linearly in width. The
+[checked client](../../Examples/MatroidSparseTrellis.lean) gives any
+requested distance and factor, and excludes a zero code on either side
+by positive width and duality. At width 16384 it gives d = 42 and a
+factor above 4096. As above, T is the attained minimum number of decoder
+candidates before filtering. Both optimizers at the two caps exist.
+All optimizers at the higher cap use it. This comparison concerns
+neither feasible edge counts nor execution times.
+
+#### Greedy construction
+
+Use r = 2s and a shared T-space of dimension r. The two original
+planes and the r+1 lifted axis spaces each have dimension at least r.
+Keep a single growing set S of **all** columns. [Forbid](../../Applications/Matroid/TrellisAvoid.lean)
+every sum of up to d earlier columns, including zero. Allowing repeated
+terms and padding with zero gives at most (|S|+1)^d forbidden points.
+Any nonempty zero sum of at most d distinct columns would have been
+prevented when inserting its last member. This checks dependencies
+spanning multiple blocks as well as those within one block.
+
+For a local space W of dimension b, consider all pairs of ambient
+linear forms whose restrictions to W are nonzero. Each pair misses
+both kernels simultaneously on at least 2^(b−2) points by the common
+kernel argument above. The size bound leaves at most 2^(b−3) points
+forbidden. [Double counting](../../Applications/Matroid/TrellisHit.lean)
+the remaining incidences gives an allowed column hitting at least
+one eighth of the outstanding pairs. Start with at most 2^(2(4s+1))
+pairs. Every eight choices more than halve the count unless already
+finished. A batch thus costs at most L = 8(2(4s+1)+1) columns. The
+proof is finite and can use any fixed enumeration to break ties.
+The Lean definitions are noncomputable. Enumerating all pairs would
+be expensive even for the smallest parameters here.
+
+[Repeat](../../Applications/Matroid/TrellisBlocksSparse.lean) d times
+on each core plane, then s⁴ times on each lifted axis space. Each batch
+contributes a fresh witness outside any two subspaces missing part of W.
+One witness suffices for forced separation. Two allow us to lose the
+newly spanning label x. If the other labels outside the preceding
+prefix span failed to span x, take that prefix span and the span of
+those other labels as the two subspaces. Both miss x in its local W,
+but at most x lies outside both. Taking the same kernel twice gives
+at least d nonzero entries of any nonzero dual word.
+
+The [assembly](../../Applications/Matroid/TrellisSparse.lean) uses at most
+N = 2dL + (2s+1)s⁴L columns, with N+1 ≤ s⁷ and 8(N+1)^d ≤ 2^(2s).
+At the minimum width the missed axis gives at least s⁴−1 expensive
+tests of whole layers, each contributing 2·2^(4s) candidates. Splitting
+the axes between the ends leaves at most 2dL middle columns. The wider
+order costs at most N·2·2^(3s+1) + 2dL·2·2^(4s+1). Multiplying by s
+still leaves this below the lower bound.
+
+#### Comparison with intersecting codes
+
+[Borello, Schmid and Scotti, Theorem 2.6](https://arxiv.org/pdf/2406.04034#page=6)
+identify the two-hyperplane condition with intersection of supports of
+nonzero words of a nondegenerate generator code. Here the local generator
+code is the row code. Using every point in a local space, as in the
+previous construction, immediately supplies the intersection property
+but also introduces dependent triples. The greedy construction keeps
+that property while excluding short sums globally.
+
+The issue's random alternative also works on paper. For local dimension
+r, take B blocks of 16r independent uniform labels each, in the proposed
+ambient dimension 2r with shared dimension r−1. For N = 16rB, a union
+bound gives failure probability at most
+
+    B · 4^r · (3/4)^(16r) + 2^(−r) · ∑_{1 ≤ j < d} binom(N,j).
+
+The first term counts pairs of local forms. For the second, expose
+all but one column in a proposed dependency. At most one of its 2^r
+possible values completes the sum. Two core blocks per plane suffice
+because every nonzero local form's support spans that space, or a
+second form would annihilate it. Thus the dual distance is at least r
+and deleting one label leaves a whole block. With s³ blocks per axis,
+N grows as r⁵ and d = floor(r/(6 log₂ r)) works for sufficiently large r.
+The axis lower bound then grows as s³ times the layer cost, while the
+middle has only O(r) columns and the end contribution is exponentially
+discounted. The deterministic argument above avoids probability and
+checks explicit finite parameters in Lean.
+
 ### Binary masks and duality
 
 For [odd counts on finite full binary ground](../../Applications/Matroid/BinaryOptimization.lean),
