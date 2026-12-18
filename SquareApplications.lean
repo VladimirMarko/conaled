@@ -455,6 +455,7 @@ import Examples.GraphTranslationValidation
 import Examples.SierpinskiPoints
 import Examples.SierpinskiLocal
 import Examples.SierpinskiSheaf
+import Examples.EntailmentClassifier
 import SquareKit.SierpinskiClassifier
 import Examples.SliceUniversal
 import Examples.FiniteClassifier
