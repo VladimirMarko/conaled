@@ -1544,6 +1544,51 @@ the partition and both comparisons with the 17-label search. The driver
 checks 98 tests at width three and 102 at minimum width two by execution.
 The block run uses 64 entries per search in place of 131,072.
 
+#### An unbounded additive gap
+
+When labels in a class have identical columns, rank queries can also
+discard repeated copies. [`repeated_dimension`](../../Applications/Matroid/RepeatedColumns.lean)
+uses the images of the two sides under the class map. Each side supplies
+its own set of representatives. At the boundary between blocks these
+sets are complementary. Inside a block they overlap in the current class.
+[`repeated_price`](../../Applications/Matroid/RepeatedPrice.lean) evaluates
+an entire block order from these ranks and the multiplicities. It needs
+only representatives, a full list of classes and the sizes. Its proof
+uses exact nonempty fibres on a finite label type and an order without
+repeated classes. The ranks can include loops and redundant rows.
+
+Take the same six columns 1, 2, 4, 7, 3, 5 as in the executable test,
+with multiplicities m, m, 2, 2, 2, 1 for any m ≥ 2. Write t = m − 2.
+There are 2t + 11 labels. Every block order has constant width as t varies.
+Its work has the form a + t·s, because each new internal cut contributes
+the charge at the existing split. The [finite certificate](../../Examples/MatroidGapLines.lean)
+checks all 720 permutations by kernel reduction with the column solver.
+Every width is at least two. The certificate gives four bounds on each
+line.
+
+* a ≥ 66
+* a + 2s ≥ 90
+* s ≥ 8
+* s ≥ 12 when the width is at most two
+
+The first two bounds control t from zero through two. From two onward,
+the second and third give a lower bound of 74 + 8t. At width two the
+first and fourth give 66 + 12t for every t. Two orders attain the lines.
+
+| Order of column blocks | Width | Candidate tests |
+| --- | ---: | ---: |
+| 3, 7, 4, 5, 2, 1 | 2 | 66 + 12t |
+| 2, 5, 7, 3, 4, 1 | 3 | 74 + 8t |
+
+[Expansion and grouping](../../Examples/MatroidGapFamily.lean) transfer
+these statements to all labelled orders. Thus the unrestricted minimum
+is the smaller of the two lines. The [exact gap](../../Examples/MatroidTrellisGap.lean)
+at minimum width is max(0, 4m − 16). In particular m = 5 gives 102 and 98
+by proof. The larger width buys arbitrarily many fewer candidate tests
+as the family grows. The ratio of these two minima tends to 3/2.
+The theorem counts the binary decoder’s candidates independently of
+symbol costs. It makes no comparison of elapsed times.
+
 ### Binary masks and duality
 
 For [odd counts on finite full binary ground](../../Applications/Matroid/BinaryOptimization.lean),
