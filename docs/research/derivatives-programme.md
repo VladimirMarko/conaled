@@ -246,6 +246,15 @@ need different hypotheses. The equalizer calculation cannot supply
 local representatives, and effective descent cannot reconstruct a
 discarded mixed coefficient.
 
+### Vertical witnesses on a quotient
+
+An isomorphism witnessing verticality can carry an automorphism at the
+base. Require its projection to be the identity. The resulting category
+is equivalent to the categorical pullback along zero. For principal
+bundles the unrestricted test gives the same answer via inclusion exactly
+when every bundle at that parameter has trivial automorphisms. See
+[the quarter-turn test and the remaining source comparison](vertical-stack.md).
+
 ## Questions for the compiler and language
 
 For compiler passes, start by specifying the later query. If two uses
