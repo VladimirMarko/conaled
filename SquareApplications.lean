@@ -1144,6 +1144,7 @@ import Examples.SequencePrograms
 import Examples.Nested
 import Examples.CommandClock
 import Examples.CommandChange
+import Examples.CodataComparison
 import Applications.Progress.SequenceTotal
 import Examples.PermutationSearch
 import Examples.Permutations

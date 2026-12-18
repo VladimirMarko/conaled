@@ -776,6 +776,10 @@ univalence. Those obligations remain with their scoped owners in the inventory.
 
 ## Current evidence and ownership
 
+See the [codata comparison](research/codata-generality.md) for the common
+finite command law, witness-sensitive parser and nested producer. It separates
+what the compiler derives from the progress and storage evidence callers supply.
+
 See the [categorical compiler study decisions](research/compiler-programme.md)
 for direct compilation, optional discovery, transport across settings,
 execution costs and the limits of the checked examples.
