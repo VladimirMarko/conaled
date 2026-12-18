@@ -1366,6 +1366,84 @@ check on 64 labels bounds d by one in every order. A signed cost
 instance therefore needs at most four candidate tests per step even
 though the unconstrained assignment space has 2^64 elements.
 
+#### Choosing a label order
+
+[Subset search](../../Applications/Matroid/SubsetOrder.lean) stores the best
+value and a witnessing list for each remaining set S. Delete a first label
+x and prepend it to the best list for S ∖ {x}. All successors have smaller
+numeric masks. The update depends only on S and is monotone in the tail
+value, so it suffices to update the cheapest tail once. The first minimum
+in the supplied label enumeration wins ties. [Row correctness](../../Applications/Matroid/SubsetOptimal.lean)
+and the [table invariant](../../Applications/Matroid/SubsetWork.lean)
+compare against every permutation. [Reconstruction](../../Applications/Matroid/TrellisOrder.lean)
+gives a list or a bijection from positions to labels. The supplied
+enumeration fixes the bit positions even when the new scan order differs.
+
+The [cut dimension](../../Applications/Matroid/TrellisDimension.lean) is
+the sum of the ranks on S and its complement minus the full rank. This
+is the dimension just **before** reading x. Complement symmetry allows
+the recurrence to use remaining labels, even though a decoder stores
+prefix states. Both objectives start at zero on the empty set. For
+nonempty S and best tail value t the [updates](../../Applications/Matroid/TrellisCost.lean) are
+
+* maximum of d(S) and t for peak dimension,
+* 2·2^d(S) + t for total binary candidate tests.
+
+The final cut has dimension zero and contributes no tests.
+[Peak optimality](../../Applications/Matroid/TrellisPeak.lean) includes
+every competing order and every finite trellis presenting the code
+over a finite field. [Total work](../../Applications/Matroid/TrellisCandidates.lean)
+counts the candidates entering the suffix feasibility filter in this
+binary decoder. It excludes preparation and winner comparisons. Changing
+the symbol costs can change winners but leaves the candidate count
+unchanged. After the order is chosen, decoding minimizes signed word cost.
+
+One run has 2^n rows, at most n·2^n predecessor reads and one chosen list
+node per nonempty mask with shared tails. There is one full rank computation
+and two rank computations per nonempty mask. Each pair scans n columns
+in total. With r rows, at most min(n,r) pivots each tabulate r entries
+per scanned column. Constructing a complement by list membership takes
+O(n²) label comparisons per mask. Thus a bound for one search is
+O(2^n·(1+n²+n(r+1)(1+min(n,r)))) operations given constant costs for
+field operations, index and label operations, mask operations, array
+access and amortized append, and arithmetic on the prices. This counts
+logical operations and excludes the bit costs of large integers.
+The exponential table is intended for small codes.
+
+[Compatibility](../../Applications/Matroid/TrellisChoice.lean) requires
+care. A smaller peak in a tail can be hidden by a later maximum.
+Keeping a single lexicographically best pair at each subset could lose
+a cheaper tail. First minimize the peak, then charge a penalty at every
+cut exceeding that optimum. One more than the total tests of the first
+witness suffices. The second optimum is then the least work at minimum
+peak. A strict gap above the unrestricted work minimum is equivalent
+to the absence of a common optimum.
+
+[Small executable examples](../../Examples/MatroidTrellisOrder.lean)
+include two orders of peak one with 12 and 10 tests and compare the
+actual output of dual presentations. [The 17-column experiment](../../experiments/trellis-order/Conflict.lean)
+uses binary columns 1, 2, 4, 7, 3, 5 written in bits with multiplicities
+5, 5, 2, 2, 2, 1. Replay from the development shell after building
+`Examples.MatroidTrellisOrder` with
+
+```bash
+lake env lean --run experiments/trellis-order/Conflict.lean
+```
+
+The experiment checks the recovered permutations and reruns the decoder.
+It tests for peak two, 102 tests at minimum peak and 98 unrestricted at
+peak three. These numerical checks use the executable solver. The general
+optimality and incompatibility theorems are kernel checked.
+
+[Kashyap](https://arxiv.org/pdf/0705.1384#page=2) identifies the width
+objective with matroid pathwidth and establishes hardness over each fixed
+finite field. We use connectivity without adding one. [Kiely and
+coauthors](https://doi.org/10.1109/18.556665) compare several trellis
+complexities and study uniform optimality by dominance of profiles.
+Here the binary test total is twice the total number of states of the
+minimal trellis excluding its single terminal state. The two scalar
+objectives address a narrower question than profile dominance.
+
 ### Binary masks and duality
 
 For [odd counts on finite full binary ground](../../Applications/Matroid/BinaryOptimization.lean),

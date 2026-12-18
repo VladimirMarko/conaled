@@ -1546,6 +1546,7 @@ import Examples.MatroidErasure
 import Examples.MatroidCodeMinors
 import Examples.MatroidCodeTrellis
 import Examples.MatroidSyndromeDecoder
+import Examples.MatroidTrellisOrder
 import Examples.MatroidShortNull
 import Examples.MatroidWeakIdyll
 import Examples.MatroidSixSupport
