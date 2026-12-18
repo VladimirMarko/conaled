@@ -1289,6 +1289,83 @@ At the end both valid words occupy one state and a nonconstant word
 is rejected. Other examples test the empty path, a loop, a coloop
 and a cut separating parallel labels.
 
+### Minimum-cost binary decoding
+
+For a parity check with columns v, a partial syndrome at a cut S must
+lie in the [intersection of the column spans](../../Applications/Matroid/SyndromeSpan.lean)
+on S and its complement. Conversely, take a word supported on each
+side yielding the same syndrome and subtract them. This produces a
+codeword realizing that state. Between feasible states z and z′,
+[the edge labelled b at coordinate e](../../Applications/Matroid/SyndromeTransition.lean)
+exists exactly when z′ = z + b v(e). The reverse implication glues the
+earlier prefix, the single symbol and the later suffix. These facts
+hold over arbitrary fields.
+
+[Independent coordinates](../../Applications/Matroid/SyndromeBasis.lean)
+come from applying the partial check to a computed basis of the code,
+then retaining independent projected rows. Stored elimination recovers
+the unique expansion supported on those rows. Their number is exactly
+the cut dimension d. The [binary decoder](../../Applications/Matroid/SyndromeDecoder.lean)
+uses full syndrome vectors as keys so each update needs only addition
+of a scaled check column. It stores only reachable and completable keys.
+
+Use `prepare` once for the check matrix, label order and enumeration.
+Pass the resulting layers to `run` for each symbol cost function and
+use `result` with the same enumeration. The combined `decode` accepts
+an order as a list. Its theorem assumes that each label occurs exactly
+once. The enumeration fixes the positions in the returned vector and
+can differ from the scan order.
+
+Each step tries 0 then 1 for each predecessor, filters by membership
+in the span of the remaining columns and keeps the least signed cost
+per key. For a tie the first candidate in this list wins. The right
+fold assigns key positions by scanning from the end and replaces a
+winner in place. This is a deterministic table convention without a
+claim of lexicographic minimality. A winning node shares a list of
+previous choices with its predecessor. Backtracking reads the final
+chain once to fill the output vector.
+
+[The invariant](../../Applications/Matroid/SyndromePaths.lean) has two
+directions. Each retained history extends to a codeword. For every
+codeword a retained history at its syndrome costs at most as much so
+far. At the last cut only the zero syndrome survives. Since the zero
+word always exists, [the final table has exactly one entry](../../Applications/Matroid/SyndromeOptimal.lean)
+and backtracking returns a globally optimal word. Assigning unit cost
+to each disagreement gives [minimum Hamming distance](../../Applications/Matroid/SyndromeHamming.lean).
+This is a finite layered version of weighted path optimization with
+minimum and addition. Each transition advances one label, so there
+is no need for the closure over epsilon cycles in
+[#875](https://github.com/VladimirMarko/conaled/issues/875) under #681.
+
+#### Work per ordering and per observation
+
+For n symbols and r checks, preparation runs one stored reduction on
+each proper suffix. At most m = min(n,r) pivots are kept per suffix.
+One reduction of a column or test vector performs at most m pivot
+updates, each tabulating r residual and n coefficient entries. Thus
+preparation scans n(n−1)/2 suffix columns, with O((m+1)(r+n+1))
+entry operations per column, including the pivot search. This counts
+field operations and indexed reads and writes with constant-time
+access to input entries and label indices. It excludes the optional
+computation of an independent basis at each cut.
+
+[The checked counts](../../Applications/Matroid/SyndromeWork.lean) give
+exactly 2^d live nodes and N = 2·2^d candidates to test at a nonterminal
+cut. The retained lists use at most N(N−1)/2 vector equality tests
+during insertion. Each equality inspects at most r entries. Thus one
+observation costs O(N(m+1)(n+r+1) + N²(r+1)) operations at that step
+under the same model with unit cost for score addition, comparison and
+symbol cost lookup. The pass also follows n predecessor links at the
+end. These estimates describe the algorithms, without a machine-time
+bound on allocation, arbitrary-precision arithmetic or vector updates.
+
+[The executable tests](../../Examples/MatroidSyndromeDecoder.lean)
+exercise duplicate and zero checks, a tied nearest word, all single
+errors on a repetition triple, no checks and no symbols. One parity
+check on 64 labels bounds d by one in every order. A signed cost
+instance therefore needs at most four candidate tests per step even
+though the unconstrained assignment space has 2^64 elements.
+
 ### Binary masks and duality
 
 For [odd counts on finite full binary ground](../../Applications/Matroid/BinaryOptimization.lean),
