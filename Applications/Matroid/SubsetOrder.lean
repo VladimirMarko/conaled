@@ -55,22 +55,28 @@ def score : List E → ℕ
 
 def prefer (a b : Entry E) : Entry E := if b.value < a.value then b else a
 
-def candidate (t : Array (Entry E)) (m : ℕ) (x : E) : Entry E :=
-  let r := t.getD (erase p m x) empty
-  ⟨r.value,x :: r.order⟩
+abbrev Extra (E : Type*) := E → List E → ℕ → ℕ
 
-/-- The charge is shared by all choices of the first label. Compute
-it once, after choosing the cheapest remaining order. -/
-def row (t : Array (Entry E)) (m : ℕ) : Entry E :=
+def free : Extra E := fun _ _ t ↦ t
+
+def candidate (t : Array (Entry E)) (m : ℕ) (x : E) (extra : Extra E := free) : Entry E :=
+  let r := t.getD (erase p m x) empty
+  ⟨extra x r.order r.value,x :: r.order⟩
+
+/-- Compare each transition including the optional choice-dependent
+charge. Apply the common charge only once, to the winning candidate. -/
+def row (t : Array (Entry E)) (m : ℕ) (extra : Extra E := free) : Entry E :=
   match members p m with
   | [] => empty
   | x :: xs =>
-    let best := (xs.map (candidate p t m)).foldl prefer (candidate p t m x)
+    let f := fun y ↦ candidate p t m y extra
+    let best := (xs.map f).foldl prefer (f x)
     ⟨step (x :: xs) best.value,best.order⟩
 
-def build (k : ℕ) : Array (Entry E) :=
-  (List.range k).foldl (fun t m ↦ t.push (row p step t m)) #[]
+def build (k : ℕ) (extra : Extra E := free) : Array (Entry E) :=
+  (List.range k).foldl (fun t m ↦ t.push (row p step t m extra)) #[]
 
-def solve : Entry E := (build p step (2 ^ n)).getD (2 ^ n - 1) empty
+def solve (extra : Extra E := free) : Entry E :=
+  (build p step (2 ^ n) extra).getD (2 ^ n - 1) empty
 
 end Applications.Matroid.SubsetOrder

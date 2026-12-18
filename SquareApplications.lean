@@ -1549,6 +1549,7 @@ import Examples.MatroidCodeTrellis
 import Examples.MatroidSyndromeDecoder
 import Examples.MatroidTrellisOrder
 import Examples.MatroidCutBlocks
+import Examples.MatroidBlockOrder
 import Examples.MatroidShortNull
 import Examples.MatroidWeakIdyll
 import Examples.MatroidSixSupport

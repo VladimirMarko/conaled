@@ -10,14 +10,14 @@ set_option warningAsError true
 namespace Applications.Matroid.SubsetOrder
 variable {E : Type*} {n : ℕ} (p : E ≃ Fin n) (step : List E → ℕ → ℕ)
 
-theorem build_succ (k : ℕ) :
-    build p step (k+1) = (build p step k).push (row p step (build p step k) k) := by
+theorem build_succ (k : ℕ) (extra : Extra E := free) :
+    build p step (k+1) extra = (build p step k extra).push (row p step (build p step k extra) k extra) := by
   simp [build,List.range_succ]
 
-theorem build_size (k : ℕ) : (build p step k).size = k := by
+theorem build_size (k : ℕ) (extra : Extra E := free) : (build p step k extra).size = k := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [build_succ,Array.size_push,ih]
+  | succ k ih => rw [build_succ p step k extra,Array.size_push,ih]
 
 theorem choices_le (m : ℕ) : (members p m).length ≤ n := by
   rw [members,List.length_map]
@@ -39,27 +39,34 @@ private theorem getD {t : Array (Entry E)} {i : ℕ} (h : i < t.size) :
   rw [dite_eq_left h]
   rfl
 
-variable {step} (law : Law step)
-include law
+variable {step} {extra : Extra E} {total : List E → ℕ → ℕ}
 
-theorem invariant (k : ℕ) :
-    ∀ m < k, Optimal step (members p m) ((build p step k).getD m empty) := by
+theorem charged_invariant (law : Charges step extra total) (k : ℕ) :
+    ∀ m < k, Optimal total (members p m) ((build p step k extra).getD m empty) := by
   induction k with
   | zero => intro m hm; omega
   | succ k ih =>
     intro m hm
-    rw [build_succ,getD (by rw [Array.size_push,build_size]; exact hm)]
+    rw [build_succ p step k extra,getD (by rw [Array.size_push,build_size p step k extra]; exact hm)]
     by_cases h : m < k
-    · have ht : m < (build p step k).size := by rwa [build_size]
+    · have ht : m < (build p step k extra).size := by rwa [build_size p step k extra]
       rw [Array.getElem_push_lt ht,← getD ht]
       exact ih _ h
     have he : m = k := by omega
     subst m
-    have hl := build_size p step k
+    have hl := build_size p step k extra
     rw [Array.getElem_push, dite_eq_right (by omega)]
-    exact row_optimal p law _ k ih
+    exact charged_row p law _ k ih
 
-theorem solve_optimal : Optimal step (members p (2^n-1)) (solve p step) :=
-  invariant p law _ _ (Nat.sub_lt (by exact Nat.pow_pos (by decide)) (by decide))
+theorem solve_charged (law : Charges step extra total) :
+    Optimal total (members p (2^n-1)) (solve p step extra) :=
+  charged_invariant p law _ _ (Nat.sub_lt (by exact Nat.pow_pos (by decide)) (by decide))
+
+theorem invariant (law : Law step) (k : ℕ) :
+    ∀ m < k, Optimal step (members p m) ((build p step k).getD m empty) :=
+  charged_invariant p law.charges k
+
+theorem solve_optimal (law : Law step) : Optimal step (members p (2^n-1)) (solve p step) :=
+  solve_charged p law.charges
 
 end Applications.Matroid.SubsetOrder

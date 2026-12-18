@@ -1371,8 +1371,8 @@ though the unconstrained assignment space has 2^64 elements.
 [Subset search](../../Applications/Matroid/SubsetOrder.lean) stores the best
 value and a witnessing list for each remaining set S. Delete a first label
 x and prepend it to the best list for S ∖ {x}. All successors have smaller
-numeric masks. The update depends only on S and is monotone in the tail
-value, so it suffices to update the cheapest tail once. The first minimum
+numeric masks. For the ordinary search the update depends only on S and is monotone in the tail
+value, so it suffices to update the cheapest tail once. The first minimum tail
 in the supplied label enumeration wins ties. [Row correctness](../../Applications/Matroid/SubsetOptimal.lean)
 and the [table invariant](../../Applications/Matroid/SubsetWork.lean)
 compare against every permutation. [Reconstruction](../../Applications/Matroid/TrellisOrder.lean)
@@ -1424,10 +1424,11 @@ include two orders of peak one with 12 and 10 tests and compare the
 actual output of dual presentations. [The 17-column experiment](../../experiments/trellis-order/Conflict.lean)
 uses binary columns 1, 2, 4, 7, 3, 5 written in bits with multiplicities
 5, 5, 2, 2, 2, 1. Replay from the development shell after building
-`Examples.MatroidTrellisOrder` with
+`Examples.MatroidBlockOrder` with the full search or the block search
 
 ```bash
 lake env lean --run experiments/trellis-order/Conflict.lean
+lake env lean --run experiments/trellis-order/Conflict.lean blocks
 ```
 
 The experiment checks the recovered permutations and reruns the decoder.
@@ -1491,6 +1492,57 @@ uses closure in a graph construction with doubled edges to control width.
 The grouping result here also controls the decoder test sum and all
 penalized prices. It establishes the reduction to block orders. A search
 over these orders still has to account for every internal cut.
+
+#### Charging a chosen block
+
+[`optimizeBlocks`](../../Applications/Matroid/BlockOrder.lean) takes
+enumerations of labels and classes, a list of labels per class, a matrix
+of checks and an objective. For the optimality theorem the lists must
+enumerate exactly the nonempty fibres without repetition, and the tag map
+must satisfy the mixed closure condition above on the dependency code.
+[`mixed_of_columns`](../../Applications/Matroid/BlockChoice.lean) supplies
+it for equal columns by passing to the row space. The executable accepts
+the lists directly. Callers establish these hypotheses separately.
+
+For a subset of classes S, consider each possible first class b. Read the
+best tail for S ∖ {b}. If b has k labels, charge that tail for k − 1 copies
+of the cut just after the first label of b. At each of these cuts b has
+labels on both sides, hence the split condition in both directions makes
+their dimensions equal. [`many` and `block_score`](../../Applications/Matroid/BlockCharge.lean)
+justify using one maximum or multiplying the additive charge, with the
+penalty included for every violation. Singletons skip this query.
+Minimize the adjusted tail costs. Finally charge the boundary of S once.
+
+[`Charges`](../../Applications/Matroid/SubsetOptimal.lean) requires the
+common and individual steps to preserve tail inequalities and depend on
+the remaining labels only through their multiset, with the selected head
+fixed for the individual step. The original search uses the identity as
+the individual step. [`solve_charged`](../../Applications/Matroid/SubsetWork.lean)
+reuses the same array invariant. The table holds a class order at each
+mask. Expand the winning list to recover a label permutation.
+[`blocks_eq`](../../Applications/Matroid/BlockOrder.lean) gives equality
+of optimal values with the full search, allowing different orders on ties.
+For minimum work at minimum peak, the full search uses the tests
+of its peak witness plus one. The block search uses n·2·2^w + 1,
+since each of the n cuts has dimension at most w in that witness. [`blocksAtPeak_eq`](../../Applications/Matroid/BlockChoice.lean)
+compares their actual constrained minima even when those penalties differ.
+
+For m classes on n labels one optimization uses 2^m entries, at most
+m·2^m predecessor reads, a full rank computation and a pair of rank
+computations for each nonempty mask. Each choice of a nonsingleton
+block adds one further pair. Each pair partitions the n original labels,
+including multiplicities, between two elimination inputs. List expansion
+and complement construction can take O(n²) label operations per pair.
+These counts assume supplied fibre lists and exclude the cost of
+constructing them, large integer bit costs and decoder execution.
+The block search at minimum peak runs twice. Choosing its penalty needs
+no additional rank queries. The driver also evaluates the expanded orders
+independently to check the results.
+
+The [six-class instance](../../Examples/MatroidBlockOrder.lean) checks
+the partition and both comparisons with the 17-label search. The driver
+checks 98 tests at width three and 102 at minimum width two by execution.
+The block run uses 64 entries per search in place of 131,072.
 
 ### Binary masks and duality
 

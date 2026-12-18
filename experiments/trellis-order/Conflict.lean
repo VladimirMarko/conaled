@@ -1,20 +1,17 @@
-import Applications.Matroid.TrellisChoice
+import Examples.MatroidBlockOrder
 
 /-! # Incompatible peak and candidate minima on a binary code -/
 set_option autoImplicit false
 set_option warningAsError true
 open Applications.Matroid TrellisOrder SyndromeDecoder
 
-namespace TrellisConflict
+open Examples.MatroidBlockOrder
 
-def columns (i : Fin 17) (j : Fin 3) : Bit :=
-  let x : ℕ := (#[1,1,1,1,1,2,2,2,2,2,4,4,7,7,3,3,5] : Array ℕ)[i.val]'i.isLt
-  if x.testBit j.val then 1 else 0
+namespace TrellisConflict
 
 def check (xs : List (Fin 17)) : IO ℕ := do
   unless xs.length == 17 && xs.eraseDups.length == 17 do
     throw <| IO.userError "Invalid order"
-  let p := Equiv.refl (Fin 17)
   let count := tests p columns (fun _ _ ↦ 0) xs
   IO.println s!"{xs} width={evaluate p columns .peak xs} tests={count}"
   return count
@@ -22,11 +19,16 @@ def check (xs : List (Fin 17)) : IO ℕ := do
 end TrellisConflict
 
 open TrellisConflict in
-def main : IO Unit := do
-  let p := Equiv.refl (Fin 17)
-  let a := optimize p columns .peak
-  let b := optimize p columns .tests
-  let c := optimize p columns (.penalized a.value (penalty p columns a.order))
+def main (args : List String) : IO Unit := do
+  let solve ← match args with
+    | [] => pure (optimize p columns)
+    | ["blocks"] => pure (optimizeBlocks p q parts columns)
+    | _ => throw <| IO.userError "Expected no arguments or blocks"
+  let a := solve .peak
+  let b := solve .tests
+  let cap := if args.isEmpty then Objective.penalized a.value (penalty p columns a.order)
+    else widthCap 17 a.value
+  let c := solve cap
   IO.println s!"peak={a.value} minimum={b.value} atPeak={c.value}"
   let _ ← check a.order
   let total ← check b.order

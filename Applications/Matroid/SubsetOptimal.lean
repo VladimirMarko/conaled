@@ -49,18 +49,27 @@ theorem cons_erase {m : ℕ} {x : E} (hx : x ∈ members p m) :
   · simp [h,hx]
   simp [h]
 
-variable {step} (law : Law step)
-include law
+/-- Factor the desired step into a shared subset charge and one
+charge on the chosen head and remaining set. -/
+structure Charges (extra : Extra E) (total : List E → ℕ → ℕ) : Prop where
+  common : Law step
+  each : ∀ x, Law (extra x)
+  combine : ∀ x xs t, total (x :: xs) t = step (x :: xs) (extra x xs t)
 
-theorem row_optimal (t : Array (Entry E)) (m : ℕ)
-    (ih : ∀ j < m, Optimal step (members p j) (t.getD j empty)) :
-    Optimal step (members p m) (row p step t m) := by
+variable {step} {extra : Extra E} {total : List E → ℕ → ℕ}
+
+theorem Law.charges (law : Law step) : Charges step free step :=
+  ⟨law,fun _ ↦ ⟨fun _ _ ↦ rfl,fun _ _ _ h ↦ h⟩,fun _ _ _ ↦ rfl⟩
+
+theorem charged_row (law : Charges step extra total) (t : Array (Entry E)) (m : ℕ)
+    (ih : ∀ j < m, Optimal total (members p j) (t.getD j empty)) :
+    Optimal total (members p m) (row p step t m extra) := by
   unfold row
   cases he : members p m with
   | nil =>
     refine ⟨.refl _,rfl,fun _ _ ↦ Nat.zero_le _⟩
   | cons x xs =>
-    let f := candidate p t m
+    let f := fun y ↦ candidate p t m y extra
     let best := (xs.map f).foldl prefer (f x)
     obtain ⟨hm,hl⟩ := fold_spec (f x) (xs.map f)
     have hb : best ∈ (members p m).map f := by rw [he,List.map_cons]; exact hm
@@ -69,11 +78,11 @@ theorem row_optimal (t : Array (Entry E)) (m : ℕ)
     have hd : best.order.Perm (x :: xs) := by
       rw [← hyb,← he]
       exact (h.perm.cons y).trans (cons_erase p hy)
-    change Optimal step (x :: xs) ⟨step (x :: xs) best.value,best.order⟩
+    change Optimal total (x :: xs) ⟨step (x :: xs) best.value,best.order⟩
     refine ⟨hd,?_,?_⟩
     · change step _ best.value = score _ best.order
-      rw [← law.perm hd,← hyb]
-      exact congrArg (step _) h.exact_value
+      rw [← law.common.perm hd,← hyb]
+      simp only [f,candidate,score,law.combine,h.exact_value]
     rintro (_|⟨z,zs⟩) hp
     · simp at hp
     have hz : z ∈ members p m := by rw [he]; exact hp.mem_iff.mp List.mem_cons_self
@@ -84,7 +93,16 @@ theorem row_optimal (t : Array (Entry E)) (m : ℕ)
     have ht : zs.Perm (members p (erase p m z)) := by
       rw [← he] at hp
       exact (hp.trans (cons_erase p hz).symm).cons_inv
-    rw [score,law.perm hp]
-    exact law.mono _ _ _ ((hl _ hz').trans (hs.least _ ht))
+    rw [score,law.combine,law.common.perm hp]
+    apply law.common.mono
+    refine (hl _ hz').trans ?_
+    simp only [f,candidate]
+    rw [(law.each z).perm (hs.perm.trans ht.symm)]
+    exact (law.each z).mono _ _ _ (hs.least _ ht)
+
+theorem row_optimal (law : Law step) (t : Array (Entry E)) (m : ℕ)
+    (ih : ∀ j < m, Optimal step (members p j) (t.getD j empty)) :
+    Optimal step (members p m) (row p step t m) :=
+  charged_row p law.charges t m ih
 
 end Applications.Matroid.SubsetOrder
