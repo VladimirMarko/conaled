@@ -95,6 +95,7 @@ import Examples.SmoothFiniteSubobject
 import Examples.SheafPredicateInterpretation
 import Examples.RestrictedGroupNerveNaturality
 import Examples.SelectedObservation
+import Examples.EffectiveDecision
 import Examples.ExecutionChoices
 import Examples.ObservationRequirements
 import Examples.JointChoices
