@@ -1158,6 +1158,8 @@ import Examples.RelationalStreams
 import Examples.Nested
 import Examples.CommandClock
 import Examples.CommandChange
+import Examples.PacketRecognition
+import Examples.PacketWitness
 import Examples.CodataComparison
 import Examples.CompiledCountdown
 import Examples.ProducerSearch
