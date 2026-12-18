@@ -311,6 +311,7 @@ import Examples.Simultaneous
 import Examples.BranchExecution
 import Examples.BranchRepair
 import Examples.JointExecution
+import Examples.InterruptibleFIFO
 import Examples.GuardedStreamCompiler
 import Examples.ProducerFusion
 import Examples.GuardedStreamExecution

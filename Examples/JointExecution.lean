@@ -1,3 +1,4 @@
+import SquareKit.SeededClock
 import Examples.CompiledCountdown
 import Examples.Simultaneous
 
@@ -82,20 +83,12 @@ example :
     run (joint (body true 4)) 5 (.inr (true,2,[])) = .inl (⟨4,by decide⟩,[2,1,0]) :=
   ⟨rfl,rfl,rfl⟩
 
-/-- A finite observation of a seeded clock. -/
-def advance (f : A → A) : Body (Nat × A) A (Nat × A) :=
-  .branch (fun (n,x) => match n with
-    | 0 => Sum.inl x
-    | k+1 => Sum.inr (k,x))
-    (.done id) (.jump fun (k,x) => (k,f x))
+/-- Retain the original client spelling of the shared counter program. -/
+abbrev advance := SquareKit.GuardedStreams.Clock.advance (A := A)
 
 theorem advance_correct (f : A → A) (a : A) (n : Nat) :
-    run (advance f) (n+1) (.inr (n,a)) = .inl (f^[n] a) := by
-  induction n generalizing a with
-  | zero => rfl
-  | succ n ih =>
-    rw [tick, Function.iterate_succ_apply]
-    exact ih (f a)
+    run (advance f) (n+1) (.inr (n,a)) = .inl (f^[n] a) :=
+  SquareKit.GuardedStreams.Clock.advance_correct f a n
 
 open Simultaneous
 
