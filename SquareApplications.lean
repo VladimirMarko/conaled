@@ -1895,6 +1895,7 @@ import Applications.Geometry.BandAffineMaps
 import Applications.Geometry.BandLineDisplay
 import Examples.BandLine
 import Examples.PluckerBandFamilies
+import Examples.PluckerOrdinary
 
 import SquareKit.Internal.Cubical.RebuiltDependentPasting
 import Examples.NativeDependentPasting
