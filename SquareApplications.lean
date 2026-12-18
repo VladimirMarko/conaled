@@ -581,6 +581,7 @@ import Examples.ContainerDerivative
 import Examples.ShapeComposition
 import Examples.OpenContexts
 import Examples.ScopedSensitivity
+import Examples.OrderedCompletion
 import Examples.HoleSensitivity
 import Examples.RepeatedSensitivity
 import Examples.ScopedSites
