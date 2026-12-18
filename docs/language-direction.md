@@ -788,6 +788,10 @@ See the [categorical compiler study decisions](research/compiler-programme.md)
 for direct compilation, optional discovery, transport across settings,
 execution costs and the limits of the checked examples.
 
+[Recursive schedules](research/recursive-schedules.md) compare postfix and
+memoized folds, joint and eliminated clocks, and path repair. The stated
+work and storage units belong to those implementations.
+
 For language implementation planning, see the [resource survey](research/language-resources.md).
 Try the [named packet compiler and follow its author experiments](research/language-programme/README.md).
 It connects existing proof and execution clients, alternative treatments of
