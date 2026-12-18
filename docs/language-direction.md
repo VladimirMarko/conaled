@@ -803,7 +803,11 @@ The [interruptible implementation](research/interruptible-fifo.md) derives
 the accounting step from FIFO laws and bounds the internal work of rotation.
 Use the maintained seeded clock for total updates. Reserve pointwise stream
 transport for synchronized steps and use bounded refinement when schedules
-differ. Keep the named loop experimental and defer recursive syntax.
+differ. When a state has several required interpretations, use
+[relational refinement](research/relational-refinement.md) and retain the
+intermediate schedule across pauses. A common logical tick can fail even
+for a deterministic signed sum. Keep the named loop experimental and defer
+recursive syntax.
 
 For language implementation planning, see the [resource survey](research/language-resources.md).
 Try the [named packet compiler and follow its author experiments](research/language-programme/README.md).
