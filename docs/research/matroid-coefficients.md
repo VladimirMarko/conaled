@@ -2753,9 +2753,42 @@ the character of its nonroot degrees. For a nontrivial band, maps out
 of either idyll factor through the units and zero with the induced
 null relations. The trivial target follows separately. The point
 argument checks preservation of null relations through classification.
-A group splitting alone says nothing about which sums are null. This
-calculation concerns fixed-support coefficient maps. It does not yet
-identify a Laurent presentation or glue a product of band schemes.
+A group splitting alone says nothing about which sums are null.
+
+### Laurent coordinates and the fixed-support product
+
+[Iterating the one-variable Laurent band](../../Applications/Geometry/LaurentTower.lean)
+over B gives a band with the same maps into every band R as A.
+Each step tests nullity coefficientwise. An enumeration names the
+variables by the nonroot labels. Evaluate the natural equivalence at
+the identity to obtain the base map and the named units. Between
+[two such presentations](../../Applications/Geometry/LaurentPresentation.lean)
+there is a unique band map preserving these data. Its reverse is an
+inverse by the same uniqueness, so both directions preserve null sums.
+
+The [resulting isomorphism](../../Applications/Geometry/FoundationLaurent.lean)
+sends the variables to the inverse path weights of the universal point.
+The projection to B is evaluation at one in every variable. Changing
+the enumeration commutes with the isomorphism over B. The choice of
+roots and paths is still part of these coordinates.
+
+Over the free band on no generators the same construction represents
+[tuples of global units](../../Applications/Geometry/UnitTorus.lean).
+The [product of band schemes](../../Applications/Geometry/FoundationProduct.lean)
+has the fixed-support realization scheme as its vertex. Its projections
+go to Spec B and this split torus. For every test scheme, including
+nonaffine ones, a pair of maps into the factors lifts uniquely.
+[Transport to families](../../Applications/Geometry/FoundationFamily.lean)
+identifies pullback with precomposition on the first map and pullback
+of global units on the second factor. Normalization is the section at
+all ones. The ordered Laurent isomorphism respects both projections.
+
+[Examples](../../Examples/MatroidLaurentSpace.lean) recover the foundation
+space on the empty ground and prescribe two global units independently
+on the six-label example above. These are statements for a fixed
+support, with frame sections on the bases and actual zero sections
+elsewhere. Varying the support and passing to ordinary schemes by
+base change are separate questions.
 
 Compare [Baker and Lorscheid, Lemma 7.23 and Corollaries 7.24 and
 7.26](https://arxiv.org/pdf/1809.03542#page=74) on the Tutte group

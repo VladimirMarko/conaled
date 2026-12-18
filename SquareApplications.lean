@@ -1554,6 +1554,7 @@ import Examples.MatroidQuadrangles
 import Examples.MatroidLabelDegree
 import Examples.MatroidQuadrangleRatios
 import Examples.MatroidDegreeSplitting
+import Examples.MatroidLaurentSpace
 import Examples.MatroidFieldDescent
 import Examples.MatroidTractRatios
 import Examples.MatroidHomogeneous
