@@ -586,6 +586,7 @@ import Examples.ShapeComposition
 import Examples.OpenContexts
 import Examples.ScopedSensitivity
 import Examples.OrderedCompletion
+import Examples.PassOrigins
 import Examples.ScaledChange
 import Examples.IndependentScale
 import Examples.DiscontinuousSlope
@@ -889,6 +890,7 @@ import Examples.DependentPairSharedClient
 import Examples.DoubleSubstitution
 import Examples.LanguagePacket
 import Examples.IndependentPacket
+import Examples.AssignmentTrial
 import Examples.FlagPacket
 import Examples.NativeBitDetour
 import Examples.NativeBitEmitted
