@@ -93,8 +93,7 @@ vertical classification and the glued probe for fibre powers.
 Reuse the fibre monoid laws, change of coefficients, lift addition,
 coassociativity and lift exchange together with the earlier flip
 involution, braid and fixed lift. These are coefficient and family
-laws. A bundled tangent category still needs a single ambient category
-closed under the designated fibre objects, its chosen limit cones
-and comparison maps, and the natural bundle diagrams there, including
-functoriality of the chosen addition on all bundle objects. We have not shown that arbitrary smooth sheaves satisfy
-these comparisons or that the construction descends to quotient stacks.
+laws. The [external tangent category](tangent-stages.md) provides
+the ambient objects, chosen limits and natural operations on smooth
+algebra stages. This leaves open whether the same tangent structure
+extends to arbitrary smooth sheaves or quotient stacks.

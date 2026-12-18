@@ -1,5 +1,6 @@
 import Examples.MixedQuotient
 import Examples.ProbeComposition
+import Examples.ProlongGroupoid
 import Examples.VerticalFamilies
 import Examples.TangentStages
 import Examples.AtlasProbe

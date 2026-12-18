@@ -66,5 +66,5 @@ Consequently the regular functor at the enlarged parameter is fully
 faithful and locally generating on the original base. The
 [universal property](../../SquareKit/StackificationUniversal.lean)
 gives an equivalence on transformations and modifications into any
-target stack. This step leaves effectiveness of descent for the enlarged
-parameter and comparison with the concrete prolonged groupoid to check.
+target stack. [Thick descent](thick-descent.md) proves effectiveness
+and the comparison with the concrete prolonged groupoid.

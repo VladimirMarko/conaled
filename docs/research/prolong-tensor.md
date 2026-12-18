@@ -109,7 +109,7 @@ on the base is trivial. `no_pair` rules this out.
 Use this comparison for ordinary smooth sheaves with these principal
 inputs. Its two ingredients are a site-specific cover theorem and a
 groupoid connector. The calculation transports the actions sectionwise
-and compares their balanced total spaces. It does not classify all
-bundles for a prolonged groupoid by bundles on a thick parameter,
-construct a general equivalence of higher stacks, or show that smooth
-geometric presentations of proper étale groupoids exist.
+and compares their balanced total spaces. [Thick descent](thick-descent.md)
+now classifies bundles for the twice prolonged groupoid by bundles
+on the thick parameter. Higher stacks and existence of smooth geometric
+presentations of proper étale groupoids remain separate questions.

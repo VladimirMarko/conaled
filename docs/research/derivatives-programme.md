@@ -221,8 +221,12 @@ projection at TM can disagree even on the line. Once the two
 directions are ordered correctly, the equalizer remembers a pair
 of velocities. The square-zero pair represents the inputs. The
 independent product retains the mixed coefficient needed to recover
-them. A full tangent category would also need the chosen cones and
-bundle operations in a common category closed under those objects.
+them. The [external tangent category](tangent-stages.md) (#1453)
+uses smooth algebra stages and spaces preserving matching diagrams.
+The plane gives addition and the two projections give different
+additions after another extension. Their interchange is the flip.
+The [smooth-site limits](probe-limits.md) alone would leave this
+interchange unproved.
 
 The [balanced tensor comparison](prolong-tensor.md) (#1448) works
 for principal inputs to ordinary sheaf groupoids on the smooth
@@ -230,6 +234,12 @@ open site. The decisive facts are local lifting and the connector
 between representatives. The opposite of an atlas refinement
 can have no reverse chart map, and a family of identities can have
 no global representative pair. Both still admit the comparison.
+
+[Thick descent](thick-descent.md) (#1454) extends evaluation to
+all principal bundles for the twice prolonged groupoid. Graphs of
+the two coordinates recover transitions on arbitrary overlaps.
+The resulting equivalence retains stabilizers. A smooth additive
+stabilizer has four scalar coefficients, including the mixed one.
 
 These tests use the same two infinitesimal directions. Their proofs
 need different hypotheses. The equalizer calculation cannot supply
