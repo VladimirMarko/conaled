@@ -3,6 +3,7 @@ import Examples.ProbeComposition
 import Examples.VerticalFamilies
 import Examples.AtlasProbe
 import Examples.ProlongTensor
+import Examples.ProbeLimits
 import Examples.MixedFamilies
 import Examples.DualTower
 import Examples.MixedPartitions
