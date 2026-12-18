@@ -182,3 +182,123 @@ leanc -O2 -o "$out/run" .lake/build/ir/Applications/Matroid/PivotScan.c \
   .lake/build/ir/Applications/Memoization/Stencil.c "$out/Main.c"
 "$out/run"
 ```
+
+## Choosing during a scan
+
+The [batch compiler](sharing-policy.md) accepts requests or a bound on
+their number. During elimination, discovering even the next request can
+require running part of the computation. [AdaptivePivot](../../Applications/Matroid/AdaptivePivot.lean)
+uses a different fact about this consumer. Finding the first nonzero
+entry at row i certifies that all earlier entries are zero. Retaining
+the column then needs only the value just found and the unexamined
+suffix. Rejection examines every row. Either way, the final residual
+needs exactly r row evaluations under this schedule.
+
+Keep a bank of the d accepted residual vectors and their pivot indices,
+newest first. Both policies use that bank. The eager one applies the
+production vector update from oldest to newest. The frozen one computes
+one multiplier per pivot. To find multiplier j, evaluate its pivot row
+using the j earlier multipliers and divide by the stored pivot entry.
+Freeze the multiplier and a reference to the pivot vector. Evaluate
+each requested final row by folding these updates over its source entry.
+If the search fails, discard the list without constructing a new vector.
+On success, tabulate using zeros, the saved pivot and the suffix.
+
+`row_eq` identifies each answer with the eager result. `complete_eq`
+uses the first-hit property and `attempt_eq` gives the same rejection
+or the same row and entire stored vector. Equality of the new banks
+matters because all future queries depend on them. `adaptiveTrace_eq`
+preserves every accepted label and pivot row for any policy based on
+the current depth. The [independence client](../../Examples/AdaptivePivot.lean)
+recovers the production Boolean and linear independence on the set of
+input labels. It also checks the binary arithmetic used in the driver.
+
+### The decision before seeing the pivot
+
+The [tariff](../../Applications/Matroid/PivotTariff.lean) counts logical
+payload slots allocated during this step, scalar operations and tests
+for zero. Let h be i+1 on success or r on failure. Let b be r on
+success or zero on failure.
+
+| Implementation | Arithmetic | Slots allocated | Zero tests |
+|---|---:|---:|---:|
+| Composed tree from the earlier model | h(4^d − 1) | 0 vector or multiplier slots | h |
+| Eager | d(1 + 2r) | (d+1)r | h |
+| Frozen | d² + 2rd | 2d + b | h |
+
+The tree retains closures and may retain their source environments.
+It is the separate reference and cannot switch midway using just
+its closures. For the two bank policies, dr existing scalar slots
+remain live and b more become persistent. Besides that bank, eager
+needs at most two live vectors under last-use reclamation. Frozen
+needs d multiplier slots, d references and room for the accepted
+vector. Each algorithm also has control data, including the row
+enumeration of length r, recursion of depth O(d) and O(d) pivot
+metadata. The tariff excludes these, input and table reads, index
+comparisons, list links and result reporting. Slots model allocation
+volume, separate from peak live space and physical heap traffic.
+
+The frozen preparation sum is 1 + 3 + … + (2d−1) = d². The final
+pass uses d terms per evaluated row. `square`, `terms`, `evaluations`
+and `frozen_arithmetic` check this schedule. The model assumes strict
+sharing of the multiplier list. In the generated C inspected for this
+run, the frozen branch binds the result of `freeze` before building
+the row closure. The costs are source charges, not measurements of
+backend instructions.
+
+An author sets the arithmetic fee. Charge one per allocated slot and
+zero test. Quote both policies at h = b = r and prefer eager on ties.
+`attempt_bound` relates the actual result to either alternative and
+bounds the selected price by **both** advance quotes. This comparison
+does not assume future answers. With r = 8, d = 3 and fee 4, rejection
+would make frozen cheaper by two despite the eager choice. The driver
+charges d list visits to get the depth, two quotes and one comparison
+for selection. Fixed policies have no planning charge. The model
+allows a fixed policy to omit the depth traversal.
+
+### Interpreter and native controls
+
+[Adaptive.lean](../../experiments/finite-sharing/Adaptive.lean) checks
+the expected ordered pivots with composition, production vector steps,
+both fixed bank policies and the selector. It then replays the charges
+on each observed step. Both backends printed identical observations
+and charges at fee 4. The selected column below excludes planning.
+
+| Input | Eager | Frozen | Selected | Planning | Zero tests | Final bank entries in scalars |
+|---|---:|---:|---:|---:|---:|---:|
+| Eight rows, pivots at 0, 7, 1, 2 | 1234 | 1224 | 1224 | 36 | 38 | 32 |
+| Change column 3 from 3 to 10 | 1458 | 1510 | 1448 | 39 | 34 | 40 |
+| Twelve rows, rejections at depths 2 and 6 | 9325 | 9527 | 9105 | 145 | 213 | 72 |
+| 64 rows, repeated first column | 7083 | 5887 | 5887 | 43 | 579 | 128 |
+| Four rows, three zero columns | 24 | 12 | 24 | 9 | 12 | 0 |
+| No rows, two columns | 0 | 0 | 0 | 6 | 0 | 0 |
+
+The changed column creates an extra pivot at row 3. Planning erases
+the advantage over eager on that input. The mixed depths give a win
+against both fixed policies even after planning, 9250 versus 9325 and
+9527. This narrow margin depends on what the author prices. A compiler
+can use a certified first-hit consumer and a proof of completion from
+the unexplored suffix. A request cap alone would miss the zero prefix.
+The author still supplies a pure producer, the algebraic update,
+the bank representation and the tariff. This trial leaves the ordinary
+independence solver in place.
+
+A fused pass on an owned array could save the ratio before overwriting
+any row and charge just r slots with eager arithmetic. It would weakly
+dominate both bank policies on success under this tariff. On rejection
+frozen can still save the output allocation. Ownership, write charges
+and stencil aliasing remain open in [#1439](https://github.com/VladimirMarko/conaled/issues/1439).
+
+Replay from the project shell with
+
+```bash
+lake build Examples.AdaptivePivot
+src=experiments/finite-sharing/Adaptive.lean
+out=$(mktemp -d)
+lake env lean --run "$src" >"$out/interpreted"
+lake env lean -c "$out/Adaptive.c" "$src"
+leanc -O2 -o "$out/run" .lake/build/ir/Applications/Matroid/{PivotScan,AdaptivePivot,PivotTariff}.c "$out/Adaptive.c"
+"$out/run" >"$out/native"
+diff -u "$out/interpreted" "$out/native"
+cat "$out/native"
+```

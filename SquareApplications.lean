@@ -1512,6 +1512,7 @@ import Examples.MatroidDecomposition
 import Examples.MatroidConformal
 import Examples.MatroidSignedCircuits
 import Examples.FiniteSharing
+import Examples.AdaptivePivot
 import Examples.SlotVisits
 import Examples.TupleCases
 import Examples.SharingPolicy
