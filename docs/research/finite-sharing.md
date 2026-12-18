@@ -283,11 +283,11 @@ The author still supplies a pure producer, the algebraic update,
 the bank representation and the tariff. This trial leaves the ordinary
 independence solver in place.
 
-A fused pass on an owned array could save the ratio before overwriting
-any row and charge just r slots with eager arithmetic. It would weakly
-dominate both bank policies on success under this tariff. On rejection
-frozen can still save the output allocation. Ownership, write charges
-and stencil aliasing remain open in [#1439](https://github.com/VladimirMarko/conaled/issues/1439).
+The [working vector experiment](#ordered-updates-with-a-working-vector)
+saves the ratio before overwriting any row. It charges r slots with
+eager arithmetic and weakly dominates both bank policies on success
+under this tariff. On rejection frozen can still save the output
+allocation. Charging for repeated writes can also change the choice.
 
 Replay from the project shell with
 
@@ -301,4 +301,124 @@ leanc -O2 -o "$out/run" .lake/build/ir/Applications/Matroid/{PivotScan,AdaptiveP
 "$out/run" >"$out/native"
 diff -u "$out/interpreted" "$out/native"
 cat "$out/native"
+```
+
+## Ordered updates with a working vector
+
+[Issue #1439](https://github.com/VladimirMarko/conaled/issues/1439)
+separates two questions. Can the compiler prove that every read still
+returns the intended value? Can the runtime reuse the destination array?
+The first is a law of the update. The second also depends on aliases
+that may be invisible in a pure specification.
+
+### Permission and fallback
+
+The [ordered sweep](../../Applications/Memoization/OrderedSweep.lean)
+visits indices in increasing order. Its `Safe` premise permits arbitrary
+changes to entries strictly before the current index. The caller must
+show that the next output is still correct if all later entries and the
+current one retain their original values. `sweep_eq` then proves vector
+equality with fresh tabulation. This permits capturing a small amount
+of data before the sweep. Capturing the entire old vector can preserve
+correctness while preventing reuse.
+
+* [Pivot reduction](../../Applications/Matroid/PivotSweep.lean) starts
+  from a fresh vector per input column. Before each sweep, compute the
+  ratio from the current pivot entry and the read-only bank. This one
+  saved scalar makes each write depend only on its own destination
+  entry and the bank. `fusedStep_eq` preserves the entire updated bank
+  or rejection. `fusedTrace_eq` recovers the ordered labels and pivots.
+  No pivot prediction or dynamic policy search is needed. The ordinary
+  solver remains available.
+* [Stencil selection](../../Applications/Memoization/StencilSweep.lean)
+  takes a pure neighbour function and a request to retain the input or
+  consume it. Retention selects a fresh table and returns the original
+  too. Otherwise the planner finds the first edge pointing backward
+  and checks all edges. Every backward edge must point to that same
+  saved index. `reuse_iff` characterizes this fixed order and one-value
+  discipline exactly. Planning takes at most two traversals of r indices
+  and one additional neighbour lookup for the saved target. Each sweep
+  needs at most one saved payload and its index. If the check fails,
+  use a fresh r-entry output. `iterate_eq` proves agreement with the
+  stored stencil at every depth, with the plan computed outside the loop.
+
+The [controls](../../Examples/OwnedSweep.lean) include the empty
+case and a four-entry cycle. Starting at [1,2,4,8], a naive sweep adds
+the new first entry 3 to 8, giving 11 instead of 9. Saving the old
+first entry repairs the cycle. The predecessor map has several
+different backward targets and the same repair fails. The fallback
+can be conservative for a combine operation that ignores a neighbour.
+
+The source-level permission concerns the outputs requested at this
+boundary. Lean's pure vector type cannot attest that the caller or
+a captured closure has no other live reference. A compiler targeting
+destructive writes must additionally prove exclusive ownership or
+guard each write. In this Lean toolchain, `lean_array_fset` calls
+`lean_array_uset`, which uses `lean_ensure_exclusive_array` in
+`$(lean --print-prefix)/include/lean/lean.h`. If the reference count
+does not permit reuse, the runtime copies the array. The alias control
+deliberately bypasses the retention plan while keeping the old input
+live. Both results must remain correct.
+
+### Repricing the mixed depths
+
+Use the same 22 columns, r = 12, arithmetic fee 4 and 213 zero tests
+as above. The sum of prior depths is 79. The working vector allocates
+22·12 = 264 slots over the run and updates 79·12 = 948 entries after
+initialization. Eager allocates and initializes 1212 slots. With the
+same arithmetic this saves exactly 948 allocated slots. The two
+strategies perform the same number of payload writes. Frozen writes
+230 slots including its scalar and reference pairs. All methods retain
+six pivot columns, 72 scalars. These prices exclude enumeration lists,
+control data, the call stack and saved scalar registers.
+
+Charge w additionally per payload write. [The tariff](../../Applications/Matroid/PivotSweep.lean)
+checks the saving against eager for every w and weak dominance over
+frozen on acceptance for w = 0. The [driver](../../experiments/finite-sharing/Owned.lean)
+uses the observed pivot rows to account for work after execution.
+The old selector still uses its original decision and pays 145 planning
+units in both rows. The three fixed methods pay zero planning units.
+
+| Write fee | Working vector | Eager | Frozen | Original selector including planning |
+|---|---:|---:|---:|---:|
+| 0 | 8377 | 9325 | 9527 | 9250 |
+| 2 | 10801 | 11749 | 9987 | 11042 |
+
+At fee two frozen wins. The example checks a reversal even on one
+successful step. These are logical prices. The trial does not derive
+an optimal policy over arbitrary mixtures.
+
+### Backend observations
+
+The [probe](../../experiments/finite-sharing/check_owned.py) runs each
+control in a separate process. It compares interpreter, ordinary native
+and instrumented native replies. Temporary copies of generated C count
+completed array tabulations at the named producers and record each
+sweep index, exclusivity before the write and any change of array
+address. The hook calls the original set primitive. A copy is observable
+as a new destination while the shared original remains live. The probe
+does not measure the interpreter's allocations, total heap bytes, list
+cells or elapsed time.
+
+* The native working-vector run built 22 residual vectors, the eager
+  reference 101 and the original selector 71. All returned the same six
+  pivots. All 948 sweep writes were exclusive with unchanged addresses.
+* Both the direct stencil and cycle used four exclusive writes.
+  Three cycle iterations used one initial table and twelve exclusive
+  writes. Requesting the old value or using multiple backward targets
+  built one fresh output with no sweep writes. Forcing the aliased
+  sweep caused one copy on the first of four writes. The original
+  [13,14,15,16] survived.
+* A first driver closed over a literal input and used its trace in
+  an assertion and in a local pricing loop. Two native initializers
+  evaluated the trace separately, producing 1896 writes. The replay
+  supplies runtime data to a separate pivot function. [#1455](https://github.com/VladimirMarko/conaled/issues/1455)
+  records the initializer question.
+
+Replay from the project shell. The generated symbol checks are specific
+to this compiler. Inspect the generated calls if the checks fail.
+
+```bash
+lake build Examples.OwnedSweep
+lake env python3 -B experiments/finite-sharing/check_owned.py
 ```
