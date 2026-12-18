@@ -1553,6 +1553,7 @@ import Examples.MatroidSyndromeDecoder
 import Examples.MatroidTrellisOrder
 import Examples.MatroidCutBlocks
 import Examples.MatroidBlockOrder
+import Examples.MatroidCappedOrder
 import Examples.MatroidTrellisGap
 import Examples.MatroidTrellisRatio
 import Examples.MatroidSimpleTrellis

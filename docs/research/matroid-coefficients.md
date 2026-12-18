@@ -1544,6 +1544,52 @@ the partition and both comparisons with the 17-label search. The driver
 checks 98 tests at width three and 102 at minimum width two by execution.
 The block run uses 64 entries per search in place of 131,072.
 
+#### Choosing under a state budget
+
+[Choose an order](../../Applications/Matroid/TrellisCap.lean) with
+`chooseAt p (optimize p v) w`. The result is either `none` or an entry
+containing the order and its candidate count. For a valid partition
+meeting the mixed closure condition, substitute `optimizeBlocks p q parts v`.
+The searches agree after mapping the result to its count. They may
+choose different orders. For a positive budget B of states per cut use
+w = B.log2, since `Nat.le_log2` gives d ≤ w exactly when 2^d ≤ B.
+Reject zero before conversion. Even the empty word has one state.
+The budget covers the trellis state count only. It excludes planner
+memory, the sizes of state records and candidate buffers.
+
+One search with `widthCap n w` suffices. At most n·2·2^w tests occur
+on any feasible permutation. A single violation costs more than this
+entire bound, so the minimum price exceeds the bound exactly when no
+order fits. On success penalties vanish. The order minimizes the
+actual test count for every fee function. `decodeAt` also minimizes
+signed word cost and returns a word in the dependency space. These
+guarantees need `ExactSearch`, supplied by `exact_full` or `exact_blocks`.
+
+The [checked example](../../Examples/MatroidCappedOrder.lean) derives
+the `BestAt` specification used below. It exercises empty input, zero
+rank and both planners on three labels. On the seventeen labels the
+target has bits 0 and 1 set. Their columns coincide so the target is
+feasible. Charging −1 per match and +1 per mismatch makes it the unique
+optimum at −17. Width one is infeasible. Width two gives 102 tests,
+width three gives 98, and both return that target.
+
+Each cap uses 2^k planner entries and at most k·2^k predecessor reads
+by [build_size and reads_le](../../Applications/Matroid/SubsetWork.lean),
+where k is 6 for blocks or 17 for individual labels. Each transition
+can involve rank computations as described above. The penalty itself
+uses arithmetic on integers of size proportional to w plus the bit
+length of n. Candidate counts exclude all planning and do not predict
+wall time. The standard build replays the six-block version. To repeat
+the full search after building the example run
+
+```bash
+lake env lean --stdin <<'LEAN'
+import Examples.MatroidCappedOrder
+open Examples.MatroidCappedOrder Examples.MatroidBlockOrder Applications.Matroid.TrellisOrder
+#eval replay (optimize p columns)
+LEAN
+```
+
 #### An unbounded additive gap
 
 When labels in a class have identical columns, rank queries can also
