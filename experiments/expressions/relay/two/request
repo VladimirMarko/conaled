@@ -1,0 +1,1 @@
+Lower has a new convention. Use the current reference. Save x ++ y using lower. Inside the frame, use upper to place the unchanged bound word before the result of applying F and then G to it. Retain the frame prefix. Use each operation once and read both inputs only when forming the saved word.

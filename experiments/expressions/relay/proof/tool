@@ -1,0 +1,16 @@
+set -eu
+src=$PWD
+home=$(dirname "$src")
+case "$1" in
+  index) cat "$home/index";exit;;
+  check) input="$src/Goal.lean";;
+  suggest)
+    test -f "$src/assist"
+    input=$(mktemp --suffix=.lean)
+    sed '1i import Frames
+    s/^    done$/    exact?/
+    s/^  done$/  exact?/' "$src/Goal.lean" >"$input";;
+  *) exit 2;;
+esac
+cd "$(cat "$home/repo")"
+lake env bash -c 'export LEAN_PATH="$1:$LEAN_PATH";lean -j1 -EhasSorry "$2"' _ "$home/../two/lib" "$input"

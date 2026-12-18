@@ -1,0 +1,14 @@
+Parts
+Shelf.alpha_mark (s a b : Segment.Word) : Shelf.alpha s (Shelf.mark s a) (Shelf.mark s b) = Shelf.mark s (b ++ a)
+Shelf.frame_mark (s x : Segment.Word) (k : Shelf.Part s → Shelf.Part s) (y : Segment.Word)
+  (h : k (Shelf.mark s x) = Shelf.mark s y) : Shelf.frame s (Shelf.mark s x) k = Shelf.mark s (x ++ y)
+Frames
+Shelf.frame_of_eq (s x : Segment.Word) (u : Shelf.Part s) (k : Shelf.Part s → Shelf.Part s) (y : Segment.Word)
+  (saved : u = Shelf.mark s x) (h : k (Shelf.mark s x) = Shelf.mark s y) : Shelf.frame s u k = Shelf.mark s (x ++ y)
+General
+Segment.all_windows (result expected : Segment.Word) :
+  (∀ (s : Segment.Word), Segment.read s result = Segment.read s expected) ↔ result = expected
+Segment.test_exact (result expected : Segment.Word) :
+  Segment.read expected result = Segment.read expected expected ↔ result = expected
+Init
+List.append_cancel_left.{u_1} {α : Type u_1} {as bs cs : List α} (h : as ++ bs = as ++ cs) : bs = cs
