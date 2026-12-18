@@ -46,6 +46,7 @@ import Examples.SmoothFlatNerve
 import Examples.SmoothFlatLaws
 import Examples.SmoothFlatSource
 import Examples.SmoothPathPair
+import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch
 import Examples.SmoothLocalComposition

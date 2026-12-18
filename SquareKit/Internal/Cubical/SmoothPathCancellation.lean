@@ -19,6 +19,32 @@ theorem Joined.post {a : N ⟶ X} (u : Joined d i x z) {f : M ⟶ N} (w : f ≫ 
   exact ⟨H.post f, fun b s => (congrArg (fun m => atLabel m (H.val b s)) w).trans (h b s),
     congrArg (· ≫ f) l, congrArg (· ≫ f) r⟩
 
+theorem fixed_square_over {q : M ⟶ W} {base : P ⟶ W} {F : Composition q} (hp : F.Lawful)
+    (c : W ⟶ M) (C : Line M M) (u : C.Above q (Line.const q))
+    (l : C.atEnd false = 𝟙 M) (r : C.atEnd true = q ≫ c)
+    {L K : Line P M} (a : L.Above q (Line.const base))
+    (b : K.Above q (Line.const base))
+    (s : ∀ j, L.atEnd j = K.atEnd j) :
+    ∃ H : Line (cylinder P) M,
+      H.Above q (Line.const (parameter (Extent.top P) ≫ base)) ∧
+      H.atEnd false = L.traceMap ∧ H.atEnd true = K.traceMap ∧
+      ∀ j, H.reindex (Vertical.insert P j) = Line.const (L.atEnd j) := by
+  have f : L.traceMap ≫ q = parameter (Extent.top P) ≫ base :=
+    congrArg Line.traceMap (show L.post q = Line.const base from Line.ext a)
+  have g : K.traceMap ≫ q = parameter (Extent.top P) ≫ base :=
+    congrArg Line.traceMap (show K.post q = Line.const base from Line.ext b)
+  have v {m : cylinder P ⟶ M} (h : m ≫ q = parameter (Extent.top P) ≫ base) :
+      (C.reindex m).Above q (Line.const (parameter (Extent.top P) ≫ base)) :=
+    fun t j => (u (atLabel m t) j).trans (congrArg (fun k => atLabel k t) h)
+  have w : (C.reindex L.traceMap).atEnd true = (C.reindex K.traceMap).atEnd true := by
+    change L.traceMap ≫ C.atEnd true = K.traceMap ≫ C.atEnd true
+    rw [r, ← Category.assoc, f, ← Category.assoc K.traceMap, g]
+  obtain ⟨H, over, j, k, h⟩ := parallel hp _ _ (v f) (v g) (fun t => congrArg C.reindex (s t)) w
+  have e (n : cylinder P ⟶ M) : (C.reindex n).atEnd false = n :=
+    (congrArg (n ≫ ·) l).trans (Category.comp_id _)
+  exact ⟨H, over, j.trans (e _), k.trans (e _), fun t => (h t).trans
+    (congrArg Line.const (congrArg (Vertical.insert P t ≫ ·) (e _)))⟩
+
 theorem fixed_square {F : Composition (d ≫ p)} (hp : F.Lawful)
     (c : W ⟶ M) (C : Line M M) (u : C.Above (d ≫ p) (Line.const (d ≫ p)))
     (l : C.atEnd false = 𝟙 M) (r : C.atEnd true = (d ≫ p) ≫ c)
@@ -28,21 +54,8 @@ theorem fixed_square {F : Composition (d ≫ p)} (hp : F.Lawful)
     ∃ H : Line (cylinder P) M,
       H.atEnd false = L.traceMap ∧ H.atEnd true = K.traceMap ∧
       ∀ j, H.reindex (Vertical.insert P j) = Line.const (L.atEnd j) := by
-  have f : L.traceMap ≫ d ≫ p = parameter (Extent.top P) ≫ i ≫ p :=
-    congrArg Line.traceMap (show L.post (d ≫ p) = Line.const (i ≫ p) from Line.ext a)
-  have g : K.traceMap ≫ d ≫ p = parameter (Extent.top P) ≫ i ≫ p :=
-    congrArg Line.traceMap (show K.post (d ≫ p) = Line.const (i ≫ p) from Line.ext b)
-  have v {m : cylinder P ⟶ M} (h : m ≫ d ≫ p = parameter (Extent.top P) ≫ i ≫ p) :
-      (C.reindex m).Above (d ≫ p) (Line.const (parameter (Extent.top P) ≫ i ≫ p)) :=
-    fun t j => (u (atLabel m t) j).trans (congrArg (fun k => atLabel k t) h)
-  have w : (C.reindex L.traceMap).atEnd true = (C.reindex K.traceMap).atEnd true := by
-    change L.traceMap ≫ C.atEnd true = K.traceMap ≫ C.atEnd true
-    rw [r, ← Category.assoc, f, ← Category.assoc K.traceMap, g]
-  obtain ⟨H, _, j, k, h⟩ := parallel hp _ _ (v f) (v g) (fun t => congrArg C.reindex (s t)) w
-  have e (n : cylinder P ⟶ M) : (C.reindex n).atEnd false = n :=
-    (congrArg (n ≫ ·) l).trans (Category.comp_id _)
-  exact ⟨H, j.trans (e _), k.trans (e _), fun t => (h t).trans
-    (congrArg Line.const (congrArg (Vertical.insert P t ≫ ·) (e _)))⟩
+  obtain ⟨H, _, x, y, e⟩ := fixed_square_over hp c C u l r a b s
+  exact ⟨H, x, y, e⟩
 
 open LineTransport
 variable (b : Bool → (W ⟶ B)) (m : Bool → (X ⟶ B))

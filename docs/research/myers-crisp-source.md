@@ -1,4 +1,4 @@
-# Flat idempotence in a crisp context
+# Interpreting Flat and based identity induction in a crisp context
 
 This first [#803](https://github.com/VladimirMarko/conaled/issues/803)
 consumer uses the [smooth cubical model](myers-smooth-model.md).
@@ -95,13 +95,49 @@ identifies the forward function. These results do not assert strict
 equality between a chosen external inverse and every inverse extracted
 from internal proof data.
 
+## Based crisp identity induction
+
+Fix a small local display A over δK as above, with a crisp point x.
+Pull A back along δΓA → δK to a display q. In this extension, use the
+weakened x and evaluation as endpoints. Write R for the display of
+paths in q between these two sections. A branch motive is a u-small
+local display on δΓ of the total space of R. These are precisely the
+parameters used by the [based client](../../Examples/SmoothRecenter.lean)
+at a fixed presentation. In particular the branch may depend on
+the actual path. The variable endpoint and path are crisp.
+
+The following interpretations concern
+`CrispIdentityFromFlatPaths.Construction`. The
+[ordinary matches](../../SquareKit/Internal/Cubical/SmoothSingletonMatch.lean)
+use the local decoder in ambient u+1. For a classified extension,
+its unit square compares decoded displays. The code restricts by
+composition and the chosen composition and patching operations pull
+back to the original ones.
+
+| Source | Inputs and direction | Lean observation |
+|---|---|---|
+| Code | Over the box of y use Flat R. Extend to ordinary v in Flat A. For the first match run this with a generic crisp x and extend along the first box. | `match_arguments`, `match_code` and `outer_code`. The client `both_arguments` pastes the two squares. |
+| fiber-equivalence | From Code (box x) v to the path from box x to v | `match_target` checks the displayed path and both endpoints. [`extend_inverse`](../../SquareKit/Internal/Cubical/SmoothInverseExtension.lean) extends both maps and both homotopies. `match_inverse` recovers them on the leaf. `closed_action` identifies the represented function of the supplied branch with the application of the closed rule. |
+| Total, point and total-equivalence | Compose the extended display with Flat A. At y := x take the box of the constant path. | `diagonal` and `boxed_point` locate the point before using the equivalence. `Recenter.of_fiber` uses `VerticalInverse.total` over δK. |
+| contraction, from-point and from-point-refl | Pull the singleton contraction back along the equivalence and recenter at the chosen point | [`singleton_contraction`, `retract`, `from_point` and `from_point_refl`](../../SquareKit/Internal/Cubical/SmoothRecenter.lean) use reversal to identify the two orientations of the singleton. Comparing lifts with common end joins the two starts. Contractibility gives a square over the fixed parameter to the constant loop with both endpoints fixed. |
+| Family | A branch over δΓ of the total space of R extends over Total | `inner_lifting` composes the path leaf with the pullback of the endpoint leaf. `match_family` recovers both operations. |
+| eliminate and eliminate-refl | Transport the datum over the diagonal to a section over the full branch. The computation path runs from that section on the diagonal to the datum. | `transport_loop` varies transport over the square, then compares with transport along reflexivity. `Induction.read` pulls the section and computation line back to the original motive. `based_induction` accepts a fiberwise inverse with no reflexivity condition. `generic` supplies the actual #802 exchange. |
+
+The loop client permits any loop in the singleton. No comparison at
+reflexivity is an input. `Induction.restrict` compares the actual lift
+with transport after precomposition. `compute` and `twice` restrict
+the fixed computation path. These calculations do not identify separate
+choices of classifiers or extensions.
+
 ## Remaining source work
 
 This fragment treats the path equations as interpreted judgments.
 It does not yet present general dependent binders, type substitutions,
 or arbitrary matches as syntax.
-CrispIdentityFromFlatPaths.agda still needs nested Code and
-Family matches, recentering and transport with propositional computation.
+The based result needs assembly over the full crisp telescope of
+CrispIdentityFromFlatPaths.agda and substitution for those binders.
+In particular, compare specialization of a fixed two-argument Code
+and Family with the branch data through the chosen squares.
 CrispIdentity.agda needs encode and decode with both recoveries.
 CrispFlatPathCoherence.agda needs the reconstructed comparison, its
 counit and naturality, without identifying it with the input.
