@@ -1,6 +1,7 @@
 import Examples.MixedQuotient
 import Examples.MixedFamilies
 import Examples.DualTower
+import Examples.MixedPartitions
 import Examples.MixedTransport
 import Examples.MixedEvaluation
 import Examples.MixedProbe
