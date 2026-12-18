@@ -792,6 +792,11 @@ execution costs and the limits of the checked examples.
 memoized folds, joint and eliminated clocks, and path repair. The stated
 work and storage units belong to those implementations.
 
+The [recursive author trial](research/recursive-author-trial.md) supports
+packaging seeded clock proofs. Keep explicit solution selection and proof
+obligations for changes of representation. The direct decision tree also
+supported a reusable instrumentation pass.
+
 For language implementation planning, see the [resource survey](research/language-resources.md).
 Try the [named packet compiler and follow its author experiments](research/language-programme/README.md).
 It connects existing proof and execution clients, alternative treatments of
