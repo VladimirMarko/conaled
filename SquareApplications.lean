@@ -610,6 +610,7 @@ import Applications.Timing.Intervals
 import Compiler
 import Dependent
 import Examples.ArithmeticPipeline
+import Examples.ScaledCompiler
 import Examples.UpdateStack
 import Examples.SecondIntegration
 import Examples.CategoryInstances
