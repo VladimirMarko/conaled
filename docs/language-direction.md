@@ -776,6 +776,10 @@ univalence. Those obligations remain with their scoped owners in the inventory.
 
 ## Current evidence and ownership
 
+See the [categorical compiler study decisions](research/compiler-programme.md)
+for direct compilation, optional discovery, transport across settings,
+execution costs and the limits of the checked examples.
+
 For language implementation planning, see the [resource survey](research/language-resources.md).
 Try the [named packet compiler and follow its author experiments](research/language-programme/README.md).
 It connects existing proof and execution clients, alternative treatments of
