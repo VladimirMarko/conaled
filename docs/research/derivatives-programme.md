@@ -117,30 +117,115 @@ be negative. Restrict replay to admissible steps or prove a separate
 batch validation theorem. Replacement, eviction, storage and measured
 work retain their own contracts.
 
-## Next independent tests
+## Where the calculations meet
 
-| Study | First discriminating calculation | What to retain |
-|---|---|---|
-| [#1329](https://github.com/VladimirMarko/conaled/issues/1329) | Evaluate square on three labels over base one with all seven other coefficients one. Expect eight including the transported triple. | Derive the partition formula from [smooth evaluation](../../Applications/AD/DualTower.lean) before comparing with positional substitution. |
-| [#1330](https://github.com/VladimirMarko/conaled/issues/1330) | Compare A,B,A in [container composition](../../Applications/Containers/Composition.lean) and [weighted sensitivity](../../Applications/AD/RepeatedSensitivity.lean). | Preserve plugging and coefficient order. Several derivative blocks can hit one coordinate. Distinct holes cannot occupy one position. |
-| [#1334](https://github.com/VladimirMarko/conaled/issues/1334) | In aa only the first hole consumes the head. Test an ambiguous nullable prefix. | Keep [parse witnesses](../../Applications/Languages/DecompositionBridge.lean) before counting or taking support. |
-| [#1331](https://github.com/VladimirMarko/conaled/issues/1331) | Compare two successive directions and the [tensor probe](weil-tensor.md), then associate three. | The axes alone miss the mixed term. Check the limits required for a tangent category separately. |
-| [#1332](https://github.com/VladimirMarko/conaled/issues/1332) | Refine an atlas before and after [double prolongation](../../Applications/Orbifolds/MixedQuotient.lean). | Track arrows, stabilizers and descent. Identify why a prolonged cover remains covering. |
+The strongest common result is a change of indices. It tells us exactly
+when a structural rule can compute part of a smooth derivative. A second
+result, independent of the syntax, connects finite changes to tangents.
+Neither route subsumes the other.
 
-Start next with #1329 to give #1330 an independent smooth reference.
-The parser and geometric tests can proceed separately. Reconsider a
-common interface when two clients can derive existing results from
-it without losing their respective witnesses.
+### Reindex before summing
 
-## Compiler and language experiments
+1. [Mixed partitions](mixed-partitions.md) (#1329) derives the sum
+   directly from evaluation in iterated dual numbers. Partition the
+   differentiation labels. Feed one inner coefficient per block to
+   the outer derivative. In the square test with all eight input
+   coefficients one, the mixed coefficient is eight. The one-block
+   term transports the input's own mixed coefficient.
+2. [Partition visits](partition-visits.md) (#1330) expands each block
+   along coordinates. A partition with a coordinate per block carries
+   exactly the information of a word of visits together with a grouping
+   refining equality of coordinates. This equivalence also reindexes
+   ordered weights. Keep multiplication in visit order even if the
+   blocks are enumerated in another order.
+3. For structural plugging the outer positions are distinct across
+   blocks. This picks out exactly the maximal grouping. In A,B,A the
+   two visits to A must then belong together. Smooth substitution also
+   admits two separate A blocks. The residual sum measures the cost of
+   omitting these cases. For square at zero with two unit directions
+   and no mixed input the missing term is the whole answer, two.
 
-* [#1442](https://github.com/VladimirMarko/conaled/issues/1442) tests
-  whether showing changed assignments beside residual goals helps
-  authors retain the intended proof across binder depths.
-* [#1443](https://github.com/VladimirMarko/conaled/issues/1443) asks
-  an optimizer to transport source contributions through inlining and
-  sharing or explain why only shared sensitivity survives.
-* [#1444](https://github.com/VladimirMarko/conaled/issues/1444) tests
-  whether one scaled multiplication rule can compile to both existing
-  endpoints without runtime division. Compare emitted work and storage
-  under the [compiler programme](compiler-programme.md).
+This gives a test for reuse. A caller who supplies only the word must
+justify a grouping rule or sum over the compatible groupings with the
+right weights. A zero residual in one calculation can come from
+cancellation.
+
+[Left derivatives](leading-hole.md) (#1334) need a different restriction.
+Either matching position in aa can be filled to reconstruct aa. Only
+the first consumes its head. In a product, reaching the right factor
+also requires a parse of the empty word on the left. The witness
+calculation retains every such parse and its ordered weight. Taking
+support first would lose multiplicity. The boundary and the nullable
+prefix are extra data for this client.
+
+### Compare independent directions
+
+The [scale calculation](independent-scale.md) (#1445) starts with
+composable edits. At a fixed nonzero scale their endpoints determine
+them. At zero they are additive loops. To iterate, give the two
+directions independent scales s,t and keep the transported input st w.
+Exchanging directions preserves the mixed answer, including on the
+axes. At the origin it is
+
+    D²f(x)[v,u] + Df(x)w.
+
+For smooth scalar operations on finite tuples the probe theorem
+identifies this with the mixed coefficient above. This is an independent
+check on the two partitions of two labels. The successive limit proofs
+leave joint convergence open. The failed fixed-scale vertical law
+remains a separate requirement.
+
+[Probe composition](probe-composition.md) (#1331) explains which
+changes of coordinates preserve this calculation. Currying in sheaves
+identifies successive probes with a product probe naturally in the
+parameter. For repeated dual numbers the tensor presentation keeps
+the product of the generators even over a nilpotent base. Killing
+that product loses the coefficient two in (ε + η)² and collapses the
+vertical lifts over each base.
+
+[Atlas refinement](atlas-probe.md) (#1332) changes the presentation
+of the target. On the smooth site a cover argument lets us lift
+through an atlas after adjoining a dual parameter. Applying it twice
+and comparing the refinement bibundle on principal bundles preserves
+arrows and descent. The two rotations distinguished on a disk cannot
+be recovered from the orbit of its centre alone. This comparison
+concerns refinements inside one action presentation.
+
+## What should the language preserve?
+
+* [Scaled compilation](scaled-compiler.md) (#1444) shares the arithmetic
+  source and stack correctness proof. At zero, one and a general scale
+  the same 40 instructions use 6, 8 and 10 scalar multiplies respectively
+  in the integer test. Select the handler explicitly. An exact rule
+  for absolute value cannot discharge the derivative goal at zero.
+* [Pass origins](pass-origins.md) (#1443) tests a stronger observation
+  than value equality. Require equality for every assignment of the
+  surviving labels. This composes through inlining and sharing and
+  preserves grouped slopes. A fixed replacement also admits a sum
+  over copies of each of its inner addresses. On the factor query,
+  keeping the let costs 29 instructions against 32 after inlining.
+  Neither count measures storage ownership.
+* [Assignment repair](assignment-repair.md) (#1442) separates a
+  well-typed substitution from a decision about which item and proof
+  the author meant. Preserve the tag and ask for a decision if a name
+  disappears or has several matches. Both agents got all twelve calls
+  right on their first submission. The extra 492 bytes of assignment
+  information bought no reduction in retries on these rows. The trial
+  does not measure general author productivity.
+
+## Next discriminating questions
+
+First test whether the [vertical lift](https://github.com/VladimirMarko/conaled/issues/1447) has the required universal property
+on a specified class of smooth objects closed under prolongation. The
+coefficient calculation suggests a candidate factorization. It leaves
+existence, uniqueness and stability under iteration to prove. Separately
+test whether prolongation commutes with [balanced tensor](https://github.com/VladimirMarko/conaled/issues/1448) for a
+biprincipal bibundle between different action presentations. Refinements
+give a control where a cover proof is available.
+
+For compiler passes, start by specifying the later query. If two uses
+must remain separately perturbable, run the pass with independent
+labels. If only their sum matters, prove that merging them preserves
+that query. For contextual repair, choose a trial that forces a real
+repair attempt before drawing conclusions about display cost. Keep the
+[compiler programme](compiler-programme.md) as the comparison point.
