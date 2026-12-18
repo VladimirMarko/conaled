@@ -311,6 +311,7 @@ import Examples.EquationTranspose
 import Examples.EquationViews
 import Examples.ParserViews
 import Examples.RetainedParserSnapshot
+import Examples.ParserSession
 import Examples.LanguageCoalgebra
 import Examples.LeadingHole
 import Examples.SubtypeEvidence
@@ -1141,6 +1142,8 @@ import Examples.PartialSpineTakeWhile
 import Examples.PartialSpineZip
 import Examples.SequencePrograms
 import Examples.Nested
+import Examples.CommandClock
+import Examples.CommandChange
 import Applications.Progress.SequenceTotal
 import Examples.PermutationSearch
 import Examples.Permutations
