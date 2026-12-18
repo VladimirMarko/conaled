@@ -238,6 +238,10 @@ For [derived pull code](research/language-programme/projects/typedpull.md#replay
 run `bash experiments/expressions/typedpull/replay.sh` after changing typed
 loops, observation selection, transition lowering or replay. This includes
 the direct replay and the two new independent source checks.
+For [bounded staging](research/bounded-staging.md), run
+`bash experiments/expressions/staging/replay.sh` after changes to the pull
+compiler, search or staging experiment. This includes the derived pull replay
+and audits the four staging modules.
 For [finite policy comparisons](research/language-programme/projects/visibility.md#replay-and-work),
 pass both stream output directories to the visibility replay after changes
 to those policies, finite generation, explanations or continuation answers.
