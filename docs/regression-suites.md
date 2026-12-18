@@ -143,6 +143,12 @@ For [nested tuple selection](research/tuple-cases.md), build
 in the development shell. Recheck the selector ABI, ordered traces and
 source definitions after compiler or dependency changes.
 
+For [retained slots](research/tuple-cases.md#retained-slots), build
+`Examples.SlotVisits` and run
+`lake env python3 -B experiments/finite-sharing/check_slots.py` on Linux
+from the repository root. Recheck generated entry points and the native
+cache dependencies when the compiler or storage modules change.
+
 For [finite table lookup](research/language-programme/lookup.md#replay),
 build `Examples.AssignmentControls` to exercise both reader stages, table
 round trips and the duplicate and sparse controls.

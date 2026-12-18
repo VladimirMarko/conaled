@@ -1,15 +1,18 @@
 import Applications.Memoization.Cache
+import Applications.Memoization.TupleCases
 
 namespace Applications.Memoization
 namespace Slots
+attribute [local simp] TupleCases.select_zero TupleCases.select_succ
 
 def Data : Nat → Type → Type
   | 0, _ => Unit
   | n + 1, V => V × Data n V
 
+/-- Direct selection calls the tail once per successor under strict evaluation. -/
 def read : {n : Nat} → Data n V → Fin n → Resources.Measured V Nat
   | 0, _, i => Fin.elim0 i
-  | _ + 1, s, i => Fin.cases (s.1,1)
+  | _ + 1, s, i => TupleCases.select .direct (s.1,1)
       (fun j => let r := read s.2 j; (r.1,r.2+1)) i
 
 def tabulate : (n : Nat) → (Fin n → V) → Data n V
@@ -38,7 +41,7 @@ def representation (n : Nat) : Representation (Fin n) where
 
 def write : {n : Nat} → Data n V → Fin n → V → Resources.Measured (Data n V) Nat
   | 0, _, i, _ => Fin.elim0 i
-  | _+1, s, i, v => Fin.cases ((v,s.2),1)
+  | _+1, s, i, v => TupleCases.select .direct ((v,s.2),1)
       (fun j => let w := write s.2 j v; ((s.1,w.1),w.2+1)) i
 
 theorem read_write {n : Nat} (s : Data n V) (i : Fin n) (v : V) (j : Fin n) :

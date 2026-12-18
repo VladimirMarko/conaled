@@ -85,3 +85,49 @@ already nested tuple still pays for the initial reads. The evidence supports
 this local choice in the trellis search. A general change to dependent
 elimination or compiler evaluation would need separate compatibility and
 performance evidence.
+
+## Retained slots
+
+A slot stores its tail as data, yet the original [read and write](../../Examples/SlotVisits.lean)
+passed a recursive operation on that tail to `Fin.cases`. At index 6
+a cold call reported seven reads and seven writes. The interpreter
+entered each operation 64 times. The hit on the returned cache entered
+read another 64 times. The reported charge tracked the surviving path.
+
+[Slots](../../Applications/Memoization/Slots.lean) now uses the direct
+selector from the tuple experiment. Its zero and successor equations
+hold by reduction, preserving the sum lookup proof. The example's
+`storage_eq` includes representation lookup, complete written states,
+values and charges. The `charges` theorem connects those charges to the
+direct recurrence. These theorems concern Lean values and an explicit
+model. The backend comparison is experimental.
+
+Build `Examples.SlotVisits` and run
+`lake env python3 -B experiments/finite-sharing/check_slots.py` from
+the project root in the development shell. The [client](../../experiments/finite-sharing/SlotProbe.lean)
+uses the actual `Storage.call` twice with different bodies. The second
+call must return the first result from the retained state. The
+[replay](../../experiments/finite-sharing/check_slots.py) checks both
+results, all four cost components and each ordered sequence of read,
+write and read entries. For Lean 4.35.0 on dalco the interpreter and
+native traces agreed on these counts **per operation**.
+
+| Index | Induction entries | Direct entries | Charge in both |
+| ---: | ---: | ---: | ---: |
+| 0 | 1 | 1 | 1 |
+| 1 | 2 | 2 | 2 |
+| 2 | 4 | 3 | 3 |
+| 6 | 64 | 7 | 7 |
+| 10 | 1,024 | 11 | 11 |
+| 16 | 65,536 | 17 | 17 |
+
+The interpreter trace inserts `dbgTrace` at the nonempty slot equations.
+The native trace hooks the four entry points in generated C, before
+compiling with `leanc -O2 -fno-lto`. Both use temporary combined sources
+and check outputs again without tracing. For the small native link on
+Linux, section collection drops unused code and the temporary cache
+object skips initialization of representation, workload and tactic
+imports. The harness uses `Slots.setup` and the storage operations
+directly. It does not exercise arbitrary clients of those imports.
+The measurements count slot entries only. They give no bound on
+allocation, arithmetic, elapsed time or other dependent eliminators.
