@@ -797,6 +797,10 @@ packaging seeded clock proofs. Keep explicit solution selection and proof
 obligations for changes of representation. The direct decision tree also
 supported a reusable instrumentation pass.
 
+In the [FIFO follow-up](research/recursive-fifo.md) both presentations
+needed the same queue and accounting laws. Keep those obligations explicit.
+A logical queue tick can still hide a complete rotation.
+
 For language implementation planning, see the [resource survey](research/language-resources.md).
 Try the [named packet compiler and follow its author experiments](research/language-programme/README.md).
 It connects existing proof and execution clients, alternative treatments of
