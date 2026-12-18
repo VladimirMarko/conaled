@@ -303,6 +303,7 @@ import Examples.ClientSchedules
 import Examples.GuardedStreams
 import Examples.Simultaneous
 import Examples.GuardedStreamCompiler
+import Examples.ProducerFusion
 import Examples.GuardedStreamExecution
 import Examples.CompositionalCoalgebra
 import Examples.EquationTranspose
@@ -1138,6 +1139,7 @@ import Examples.PartialSpineScans
 import Examples.PartialSpineTakeWhile
 import Examples.PartialSpineZip
 import Examples.SequencePrograms
+import Examples.Nested
 import Applications.Progress.SequenceTotal
 import Examples.PermutationSearch
 import Examples.Permutations
