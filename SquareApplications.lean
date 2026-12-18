@@ -1,6 +1,7 @@
 import Examples.MixedQuotient
 import Examples.ProbeComposition
 import Examples.VerticalFamilies
+import Examples.TangentStages
 import Examples.AtlasProbe
 import Examples.ProlongTensor
 import Examples.ProbeLimits
