@@ -1,5 +1,6 @@
 import Examples.MixedQuotient
 import Examples.ProbeComposition
+import Examples.VerticalFamilies
 import Examples.AtlasProbe
 import Examples.MixedFamilies
 import Examples.DualTower
