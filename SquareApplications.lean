@@ -2,6 +2,7 @@ import Examples.MixedQuotient
 import Examples.ProbeComposition
 import Examples.VerticalFamilies
 import Examples.AtlasProbe
+import Examples.ProlongTensor
 import Examples.MixedFamilies
 import Examples.DualTower
 import Examples.MixedPartitions

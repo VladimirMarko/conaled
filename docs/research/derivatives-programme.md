@@ -213,15 +213,30 @@ concerns refinements inside one action presentation.
   information bought no reduction in retries on these rows. The trial
   does not measure general author productivity.
 
-## Next discriminating questions
+## What survives prolongation?
 
-First test whether the [vertical lift](https://github.com/VladimirMarko/conaled/issues/1447) has the required universal property
-on a specified class of smooth objects closed under prolongation. The
-coefficient calculation suggests a candidate factorization. It leaves
-existence, uniqueness and stability under iteration to prove. Separately
-test whether prolongation commutes with [balanced tensor](https://github.com/VladimirMarko/conaled/issues/1448) for a
-biprincipal bibundle between different action presentations. Refinements
-give a control where a cover proof is available.
+The [vertical lift calculation](vertical-families.md) (#1447) works
+for presented targets and their finite iterates. T(p) and the
+projection at TM can disagree even on the line. Once the two
+directions are ordered correctly, the equalizer remembers a pair
+of velocities. The square-zero pair represents the inputs. The
+independent product retains the mixed coefficient needed to recover
+them. A full tangent category would also need the chosen cones and
+bundle operations in a common category closed under those objects.
+
+The [balanced tensor comparison](prolong-tensor.md) (#1448) works
+for principal inputs to ordinary sheaf groupoids on the smooth
+open site. The decisive facts are local lifting and the connector
+between representatives. The opposite of an atlas refinement
+can have no reverse chart map, and a family of identities can have
+no global representative pair. Both still admit the comparison.
+
+These tests use the same two infinitesimal directions. Their proofs
+need different hypotheses. The equalizer calculation cannot supply
+local representatives, and effective descent cannot reconstruct a
+discarded mixed coefficient.
+
+## Questions for the compiler and language
 
 For compiler passes, start by specifying the later query. If two uses
 must remain separately perturbable, run the pass with independent
