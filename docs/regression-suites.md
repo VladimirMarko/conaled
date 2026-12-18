@@ -249,6 +249,10 @@ Run `bash experiments/expressions/emitted/replay.sh` for changes to
 the [emitted zip bodies](research/language-programme/projects/emitted.md),
 selected branch compiler or typed stack instructions. This includes
 the open sequence pipeline replay.
+For [Agda and Lean finite transitions](research/finite-surfaces.md), run
+`bash experiments/existing-language-frontends/finite/replay.sh Agda-v2.8.0.2-linux.tar.xz v2.3.tar.gz`
+with the linked archives after changes to graph export or sum compilation.
+
 For [separate installation](research/installed-pull.md), run
 `bash experiments/expressions/install/replay.sh` after changing pull images,
 lookup order, module receipts or observation permissions. It includes the
