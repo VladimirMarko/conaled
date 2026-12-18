@@ -133,6 +133,11 @@ For [authored assignments](research/language-programme/five.md#replay),
 build `Examples.ExpressionLibrary`, run `python3 scripts/test-forms.py` and
 check the generated, direct and comparison modules together.
 
+For [native table sharing](research/lookup-sharing.md), run
+`python3 experiments/finite-sharing/check_lookup.py` in the development shell
+after changing the Lean compiler or any of the three lookup modules.
+This exercises separate compilation, the standalone audit and both native links.
+
 For [finite table lookup](research/language-programme/lookup.md#replay),
 build `Examples.AssignmentControls` to exercise both reader stages, table
 round trips and the duplicate and sparse controls.
