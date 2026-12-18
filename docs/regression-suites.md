@@ -252,6 +252,10 @@ For [bounded and whole clock observations](research/clock-observations.md),
 run `bash experiments/expressions/observeclock/replay.sh` after changes to
 the finite loop, response type, observation rules, guard or projection.
 Expect rejection of both an unavailable observation and a mismatched rule.
+For the [resumable driver](research/pull-driver.md), run
+`bash experiments/expressions/pulldriver/replay.sh` after changes to the
+stack listing, pull steps, driver table, process entry or storage tariff.
+Expect a rejected executable caller and matching checkpoint histories.
 For [bounded staging](research/bounded-staging.md), run
 `bash experiments/expressions/staging/replay.sh` after changes to the pull
 compiler, search or staging experiment. This includes the derived pull replay
