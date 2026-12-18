@@ -1552,6 +1552,7 @@ import Examples.MatroidTrellisOrder
 import Examples.MatroidCutBlocks
 import Examples.MatroidBlockOrder
 import Examples.MatroidTrellisGap
+import Examples.MatroidTrellisRatio
 import Examples.MatroidShortNull
 import Examples.MatroidWeakIdyll
 import Examples.MatroidSixSupport

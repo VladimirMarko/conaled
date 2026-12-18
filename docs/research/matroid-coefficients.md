@@ -1589,6 +1589,68 @@ as the family grows. The ratio of these two minima tends to 3/2.
 The theorem counts the binary decoder’s candidates independently of
 symbol costs. It makes no comparison of elapsed times.
 
+### One more dimension and an unbounded ratio
+
+For every natural number k there is a binary dependency code of minimum
+width r with a single order of width r + 1 that uses fewer than 1/k as
+many candidate tests as **every** minimum-width order when k is positive.
+[`unbounded_ratio`](../../Applications/Matroid/TrellisRatio.lean) states
+the strict inequality by multiplication, for arbitrary storage layouts
+and signed symbol fees. [A concrete instance](../../Examples/MatroidTrellisRatio.lean)
+takes r = 18 and k = 13. This is a proof by bounds. No enumeration of
+those permutations is needed.
+
+Take r = 2s with s positive. In a binary space of dimension r + 1 let A
+be the span of the first r coordinate axes and B the kernel of total
+parity. Changing the last basis vector by adding the first gives the
+equivalent description by parity of the first r coordinates.
+The [column family](../../Applications/Matroid/TrellisPlanes.lean) has
+two copies of every vector of each plane, including zero, and M extra
+copies of each of the first r axes. Intersection vectors occur four
+times. The repeated labels are essential to the argument.
+
+* At a cut with spans U and W the dimension d satisfies
+  d + r + 1 = dim U + dim W. Placing the extra copies and A before B
+  gives width at most r, since one side always lies in a plane.
+* [Forced separation](../../Applications/Matroid/TrellisSeparation.lean)
+  works over any field given exact support on two spanning hyperplanes
+  and a backup label for every column. In an order of width at most r,
+  consider the first step where the prefix spans the whole space.
+  Its new column was outside the previous span, so a copy remains in
+  the suffix. The suffix span is unchanged and now has dimension at
+  most r. This span and the preceding prefix span are both proper and
+  cover A and B. A subspace covered by two subspaces lies in one of
+  them. Maximality forces the two spans to equal A and B in some order.
+  The cut after the step therefore has dimension r.
+* Read from the A end. [Reversal](../../Applications/Matroid/TrellisPosition.lean)
+  preserves total work by complementing cuts and exchanging equal
+  endpoint contributions. Just before the prefix first spans A, some
+  axis is missing. All M extra labels for it are still ahead. At least
+  M − 1 of them occur strictly after the crossing label. Before each
+  such label the prefix spans A and the suffix contains a spanning
+  set for B and that axis outside B. Each cut has dimension r. The
+  [lower bound](../../Applications/Matroid/TrellisHeavy.lean) is
+  2(M − 1)·2^r and applies to any equally repeated spanning family
+  in A outside B.
+
+For comparison, place the extra copies for s axes first and those for
+the other s last. Put the 4·2^r original labels between them. At an
+extra label the nearer end has rank at most s. In the middle the
+ambient dimension bounds d by r + 1. Total tests are at most
+2rM·2^s + 2^(2r+4). Set M = 2^(2r+3). The lower bound is at least
+M·2^r and the upper bound is at most M·(4s + 2)·2^s. Taking
+2^s > (k + 1)(4s + 2) gives the strict comparison. It also forces the
+wider order to have width exactly r + 1, since it beats every order
+of width r.
+
+[Kiely and coauthors](https://doi.org/10.1109/18.556665) give conditions
+for simultaneous optimality of several trellis measures via bounds from
+the dimension/length profile. Here we exhibit a family where minimizing
+the maximum state dimension can be arbitrarily costly for the total
+state count with the terminal state omitted. Our decoder tries both bits
+before filtering, so this total is multiplied by two. Counts of feasible
+edges, allocations and elapsed decoding times are separate questions.
+
 ### Binary masks and duality
 
 For [odd counts on finite full binary ground](../../Applications/Matroid/BinaryOptimization.lean),
