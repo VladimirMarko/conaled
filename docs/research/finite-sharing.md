@@ -129,7 +129,8 @@ construct the entire table again. In contrast `vectorExtend` takes the
 previous vector once and returns a vector. The stencil consumer likewise
 binds the full vector before mapping lookup over the requested indices.
 Inspect the generated calls after changing compilers. Reusing a closure
-does not certify reuse of any result (#1352).
+does not certify reuse of any result. The [native lookup experiment](lookup-sharing.md)
+checks the producer calls across this boundary (#1352).
 
 ## What the compiler would have to establish
 
