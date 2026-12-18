@@ -675,6 +675,7 @@ import Examples.IndexedFeedback
 import Examples.ReactiveContracts
 import Examples.RecursiveCompilation
 import Examples.TemporalFRP
+import Examples.ClockChange
 import Examples.TemporalMonitor
 import Examples.MonitorCompactness
 import Examples.MeasurementAttempt
