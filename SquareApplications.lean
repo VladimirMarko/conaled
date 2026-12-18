@@ -42,6 +42,7 @@ import Examples.SmoothInternalEquivalence
 import Examples.SmoothConstantKL
 import Examples.SmoothCrispExchange
 import Examples.SmoothFlatNerve
+import Examples.SmoothFlatSource
 import Examples.SmoothPathPair
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch
