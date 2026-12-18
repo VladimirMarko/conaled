@@ -1444,6 +1444,54 @@ Here the binary test total is twice the total number of states of the
 minimal trellis excluding its single terminal state. The two scalar
 objectives address a narrower question than profile dominance.
 
+### Grouping parallel and series blocks
+
+A repeated column can contribute a state even when the simplified
+matroid has width zero. For example, two copies of a nonzero column
+give ranks one on both sides of their internal cut and total rank one.
+A single copy has no internal cut. We need to retain these charges
+when reducing the order search.
+
+Partition the labels by a map into classes. Suppose that whenever a
+class meets both sides of a cut, moving any members of that class
+between sides cannot increase its value. [`CutBlocks.group`](../../Applications/Matroid/CutBlocks.lean)
+turns any duplicate-free full order into a permutation of whole classes,
+with any prescribed internal order. The same output works simultaneously
+for the sums of **all** nondecreasing natural-valued functions of the cut
+value. We count the cut immediately before each label, with the suffix on
+the right. Including the final empty suffix adds a constant to every sum.
+In particular, counting cuts above a threshold controls the maximum.
+
+Here is the [merge step](../../Applications/Matroid/CutMerge.lean).
+Take two runs of one class with a middle word between them. Compare the
+cuts just after the left run and just before the right run. Both split
+the class. If the first is cheaper, bring the right run beside the left.
+Pair the cuts before corresponding labels. All moved copies previously
+paid the second value and now pay the first. The cuts in the middle word
+can only improve since they originally split the class. For the opposite
+move pair cuts **after** each label instead. The [endpoint identity](../../Applications/Matroid/CutSums.lean)
+converts this comparison back to the original convention. Neither move
+breaks any intervening run. Each merge reduces the number of blocks by
+one. Adjacent swaps within a block preserve every charge since the only
+changed cut splits the class in both orders.
+
+For [`TrellisOrder.group_le`](../../Applications/Matroid/TrellisBlocks.lean)
+the ground is the entire finite coordinate type of a linear code over a
+field. Each fibre may separately satisfy mutual singleton closure in the
+coordinate matroid or its dual. This includes subsets of parallel classes,
+series classes, blocks of loops, blocks of coloops and singletons. The
+map enforces disjointness. Empty fibres never appear. At a split, each
+side already spans the entire class, so the two new ranks cannot rise.
+Duality preserves state dimension at each cut, allowing the choice of
+side of the duality to vary by class. A [six-coordinate example](../../Examples/MatroidCutBlocks.lean)
+combines a repetition code and a single parity check over any field.
+
+[Kashyap’s reordering argument in §3](https://arxiv.org/pdf/0705.1384#page=9)
+uses closure in a graph construction with doubled edges to control width.
+The grouping result here also controls the decoder test sum and all
+penalized prices. It establishes the reduction to block orders. A search
+over these orders still has to account for every internal cut.
+
 ### Binary masks and duality
 
 For [odd counts on finite full binary ground](../../Applications/Matroid/BinaryOptimization.lean),
