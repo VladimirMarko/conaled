@@ -1603,6 +1603,7 @@ import Examples.MatroidSimpleTrellis
 import Examples.MatroidSparseTrellis
 import Examples.MatroidTrellisProduct
 import Examples.MatroidContinuationRanks
+import Examples.MatroidRealizations
 import Examples.MatroidMultiplicity
 import Examples.MatroidShortNull
 import Examples.MatroidWeakIdyll

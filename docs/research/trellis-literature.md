@@ -271,3 +271,83 @@ counts exactly the optimal words, so one means a unique optimizer.
 The [client](../../Examples/MatroidMultiplicity.lean) obtains two winners
 at −5, four at −4, and none at an unreachable syndrome. The decoder
 selects a word. Multiplicity alone does not identify that word.
+
+## From derivatives to minimal tensor trains
+
+Read a word in a fixed coordinate order. The derivative after a prefix
+is the language of suffixes that complete it. The [crossing test](../../Applications/Matroid/CodeLanguage.lean)
+says that a suffix of one codeword completes a prefix of another at the
+same cut exactly when their states coincide. Thus the nonempty
+[derivatives](../../Applications/Matroid/CodeResiduals.lean) at a cut
+are indexed by its live states. Nonempty derivatives at different cuts
+are distinct because their words have different lengths.
+
+The [complete machine](../../Applications/Matroid/CodeMachine.lean)
+uses the existing [language derivative interface](../../Applications/Languages/Machines.lean).
+Its states are precisely the reachable derivatives. They comprise the
+live vertices plus one empty language, reachable by reading an extra
+bit even for the full code. The accepting terminal derivative contains
+the empty word. Any deterministic recognizer that merges prefixes with
+different derivatives gives an incorrect result on some suffix. See
+[Duarte et al., Lemma 1 and Theorem 1](https://www.dcc.fc.up.pt/~nam/resources/publica/flan16A.pdf#page=4)
+for the corresponding block-language construction.
+
+Use a separate vector space for the live derivatives at each cut.
+For each bit the [core matrix](../../Applications/Matroid/CodeTrain.lean)
+has a one at a pair of derivatives exactly when the second is the
+derivative of the first by that bit. Other entries vanish. Rejection
+produces a zero row. Starting at the single initial coordinate,
+the contracted prefix vector is either zero or the unit vector of its
+derivative. The terminal space also has dimension one. This constructs
+the indicator tensor over any semiring, including the naturals and fields
+of characteristic two. The rank comparisons below use a field.
+
+[Oseledets, Eq. (2.1) and Theorem 2.1](https://epubs.siam.org/doi/abs/10.1137/090752286)
+relate tensor-train ranks to unfolding ranks. Here the proof for
+[arbitrary trains](../../Applications/Matroid/TensorTrain.lean) splits
+the contraction at any bond. The two partial contractions factor the
+corresponding indicator flattening through that bond. Its rank forces
+at least as many coordinates as live states. The derivative cores
+attain all the lower bounds simultaneously.
+
+The [bond comparison](../../Applications/Matroid/TrainProfile.lean)
+minimizes over all coordinate orders and all finite trains computing
+this indicator. It allows arbitrary boundary vectors. Peak includes
+both boundaries, and the sum includes each bond immediately before
+a bit. At length zero there is one cut and the sum is empty. The sum
+of bond dimensions does not count storage. A dense one-bit core alone
+has twice the product of its adjacent dimensions in scalar entries.
+
+## Kapranov rank with an attained lift
+
+For the lift interpretation of [Sheshadri v1, Theorem 1](https://arxiv.org/pdf/2607.23471v1#page=3)
+we follow [Develin, Santos and Sturmfels, Theorem 3.3(c) and Definition 3.9](https://arxiv.org/pdf/math/0312114#page=6)
+and use [real-exponent Hahn series](https://arxiv.org/pdf/1712.03071#page=4)
+over a coefficient field K. The order of a nonzero series is its least
+exponent. Zero has order +∞. A lift of a finite real matrix has the
+given orders entrywise. [Kapranov rank](../../Applications/Matroid/KapranovRank.lean)
+is the minimum ordinary rank among these lifts. A monomial in each cell
+always gives a lift.
+
+The [lower bound](../../Applications/Matroid/HahnLift.lean) holds in any
+characteristic. In the representative minor each diagonal order is
+strictly smaller than every other order in its row. In a nonzero
+kernel vector, choose a coordinate of least order. The corresponding
+row of the matrix-vector product has a unique summand of least order,
+so it cannot vanish.
+
+For the upper bound assume K has characteristic zero. Lift the two
+factors of each min-plus term to monomials with coefficient one, using
+zero for infinite cost. Ordinary matrix multiplication produces a
+lift because the coefficient at the required order is the positive
+number of minimizing terms. Characteristic zero ensures it survives.
+The code itself remains binary. Over the binary coefficient field,
+two equal monomials cancel, so that construction need not work.
+[Develin et al., Proposition 3.6](https://arxiv.org/pdf/math/0312114#page=7)
+also discuss choosing coefficients over infinite fields.
+
+The [checked client](../../Examples/MatroidRealizations.lean) gives
+the growing-distance gap for both bond sums and Kapranov rank sums.
+It allows independent lifts at the cuts. For the two-bit repetition
+code, the middle bond and Kapranov rank are two. Its four live vertices
+give five states for a complete recognizer.
