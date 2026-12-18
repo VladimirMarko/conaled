@@ -2284,6 +2284,53 @@ modulo three and zero otherwise.
 2 and 3 for q = 2, 3, 4, 11 and 13 respectively. In particular the two
 allowed parameters over the field of four elements form a single orbit.
 
+#### Which finite extension realizes an invariant?
+
+Fix a finite field k of size q and a scalar a in k. A rational value of
+the separating invariant need not come from four rational labelled points.
+[`fiberDegree`](../../Applications/Matroid/FourPointDegree.lean) measures
+the least relative degree needed to realize a. Take any root x of the
+invariant sextic in its splitting field and form k(x). This construction
+uses a choice of root. The degree is independent of that choice.
+
+* [`extension_eq` and `least_root_field`](../../Applications/Matroid/FourPointExtension.lean)
+  show that all roots in a common extension generate the same field,
+  since they are related by the six substitutions over the prime field.
+  In particular, any intermediate field containing one root contains them
+  all. This statement allows coincident roots.
+* [`realizes_iff`](../../Applications/Matroid/FourPointDegree.lean) says
+  that a finite extension L of k realizes a exactly when the degree of
+  k(x) divides the degree of L. Embed both root fields in an algebraic
+  closure to compare degrees. In the other direction embed k(x) in L.
+  The relative degree belongs to {1, 2, 3}, and the earlier Burnside
+  count gives precisely the number of base values of degree one.
+* [`least_degree` and `stabilizer_return`](../../Applications/Matroid/FourPointFrobenius.lean)
+  identify this degree with the least positive n for which
+  x^(q^n) = x. Frobenius sends x to a substitution of x and commutes
+  with the substitutions. With the left action by inverse substitution,
+  if Frobenius sends x to σ·x, a return occurs exactly when σ^n belongs
+  to the stabilizer. Its first occurrence divides the order of σ.
+  At generic parameters it equals that order. Harmonic parameters have
+  degree one, and equianharmonic parameters have degree at most two.
+
+The [general return argument](../../Applications/Matroid/FrobeniusReturn.lean)
+works for a commuting symmetry action with stabilizers. In a finite
+extension the simultaneous Frobenius period of a set of generators equals
+the degree of the field they generate over k. Apply this to the signed
+ratios of any [labelled rescaling class](../../Applications/Matroid/RatioFrobenius.lean).
+The resulting relative field is the least intermediate field of descent
+for that class. For four uniform points [`ratioField_eq`](../../Applications/Matroid/FourPointExtension.lean)
+identifies it with the field of the single ordered parameter. The return
+concerns the class up to rescaling. Descent of a particular coordinate
+representative or of twisted forms is a separate problem.
+
+[Small fields](../../Examples/MatroidFourPointFrobenius.lean) exhibit all
+three degrees. Over the binary field no parameter is admissible. Over
+four elements both admissible parameters have invariant zero. Thus zero
+has degree two over the binary field and one has degree three, with a
+realization over eight elements. In characteristic three the exceptional
+strata meet at −1, already giving invariant zero in the prime field.
+
 ### Field orderings and signs
 
 [FieldOrder](../../Applications/Matroid/FieldOrder.lean) identifies coefficient
