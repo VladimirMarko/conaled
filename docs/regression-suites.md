@@ -355,6 +355,10 @@ For [intermediate implementations](research/intermediate-search.md#replay),
 run `bash experiments/expressions/realize/replay.sh` after changes to the
 packet reader, size routes, discovery or replay evidence.
 
+For [composition explanations](research/checked-explanations.md#replay),
+run `bash experiments/expressions/explanation/replay.sh` after changing
+word labels, checkpoint plans, observation permissions or the CLI.
+
 For [discovery by goal](research/language-programme/discovery.md#replay),
 pass the contextual replay directory to
 `bash experiments/expressions/discovery/replay.sh "$base"` after changes
