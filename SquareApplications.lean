@@ -578,6 +578,7 @@ import Examples.Dissection
 import Examples.ShapeJets
 import Examples.ContainerDerivative
 import Examples.ShapeComposition
+import Examples.OpenContexts
 import Examples.HoleSensitivity
 import Examples.RepeatedSensitivity
 import Examples.ScopedSites
