@@ -248,6 +248,10 @@ For [clock interpretations](research/stream-settings.md), run
 the two models, provider requests, gates or typed pull simulation. It
 includes the typed pull replay, compares thin requests against a fresh
 build and audits the six new modules.
+For [bounded and whole clock observations](research/clock-observations.md),
+run `bash experiments/expressions/observeclock/replay.sh` after changes to
+the finite loop, response type, observation rules, guard or projection.
+Expect rejection of both an unavailable observation and a mismatched rule.
 For [bounded staging](research/bounded-staging.md), run
 `bash experiments/expressions/staging/replay.sh` after changes to the pull
 compiler, search or staging experiment. This includes the derived pull replay
