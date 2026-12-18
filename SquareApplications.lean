@@ -690,6 +690,7 @@ import Examples.PreservationAuthorB
 import Examples.OrderedSummary
 import Examples.Durability
 import Examples.Transactional
+import Examples.Timed
 import Examples.DiagnosticStorage
 import Examples.BoundedSummary
 import Examples.ByteBuffer
