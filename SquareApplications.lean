@@ -1547,6 +1547,7 @@ import Examples.MatroidCodeTrellis
 import Examples.MatroidSyndromeDecoder
 import Examples.MatroidShortNull
 import Examples.MatroidWeakIdyll
+import Examples.MatroidSixSupport
 import Examples.MatroidWeakFoundation
 import Examples.MatroidQuadrangles
 import Examples.MatroidLabelDegree
