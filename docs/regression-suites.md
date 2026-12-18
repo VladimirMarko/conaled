@@ -138,6 +138,11 @@ For [native table sharing](research/lookup-sharing.md), run
 after changing the Lean compiler or any of the three lookup modules.
 This exercises separate compilation, the standalone audit and both native links.
 
+For [nested tuple selection](research/tuple-cases.md), build
+`Examples.TupleCases` and run `python3 experiments/finite-sharing/check_cases.py`
+in the development shell. Recheck the selector ABI, ordered traces and
+source definitions after compiler or dependency changes.
+
 For [finite table lookup](research/language-programme/lookup.md#replay),
 build `Examples.AssignmentControls` to exercise both reader stages, table
 round trips and the duplicate and sparse controls.

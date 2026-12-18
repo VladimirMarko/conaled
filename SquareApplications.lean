@@ -1510,6 +1510,7 @@ import Examples.MatroidDecomposition
 import Examples.MatroidConformal
 import Examples.MatroidSignedCircuits
 import Examples.FiniteSharing
+import Examples.TupleCases
 import Examples.SharingPolicy
 import Examples.MatroidPluckerBand
 import Examples.MatroidOrderedCharts
