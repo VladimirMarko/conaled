@@ -22,9 +22,21 @@ theorem right_reverse {i : ℕ} (hi : i ≤ n) :
 def Heavy (v : E → Fin (r+1) → k) (A B : Submodule k (Fin (r+1) → k)) (m : ℕ) :=
   A ≤ span k {z | z ∉ B ∧ ∃ f : Fin m ↪ E, ∀ j, v (f j) = z}
 
+/-- Every subspace missing part of A misses at least m labels outside B. -/
+def Spread (v : E → Fin (r+1) → k) (A B : Submodule k (Fin (r+1) → k)) (m : ℕ) :=
+  ∀ U : Submodule k (Fin (r+1) → k), ¬ A ≤ U →
+    ∃ f : Fin m ↪ E, ∀ j, v (f j) ∉ B ∧ v (f j) ∉ U
+
+theorem Heavy.spread (hm : Heavy v A B m) : Spread v A B m := by
+  intro U hpre
+  have hn : ¬ {z | z ∉ B ∧ ∃ f : Fin m ↪ E, ∀ j, v (f j) = z} ⊆ U :=
+    fun hs => hpre (hm.trans (span_le.mpr hs))
+  obtain ⟨z,⟨hz,f,hf⟩,hnz⟩ := not_subset.mp hn
+  exact ⟨f,fun j => by rw [hf]; exact ⟨hz,hnz⟩⟩
+
 variable [Fintype E]
 
-private theorem heavy_front (h : PlaneCover v A B) (hm : Heavy v A B m)
+private theorem heavy_front (h : RigidCover v A B) (hm : Spread v A B m)
     {j : ℕ} (hl : leftSpan v p j = A) (hr : rightSpan v p j = B) :
     (m-1) * (2 * 2^r) ≤ work v p := by
   classical
@@ -37,17 +49,14 @@ private theorem heavy_front (h : PlaneCover v A B) (hm : Heavy v A B m)
     rw [hb,finrank_top,finrank_pi,Fintype.card_fin] at hd
     omega
   obtain ⟨i,hi,hpre,hpost⟩ := first_crossing (P := fun i => A ≤ leftSpan v p i) h0 hl.ge
-  have hn : ¬ {z | z ∉ B ∧ ∃ f : Fin m ↪ E, ∀ j, v (f j) = z} ⊆ leftSpan v p i :=
-    fun hs => hpre (hm.trans (span_le.mpr hs))
-  obtain ⟨z,⟨hz,f,hf⟩,hnz⟩ := not_subset.mp hn
+  obtain ⟨f,hf⟩ := hm _ hpre
   have hpos (a : Fin m) : i ≤ (p (f a)).val ∧ (p (f a)).val < j := by
     constructor
     · by_contra! hx
-      exact hnz (hf a ▸ (show v (f a) ∈ leftSpan v p i from
-        subset_span (mem_image_of_mem v (show f a ∈ prior p i from hx))))
+      exact (hf a).2 (subset_span (mem_image_of_mem v (show f a ∈ prior p i from hx)))
     by_contra! hx
-    apply hz
-    rw [← hf a,← hr]
+    apply (hf a).1
+    rw [← hr]
     exact subset_span (mem_image_of_mem v (show f a ∈ (prior p j)ᶜ from not_lt.mpr hx))
   have hin : i < n := by
     by_contra! he
@@ -78,8 +87,8 @@ private theorem heavy_front (h : PlaneCover v A B) (hm : Heavy v A B m)
       have hu : rightSpan v p (p (f a)).val = ⊤ := by
         by_contra hu
         have eq := plane_maximal h.right hu (hr.ge.trans (right_anti v p hb.le))
-        apply hz
-        rw [← hf a,← eq]
+        apply (hf a).1
+        rw [← eq]
         exact subset_span (mem_image_of_mem v
           (show f a ∈ (prior p (p (f a)).val)ᶜ from Nat.lt_irrefl (p (f a)).val))
       have hc := h.cut_eq p (p (f a)).val
@@ -87,13 +96,18 @@ private theorem heavy_front (h : PlaneCover v A B) (hm : Heavy v A B m)
       rw [show atCut v p (p (f a)).val = r by omega]
     _ ≤ _ := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
 
-theorem PlaneCover.heavy_bound (h : PlaneCover v A B) (hc : Copied v)
-    (hm : Heavy v A B m) (hp : price (dependencySpace v) .peak (List.ofFn p.symm) ≤ r) :
+theorem RigidCover.spread_bound (h : RigidCover v A B) (hc : Backup v)
+    (hm : Spread v A B m) (hp : price (dependencySpace v) .peak (List.ofFn p.symm) ≤ r) :
     (m-1) * (2 * 2^r) ≤ work v p := by
   obtain ⟨_,i,hi,hs⟩ := h.separate p hc ((peak_iff v p r).mp hp) le_rfl
   rcases hs with ⟨hl,hr⟩|⟨hl,hr⟩
   · exact heavy_front p h hm hl hr
   rw [← work_reverse]
   exact heavy_front _ h hm ((left_reverse p hi).trans hr) ((right_reverse p hi).trans hl)
+
+theorem PlaneCover.heavy_bound (h : PlaneCover v A B) (hc : Copied v)
+    (hm : Heavy v A B m) (hp : price (dependencySpace v) .peak (List.ofFn p.symm) ≤ r) :
+    (m-1) * (2 * 2^r) ≤ work v p :=
+  h.rigid.spread_bound p hc.backup hm.spread hp
 
 end Applications.Matroid.TrellisOrder

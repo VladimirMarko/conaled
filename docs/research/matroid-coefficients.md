@@ -1651,6 +1651,76 @@ state count with the terminal state omitted. Our decoder tries both bits
 before filtering, so this total is multiplied by two. Counts of feasible
 edges, allocations and elapsed decoding times are separate questions.
 
+### A quantitative gap with distinct columns
+
+Do parallel or series pairs explain the gap? The
+[quantitative theorem](../../Applications/Matroid/TrellisCloudRatio.lean)
+gives a simple and cosimple binary example for every integer a ≥ 12.
+Write N for the length and T(w) for the **minimum** number of candidate
+tests among orders of width at most w. For w = 10a + 1 the code satisfies
+
+* w is the minimum width and T(w) > 2^a T(w+1),
+* N ≤ 2^(7a), so the factor also exceeds the seventh root of N,
+* the minimum nonzero dependency weight is three and every nonzero
+  dual word has weight at least 2^(6a+1).
+
+[`Gap` and `BestAt`](../../Applications/Matroid/TrellisCloudRatio.lean)
+include existence of both optimizers. Every optimizer at the higher cap
+uses the additional dimension. The proof applies to any layout and
+signed fees. The [examples](../../Examples/MatroidSimpleTrellis.lean)
+include width 121 and a factor greater than 4096. These are estimates
+for the optimal counts. We do not compute the exponentially long words.
+
+#### Geometry of the support
+
+Start with the previous A and B in dimension r + 1, where s = 2a and
+r = 2s. Add a shared space T of dimension t = 3s + 1. The enlarged
+planes have dimension r + t. For each of the first r axes and one
+additional direction in B outside A, take the space spanned by that
+direction and T. Use all nonzero vectors in these r + 1 spaces and in
+the two **original** planes. Each distinct vector has one label.
+[Projection and section](../../Applications/Matroid/TrellisCloud.lean)
+keep the original planes separate from their enlargements.
+
+A cover by two proper subspaces must contain each entire local space
+on one side. Both sides must contain T, since otherwise the other side
+would contain every lifted axis space and span the ambient space.
+The core planes then force the two enlarged planes on different sides.
+[`LocalCover.rigid`](../../Applications/Matroid/TrellisCloudRank.lean)
+only uses this covering property of each local space. The connection
+with [intersecting codes](https://arxiv.org/abs/2406.04034) suggests
+testing sparser local sets that still resist a cover by two hyperplanes.
+
+At the first spanning step take a linear form vanishing on the old
+prefix and nonzero on the new column x. In a local space of dimension
+at least three through x, its kernel contains distinct nonzero u and v.
+The three remaining points x + u, x + v and x + u + v sum to x.
+[`Thick.backup`](../../Applications/Matroid/TrellisBackup.lean) thus
+supplies [suffix preservation](../../Applications/Matroid/TrellisSeparation.lean)
+without copies. Three nonzero collinear projective points give the
+matching primal weight of three. A nonzero dual word meets some lifted
+axis space in half its vectors. The [weight criterion](../../Applications/Matroid/TrellisSimple.lean)
+applied to the code and its dual proves simplicity on both sides.
+
+#### Counting the expensive cuts
+
+Before spanning the enlarged A, the prefix misses part of some lifted
+first-axis space. Neither that prefix nor the enlarged B contains this
+space. Translating the common kernel of two separating forms gives at
+least a quarter of the space outside both. That gives at least
+2^(t−1) [distinct labels](../../Applications/Matroid/TrellisCloudCount.lean)
+there. [`RigidCover.spread_bound`](../../Applications/Matroid/TrellisHeavy.lean)
+charges at least 2^(t−1) − 1 of them at full plane dimension.
+
+For the other order put s lifted first axes and the additional direction
+at the front, the remaining s lifted axes at the back. The end ranks
+are at most s + 1 + t. Even with overlaps, [`two_ends_work`](../../Applications/Matroid/TrellisCloudOrder.lean)
+bounds the total by N·2·2^(s+1+t) plus 2^(r+1)·2·2^(r+t+1) for the
+original planes. Taking t − r = s + 1 makes this middle contribution
+small compared with the lower bound. The estimates give every factor k
+with k·32(s+1) < 2^s, including 2^a. The fixed primal distance is the
+limitation of this construction.
+
 ### Binary masks and duality
 
 For [odd counts on finite full binary ground](../../Applications/Matroid/BinaryOptimization.lean),
