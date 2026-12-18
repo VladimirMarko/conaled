@@ -1562,6 +1562,7 @@ import Examples.MatroidDegreeSplitting
 import Examples.MatroidLaurentSpace
 import Examples.MatroidWeakLaurent
 import Examples.MatroidFieldDescent
+import Examples.MatroidFourPointCensus
 import Examples.MatroidFourPointFrobenius
 import Examples.MatroidTractRatios
 import Examples.MatroidHomogeneous

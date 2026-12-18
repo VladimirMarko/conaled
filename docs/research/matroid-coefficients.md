@@ -2331,6 +2331,42 @@ has degree two over the binary field and one has degree three, with a
 realization over eight elements. In characteristic three the exceptional
 strata meet at −1, already giving invariant zero in the prime field.
 
+#### How many scalars first occur in each degree?
+
+For a field of q elements let h be the number of rational parameters
+fixed by exchange and e the number fixed by a three-cycle. Write Dᵢ for
+the number of **base scalars** with least realization degree i. The
+[degree-one count](../../Applications/Matroid/FourPointDegree.lean)
+and [full census](../../Applications/Matroid/FourPointCensus.lean) give
+
+* 6D₁ = q − 2 + 3h + 2e,
+* 2D₂ = q − h,
+* 3D₃ = q + 1 − e.
+
+The [exchange equation](../../Applications/Matroid/FourPointExchange.lean)
+x^q = 1 − x has q distinct roots in its splitting field because the
+polynomial has derivative one. All are admissible, and h are rational.
+The others have degree two, so the splitting field has even degree
+since q > h. Every scalar of degree two therefore occurs there. Its
+Frobenius substitution has order two and can be conjugated to exchange.
+
+Why divide by two even for the exceptional fibre at zero? If x and τ·x
+solve the exchange equation, then τs and sτ agree on x for the exchange
+s. Thus c = (sτ)⁻¹(τs) fixes x. Among the six substitutions, τ always
+belongs to ⟨c⟩ or s⟨c⟩. The only possibilities are x and s·x, distinct
+for a nonrational solution. Both occur. This argument avoids a freeness
+hypothesis and gives D₂ independently of the degree-one formula.
+
+We obtain D₃ by subtraction since the three degrees partition the base
+field. A direct count via x^q(1 − x) = 1 would instead start with q + 1
+roots and remove the e rational fixed points. It would require a second
+separability argument and a count of the orderings that realize a chosen
+three-cycle. That route could check D₃ independently of Burnside. The
+exchange route reuses the existing degree-one proof and handles the
+nonfree quadratic case directly. The [small-field counts](../../Examples/MatroidFourPointCensus.lean)
+include both the characteristic-three collision and the two rational
+cycle fixed points over four elements.
+
 ### Field orderings and signs
 
 [FieldOrder](../../Applications/Matroid/FieldOrder.lean) identifies coefficient
