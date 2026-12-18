@@ -12,6 +12,21 @@ acceptance criteria and dependencies in the issues.
 Before triaging issues, read the [canonical triage labels](triage-labels.md)
 and use their five roles.
 
+## Organizing long-lived workstreams
+
+Use a workstream issue as a roadmap to the capabilities it needs. Give a task
+the most specific existing parent that owns its acceptance criteria. Link other
+workstreams in the body. Use blocker links for actual prerequisites. Create a
+capability issue when several tasks share a mathematical or engineering goal
+that needs coordination. A standalone task can stay directly under a workstream.
+
+Review a parent around 70 direct children, counting open and closed issues.
+[GitHub allows 100 per parent and eight levels of nesting](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues).
+Group related work by purpose, including completed results. Record the current
+links, check depth and move existing issues with their history and status intact.
+Update the roadmap and verify the new parent links. At capacity, create the
+capability separately, move its tasks, then attach it to the workstream.
+
 ## Reconcile affected issues
 
 Within the [task's authority](task-authority.md), routinely reconcile affected
