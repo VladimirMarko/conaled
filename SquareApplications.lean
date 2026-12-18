@@ -300,6 +300,7 @@ import Examples.IndexedParserComposition
 import Examples.Uncomputation
 import Examples.ClientSchedules
 import Examples.GuardedStreams
+import Examples.Simultaneous
 import Examples.GuardedStreamCompiler
 import Examples.GuardedStreamExecution
 import Examples.CompositionalCoalgebra
