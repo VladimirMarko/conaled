@@ -36,12 +36,71 @@ path operations commute with expression substitution and changes of both zones.
 `change_twice` checks the outer recovery on the composite, keeping the fixed
 presentation. Fresh classification need not preserve chosen fillers.
 
+## Flat on crisp maps
+
+A map x of displays over δs is available before ordinary weakening.
+The [Flat laws](../../SquareKit/Internal/Cubical/SmoothFlatLaws.lean)
+work in ambient u, with both displays over crisp bases. For types of
+different fiber sizes in a common ambient universe the proofs need no
+equality of their bounds. This does not supply a change of ambient
+universe.
+
+| Crisp.agda | Judgment | Model computation |
+|---|---|---|
+| flat-map | Apply to a Flat term in either zone | `Expr.mapValue` lies over the composite parameter. `map_box` gives the box of the composite. `map_subst` and `map_pre` cover syntax and both zones of the valuation. |
+| flat-map-id, flat-map-compose | Identity and successive crisp maps | `onMap_id` and `onMap_comp` follow from relabeling. |
+| counit-natural | Counit after mapping to mapping after counit | `Expr.naturality_ends` reads the reversed local extension. `naturality_box` is reflexivity. `naturality_subst` and `naturality_pre` restrict the same line. |
+| map-counit-duplicate, duplicate-associative | Map counit after duplicate, compare duplicating twice with mapping duplicate after duplicate | `map_counit_duplicate` uses the triangle at the point. `duplicate_associative` and `duplicate_natural` use naturality of the unit there. |
+
+The strict equalities give constant paths in this model. The source
+laws remain paths. The [client](../../Examples/SmoothFlatLaws.lean)
+substitutes a box before mapping twice, checks the naturality branch
+at the generic point and applies the second counit law to an ordinary
+variable. The map is a semantic parameter. The term grammar still
+has three types.
+
+## The uniform Flat–Path input
+
+`CrispIdentityFromFlatPaths.FlatPathEquivalences` binds a crisp code
+A and then two crisp elements x and y. It asks for an equivalence
+from Flat of the path type to the path type of the two boxes.
+The [curried rule](../../SquareKit/Internal/Cubical/SmoothExchangeSource.lean)
+uses three dependent products in that order. The context after x
+is the point family of the decoder. After y it is the pullback of
+that family against itself. `Pair.arguments_eq` reads the code and
+both endpoint coordinates. `Pair.endpoints_small` keeps both inner
+products u-small. The complete rule lives at u+1. `curriedCode`
+classifies its lift at u+2.
+
+[Currying](../../SquareKit/Internal/Cubical/SmoothSectionCurry.lean)
+compares whole sections in both directions. `Pair.read_unpack` checks
+evaluation at an arbitrary generalized element. In the
+[closed client](../../Examples/SmoothExchangeSource.lean), `closed_eq`
+identifies the unpacking of the actual `SmoothModeCode.exchangeRule`
+witness with the currying of `SmoothExchangeTerm.localWitness`.
+`atTerms` reads that term at the classified type and two crisp
+expressions in an environment. Ordinary variables are unavailable
+in either endpoint. `diagonal_arguments` substitutes x for y.
+`diagonalRule` uses `exchange_subst` to recover the whole exchange
+after identifying the endpoint indices, as well as equality of the
+internal terms over the generic pair.
+
+For a map of parameters, present the changed type by a pullback.
+`Source.endpoints_pre` derives the endpoint equations from evaluation.
+`atChange` gives the restriction of the whole term, including its
+fiber contraction, and compares both maps and both inverse homotopies
+of the vertical exchange. `Pair.twice` pastes the latter comparisons
+along the actual composite path maps. The internal representation
+identifies the forward function. These results do not assert strict
+equality between a chosen external inverse and every inverse extracted
+from internal proof data.
+
 ## Remaining source work
 
 This fragment treats the path equations as interpreted judgments.
 It does not yet present general dependent binders, type substitutions,
-or arbitrary matches as syntax. The other Crisp.agda laws need flat-map.
-CrispIdentityFromFlatPaths.agda needs uniform exchange, nested Code and
+or arbitrary matches as syntax.
+CrispIdentityFromFlatPaths.agda still needs nested Code and
 Family matches, recentering and transport with propositional computation.
 CrispIdentity.agda needs encode and decode with both recoveries.
 CrispFlatPathCoherence.agda needs the reconstructed comparison, its

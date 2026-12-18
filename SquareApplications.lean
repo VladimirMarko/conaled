@@ -38,10 +38,12 @@ import Examples.SmoothWideClassification
 import Examples.SmoothLiftTower
 import Examples.SmoothConstructorCode
 import Examples.SmoothExchangeTerm
+import Examples.SmoothExchangeSource
 import Examples.SmoothInternalEquivalence
 import Examples.SmoothConstantKL
 import Examples.SmoothCrispExchange
 import Examples.SmoothFlatNerve
+import Examples.SmoothFlatLaws
 import Examples.SmoothFlatSource
 import Examples.SmoothPathPair
 import Examples.SmoothReflectedPath
