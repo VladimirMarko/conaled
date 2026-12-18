@@ -1153,6 +1153,7 @@ import Examples.PartialSpineScans
 import Examples.PartialSpineTakeWhile
 import Examples.PartialSpineZip
 import Examples.SequencePrograms
+import Examples.RelationalStreams
 import Examples.Nested
 import Examples.CommandClock
 import Examples.CommandChange
