@@ -1598,6 +1598,8 @@ import Examples.MatroidTrellisRatio
 import Examples.MatroidSimpleTrellis
 import Examples.MatroidSparseTrellis
 import Examples.MatroidTrellisProduct
+import Examples.MatroidContinuationRanks
+import Examples.MatroidMultiplicity
 import Examples.MatroidShortNull
 import Examples.MatroidWeakIdyll
 import Examples.MatroidSixSupport

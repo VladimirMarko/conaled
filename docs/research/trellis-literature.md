@@ -148,8 +148,7 @@ a trellis.
 
 The [Lean proof](../../Applications/Matroid/CodeFactorRank.lean) follows
 Sheshadri's Proposition 1 and Lemmas 2–3 for the factorization claim
-over ℝ ∪ {+∞}. The paper also treats tropical and Kapranov ranks,
-outside this formalization. The proof works for any finite field.
+over ℝ ∪ {+∞}. The tropical rank argument appears below. The proof works for any finite field.
 Each state permits every pairing of its left and right halves, so
 separate minima in a fibre give one term. Conversely take one codeword
 per state. Crossing two different representatives gives strictly positive
@@ -199,3 +198,76 @@ at zero in 102 and 98 bit trials respectively. A separate tied zero-column
 check exercises coincident contributions. These statements concern the
 specified sequential evaluation and its live keys. They give no general
 algorithmic lower bound on time or memory.
+
+## One continuation class per rectangle
+
+[Forney and Trott, Theorems 5.1–5.2](https://arxiv.org/pdf/cs/0408038#page=12)
+describe the state quotient from either side. For a fixed cut, arrange
+the code indicator tensor as a matrix, with words on one side indexing
+rows and words on the other indexing columns. Its support is a union of
+[rectangles](../../Applications/Matroid/ContinuationBlocks.lean).
+Each state has a nonempty set of rows and a nonempty set of columns.
+Rows of distinct states are disjoint, as are columns. Unusable halves
+give zero rows or columns.
+
+The [membership ranks](../../Applications/Matroid/MembershipRanks.lean)
+therefore coincide. Each rectangle supplies an indicator outer product.
+One row and column per state give an identity submatrix over any field.
+It forces the ordinary rank lower bound, hence also the real nonnegative
+rank lower bound. No rectangle inside the support can cover two diagonal
+entries of this submatrix, even in an overlapping Boolean cover.
+For related uses of syndromes in rectangle covers see
+[de Colnet and Mengel, Lemma 5](https://alexisdec.github.io/assets/pdf/IJCAI2020.pdf#page=10).
+
+### Separable losses and uniform perturbations
+
+[Sheshadri v1, Remark 7(ii)–(iii)](https://arxiv.org/pdf/2607.23471v1#page=4)
+asks about additive approximation and other weights. Here are partial
+answers. Charge a real loss to each half, possibly asymmetric, zero on
+matches and positive elsewhere. Minimize their sum over compatible pairs.
+[Separate minimization](../../Applications/Matroid/SeparableLoss.lean)
+within each rectangle gives one min-plus term per state. The representative
+minor has diagonal zero and positive off-diagonal entries. Its diagonal
+is the unique minimizing matching. Our [tropical rank](../../Applications/Matroid/TropicalMinor.lean)
+maximizes the size of such a minor, allowing columns to be reordered.
+If two diagonal entries shared a tight term, exchanging the matched columns
+could only decrease the cost or tie. This proves the factorization bound
+directly, allowing positive infinity in the factors. See also
+[Develin, Santos and Sturmfels, Theorem 1.4](https://arxiv.org/pdf/math/0312114#page=2).
+
+Suppose every mismatch costs at least δ > 0. Under entrywise absolute
+error at most ε < δ/2, each diagonal entry is at most ε and every
+off-diagonal entry is at least δ − ε. The same minor certifies both
+lower bounds. The exact distance attains both [minimum ranks over
+approximants](../../Applications/Matroid/RobustRank.lean). Individual
+perturbed matrices may have larger ranks. For Hamming loss δ = 1.
+At ε = 1/2 the two-bit repetition code at its middle cut admits the
+constant approximant 1/2. A single term suffices where two were required.
+
+The [profile transfer](../../Applications/Matroid/RankProfiles.lean)
+and [checked comparisons](../../Examples/MatroidContinuationRanks.lean)
+use the previous peak and sum conventions for each rank separately.
+The losses may depend on the cut. Approximation is independent at each
+cut, with one common error budget. No joint approximation tensor is assumed.
+
+## How many assignments win
+
+[Coordinate convolution](../../Applications/Matroid/SyndromeAssignments.lean)
+with semiring weights preserves coefficient homomorphisms. With
+commutative multiplication, expansion sums a product per assignment
+to the enumerated coordinates. On a list with repetitions, positions
+make independent choices. A zero column with unit weights has coefficient
+two at zero over the naturals and zero in characteristic two. Cancellation
+can hide reachable states.
+
+[CostCount](../../Applications/Convolution/CostCount.lean) uses the
+minimizing form of [Liu, Wang and Zhang, Eq. (4)](https://arxiv.org/pdf/2008.06888#page=2).
+Products add signed costs and multiply counts. Sums keep the cheaper
+alternative, adding counts only on ties. One impossible value represents
+infinite cost and count zero. A finite result stores the number of
+additional winners after the first. Forgetting counts recovers the
+min-plus score. For a complete enumeration the [multiplicity theorem](../../Applications/Matroid/SyndromeMultiplicity.lean)
+counts exactly the optimal words, so one means a unique optimizer.
+The [client](../../Examples/MatroidMultiplicity.lean) obtains two winners
+at −5, four at −4, and none at an unreachable syndrome. The decoder
+selects a word. Multiplicity alone does not identify that word.
