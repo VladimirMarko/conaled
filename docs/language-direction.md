@@ -776,6 +776,10 @@ univalence. Those obligations remain with their scoped owners in the inventory.
 
 ## Current evidence and ownership
 
+The [recursive execution study](research/recursive-execution.md) connects least
+selection to compiled returns and suspension. Keep the solution principle
+explicit when choosing between ranked loops, partial search and guarded output.
+
 See the [codata comparison](research/codata-generality.md) for the common
 finite command law, witness-sensitive parser and nested producer. It separates
 what the compiler derives from the progress and storage evidence callers supply.
