@@ -5,6 +5,35 @@ import Applications.Matroid.FixedDegree
 set_option autoImplicit false
 set_option warningAsError true
 noncomputable section
+namespace Applications.Matroid.Coefficients.UnitIdyll
+variable {R : Type*} [CommMonoidWithZero R] [NullRelation R]
+
+/-- For a nontrivial band, a unit in the induced idyll is exactly
+a unit of the original band. -/
+private def unitEquiv [Nontrivial R] : (UnitIdyll R)ˣ ≃ Rˣ :=
+  Equiv.ofBijective (UnitIdyll.inclusion R).onUnits (by
+    refine ⟨fun x y h ↦ Units.ext (UnitIdyll.injective (congrArg Units.val h)),?_⟩
+    intro u
+    exact ⟨WithZero.unitsWithZeroEquiv.symm u,Units.ext rfl⟩)
+
+/-- To split maps out of an idyll into a nontrivial band it suffices
+to split maps into its units with zero. -/
+theorem split_bijective [Nontrivial R] {X A I : Type*}
+    [CommGroupWithZero X] [NullRelation X] [CommGroupWithZero A] [NullRelation A]
+    (b : Hom A X) (u : I → Xˣ)
+    (h : Function.Bijective (fun f : Hom X (UnitIdyll R) ↦ (f.comp b,f.onUnits ∘ u))) :
+    Function.Bijective (fun f : Hom X R ↦ (f.comp b,f.onUnits ∘ u)) := by
+  let e : Hom X R ≃ Hom A R × (I → Rˣ) :=
+    homEquiv.symm.trans ((Equiv.ofBijective _ h).trans
+      (Equiv.prodCongr homEquiv (Equiv.arrowCongr (Equiv.refl _) unitEquiv)))
+  suffices he : (fun f : Hom X R ↦ (f.comp b,f.onUnits ∘ u)) = e from he.symm ▸ e.bijective
+  funext f
+  obtain ⟨g,rfl⟩ := homEquiv.surjective f
+  simp only [e,Equiv.trans_apply,Equiv.symm_apply_apply]
+  rfl
+
+end Applications.Matroid.Coefficients.UnitIdyll
+
 namespace Applications.Matroid.StrongFoundation
 open Coefficients ExchangeNormalization PluckerBand.Realization
 variable {E : Type*} [Finite E] {M : _root_.Matroid E}
@@ -62,14 +91,6 @@ theorem parameter_project (x : c.Nonroot) :
 variable {R S : Type*} [CommMonoidWithZero R] [NullRelation R] [Band R]
   [CommMonoidWithZero S] [NullRelation S] [Band S]
 
-/-- For a nontrivial band, a unit in the induced idyll is exactly
-a unit of the original band. -/
-private def unitEquiv [Nontrivial R] : (UnitIdyll R)ˣ ≃ Rˣ :=
-  Equiv.ofBijective (UnitIdyll.inclusion R).onUnits (by
-    refine ⟨fun x y h ↦ Units.ext (UnitIdyll.injective (congrArg Units.val h)),?_⟩
-    intro u
-    exact ⟨WithZero.unitsWithZeroEquiv.symm u,Units.ext rfl⟩)
-
 /-- The same observations split maps into any band. Since the
 universal source consists of units and zero, these are fixed-support
 algebra maps, even when the target has nonunits. -/
@@ -82,15 +103,11 @@ def bandPointSplitting : Hom A R ≃ Hom B R × (c.Nonroot → Rˣ) :=
       exact ⟨f.comp (project hE hi c),Prod.ext (Hom.ext fun _ ↦ Subsingleton.elim _ _)
         (funext fun _ ↦ Units.ext (Subsingleton.elim _ _))⟩
     let _ : Tract (UnitIdyll R) := tractOfBand _
-    let e : Hom A R ≃ Hom B R × (c.Nonroot → Rˣ) :=
-      UnitIdyll.homEquiv.symm.trans ((pointSplitting hE hi c).trans
-        (Equiv.prodCongr UnitIdyll.homEquiv (Equiv.arrowCongr (Equiv.refl _) unitEquiv)))
-    suffices he : (fun f : Hom A R ↦ (f.comp (inclusion hE hi c),
-        f.onUnits ∘ parameterUnit hE hi c)) = e from he.symm ▸ e.bijective
-    funext f
-    obtain ⟨g,rfl⟩ := UnitIdyll.homEquiv.surjective f
-    simp only [e,Equiv.trans_apply,Equiv.symm_apply_apply,pointSplitting_apply]
-    rfl)
+    apply UnitIdyll.split_bijective
+    simpa only [show (fun f : Hom A (UnitIdyll R) ↦
+      (f.comp (inclusion hE hi c),f.onUnits ∘ parameterUnit hE hi c)) =
+      ⇑(pointSplitting hE hi c) from funext fun f ↦ (pointSplitting_apply hE hi c f).symm]
+      using (pointSplitting hE hi c (F := UnitIdyll R)).bijective)
 
 theorem bandPointSplitting_natural (f : Hom A R) (g : Hom R S) :
     bandPointSplitting hE hi c (g.comp f) =

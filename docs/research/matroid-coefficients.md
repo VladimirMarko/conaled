@@ -2799,6 +2799,40 @@ with strong coefficients and their full null relations. The exact
 sequence gives the analogous kernel and cokernel without identifying
 the two presentations of the Tutte group.
 
+### Where the strong relations enter
+
+The same enumeration gives a [weak Laurent presentation](../../Applications/Geometry/WeakLaurent.lean)
+over the weak foundation. The [short-generation argument](../../Applications/Geometry/ShortPresentation.lean)
+works for any presentation of an idyll X by free units over an idyll D.
+For an idyll target F, move the restriction on the source across Hom.
+A map out of ShortNull X is a map from X into LongNull F. Split the
+latter into a map on D and a tuple of units, then transfer back on D.
+The units stay unchanged. For a nontrivial band target use its induced
+idyll of units with zero. The trivial band admits just one map.
+Transport along the isomorphism from the weak universal object to
+ShortNull A recovers the existing weak inclusion and retraction.
+
+In these coordinates [the comparison](../../Applications/Geometry/LaurentComparison.lean)
+extends the foundation map ShortNull B → B and fixes each named unit.
+An inverse on foundations extends to the variables. Conversely, evaluation
+at one recovers an inverse on foundations from any inverse on the extensions.
+This gives the weak free extension with the variable count of Corollary
+7.24 above in the finite-null-sum band setting. It does not identify
+the underlying categories with ordered blue schemes.
+
+On band schemes the arrows reverse. The strong realization scheme is the
+[pullback](../../Applications/Geometry/FoundationPullback.lean) of the weak
+one along the map from the strong foundation space to the weak foundation
+space. Given a compatible pair of maps from a test scheme, take the units
+from the weak realization and the coefficients from the strong foundation.
+[Uniqueness on these data](../../Applications/Geometry/FoundationSquare.lean)
+gives the unique lift, even for a nonaffine test scheme.
+
+[On six labels](../../Examples/MatroidWeakLaurent.lean) the weak foundation
+admits maps into the short-generated rational idyll and every tuple of
+free units occurs. The strong foundation admits no such map. The
+obstruction therefore persists after all free parameters are removed.
+
 ## Generators and observations
 
 Choose one ordering for each basis. For a [quadrangle](../../Applications/Matroid/BasisQuadrangle.lean)
