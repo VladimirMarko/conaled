@@ -498,6 +498,7 @@ import Examples.SheafBaseChange
 import Examples.SheafContexts
 import Examples.SheafFormula
 import Examples.SheafSoundness
+import Examples.RegularTransport
 import Examples.SheafRelations
 import Examples.SheafFunctions
 import Examples.SheafFamilies
