@@ -1,0 +1,6 @@
+Release 1 gives t ++ F(G(t)) ++ t with t = y ++ x. Release 2 gives t ++ t ++ G(F(t)) with t = x ++ y.
+Release 1 blind to reversed saved order (00000001000,0,00) gives 00000001000.
+Release 1 exposing it (1001011001001101,0,1) gives 10010110. Wrong order gives 01001101.
+Release 2 blind (00000000001,0,00) gives 00000000001.
+Release 2 exposing it (0101001110100101,0,1) gives 01010011. Wrong order gives 10100101.
+Print's F and G commute. Check composition order separately with the universal equation and exact route.

@@ -1,0 +1,1 @@
+In both author files, save y ++ x using upper. Inside the frame, apply G to the bound word, then F to that result. Use lower to append the unchanged bound word to the transformed word. Retain the frame prefix. Use each operation once and read both inputs only when forming the saved word.

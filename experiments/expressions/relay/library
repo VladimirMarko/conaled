@@ -1,0 +1,4 @@
+Strengthen frame_mark to accept a saved part proved equal to mark s x, preserving the original call through a compatibility lemma. Replace beta_mark’s proof with one derived from the forward concatenation law and operand reversal.
+
+Change Shelf.alpha behind lower to concatenate its second operand before its first. Keep beta and upper unchanged.
+Migrate Part to a wrapper with a public observation operation. Deprecate direct access to the old representation, retaining a compatibility projection. Preserve Summary and General, Archive and Journal’s existing statements and behavior, and both executable views. Record the failed old representation match before repairing Print. Move the strengthened frame law to a separate import and exercise its absence in a mathematical consumer.

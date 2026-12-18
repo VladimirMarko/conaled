@@ -1,0 +1,8 @@
+(library (Summary) (Segment Word) Word)
+(library (Parts) (Shelf Part) Part)
+(library (Parts) (Shelf frame) frame)
+(library (Parts) (Shelf alpha) lower)
+(library (Parts) (Shelf beta) upper)
+(def link ((s Word) (f (all ((i (Part s))) (Part s))) (g (all ((i (Part s))) (Part s)))
+    (a (Part s)) (b (Part s))) (Part s)
+  (frame s a (fn ((r (Part s))) (lower s (f r) (g b)))))

@@ -285,6 +285,11 @@ keep both draw output directories. Run the extension replay after changing
 the sum construction, the tape actions, the interpretation theorem or
 the project interface.
 
+For [maintenance across word library releases](research/rotating-maintainers.md#replay),
+run `bash experiments/expressions/relay/replay.sh` after changing factor
+projection, summary operations, the project emitter or scope laws. Expect
+a deprecation warning, rejected old matches and a partial proof suggestion.
+
 For [authoring a Draw operation](research/language-programme/projects/scoped-operation.md#replay),
 run `bash experiments/expressions/author/replay.sh` after changing the
 project translator, goal display, extension kit or Draw bindings.

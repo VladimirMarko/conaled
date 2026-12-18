@@ -1,0 +1,21 @@
+set -eu
+src=$PWD
+home=$(dirname "$src")
+repo=$(git rev-parse --show-toplevel 2>/dev/null || true)
+if [ -z "$repo" ]; then repo=$(cat "$home/repo");fi
+cd "$repo"
+if [ "$#" != 0 ]; then
+  case "$1" in lower|upper) grep "^$1 " "$src/aid";; *) exit 2;; esac
+  exit
+fi
+out=$(mktemp -d)
+export LEAN_PATH="$home/lib${LEAN_PATH:+:$LEAN_PATH}"
+python3 -B scripts/forms-project.py emit "$src/Route.forms" "$out/generated"
+cp "$out/generated/AuthorFile_Route.lean" "$src/Route.lean" "$home/lib/Print.lean" "$out/"
+lake env bash -eu -c '
+ cd "$1";export LEAN_PATH="$PWD:$LEAN_PATH"
+ for n in Route AuthorFile_Route; do
+   lean -j1 -EhasSorry -o "$n.olean" "$n.lean" >check || { tail -24 check; exit 1; }
+ done
+ lean -j1 -EhasSorry --run Print.lean "$2" 0 1
+' _ "$out" "$(cat "$home/window")"
