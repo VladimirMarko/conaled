@@ -306,6 +306,7 @@ import Examples.EquationViews
 import Examples.ParserViews
 import Examples.RetainedParserSnapshot
 import Examples.LanguageCoalgebra
+import Examples.LeadingHole
 import Examples.SubtypeEvidence
 import Examples.LanguageExtension
 import Examples.SemanticTypeExtension
