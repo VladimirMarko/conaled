@@ -587,6 +587,7 @@ import Examples.OrderedCompletion
 import Examples.ScaledChange
 import Examples.HoleSensitivity
 import Examples.RepeatedSensitivity
+import Examples.PartitionVisits
 import Examples.ScopedSites
 import Examples.ScopedPairs
 import Applications.Parallel.Examples
