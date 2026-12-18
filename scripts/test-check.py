@@ -49,12 +49,20 @@ class FreshVerification(unittest.TestCase):
     def write(self, module, source):
         (self.root / (module.replace(".", "/") + ".lean")).write_text(source)
 
-    def check(self, *args, fresh=True):
+    def check(self, *args, fresh=True, **overrides):
         env = os.environ.copy()
+        env.update(overrides)
         # Caller search paths must not provide fixture project artifacts.
         env.pop("LEAN_PATH", None)
         return subprocess.run(["./check.sh", *(["--fresh"] if fresh else []), *args], cwd=self.root, env=env,
                               capture_output=True, text=True, timeout=45)
+
+    def test_fresh_defaults_to_available_cpus_and_respects_jobs(self):
+        for args, workers in [((), 12), (("--jobs", "4"), 4)]:
+            with self.subTest(args=args):
+                result = self.check(*args, PYTHON_CPU_COUNT="12")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"with {workers} workers.", result.stdout)
 
     def test_quick_is_offline_and_keeps_receipts(self):
         record = self.root / ".lake/verification.json"

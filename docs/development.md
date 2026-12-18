@@ -104,8 +104,9 @@ also runs weekly on the default branch and supports manual dispatch once pushed
 to GitHub with Actions enabled. Fresh mode recompiles every project module into
 a private temporary directory, audits those outputs, and removes the directory.
 It reuses external dependency caches but neither reuses project artifacts nor
-populates Lake's incremental cache. Use `--fresh --jobs 1` for serial compilation,
-or `--fresh --jobs N` to set a memory-appropriate limit (default: up to four).
+populates Lake's incremental cache. By default, `--fresh` allows one compiler per
+available logical CPU. Use `--fresh --jobs N` to limit memory use or
+`--fresh --jobs 1` for serial compilation. The weekly workflow sets `--jobs 4`.
 
 All modes discard caller `LEAN_PATH` and verify the compiler version against
 `lean-toolchain`. Incremental and clean modes use Lake's configured import paths and

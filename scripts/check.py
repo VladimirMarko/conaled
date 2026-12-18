@@ -168,7 +168,7 @@ def main() -> int:
                         help="recompile every project module in private temporary outputs")
     parser.add_argument("--jobs", "-j", type=positive_jobs,
                         default=None,
-                        help="fresh mode only: maximum concurrent compilers (default: up to 4)")
+                        help="fresh mode only: maximum concurrent compilers (default: one per available logical CPU)")
     parser.add_argument("--since", metavar="REV",
                         help="with --quick, report changed construction routes and new Lean files")
     args = parser.parse_args()
@@ -196,7 +196,8 @@ def main() -> int:
         parser.error("LEAN override requires --fresh; incremental compilation uses Lake's pinned compiler")
     if args.clean and ((ROOT / ".lake").is_symlink() or (ROOT / ".lake/build").is_symlink()):
         raise RuntimeError("Clean build requires real .lake and .lake/build directories")
-    args.jobs = args.jobs or min(4, os.cpu_count() or 1)
+    if args.fresh and args.jobs is None:
+        args.jobs = os.process_cpu_count() or 1
     started = time.monotonic()
     record_path = ROOT / ".lake/verification.json"
     env = os.environ.copy()
