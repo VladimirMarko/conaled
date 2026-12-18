@@ -1886,6 +1886,7 @@ import Examples.NisnevichQuadratic
 import Examples.NisnevichSquares
 import Examples.NisnevichRestriction
 import Examples.NisnevichInverseImage
+import Examples.PluckerEntailment
 import Examples.EtaleNilLift
 import Examples.NisnevichLocalSplitting
 import Examples.NisnevichSplitting
