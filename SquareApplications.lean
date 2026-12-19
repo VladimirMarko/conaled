@@ -5,6 +5,7 @@ import Examples.VerticalStack
 import Examples.Velocity
 import Examples.VerticalFamilies
 import Examples.TangentStages
+import Examples.OrbitCore
 import Examples.AtlasProbe
 import Examples.ProlongTensor
 import Examples.ProlongAction
