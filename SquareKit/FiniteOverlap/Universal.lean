@@ -124,19 +124,27 @@ variable {α : Type} [DecidableEq α] {S T : Diagram (Finset α)}
   {i j k : Finset α} (h : i < j) (q : j < k)
 open IndexedCompletionUnit StrictPre
 
+omit [DecidableEq α] in
 include hT in
-theorem unit_local (H K : IndexedMapTriple.Map (completion S) T) :
-    ((byUnit S T).mapFunctor H K).IsEquivalence := by
-  let R := IndexedCompletionUnit.unit S
-  let A := (byUnit S T).mapFunctor H K
-  let B := atomHom ((byUnit S T).obj H) ((byUnit S T).obj K)
+theorem local_of_atoms {D : Diagram (Finset α)} (R : IndexedMapTriple.Map S D)
+    (back : ∀ i : α, Pseudofunctor (D.fiber {i}) (S.fiber {i}))
+    (first : ∀ i, (R.obj {i}).comp (back i) = Pseudofunctor.id _)
+    (second : ∀ i, (back i).comp (R.obj {i}) = Pseudofunctor.id _)
+    (H K : IndexedMapTriple.Map D T) :
+    ((precompose R).mapFunctor H K).IsEquivalence := by
+  let A := (precompose R).mapFunctor H K
+  let B := atomHom ((precompose R).obj H) ((precompose R).obj K)
   let P := fun p : α => action (R.obj {p}) (H.obj {p}) (K.obj {p})
   let : B.IsEquivalence := atom_local hT _ _
-  let : ∀ p, (P p).IsEquivalence := fun p => local_action _ (project S p)
-    (retract_point S p) (section_point S p) _ _
+  let : ∀ p, (P p).IsEquivalence := fun p => local_action _ (back p) (second p) (first p) _ _
   let := atom_local hT H K
   let : (A ⋙ B).IsEquivalence := inferInstanceAs (atomHom H K ⋙ Functor.pi P).IsEquivalence
   exact Functor.isEquivalence_of_comp_right A B
+
+include hT in
+theorem unit_local (H K : IndexedMapTriple.Map (completion S) T) :
+    ((byUnit S T).mapFunctor H K).IsEquivalence :=
+  local_of_atoms hT (IndexedCompletionUnit.unit S) (project S) (section_point S) (retract_point S) H K
 end AtomicMapping
 
 namespace AtomicMapping
@@ -161,14 +169,22 @@ theorem lift_project :
   assemble_evaluation _ _ (⟨p, by simp⟩ : ({p} : Finset α))
 
 omit [DecidableEq α] in
-theorem lift_unit :
-    ((IndexedCompletionUnit.unit S).obj {p}).comp ((liftFamily H).obj {p}) =
-      (H.obj {p}).comp ((IndexedCompletionUnit.unit T).obj {p}) := by
+theorem family_unit (L : ∀ i : α, Pseudofunctor (S.fiber {i}) (T.fiber {i})) :
+    ((IndexedCompletionUnit.unit S).obj {p}).comp ((AtomicFamily.family L).obj {p}) =
+      (L p).comp ((IndexedCompletionUnit.unit T).obj {p}) := by
+  have a : ((AtomicFamily.family L).obj {p}).comp (project T p) =
+      (project S p).comp (L p) := assemble_evaluation _ _ (⟨p,by simp⟩ : ({p} : Finset α))
   have w := congrArg (fun R => ((IndexedCompletionUnit.unit S).obj {p}).comp
-    (R.comp ((IndexedCompletionUnit.unit T).obj {p}))) (lift_project H p)
+    (R.comp ((IndexedCompletionUnit.unit T).obj {p}))) a
   rw [comp_assoc _ (project T p), retract_point, comp_id, comp_assoc (project S p),
     ← comp_assoc _ (project S p), section_point, id_comp] at w
   exact w
+
+omit [DecidableEq α] in
+theorem lift_unit :
+    ((IndexedCompletionUnit.unit S).obj {p}).comp ((liftFamily H).obj {p}) =
+      (H.obj {p}).comp ((IndexedCompletionUnit.unit T).obj {p}) :=
+  family_unit p (fun i : α => H.obj {i})
 
 /-- Extend the family of singleton maps to products, then use the inverse
 constructed from local effectivity of the target. -/

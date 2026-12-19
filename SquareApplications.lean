@@ -1908,6 +1908,7 @@ import Examples.GeneralGroupoidAtlasInvariance
 import Examples.DecoderSheafification
 import Examples.FiniteHigherCompletion
 import Examples.FiniteOverlap
+import Examples.HigherRefinement
 
 import Examples.PrincipalBibundle
 import Examples.PrincipalBibundleNoninvertible
