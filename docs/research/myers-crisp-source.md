@@ -834,6 +834,35 @@ decoder's box-path application and its path-valued induction with the
 composite datum for encode-box-path. The second test specializes the
 name to two iterations of Flat. It uses a single change at this name.
 
+## Changing the type and first endpoint
+
+[The argument graphs](../../SquareKit/Internal/Cubical/SmoothInstanceGraph.lean)
+are sections of the two context pullbacks at a new type name.
+The path section agrees with the changed diagonal at reflexivity by
+the two projections. Reading the application in the pulled target
+at these sections recovers the parameter maps, motive, datum, value
+and computation line of the original application at the arguments.
+Only the changes of context used to construct the pullbacks must be
+cartesian.
+
+[Typed arguments](../../SquareKit/Internal/Cubical/SmoothPathArguments.lean)
+record the evaluated name, both endpoints and the path. Validity
+determines the first three from the path map. Evaluation after
+substitution agrees with evaluation in the induced valuation, and
+successive assignments agree with their composite.
+[Both induction applications](../../SquareKit/Internal/Cubical/SmoothPathInstance.lean)
+of the named decoder admit the graph comparison at these arguments.
+
+[The test](../../Examples/SmoothPathInstance.lean) sends A to Flat B
+and x to box b, then B to Flat C and b to box c. The second endpoint
+and path are still variables. Pulling back the first projection of
+the generic path object along the twice-boxed point supplies such a
+valuation. Successive and pasted assignments give the same box-path,
+recovery line and both computation lines of the fixed decoder. A
+further substitution sends the path to reflexivity. The computations
+end at the chosen reflexivity datum and the composite datum of
+encode-box-path. The two inductions and those data are still semantic.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
