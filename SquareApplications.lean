@@ -65,6 +65,7 @@ import Examples.SmoothTypedZones
 import Examples.SmoothOpenVariable
 import Examples.SmoothUnderCode
 import Examples.SmoothCodeElim
+import Examples.SmoothMatchBody
 import Examples.SmoothOpenDecode
 import Examples.SmoothPathTerm
 import Examples.SmoothInstanceChange

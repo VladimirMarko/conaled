@@ -66,17 +66,26 @@ theorem term_square :
     erw [atTerm, pullback.lift_snd, atTerm, pullback.lift_snd]
     exact restrict_endpoint F ρ D η π k f e h E ζ ht hv m
 
-variable (V₀ : Rule F) (J : Computation ρ D η R w T V₀)
-    (H : Computation π E ζ R v (T.subst h l) V₀)
-include e ht hv hw in
-theorem term_change :
-    termAt π E ζ (m.subst h) R v (T.subst h l) V₀ H =
-      f ≫ termAt ρ D η m R w T V₀ J := by
-  have p := motive_change η e h ζ ht hv l T
+namespace Body
+variable {U : I → Boundary (extend Γ .crisp b)}
+    {Z : M → Boundary (extend Δ .crisp (b.subst σ.types))}
+    (B : Body b U) (r : Assignment U Z (h.lift .crisp b))
+    (x : Maps N (pullback ρ (delta (Binder.project F D b))) I)
+    (y : Maps N (pullback π (delta (Binder.project F E (b.subst σ.types)))) M)
+
+include hv in
+theorem compare (V₀ : Rule F) (J : Computation ρ D η R x B V₀)
+    (H : Computation π E ζ R y (B.replace h r) V₀)
+    (u : eval _ _ (Binder.valuation F π E ζ (b.subst σ.types)) R y (B.branch.subst r) =
+      onRaw b e ht ≫ eval _ _ (Binder.valuation F ρ D η b) R x B.branch) :
+    termAt π E ζ (m.subst h) R y (B.replace h r) V₀ H =
+      f ≫ termAt ρ D η m R x B V₀ J := by
+  have p := restrict_pair _ _ _ _ _ _ _ (space_over b e ht) (h.lift .ordinary b.flat) _ _
+    ht (space_variable η b e h ζ ht hv) B.motive
   have a := SectionSpace.Run.natural J H (code_change b e ht) (raw_drop b e ht)
     (raw_label b e ht) (space_drop b e ht) (space_label b e ht)
     ((Category.assoc _ _ _).symm.trans
-      (congrArg (· ≫ N.code.outerCode.front) (run_change η e h ζ ht hv R w v l hw T.branch).symm))
+      (congrArg (· ≫ N.code.outerCode.front) u.symm))
     ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ N.code.outerCode.code) p.symm))
   apply N.code.outerCode.decoded.hom_ext
   · refine (term_front _ _ _ _ _ _ _ _ H).trans ?_
@@ -88,12 +97,23 @@ theorem term_change :
   · refine (term_over _ _ _ _ _ _ _ _ H).trans ?_
     refine Eq.trans ?_ ((Category.assoc _ _ _).trans
       (congrArg (f ≫ ·) (term_over _ _ _ _ _ _ _ _ J))).symm
-    refine (atTerm_pair F π E ζ _ (m.subst h) (T.subst h l).motive).trans ?_
+    refine (atTerm_pair F π E ζ _ (m.subst h) (B.replace h r).motive).trans ?_
     refine (congrArg (atTerm F π E ζ _ (m.subst h) ≫ ·) p).trans ?_
     refine (Category.assoc _ _ _).symm.trans ?_
-    refine (congrArg (· ≫ argsAt _ _ (environment F ρ D η b) T.motive)
+    refine (congrArg (· ≫ argsAt _ _ (environment F ρ D η b) B.motive)
       (term_square η e h ζ ht hv m)).trans ?_
-    exact (Category.assoc _ _ _).trans (congrArg (f ≫ ·) (atTerm_pair F ρ D η b m T.motive).symm)
+    exact (Category.assoc _ _ _).trans (congrArg (f ≫ ·) (atTerm_pair F ρ D η b m B.motive).symm)
+
+end Body
+
+variable (V₀ : Rule F) (J : Computation ρ D η R w T V₀)
+    (H : Computation π E ζ R v (T.subst h l) V₀)
+include e ht hv hw in
+theorem term_change :
+    termAt π E ζ (m.subst h) R v (T.subst h l) V₀ H =
+      f ≫ termAt ρ D η m R w T V₀ J := by
+  exact Body.compare η e h ζ ht hv R m T (l.lift .crisp b) _ _ V₀ J H
+    (run_change η e h ζ ht hv R w v l hw T.branch)
 
 theorem term_subst
     (G : Computation π _ (Sub.act F π E ζ h) R (l.act π E ζ R v) T V₀) :

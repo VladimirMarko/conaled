@@ -26,11 +26,14 @@ def enterTyped (Γ : Context α V) (b : Ty α) :
   | old y => exact HasType.var (Γ := extend Γ .crisp b) (.old y)
   | fresh => exact .weaken (.box (HasType.var (Γ := extend Γ .crisp b) .fresh))
 
-structure Elim {I : Type v} (P : I → Boundary Γ) (b : Ty α) where
+structure Body {I : Type v} (b : Ty α) (P : I → Boundary (extend Γ .crisp b)) where
   motive : Boundary (extend Γ .ordinary b.flat)
   branch : CodeTerm (extend Γ .crisp b) I
-  typed : Boundary.Same (branch.boundary (fun i => (P i).wk .crisp b))
+  typed : Boundary.Same (branch.boundary P)
     (motive.subst (enterTyped Γ b))
+
+abbrev Elim {I : Type v} (P : I → Boundary Γ) (b : Ty α) :=
+  Body b (fun i => (P i).wk .crisp b)
 
 variable {I : Type v} {P : I → Boundary Γ} {b : Ty α} (T : Elim P b)
 variable {β : Type v} {W : Names.{v}} {Δ : Context β W}
@@ -54,21 +57,27 @@ theorem enter_lift {i : Zone} (x : Raw α (More V .ordinary) i) (τ : Sub α β 
     | old w => exact (enter_wk _).symm
     | fresh => rfl
 
-theorem branch_type :
-    (T.motive.subst (enterTyped Γ b)).subst (g.lift .crisp b) =
-      (T.motive.subst (g.lift .ordinary b.flat)).subst (enterTyped Δ (b.subst τ.types)) := by
+theorem branch_type (motive : Boundary (extend Γ .ordinary b.flat)) :
+    (motive.subst (enterTyped Γ b)).subst (g.lift .crisp b) =
+      (motive.subst (g.lift .ordinary b.flat)).subst (enterTyped Δ (b.subst τ.types)) := by
   apply Boundary.ext
   · exact (congrArg (Ty.subst τ.types) (Ty.unit _)).trans (Ty.unit _).symm
   · exact enter_lift _ _
   · exact enter_lift _ _
 
-def Elim.subst : Elim Q (b.subst τ.types) where
-  motive := T.motive.subst (g.lift .ordinary b.flat)
-  branch := T.branch.subst (l.lift .crisp b)
-  typed := by
-    erw [← branch_type T g]
-    exact (CodeTerm.typed (l.lift .crisp b) T.branch).trans (T.typed.subst (g.lift .crisp b))
+variable {U : I → Boundary (extend Γ .crisp b)}
+    {Z : M → Boundary (extend Δ .crisp (b.subst τ.types))}
+    (B : Body b U) (r : Assignment U Z (g.lift .crisp b))
 
+def Body.replace : Body (b.subst τ.types) Z where
+  motive := B.motive.subst (g.lift .ordinary b.flat)
+  branch := B.branch.subst r
+  typed := by
+    erw [← branch_type g B.motive]
+    exact (CodeTerm.typed r B.branch).trans (B.typed.subst (g.lift .crisp b))
+
+def Elim.subst : Elim Q (b.subst τ.types) :=
+  Body.replace g T (l.lift .crisp b)
 
 end CodeElim
 end SquareKit.Cubical.SmoothModes.Crisp.Syntax

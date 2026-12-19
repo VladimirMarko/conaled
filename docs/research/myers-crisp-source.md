@@ -752,6 +752,34 @@ motive `Code z z` and a constant motive with a free ordinary branch
 brings the endpoints to the diagonal and sends `c` to code-refl.
 Substitution and computation recover that whole map.
 
+## Dependent variables in the branch
+
+[`Body`](../../SquareKit/Internal/Cubical/SmoothMatchSyntax.lean)
+checks Code declarations in the context extended by the fresh crisp
+point. The ordinary endpoint of the motive remains out of scope there.
+`Elim` specializes this rule to weakened declarations. A replacement
+assigns a term in the new branch to each declaration, checking its
+boundary up to conversion under the lifted substitution.
+
+[The two raw extensions](../../SquareKit/Internal/Cubical/SmoothMatchBody.lean)
+for a substitution over an unchanged base are canonically isomorphic.
+Both projections determine each inverse equation.
+[The induced valuation](../../SquareKit/Internal/Cubical/SmoothMatchAssignment.lean)
+evaluates each assigned term and precomposes with the inverse.
+`Body.act_valid` checks both endpoints and `Body.term_subst` compares
+the entire output at a fixed rule. At a box, `Body.compute` evaluates
+the substituted branch with each declaration restricted along the
+argument section.
+
+[The mixed example](../../Examples/SmoothMatchBody.lean) matches into
+`Code z v` with a variable of type `Code (box x) v` over fresh `x`.
+After the first substitution the result at the box has the boundary
+of the earlier free variable with ordinary second endpoint. A second
+change reads the original match at the twice-boxed point. The variable
+is still an input over the whole fresh-point context. A separate test
+replaces a variable over the varying diagonal by code-refl at the
+fresh point and computes the resulting match.
+
 ## One induction for the open decoder
 
 [`Named.Induces`](../../SquareKit/Internal/Cubical/SmoothNamedTrace.lean)
