@@ -1296,6 +1296,29 @@ stays free. A second substitution closes both on the diagonal. The
 maps and recovery lines agree with pasted substitution, and at
 reflexivity the induction computes at the chosen composite.
 
+## Boxed crisp paths in ordinary terms
+
+[Mixed assignments](../../SquareKit/Internal/Cubical/SmoothMixedTerm.lean)
+add one reserved Code variable at the boxed boundary of each crisp
+path variable. The image of that slot must be the box of the image
+in the crisp path assignment. This equation survives composition.
+Ordinary variables can use any well-typed replacement, including
+a decoding of such a box.
+
+[The joint valuation](../../SquareKit/Internal/Cubical/SmoothMixedEvaluation.lean)
+uses both named units on the crisp component. Decoding a box reads
+the fixed branch and its Code recovery reads the crisp recovery line
+through the outer unit. Substituting either sort of ordinary term
+preserves its value and whole recovery line when acting on both
+components together.
+
+[The open example](../../Examples/SmoothMixedTerm.lean) changes type,
+replaces an ordinary code by a boxed crisp path and an ordinary path
+by the decoding of a free ordinary code. It then collapses both
+endpoints and sends the crisp path to reflexivity. The exclusion of
+ordinary variables and encodings from the reserved slots concerns
+syntax. Their interpretations need not be distinct.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.

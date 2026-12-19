@@ -87,6 +87,7 @@ import Examples.SmoothCodeFunction
 import Examples.SmoothPartialCode
 import Examples.SmoothOrdinaryRecovery
 import Examples.SmoothOrdinaryTerm
+import Examples.SmoothMixedTerm
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch
