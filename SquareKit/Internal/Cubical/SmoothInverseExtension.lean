@@ -38,16 +38,25 @@ theorem extend_recovery {f : X ⟶ X} {F : A ⟶ A} (w : F ≫ p = p) (e : f ≫
   exact ⟨H, o, x, y, g.symm⟩
 
 include h l k P Q in
-theorem extend_inverse {f : X ⟶ Y} (v : VerticalInverse r s f) :
-    ∃ (F : A ⟶ B) (w : VerticalInverse p q F), w.Restricts v a b := by
+/-- A specified extension of the inverse fixes the backward map. Extend
+the forward map and both specified recovery lines relative to it. -/
+theorem extend_with {f : X ⟶ Y} (v : VerticalInverse r s f)
+    {G : B ⟶ A} (t : G ≫ p = q) (d : v.inv ≫ a = b ≫ G) :
+    ∃ (F : A ⟶ B) (w : VerticalInverse p q F), w.Restricts v a b ∧ w.inv = G := by
   obtain ⟨F, u, e⟩ := extend_map h l k P Q v.over
-  obtain ⟨G, t, d⟩ := extend_map h k l Q P v.inv_over
   have m : (f ≫ v.inv) ≫ a = a ≫ F ≫ G := by rw [Category.assoc, d, ← Category.assoc, e, Category.assoc]
   have n : (v.inv ≫ f) ≫ b = b ≫ G ≫ F := by rw [Category.assoc, e, ← Category.assoc, d, Category.assoc]
   obtain ⟨L, o, x, y, left⟩ := extend_recovery h l P
     (by rw [Category.assoc, t, u] : (F ≫ G) ≫ p = p) m v.left_over v.left_start v.left_finish
   obtain ⟨R, a', b', c', right⟩ := extend_recovery h k Q
     (by rw [Category.assoc, u, t] : (G ≫ F) ≫ q = q) n v.right_over v.right_start v.right_finish
-  exact ⟨F, ⟨u, G, t, L, o, x, y, R, a', b', c'⟩, e, d, left, right⟩
+  exact ⟨F, ⟨u, G, t, L, o, x, y, R, a', b', c'⟩, ⟨e, d, left, right⟩, rfl⟩
+
+include h l k P Q in
+theorem extend_inverse {f : X ⟶ Y} (v : VerticalInverse r s f) :
+    ∃ (F : A ⟶ B) (w : VerticalInverse p q F), w.Restricts v a b := by
+  obtain ⟨G, t, d⟩ := extend_map h k l Q P v.inv_over
+  obtain ⟨F, w, o, _⟩ := extend_with h l k P Q v t d
+  exact ⟨F, w, o⟩
 
 end SquareKit.Cubical.SmoothModes.LocalLifting

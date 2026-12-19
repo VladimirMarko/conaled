@@ -158,6 +158,34 @@ also permits separate choices at source and target. At the generic
 endpoint it concerns ordinary Flat paths, including paths away from
 the generating leaves.
 
+## Two ordinary endpoints and coherence on crisp pairs
+
+Keep the same small local display over δK. For the ordinary comparison
+work over the pullback of Flat A against itself. Its first projection
+is a family of second arguments with the diagonal as section. A path
+in that family from the section to the variable is exactly a path
+from the first argument to the second. `pair_change` gives the
+isomorphism over the identity and computes its action by the second
+projection. This lets the based transport proof run with an ordinary
+first argument.
+
+| Source | Admitted judgment | Semantic construction and observation |
+|---|---|---|
+| Code and code-refl | The first branch has a generic crisp x. Its second argument can be any ordinary v. | [`diag_box` and `diag_code`](../../SquareKit/Internal/Cubical/SmoothOrdinaryCode.lean) compare the diagonal with the first branch and extend its code for reflexivity. Restriction recovers boxed reflexivity in the chosen Code coordinates. |
+| encode, decode and both recoveries | For arbitrary ordinary u and v, decode maps Code u v to paths, and encode transports code-refl along a path. | `Composition.transport_change` and `Recenter.codeLift_change` compare the transport result using the recovered composition. [`both_decode`](../../SquareKit/Internal/Cubical/SmoothOrdinaryDecode.lean) extends decode and both inverse homotopies with this prescribed inverse. The [ordinary client](../../Examples/SmoothOrdinaryDecode.lean) pastes the two restrictions to the recovered equivalence at the generic crisp pair. |
+| encode-refl and decode-refl | Computation by paths at the ordinary diagonal | `Recenter.encode` reverses the lift on reflexivity. `both_beta` extends a specified based computation and compares the whole line on the first leaf. |
+| comparison-counit | On two crisp sections, apply counit to the decoded path or take counit of the Flat path. | [`Evaluation.pull` and `counit_change`](../../SquareKit/Internal/Cubical/SmoothCohereChange.lean) pull the chosen counits and the comparison line through the endpoint squares. `pair_counit` reads this at the same function returned by `at_pair`. |
+| comparison-natural | Given f over the base, compare decoding before or after the action of f on paths. | [`natural_change`](../../SquareKit/Internal/Cubical/SmoothNaturalChange.lean) pulls a specified naturality line along a commuting square. The [client](../../Examples/SmoothCohereChange.lean) derives the square at the two sections and their images. `pair_natural` uses the recovered functions on both sides. |
+
+Here the two constructions have different parameters. The ordinary
+client starts with a generic first leaf and its based comparison.
+The coherence client starts with a specified crisp first point and
+substitutes the second section in its generic comparison. Both changes
+use fixed choices. `pull_join_paste` proves uniqueness of successive
+restriction against direct restriction. `successive` checks the two
+composite maps for the counit line. A new local choice of counit need
+only be related by a path.
+
 ## Remaining source work
 
 This fragment treats the path equations as interpreted judgments.
@@ -165,13 +193,11 @@ It does not yet present general dependent binders, type substitutions,
 or arbitrary matches as syntax.
 The based result needs assembly over the full crisp telescope of
 CrispIdentityFromFlatPaths.agda and substitution for those binders.
-In particular, compare specialization of a fixed two-argument Code
-and Family with the branch data through the chosen squares.
-The reconstruction is based at a crisp first endpoint. The full
-ordinary two-endpoint encode and decode and their recoveries still need
-assembly. Compare specialization of the generic counit and naturality
-paths with both endpoint substitutions, including successive changes
-of parameter, for the complete source rule.
+Compare both clients above by specializing a single generic construction
+through the first crisp binder and the universe parameter. This requires
+the dependent Code and Family squares and the chosen induction and
+computation paths along those substitutions. The pair results do not
+identify independently selected local extensions.
 No BranchChart, ordinary inductive J or resizing is used. Ordinary
 Code and Truth stay at u+1 and u+2. This gives no finite slice or
 quotient comparison for #746 or #747 and no properness result for #724.
