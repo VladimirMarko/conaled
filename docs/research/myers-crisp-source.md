@@ -413,6 +413,49 @@ the restricted computation used for counit and naturality.
   and homotopies are exhibited alongside the internal terms. This
   statement does not equate independently chosen inverse witnesses.
 
+## Names through both Code matches
+
+In `CrispIdentityFromFlatPaths.agda`, Code computes in the universe.
+Recovery of the decoded operations alone leaves the name unspecified.
+[`LocalCode.Restricts`](../../SquareKit/Internal/Cubical/SmoothCodeRestriction.lean)
+records the cartesian square and both equations, one for the name and
+one for the map into the total space of the decoder. These imply
+recovery of composition and patching. A commuting change of bases with
+chosen pullbacks induces a unique map between the new total spaces.
+It preserves the term equation and respects identity and pasting.
+
+[`Extension.named`](../../SquareKit/Internal/Cubical/SmoothNamedExtension.lean)
+extends the supplied name and uses the supplied map on the branch.
+[`Flat.NamedCode`](../../SquareKit/Internal/Cubical/SmoothNamedCode.lean)
+uses the exact inner name for the outer match. After changing the
+crisp context, `first_box` computes with an ordinary second argument,
+and `at_boxes` computes at two boxes. The composite restriction also
+computes on the total space. For the Flat of the path family,
+[`diagonal_decode`](../../Examples/SmoothNamedCode.lean) uses these
+extensions for both stages of the decoder. On the boxed diagonal it
+recovers the branch code and the image of boxed reflexivity.
+
+`Flat.named_family` gives the single extension for a supplied motive
+over the raw path context. For the generic rule the motive is a
+parameter. [`Diagonal.binding`](../../SquareKit/Internal/Cubical/SmoothDiagonalTransport.lean)
+first pulls the centered presentation through the motive parameter
+and extends its name there. Only then does it pull through the datum
+parameter. Both changes retain the center path and its cancellation
+square. [`Binding.datum_change`](../../SquareKit/Internal/Cubical/SmoothNamedInduction.lean)
+compares the maps on terms of the two decoded extensions, using
+[`Mixed.FamilyChange` and `leaf_under`](../../SquareKit/Internal/Cubical/SmoothFamilyChange.lean).
+`Binding.transport` exhibits a single induction along the resulting
+path whose transported value and whole computation line project to
+the chosen rule.
+
+The client `diagonal_decode` specializes `Pair.localRule` to the
+classified endpoint family. [`Marked.WithExchange`](../../SquareKit/Internal/Cubical/SmoothUniformJ.lean)
+retains its restriction on the inner Code, including both recovery
+lines. The induced rule then supplies the branch for the reconstructed
+comparison. No law identifies this comparison with the initial
+exchange. The theorem works at each classified type. It leaves open
+how the whole construction varies with the type parameter.
+
 ## Remaining source work
 
 This fragment treats the path equations as interpreted judgments.

@@ -15,6 +15,37 @@ variable {K : Context.{u+1}} {A B : Ordinary.{u+1}} {p : A ⟶ δ K} {q : B ⟶ 
     {f : Flat.space (proj q a) ⟶ paths (Flat.display q) (introEnds q a)}
     (v : VerticalInverse (Flat.source q a) (Flat.target q a) f)
 
+structure WithExchange (c : Extension (Flat.box p) (Flat.source q a)) where
+  compare : paths (Flat.display q) (introEnds q a) ⟶ (singleton (intro_over p M.point)).total
+  decode : c.space ⟶ (singleton (intro_over p M.point)).total
+  inverse : VerticalInverse c.display (singleton (intro_over p M.point)).display decode
+  square : IsPullback compare (Flat.target q a) (singleton (intro_over p M.point)).display (Flat.box p)
+  line : (singleton (intro_over p M.point)).line compare = (Vertical.eval (𝟙 _)).post (Flat.change M.square)
+  on_leaf : inverse.Restricts v c.unit compare
+  base : (delta M.reflIndex ≫ Flat.inner c) ≫ c.display = introMap p x
+  over : Flat.inner c ≫ c.display ≫ Flat.display p = delta (projection p q a)
+
+variable {c : Extension (Flat.box p) (Flat.source q a)} {M v}
+def WithExchange.presentation (H : M.WithExchange v c) (P : LocalOperations p) :
+    Presentation (delta (projection p q a)) (delta M.reflIndex) (Flat.inner c)
+      (c.display ≫ Flat.display p) :=
+  ⟨H.over, inner_lifting c, Classical.choice (Centered.of_fiber c.filled
+    (Flat.filled P.lawful) (intro_over p M.point) H.inverse H.base)⟩
+
+variable (M v)
+include P v in
+theorem with_exchange (c : Extension (Flat.box p) (Flat.source q a)) :
+    Nonempty (M.WithExchange v c) := by
+  obtain ⟨n, g, V, h, l, e⟩ := match_inverse M.point M.square M.over M.left M.right v c.unit_square P
+    ⟨_, c.filled, c.patch⟩
+  have b : (delta M.reflIndex ≫ Flat.inner c) ≫ c.display = introMap p x :=
+    boxed_point c.unit_square M.refl_over
+  have o : Flat.inner c ≫ c.display ≫ Flat.display p = delta (projection p q a) := by
+    erw [Flat.inner, Category.assoc, ← Category.assoc c.unit, c.unit_square.w,
+      Category.assoc, ← Category.assoc, source, Flat.display, Flat.display, Flat.box, Flat.box, leaf_over, leaf_over]
+    rfl
+  exact ⟨⟨n, g, V, h, l, e, b, o⟩⟩
+
 include P s v in
 theorem present :
     ∃ (c : Extension (Flat.box p) (Flat.source q a))
@@ -24,16 +55,8 @@ theorem present :
       c.patch.pull c.unit_square = (sourceOps M.over (P.pull M.square).lawful).patch ∧
       (delta M.reflIndex ≫ Flat.inner c) ≫ c.display = introMap p x := by
   obtain ⟨c, r, t⟩ := match_code M.square M.over P s
-  obtain ⟨_, _, V, _, _, _⟩ := match_inverse M.point M.square M.over M.left M.right v c.unit_square P
-    ⟨_, c.filled, c.patch⟩
-  have b : (delta M.reflIndex ≫ Flat.inner c) ≫ c.display = introMap p x :=
-    boxed_point c.unit_square M.refl_over
-  obtain ⟨C⟩ := Centered.of_fiber c.filled (Flat.filled P.lawful) (intro_over p M.point) V b
-  have o : Flat.inner c ≫ c.display ≫ Flat.display p = delta (projection p q a) := by
-    erw [Flat.inner, Category.assoc, ← Category.assoc c.unit, c.unit_square.w,
-      Category.assoc, ← Category.assoc, source, Flat.display, Flat.display, Flat.box, Flat.box, leaf_over, leaf_over]
-    rfl
-  exact ⟨c, ⟨o, inner_lifting c, C⟩, r, t, b⟩
+  obtain ⟨H⟩ := M.with_exchange P v c
+  exact ⟨c, H.presentation P, r, t, H.base⟩
 
 end SquareKit.Cubical.SmoothModes.Crisp.Marked
 

@@ -16,6 +16,13 @@ variable {A X : Context.{u}} {r : X ⟶ A} {x : A ⟶ X}
     {P : δ X ⟶ U} {z : δ A ⟶ M}
     (hz : z ≫ d = delta x ≫ P) {θ : T ⟶ U} (w : i ≫ θ = P)
 
+def Realized (S : Solution x P d z) : Prop :=
+  let k := IsPullback.of_hasPullback d θ
+  let b := k.lift z (delta x ≫ i) (by rw [hz, Category.assoc, w])
+  ∃ I : Induction (Composition.pull hg k) (delta x ≫ i) p b,
+    I.path = R.center.path ∧
+    S.value = i ≫ I.lift.atEnd true ≫ pullback.fst d θ ∧ S.beta = I.beta.post (pullback.fst d θ)
+
 include hg hz w in
 theorem solve :
     let k := IsPullback.of_hasPullback d θ
@@ -75,13 +82,41 @@ theorem extend (P : δ X ⟶ U) :
 
 variable {π : A ⟶ K} (hx : x ≫ r = 𝟙 _) {F : Composition (delta π)} (hp : F.Lawful)
 
+structure Change (s : B ⟶ A) (t : Y ⟶ B) (n : Y ⟶ X) (y : B ⟶ Y) where
+  leaf : δ Y ⟶ pullback p (delta s)
+  pulled : Presentation (delta t) (delta y) leaf (pullback.snd _ _)
+  square : IsPullback leaf (delta n) (pullback.fst _ _) i
+  path : pulled.center.path.post (pullback.fst _ _) = R.center.path.reindex (pullback.fst _ _)
+  cancel : pulled.center.square.post (pullback.fst _ _) = R.center.square.reindex (cylinderMap (delta s))
+
+variable {R} (D : Change R s t n y)
+
+include w in
+theorem Change.family_leaf :
+    D.leaf ≫ pullback.fst p (delta s) ≫ θ = delta n ≫ P := by
+  rw [← Category.assoc, D.square.w, Category.assoc, w]
+
+variable (R)
+
+/-- Choose Family before the datum. Transport reads the value and the
+whole computation line from the same induction. -/
+structure Binding (π : A ⟶ K) (hx : x ≫ r = 𝟙 _) (Q : LocalOperations d) where
+  before : Change R (forget π r U) (rest π r U) (path π r U) (point π r x hx U)
+  familyName : pullback p (delta (forget π r U)) ⟶ U
+  computes : before.leaf ≫ familyName = motive π r U
+  afterDatum : Change before.pulled (toFirst π r x hx U d) (finalRest π r x hx U d)
+    (finalPath π r x hx U d) (finalPoint π r x hx U d)
+  rule : Rule π r x hx d
+  transport : Realized afterDatum.pulled Q.lawful (datum_over π r x hx U d)
+    (afterDatum.family_leaf computes) rule
+
 include R L Q hr hp in
-theorem bind : Nonempty (Rule π r x hx d) := by
+theorem binding : Nonempty (Binding R π hx Q) := by
   have a := Composition.total_lawful hr hp
   let J := L.product (toUnit _) a
   have h := (Flat.Pair.stagesAt J.lawful).compose_lawful
   have b := Composition.pull_lawful h (constant_square (IsPullback.of_hasPullback π (motives π r U)).flip)
-  obtain ⟨j, D, _, _, _⟩ := pull_parameters R
+  obtain ⟨j, D, e, q, g⟩ := pull_parameters R
     (IsPullback.of_hasPullback r (forget π r U)) (point_over π r x hx U) (point_map π r x hx U) b
   obtain ⟨θ, w⟩ := extend D L (motive π r U)
   have r₁ := Composition.pull_lawful hp (constant_square (IsPullback.of_hasPullback π (motives π r U)))
@@ -89,8 +124,17 @@ theorem bind : Nonempty (Rule π r x hx d) := by
   have u := (Flat.Pair.stagesAt Z.lawful).compose_lawful
   have v := Composition.pull_lawful u
     (constant_square (IsPullback.of_hasPullback (first π r U) (branches π r x hx U d)).flip)
-  exact solve_datum D Q.lawful w (IsPullback.of_hasPullback (rest π r U) (toFirst π r x hx U d))
+  obtain ⟨j₂, D₂, e₂, q₂, g₂⟩ := pull_parameters D (IsPullback.of_hasPullback (rest π r U) (toFirst π r x hx U d))
     (y := finalPoint π r x hx U d) (pullback.lift_snd _ _ _) (pullback.lift_fst _ _ _) v
-    (datum_over π r x hx U d)
+  let Z₁ : Change R (forget π r U) (rest π r U) (path π r U) (point π r x hx U) := ⟨j, D, e, q, g⟩
+  let Z₂ : Change D (toFirst π r x hx U d) (finalRest π r x hx U d)
+      (finalPath π r x hx U d) (finalPoint π r x hx U d) := ⟨j₂, D₂, e₂, q₂, g₂⟩
+  obtain ⟨I, S, rI⟩ := solve D₂ Q.lawful (datum_over π r x hx U d) (Z₂.family_leaf w)
+  exact ⟨⟨Z₁, θ, w, Z₂, S, I, rI⟩⟩
+
+include R L Q hr hp in
+theorem bind : Nonempty (Rule π r x hx d) := by
+  obtain ⟨J⟩ := binding R L Q hr hx hp
+  exact ⟨J.rule⟩
 
 end SquareKit.Cubical.SmoothModes.Crisp.Diagonal
