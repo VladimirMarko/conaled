@@ -1165,6 +1165,8 @@ import Examples.CommandChange
 import Examples.PacketRecognition
 import Examples.PacketWitness
 import Examples.PacketQuotient
+import Examples.PacketDiscovery
+import Examples.DecoderReplay
 import Examples.PacketEdits
 import Examples.DecoderDemand
 import Examples.CodataComparison
