@@ -45,17 +45,27 @@ theorem endpoints :
   obtain ⟨l, b⟩ := G.maps f R
   exact ⟨congrArg (t.eval G γ w ≫ ·) l, congrArg (t.eval G γ w ≫ ·) b⟩
 
-theorem above (o : Valid G γ w P) :
-    (t.natural G γ w f R).Above (Flat.target (G.fiber B).t (G.fiber B).ends)
+theorem above_at (o : Valid G γ w P)
+    {S : Line (G.carrier A .ordinary)
+      (paths (display (G.fiber B).t) (introEnds (G.fiber B).t (G.fiber B).ends))}
+    {p : G.carrier A .ordinary ⟶ δ ((G.fiber B).B.obj here)}
+    (h : S.Above (Flat.target (G.fiber B).t (G.fiber B).ends) (Line.const p))
+    (e : (S.reindex (t.eval G γ w)).atEnd true = (t.map f).decode G γ w) :
+    (S.reindex (t.eval G γ w)).Above (Flat.target (G.fiber B).t (G.fiber B).ends)
       (Line.const (ρ ≫ delta (G.pair γ ((t.map f).endAt P)))) := by
   have u : (t.map f).decode G γ w ≫ Flat.target (G.fiber B).t (G.fiber B).ends =
       ρ ≫ delta (G.pair γ ((t.map f).endAt P)) := by
     erw [decode, Category.assoc, (G.fiber B).U.laws.over]
     exact (t.map f).typed G γ w P o
-  erw [← u, ← (t.endpoints G γ w f R).2]
+  erw [← u, ← e]
   intro V j x k
-  exact (R.run.above (atLabel (t.eval G γ w) x) k).trans
-    (congrArg (fun h => atLabel h (atLabel (t.eval G γ w) x)) (Line.Above.atEnd R.run.above true).symm)
+  exact (h (atLabel (t.eval G γ w) x) k).trans
+    (congrArg (fun h => atLabel h (atLabel (t.eval G γ w) x)) (Line.Above.atEnd h true).symm)
+
+theorem above (o : Valid G γ w P) :
+    (t.natural G γ w f R).Above (Flat.target (G.fiber B).t (G.fiber B).ends)
+      (Line.const (ρ ≫ delta (G.pair γ ((t.map f).endAt P)))) :=
+  t.above_at G γ w f o R.run.above (t.endpoints G γ w f R).2
 
 theorem on_box (x : Arg Γ I A .crisp) :
     x.box.natural G γ w f R =

@@ -1413,8 +1413,33 @@ function and argument together, supply a box, paste assignments,
 and identify endpoints. Both squares respect substitution of
 the point and function, and restrict with the line under context
 change. The two sides use a single induction at the substituted
-word. Comparing the typed application directly with specialization
-from the generic function parameter still requires work.
+word.
+
+## Supplying a word to the generic function
+
+[Name the supplied map](../../SquareKit/Internal/Cubical/SmoothFunctionSpecialization.lean)
+over the identity change of the base. Evaluation at the name is
+the original map. The two projections back from the generic
+function context recover the original total maps, and the name
+equation recovers the base names. This allows the supplied
+fibers to serve at the composite presentations with their
+displays, comparisons, recoveries and reflexivity lines unchanged.
+Reapply the generic induction at those presentations.
+
+[First choose the generic induction](../../SquareKit/Internal/Cubical/SmoothCongGraph.lean)
+at a pair of vertices. Every word between them then supplies an
+application. The line has the required endpoint maps and lies
+over the mapped pair. It projects to the original generic line.
+Reindex this same application when replacing a word and argument.
+This does not identify the line with an independently chosen
+induction at that word.
+
+[The client](../../Examples/SmoothCongGraph.lean) evaluates a
+substituted word at a mapped ordinary argument, then checks the
+generic branch at a weakened box. The branch parameter and both
+context maps come from the original application by composition.
+The chosen composition square projects to the generic square
+along the cylinder of the first point map.
 
 ## Code-valued functions
 
