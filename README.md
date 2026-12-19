@@ -93,6 +93,10 @@ make the mathematical setting a parameter of programs and proofs. The
 [language programme](docs/research/language-programme/README.md) tests ideas
 through executable experiments. The choice of a common language core remains open.
 
+[Build and change a packet parser](docs/research/packet-programme.md)
+to see how caller requirements determine compiled state, which checkpoints
+survive a grammar change and how a cheaper decoder can lose a chosen answer.
+
 For an integrated example, see how a [dependent pair](Examples/DependentPairSharedClient.lean)
 connects proof compilation and execution on a bounded fragment. For a separate
 experiment, [define a document editing language](docs/research/language-programme/edit-language.md)

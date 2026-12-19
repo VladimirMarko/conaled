@@ -788,6 +788,12 @@ See the [categorical compiler study decisions](research/compiler-programme.md)
 for direct compilation, optional discovery, transport across settings,
 execution costs and the limits of the checked examples.
 
+The [packet parser study](research/packet-programme.md) follows two
+callers through compilation, interruption and independent changes to
+the provider and observer. Use finite suffix tests to calculate live
+state. Check whether the old phase determines the new one before
+accepting an upgrade.
+
 [Recursive schedules](research/recursive-schedules.md) compare postfix and
 memoized folds, joint and eliminated clocks, and path repair. The stated
 work and storage units belong to those implementations.
