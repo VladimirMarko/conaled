@@ -777,12 +777,40 @@ to code-refl. They also test arbitrary maps to the raw path object
 and the based path object, recovering the two induction lines after
 restriction. These last tests take semantic path arguments.
 
+## Crisp path arguments
+
+A [path declaration](../../SquareKit/Internal/Cubical/SmoothPathBoundary.lean)
+has two crisp endpoints of a common type. [Terms](../../SquareKit/Internal/Cubical/SmoothPathTerm.lean)
+are variables or reflexivity at a crisp argument. Assignments check
+conversion on both substituted endpoints. Boxing sends this syntax
+to ordinary Code variables and code-refl at the weakened box. This
+translation commutes with simultaneous substitution.
+
+[Evaluation](../../SquareKit/Internal/Cubical/SmoothPathValuation.lean)
+gives a map of point contexts into the points of the generic path
+object. Validity checks its two projections before weakening along
+the ordinary context map. [Boxing](../../SquareKit/Internal/Cubical/SmoothPathBox.lean)
+then uses the two units of the chosen Code matches. On reflexivity
+the resulting term agrees with the code-refl of the named decoder.
+For a valid path valuation the boxed valuation has the specified Code
+boundaries. For every argument the decoded box is the chosen box-path
+branch followed by the comparison to ordinary endpoints. The line
+recovering the box is the restriction of the crisp induction line.
+[Substitution](../../SquareKit/Internal/Cubical/SmoothPathSubstitution.lean)
+preserves both maps and the recovery line.
+
+[Checked uses](../../Examples/SmoothPathTerm.lean) take the generic
+path at the identity map and restrict along an arbitrary map of point
+contexts. A separate test changes the type twice, substituting
+reflexivity for the path in the second step. Using the counit of a box
+in the diagonal argument gives the same path valuation.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
 The dependent parameter in `carry_code` is a semantic section.
 General dependent contexts and conversion, abstraction as a source
-term, nested elimination beyond this Code grammar and
+term, general path operations, nested elimination beyond this grammar and
 preservation for the remaining selected source terms are open.
 Compare the induction clients by specializing one generic construction
 through the first crisp binder and universe parameter. Track the
