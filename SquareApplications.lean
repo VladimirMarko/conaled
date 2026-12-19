@@ -106,6 +106,7 @@ import Examples.SmoothWideElimination
 import Examples.SmoothParameterElimination
 import Examples.SmoothMapTerm
 import Examples.SmoothMapPull
+import Examples.SmoothNamedCounit
 import Examples.SmoothStagedChange
 import Examples.SmoothStagedReading
 import Examples.SmoothRecenter

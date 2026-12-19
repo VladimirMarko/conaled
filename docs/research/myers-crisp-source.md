@@ -195,6 +195,32 @@ and its input while retaining the separate fiber bounds 0, 2 and 1
 in ambient 3. The commuting square for Flat works at any ambient
 level.
 
+## Strict substitution in the counit
+
+The counit in an expression at a local display folds trees there.
+The counit at a type name first reads the argument through the
+classifying square and folds at the universal family. Agreement on
+leaves alone would leave the value on an ordinary variable open.
+
+[Relabel the evaluation derivation](../../SquareKit/Internal/Cubical/SmoothFoldPull.lean)
+using the pullback of the target operations. The patch case maps
+the whole descent datum. The inverse case uses preservation of the
+chosen inverse patch. For homogeneous composition the projected box
+has the mapped cap and tube, so projecting the chosen composition
+gives the required finish. Uniqueness of evaluation now compares
+the two folds on every good tree.
+
+[Specialize to the counit](../../SquareKit/Internal/Cubical/SmoothNamedCounit.lean)
+using naturality of the point evaluation at the leaves.
+`Types.classified_operations` recovers composition and patching
+through the universal family. Thus the named counit on an ordinary
+argument agrees strictly with projecting the local result.
+The [examples](../../Examples/SmoothNamedCounit.lean) substitute
+Flat at the outer counit used for discreteness and Path at the
+evaluation used by comparison-counit. They also recover the point
+evaluation after both endpoint changes. This comparison depends on
+the classifier recovering the specified operations.
+
 ## The uniform Flat–Path input
 
 `CrispIdentityFromFlatPaths.FlatPathEquivalences` binds a crisp code
