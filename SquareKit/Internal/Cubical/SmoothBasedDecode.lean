@@ -124,11 +124,10 @@ variable {n : paths (display q) (introEnds q a) ⟶ (singleton (intro_over p hx)
     (u : (singleton (intro_over p hx)).line n = (Vertical.eval (𝟙 _)).post (change h))
     (o : D.laws.Restricts w c.unit n)
 
-include t u o ha in
-theorem Decoded.refl :
+include t u ha in
+theorem Decoded.refl_at :
     ∃ b : δ K ⟶ paths (display q) (introEnds q a), b ≫ target q a = raw.map x ∧
-      Vertical.eval b = Line.const (raw.map x ≫ introEnds q a false) ∧
-      Witness.Joined (target q a) (delta (x.app here)) (introMap (proj q a) D.reflPath ≫ g) b := by
+      Vertical.eval b = Line.const (raw.map x ≫ introEnds q a false) ∧ b ≫ n = D.reflBox := by
   let b := t.lift D.reflBox (delta (x.app here)) D.base
   have v : b ≫ n = D.reflBox := t.lift_fst _ _ _
   have e : b ≫ target q a = raw.map x := t.lift_snd _ _ _
@@ -141,7 +140,7 @@ theorem Decoded.refl :
       (eval_end b false).trans (congrArg (· ≫ introEnds q a false) e)
     exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ change h) w.symm).trans
       (congrArg (fun L => Line.atEnd L false) k))
-  refine ⟨b, e, ?_, Witness.Joined.pull t ?_ e ?_⟩
+  refine ⟨b, e, ?_, v⟩
   · apply Line.ext
     intro Z I z j
     apply Types.ext_of_isPullback (((square h).app Z).app I)
@@ -149,6 +148,14 @@ theorem Decoded.refl :
     · have f : (raw.map x ≫ introEnds q a false) ≫ display q = raw.map x := by
         erw [Category.assoc, introEnds, intro_over q (ha false), Category.comp_id]
       exact (eval_above b z j).trans (congrArg (fun m => atLabel m z) (e.trans f.symm))
+
+include t u o ha in
+theorem Decoded.refl :
+    ∃ b : δ K ⟶ paths (display q) (introEnds q a), b ≫ target q a = raw.map x ∧
+      Vertical.eval b = Line.const (raw.map x ≫ introEnds q a false) ∧
+      Witness.Joined (target q a) (delta (x.app here)) (introMap (proj q a) D.reflPath ≫ g) b := by
+  obtain ⟨b, e, k, v⟩ := D.refl_at h ha t u
+  refine ⟨b, e, k, Witness.Joined.pull t ?_ e ?_⟩
   · erw [Category.assoc, w.over, introMap, source, display, box, Category.assoc, leaf_over,
       ← raw.map_comp, D.over]
     rfl
@@ -159,11 +166,13 @@ theorem Decoded.refl :
     rw [m] at a
     exact a
 
-variable (Q : LocalOperations q)
+section
+variable {J : Presheaf.Context.{u+1}} {q : B ⟶ δ J}
+    {a : Bool → (δ J ⟶ B)} (ha : ∀ j, a j ≫ q = 𝟙 _) (Q : LocalOperations q)
 
-abbrev counitPath (a : Bool → (δ (A.obj here) ⟶ B)) := Flat.ap Q.patch Q.lawful a
+abbrev counitPath (a : Bool → (δ J ⟶ B)) := Flat.ap Q.patch Q.lawful a
 
-theorem counitPath_over (a : Bool → (δ (A.obj here) ⟶ B)) :
+theorem counitPath_over (a : Bool → (δ J ⟶ B)) :
     counitPath Q a ≫ proj q a = target q a :=
   (pathMap_over (a := introEnds q a) (b := a) ((counit_over Q.patch Q.lawful).trans
     (Category.comp_id _).symm) (fun j => (beta Q.patch Q.lawful (a j)).trans (Category.id_comp _).symm)).trans
@@ -171,6 +180,10 @@ theorem counitPath_over (a : Bool → (δ (A.obj here) ⟶ B)) :
 
 def pathOps : LocalOperations (proj q a) :=
   ⟨_, compose_lawful ha Q.lawful, patching Q.patch ha (Composition.homogeneous_lawful Q.lawful)⟩
+
+end
+
+variable (Q : LocalOperations q)
 
 include t u o ha in
 theorem Decoded.counit (s : SmallFibers.{u+1,u} q) :

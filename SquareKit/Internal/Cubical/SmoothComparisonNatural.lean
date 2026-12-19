@@ -123,6 +123,42 @@ theorem lift_map (hf : f ≫ q' = p') (e : s ≫ β = α) :
 end
 
 section
+variable {D E M N : Ordinary.{u+1}} {d : D ⟶ δ J} {J' : Context.{u+1}} {e : E ⟶ δ J'}
+    {r : M ⟶ δ (D.obj here)} {t : N ⟶ δ (E.obj here)}
+    {i : M ⟶ D} {j : N ⟶ E} {f : D ⟶ E} {z : δ J ⟶ D} {z' : δ J' ⟶ E} {σ : J ⟶ J'}
+    {c : Bool → (δ (D.obj here) ⟶ M)} {b' : Bool → (δ (E.obj here) ⟶ N)}
+    (u : IsPullback i r d (delta (d.app here))) (v : IsPullback j t e (delta (e.app here)))
+    (hc : ∀ k, c k ≫ r = 𝟙 _) (hb : ∀ k, b' k ≫ t = 𝟙 _)
+    (l : c false ≫ i = raw.map d ≫ z) (w : c true ≫ i = Flat.eval D)
+    (l' : b' false ≫ j = raw.map e ≫ z') (w' : b' true ≫ j = Flat.eval E)
+
+include u v hc hb l w l' w' in
+theorem lift_endpoints (hf : f ≫ e = d ≫ delta σ) (hz : z ≫ f = delta σ ≫ z') :
+    ∃ (g : M ⟶ N), g ≫ t = r ≫ delta (f.app here) ∧
+      (∀ n, c n ≫ g = delta (f.app here) ≫ b' n) ∧ g ≫ j = i ≫ f := by
+  have sq : (i ≫ f) ≫ e = (r ≫ delta (f.app here)) ≫ delta (e.app here) := by
+    erw [Category.assoc, hf, ← Category.assoc, u.w, Category.assoc, Category.assoc]
+    exact congrArg (r ≫ ·) (congrArg delta (NatTrans.congr_app hf here).symm)
+  let g := v.lift _ _ sq
+  have h : g ≫ t = r ≫ delta (f.app here) := v.lift_snd _ _ _
+  have a : g ≫ j = i ≫ f := v.lift_fst _ _ _
+  have k (n) : c n ≫ g = delta (f.app here) ≫ b' n := by
+    apply v.hom_ext
+    · rw [Category.assoc, a, ← Category.assoc, Category.assoc (delta _)]
+      cases n
+      · rw [l, l']
+        have d₁ : raw.map f ≫ raw.map e = raw.map d ≫ delta σ :=
+          (raw.map_comp f e).symm.trans ((congrArg raw.map hf).trans (raw.map_comp _ _))
+        erw [Category.assoc, hz, ← Category.assoc (raw.map f), d₁, Category.assoc]
+        rfl
+      · rw [w, w']
+        exact (constantMode.adjunction.counit.naturality f).symm
+    · rw [Category.assoc, h, ← Category.assoc, hc, Category.id_comp, Category.assoc, hb, Category.comp_id]
+  exact ⟨g, h, k, a⟩
+
+end
+
+section
 variable {D E M N : Ordinary.{u+1}} {d : D ⟶ δ J} {e : E ⟶ δ J}
     {r : M ⟶ δ (D.obj here)} {t : N ⟶ δ (E.obj here)}
     {i : M ⟶ D} {j : N ⟶ E} {f : D ⟶ E} {z : δ J ⟶ D}
@@ -141,19 +177,8 @@ theorem generic_natural (hf : f ≫ e = d) (Q : LocalOperations e)
       (k : ∀ n, c n ≫ g = delta (f.app here) ≫ b' n),
       g ≫ j = i ≫ f ∧ Witness.Joined (target t b') (source r c ≫ delta (f.app here))
         (C.decode ≫ mapBoxPath h k) (mapPathBox h k ≫ B'.decode) := by
-  have o : f.app here ≫ e.app here = d.app here := NatTrans.congr_app hf here
-  obtain ⟨g, h, a⟩ := lift_map u v hf o
-  have k (n) : c n ≫ g = delta (f.app here) ≫ b' n := by
-    apply v.hom_ext
-    · rw [Category.assoc, a, ← Category.assoc, Category.assoc (delta _)]
-      cases n
-      · rw [l, l']
-        have d₁ : raw.map f ≫ raw.map e = raw.map d := (raw.map_comp f e).symm.trans (congrArg raw.map hf)
-        exact (Category.assoc (raw.map d) z f).trans ((congrArg (· ≫ z ≫ f) d₁.symm).trans
-          (Category.assoc (raw.map f) (raw.map e) (z ≫ f)))
-      · rw [w, w']
-        exact (constantMode.adjunction.counit.naturality f).symm
-    · rw [Category.assoc, h, ← Category.assoc, hc, Category.id_comp, Category.assoc, hb, Category.comp_id]
+  obtain ⟨g, h, k, a⟩ := lift_endpoints (σ := 𝟙 _) u v hc hb l w l' w'
+    (hf.trans (Category.comp_id _).symm) (Category.id_comp _).symm
   exact ⟨g, h, k, a, C.natural h k B' rfl hb (Q.pull v) (SmallFibers.pull se v)⟩
 end
 end SquareKit.Cubical.SmoothModes.Flat

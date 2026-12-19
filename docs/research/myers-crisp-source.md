@@ -344,12 +344,49 @@ ordinary Code. Restricting the right recovery at the first box gives
 the ordinary induction line mapped into the path family. These are
 equalities of entire lines.
 
+## Counit and naturality at the fixed decoder
+
+At the second box the ordinary path family is presented by a pullback.
+[`Marked.restricted`](../../SquareKit/Internal/Cubical/SmoothRestrictedBranch.lean)
+pulls the chosen box-path computation through that square. The
+resulting line H lies in the family of paths between boxes. It maps
+back to the entire original computation. Both endpoint identities
+use the same restricted decoder as the comparison of inverse laws.
+
+The two crisp applications in `CrispIdentity.agda` have the following
+interpretations. Each [extension](../../SquareKit/Internal/Cubical/SmoothPathExtension.lean)
+uses a path in a small local display as its datum, then extends the
+induced line to an ordinary boxed path. Its restriction to the leaf
+agrees with that induced line. The computation in the path display
+reads back the supplied datum by `PathResult.compute`.
+
+* For [counit-box-path and counit-decode](../../SquareKit/Internal/Cubical/SmoothFixedCounit.lean),
+  map H by the action of counit on paths. The extension compares
+  counit applied to the decoded path with counit on the boxed path.
+* For [box-path-natural and flat-identity-natural](../../SquareKit/Internal/Cubical/SmoothFixedNatural.lean),
+  map H by the action of flat-map on paths. Compose with the
+  reversed target computation at the image of the first point.
+  The extension compares decoding followed by the action of flat-map
+  with mapping the boxed path followed by target decoding.
+
+[`Restricted.at_map`](../../SquareKit/Internal/Cubical/SmoothFixedCoherence.lean)
+takes a map over a crisp substitution carrying one marked point to
+the other. The [client](../../Examples/SmoothFixedCoherence.lean)
+uses two specializations of the decoder rule from `Identity.generic`.
+A map of types induces a map between the contexts of first points.
+The target computation is reindexed along it. The two further maps
+on endpoint families are constructed by pullback. Their projection
+and endpoint equations identify both actions on paths. This is
+naturality in the given map of types. Stability of the whole choice
+of Code and rule interpretation under arbitrary type substitutions
+remains separate.
+
 ## Remaining source work
 
 This fragment treats the path equations as interpreted judgments.
 It does not yet present general dependent binders, type substitutions,
 or arbitrary matches as syntax.
-Identify the counit and naturality proofs at the fixed induction rule.
+Use the fixed branch for homotopies and preservation of equivalences.
 Prove substitution through changes of the
 target and both matches with the chosen induction fixed.
 Compare both clients above by specializing a single generic construction
