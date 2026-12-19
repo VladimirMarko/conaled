@@ -1243,6 +1243,29 @@ with the inverse of the same decoder along that change.
 argument with a free second endpoint and checks the recovery from
 decoding this transport to the original path.
 
+## Decode-encode at an ordinary first endpoint
+
+The extension over the first match already gives an inverse by transport
+and two recovery lines. In `CrispIdentity.agda` the source defines
+decode-encode by Cubical Path induction with the first endpoint u
+still ordinary. To interpret this choice,
+[read the same transport backwards at reflexivity](../../SquareKit/Internal/Cubical/SmoothBasedComparison.lean),
+map it by decode and compose with the decode-refl line extending
+the box-path computation. Keep the complete composition square.
+
+[Apply induction](../../SquareKit/Internal/Cubical/SmoothOrdinaryRecovery.lean)
+over the display of pairs with the diagonal section. The datum reads
+as the composite above. The induction supplies the right recovery and
+its computation at reflexivity. The forward map, the inverse and the
+left recovery stay unchanged. No equality with the earlier right
+recovery is asserted. In particular its restriction to the based
+induction requires a separate comparison.
+
+[The client](../../Examples/SmoothOrdinaryRecovery.lean) reads the
+computation at a free ordinary endpoint and checks the center of
+the internal equivalence. The center contains the encoder and the
+line from the new induction.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.

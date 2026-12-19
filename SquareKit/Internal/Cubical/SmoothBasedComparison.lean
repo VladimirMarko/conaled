@@ -129,7 +129,7 @@ def codeLift {p : T ⟶ Y} (F : Composition p) {x : W ⟶ T} (hx : x ≫ p = y) 
 
 /-- Encode by actual transport in the display of codes. The path at
 reflexivity comes from the very same lift, read backwards. -/
-theorem encode {p : T ⟶ Y} {F : Composition p} (hp : F.Lawful)
+theorem encode_refl {p : T ⟶ Y} {F : Composition p} (hp : F.Lawful)
     {x : W ⟶ T} (hx : x ≫ p = y)
     {b : W ⟶ (singleton hy).total} (h : b ≫ (singleton hy).display = y)
     (r : (singleton hy).line b = Line.const y) :
@@ -137,7 +137,9 @@ theorem encode {p : T ⟶ Y} {F : Composition p} (hp : F.Lawful)
     let L := codeLift hy F hx
     L.Above p (a.line (𝟙 _)) ∧
       L.atEnd false = (a.display ≫ q) ≫ x ∧ L.atEnd true ≫ p = a.display ∧
-      Witness.Joined p (b ≫ a.display) (b ≫ L.atEnd true) x := by
+      (L.reindex b).reverse.Above p (Line.const (b ≫ a.display)) ∧
+      (L.reindex b).reverse.atEnd false = b ≫ L.atEnd true ∧
+      (L.reindex b).reverse.atEnd true = x := by
   let a := singleton hy
   let z := (a.display ≫ q) ≫ x
   have start : z ≫ p = (a.line (𝟙 _)).atEnd false := by
@@ -147,7 +149,7 @@ theorem encode {p : T ⟶ Y} {F : Composition p} (hp : F.Lawful)
   let L := codeLift hy F hx
   have u : L.Above p (a.line (𝟙 _)) := F.followLine_over hp start
   have s : L.atEnd false = z := F.followLine_start hp start
-  refine ⟨u, s, ?_, (L.reindex b).reverse, ?_, (Line.reverse_atEnd _ false).trans rfl,
+  refine ⟨u, s, ?_, ?_, (Line.reverse_atEnd _ false).trans rfl,
     (Line.reverse_atEnd _ true).trans ?_⟩
   · rw [Line.Above.atEnd u, a.line_end, Category.id_comp]
     exact Category.comp_id _
@@ -160,6 +162,18 @@ theorem encode {p : T ⟶ Y} {F : Composition p} (hp : F.Lawful)
   · change b ≫ L.atEnd false = _
     unfold z at s
     rw [s, ← Category.assoc, ← Category.assoc, h, hy, Category.id_comp]
+
+theorem encode {p : T ⟶ Y} {F : Composition p} (hp : F.Lawful)
+    {x : W ⟶ T} (hx : x ≫ p = y)
+    {b : W ⟶ (singleton hy).total} (h : b ≫ (singleton hy).display = y)
+    (r : (singleton hy).line b = Line.const y) :
+    let a := singleton hy
+    let L := codeLift hy F hx
+    L.Above p (a.line (𝟙 _)) ∧
+      L.atEnd false = (a.display ≫ q) ≫ x ∧ L.atEnd true ≫ p = a.display ∧
+      Witness.Joined p (b ≫ a.display) (b ≫ L.atEnd true) x := by
+  obtain ⟨o, l, t, a⟩ := encode_refl hy hp hx h r
+  exact ⟨o, l, t, (codeLift hy F hx |>.reindex b).reverse, a⟩
 
 variable {X : Ordinary.{u+1}} {i : X ⟶ T} {x : W ⟶ X} {p : T ⟶ Y}
     (J : BasedInduction x) (H : LocalLifting i) (hx : (x ≫ i) ≫ p = y)
