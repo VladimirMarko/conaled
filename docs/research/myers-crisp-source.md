@@ -684,6 +684,34 @@ both applications to the family name used in transport. This gives
 semantic computations at the chosen presentation. Substitution of
 source expressions for the motive and datum is still open.
 
+## Both Family matches after substitution
+
+[A change of parameters](../../SquareKit/Internal/Cubical/SmoothTwoStepsChange.lean)
+acts on the parameter, total space and input. The induced map on
+the intermediate pullback preserves the inner leaf and composes
+by uniqueness. Apply naturality to the first run. Its result
+comparison gives the branch equation required by the second run.
+Thus a new pair of applications of the same rules computes the
+restricted family, including its value at the intermediate leaf.
+
+[Add the datum](../../SquareKit/Internal/Cubical/SmoothStagedChange.lean)
+using the two pullbacks already present in the binding. Then
+[supply an instance](../../SquareKit/Internal/Cubical/SmoothStagedInstance.lean)
+using its first point and triple maps. The triple square determines
+the input square by pullback cancellation. The intermediate result
+agrees under the two changes and their composite. On the composite
+leaf the family reads the classified motive.
+
+At a section of the changed triple projection the centered path
+and its cancellation square pull back along the same maps. The
+transport witness retains both the generic and the specialized
+value and computation line in decoder coordinates.
+[The client](../../Examples/SmoothStagedChange.lean) changes the type,
+classifies the supplied local family, and obtains the runs and
+transport reading at one instance. This does not identify fresh
+transport choices. Deriving all these maps from typed source
+replacements remains open.
+
 ## Extending both zones by a dependent variable
 
 [The two zones](../../SquareKit/Internal/Cubical/SmoothZones.lean)
