@@ -1161,6 +1161,9 @@ import Examples.CommandClock
 import Examples.CommandChange
 import Examples.PacketRecognition
 import Examples.PacketWitness
+import Examples.PacketQuotient
+import Examples.PacketEdits
+import Examples.DecoderDemand
 import Examples.CodataComparison
 import Examples.CompiledCountdown
 import Examples.ProducerSearch
