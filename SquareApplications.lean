@@ -1183,6 +1183,7 @@ import Examples.PacketOrigins
 import Examples.PacketResume
 import Examples.PacketSharing
 import Examples.DecoderMeter
+import Examples.PacketOrder
 import Examples.QueueCalculation
 import Examples.OriginControls
 import Examples.DecoderSelection
