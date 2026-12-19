@@ -67,6 +67,7 @@ import Examples.SmoothUnderCode
 import Examples.SmoothCodeElim
 import Examples.SmoothOpenDecode
 import Examples.SmoothPathTerm
+import Examples.SmoothInstanceChange
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch

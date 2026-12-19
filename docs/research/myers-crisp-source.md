@@ -805,6 +805,35 @@ contexts. A separate test changes the type twice, substituting
 reflexivity for the path in the second step. Using the counit of a box
 in the diagonal argument gives the same path valuation.
 
+## Comparing induction applications
+
+Fix the induction rule and cartesian presentations of the first
+argument and path. For two applications, equality of the classified
+motives determines the [motive parameter](../../SquareKit/Internal/Cubical/SmoothMotiveParameter.lean)
+by evaluation on the whole path context. The resulting first context
+is the same by pullback uniqueness. Equality of the classified data
+then determines the [remaining parameter and both context maps](../../SquareKit/Internal/Cubical/SmoothInstanceUnique.lean).
+The applications may have different target displays. A comparison
+over the classifier respecting the original motive and datum gives
+[equality of the values and computation lines](../../SquareKit/Internal/Cubical/SmoothInstanceChange.lean)
+after applying the comparison. For lines, use both coordinates of
+the trace map in the classifying pullback.
+
+[`specialize_target`](../../SquareKit/Internal/Cubical/SmoothInstanceTarget.lean)
+runs the rule after changing the two argument contexts and pulling
+back the target. The diagonal must be preserved. The target name and
+total map come from the original classifying square. This proves no
+uniqueness of independently chosen classifiers. At a type name,
+`at_name` constructs both argument pullbacks, the new diagonal and
+the lifted datum in the fiber of the restricted motive. It compares
+the new application with restriction, and also compares any application
+over the unchanged target with those restricted inputs.
+
+[Both tests](../../Examples/SmoothInstanceChange.lean) use the named
+decoder's box-path application and its path-valued induction with the
+composite datum for encode-box-path. The second test specializes the
+name to two iterations of Flat. It uses a single change at this name.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
