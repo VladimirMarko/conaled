@@ -61,6 +61,7 @@ import Examples.SmoothFixedCoherence
 import Examples.SmoothFixedAction
 import Examples.SmoothNamedCode
 import Examples.SmoothOpenCode
+import Examples.SmoothTypedZones
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch

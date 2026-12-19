@@ -625,6 +625,35 @@ both applications to the family name used in transport. This gives
 semantic computations at the chosen presentation. Substitution of
 source expressions for the motive and datum is still open.
 
+## Extending both zones by a dependent variable
+
+[The two zones](../../SquareKit/Internal/Cubical/SmoothZones.lean)
+are a cubical context K and an ordinary display over δK. A change
+consists of maps on K and on the ordinary context making the square
+commute. Neither map has to be invertible or cartesian.
+
+For a display p over U, take a name in U. An ordinary declaration
+uses a name on the whole context. Its extension keeps K and pulls
+p back along the name. A crisp declaration requires a name on δK.
+Pull back p at the point, change the ordinary context along the
+resulting projection and take the counit on the chosen point.
+The new variable and the projection determine a substitution
+uniquely in each case. Pairing commutes with
+[precomposition](../../SquareKit/Internal/Cubical/SmoothZoneChange.lean).
+[Lifting](../../SquareKit/Internal/Cubical/SmoothZoneLifts.lean)
+gives cartesian squares for ordinary declarations and for both
+coordinates of a crisp declaration.
+
+[The client](../../Examples/SmoothTypedZones.lean) recovers the
+existing crisp argument map. It extends the ordinary context by
+a variable of Code at two typed ordinary endpoints. The decoder
+square recovers a map into the chosen Code display. Both coordinates
+commute with changes of the valuation. On the diagonal, plugging
+code-refl into the extension recovers its whole map into this display.
+This gives a semantic context for the open variable. A source
+telescope with its own typed substitution judgment remains to be
+interpreted.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
