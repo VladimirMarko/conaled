@@ -89,18 +89,20 @@ theorem transport_loop (hg : G.Lawful) {L : Line W T} (e : z ≫ d = point)
   obtain ⟨R, r, l, t⟩ := compare_lifts hg v (G.followLine_over hg b) (edge true h₁ b)
   exact ⟨R, r, l.trans (edge false h₀ _), t.trans (G.followLine_start hg b)⟩
 
-/-- Transport the specified datum along the recentered contraction.
-Keep the lift itself and its computation at the prescribed point. -/
-theorem eliminate (hp : F.Lawful) (hg : G.Lawful) (sectionPt : point ≫ p = 𝟙 _)
-    (L : Line T T) (a : L.Above p (Line.const p))
-    (l : L.atEnd false = p ≫ point) (r : L.atEnd true = 𝟙 _) (e : z ≫ d = point) :
+/-- Transport using the supplied contraction square. -/
+theorem eliminate_along (G : Composition d) (hg : G.Lawful) (sectionPt : point ≫ p = 𝟙 _)
+    (L : Line T T)
+    (l : L.atEnd false = p ≫ point) (r : L.atEnd true = 𝟙 _) (e : z ≫ d = point)
+    (H : Line (cylinder W) T)
+    (x : H.atEnd false = (L.reindex point).traceMap)
+    (y : H.atEnd true = (Line.const point).traceMap)
+    (f : ∀ i, H.reindex (Vertical.insert W i) = Line.const point) :
     let K := G.followLine L (p ≫ z) (by rw [Category.assoc, e, l])
     K.Above d L ∧ K.atEnd false = p ≫ z ∧ K.atEnd true ≫ d = 𝟙 _ ∧
       Witness.Joined d point (point ≫ K.atEnd true) z := by
   have b : (p ≫ z) ≫ d = L.atEnd false := by rw [Category.assoc, e, l]
   have v : (G.followLine L (p ≫ z) b).Above d L := G.followLine_over hg b
   refine ⟨v, G.followLine_start hg b, (Line.Above.atEnd v true).trans r, ?_⟩
-  obtain ⟨H, _, x, y, f⟩ := from_point_refl hp sectionPt L a l r
   have s : (L.reindex point).atEnd false = point := by
     change point ≫ L.atEnd false = _
     rw [l, ← Category.assoc, sectionPt, Category.id_comp]
@@ -113,6 +115,17 @@ theorem eliminate (hp : F.Lawful) (hg : G.Lawful) (sectionPt : point ≫ p = �
   change Witness.Joined d point (((G.followLine L (p ≫ z) b).reindex point).atEnd true) z
   rw [eq]
   exact transport_loop G hg e s H x y f
+
+/-- Transport the specified datum along the recentered contraction.
+Keep the lift itself and its computation at the prescribed point. -/
+theorem eliminate (hp : F.Lawful) (hg : G.Lawful) (sectionPt : point ≫ p = 𝟙 _)
+    (L : Line T T) (a : L.Above p (Line.const p))
+    (l : L.atEnd false = p ≫ point) (r : L.atEnd true = 𝟙 _) (e : z ≫ d = point) :
+    let K := G.followLine L (p ≫ z) (by rw [Category.assoc, e, l])
+    K.Above d L ∧ K.atEnd false = p ≫ z ∧ K.atEnd true ≫ d = 𝟙 _ ∧
+      Witness.Joined d point (point ≫ K.atEnd true) z := by
+  obtain ⟨H, _, x, y, f⟩ := from_point_refl hp sectionPt L a l r
+  exact eliminate_along G hg sectionPt L l r e H x y f
 
 /-- Pull contractibility back along a fiberwise homotopy retract.
 Only the recovery on the retract is needed. -/
@@ -229,6 +242,41 @@ theorem induce (hp : F.Lawful) (hg : G.Lawful) (sectionPt : point ≫ p = 𝟙 _
   obtain ⟨B, b, u, w⟩ := (eliminate G hp hg sectionPt L v s t e).2.2.2
   exact ⟨⟨L, v, s, t, e, B, b, u, w⟩⟩
 
+/-- The recentered path and square, chosen before the motive and datum. -/
+structure Centered (p : T ⟶ W) (x : W ⟶ T) where
+  section_eq : x ≫ p = 𝟙 _
+  path : Line T T
+  over : path.Above p (Line.const p)
+  start : path.atEnd false = p ≫ x
+  finish : path.atEnd true = 𝟙 _
+  square : Line (cylinder W) T
+  vertical : square.Above p (Line.const (parameter (Extent.top W)))
+  loop : square.atEnd false = (path.reindex x).traceMap
+  flat : square.atEnd true = (Line.const x).traceMap
+  fixed : ∀ j, square.reindex (Vertical.insert W j) = Line.const x
+
+theorem Centered.induce (C : Centered p point) {G : Composition d} (hg : G.Lawful)
+    (e : z ≫ d = point) : ∃ I : Induction G point p z, I.path = C.path := by
+  obtain ⟨B, b, u, w⟩ := (eliminate_along G hg C.section_eq C.path C.start C.finish e
+    C.square C.loop C.flat C.fixed).2.2.2
+  exact ⟨⟨C.path, C.over, C.start, C.finish, e, B, b, u, w⟩, rfl⟩
+
+theorem Centered.of_fiber {Y : Ordinary.{u}} {q : Y ⟶ W} {y : W ⟶ Y}
+    {a : T ⟶ Y} {A : Composition a} {Q : Composition q}
+    (ha : A.Lawful) (hq : Q.Lawful) (hy : y ≫ q = 𝟙 _)
+    {f : T ⟶ (singleton hy).total} (v : VerticalInverse a (singleton hy).display f)
+    (h : point ≫ a = y) : Nonempty (Centered (a ≫ q) point) := by
+  have ht := Composition.total_lawful ha hq
+  obtain ⟨c, C, u, l, r⟩ := singleton_contraction hq hy
+  let w := v.total q
+  have j : Witness.Joined (a ≫ q) (a ≫ q) (f ≫ w.inv) (𝟙 _) :=
+    ⟨w.left, w.left_over, w.left_start, w.left_finish⟩
+  have e : point ≫ a ≫ q = 𝟙 _ := by rw [← Category.assoc, h, hy]
+  obtain ⟨R, o, s, t⟩ := retract ht w.over w.inv_over j c C u l r
+  obtain ⟨L, m, i, k⟩ := from_point ht e _ R o s t
+  obtain ⟨H, a, b, d, f⟩ := from_point_refl ht e L m i k
+  exact ⟨⟨e, L, m, i, k, H, a, b, d, f⟩⟩
+
 /-- The source's fiber equivalence over the moving endpoint suffices.
 There is no condition on the image of the chosen point. -/
 theorem of_fiber {a : T ⟶ Y} {A : Composition a} {Q : Composition q}
@@ -236,13 +284,9 @@ theorem of_fiber {a : T ⟶ Y} {A : Composition a} {Q : Composition q}
     {f : T ⟶ (singleton hy).total} (v : VerticalInverse a (singleton hy).display f)
     (hg : G.Lawful) (h : point ≫ a = y) (e : z ≫ d = point) :
     Nonempty (Induction G point (a ≫ q) z) := by
-  have ht := Composition.total_lawful ha hq
-  obtain ⟨c, C, u, l, r⟩ := singleton_contraction hq hy
-  let w := v.total q
-  have j : Witness.Joined (a ≫ q) (a ≫ q) (f ≫ w.inv) (𝟙 _) :=
-    ⟨w.left, w.left_over, w.left_start, w.left_finish⟩
-  have g := retract ht w.over w.inv_over j c C u l r
-  exact induce ht hg (by rw [← Category.assoc, h, hy]) e _ g
+  obtain ⟨C⟩ := Centered.of_fiber ha hq hy v h
+  obtain ⟨I, _⟩ := C.induce hg e
+  exact ⟨I⟩
 
 /-- Read the transported section and the same computation line in the
 original coordinates of a branch. -/

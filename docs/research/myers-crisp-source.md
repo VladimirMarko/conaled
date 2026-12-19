@@ -186,13 +186,52 @@ restriction against direct restriction. `successive` checks the two
 composite maps for the counit line. A new local choice of counit need
 only be related by a path.
 
+## A uniform rule on crisp triples
+
+For a small local display in ambient u+1, take its points at the
+distinguished stage. Over a first point x, form the context of a second
+point y and a vertical path from x to y. The diagonal sends x to
+(x, x, refl). [Crisp.Triple](../../SquareKit/Internal/Cubical/SmoothCrispTriple.lean)
+proves that the whole projection admits filling and retains the input
+smallness bound u. A cartesian change of display induces cartesian
+changes of the endpoint and path contexts preserving this diagonal.
+
+The arguments of the rule occur at different stages of the construction.
+
+1. With x fixed and y moving, [Marked.present](../../SquareKit/Internal/Cubical/SmoothUniformJ.lean)
+   uses the inverse for the modeled exchange to recenter the singleton
+   at boxed reflexivity. [Presentation.pull](../../SquareKit/Internal/Cubical/SmoothRecenterChange.lean)
+   carries the contraction path and its square through a filled parameter
+   extension. The [parameter client](../../Examples/SmoothCrispTriple.lean)
+   uses the classified exchange and checks both projections.
+2. Bind a motive P over all triples by taking points of a dependent
+   product. [argumentEquiv](../../SquareKit/Internal/Cubical/SmoothDiagonalRule.lean)
+   identifies generalized arguments with maps over a pullback.
+   [Diagonal.bind](../../SquareKit/Internal/Cubical/SmoothDiagonalTransport.lean)
+   pulls the presentation through this parameter and extends P into
+   the local universe using the inner lifting property.
+3. Bind the datum z over x at P(x, x, refl) by a second product.
+   Pull the extension through this parameter and transport z along
+   the contraction. Reading the result at the inner map gives a
+   section over P. The vertical square gives a line from its diagonal
+   restriction to z.
+
+[Identity.generic and Triple.specialize](../../SquareKit/Internal/Cubical/SmoothUniformJ.lean)
+give existence at the local decoder and application of a fixed rule
+under a cartesian change of type. For arbitrary P and compatible z on
+the new contexts, the application recovers both arguments and reads
+the section and its entire computation line by restriction. This is
+an uncurried semantic judgment. The motive parameter ranges over codes
+and carries no claim of smallness at u.
+
 ## Remaining source work
 
 This fragment treats the path equations as interpreted judgments.
 It does not yet present general dependent binders, type substitutions,
 or arbitrary matches as syntax.
-The based result needs assembly over the full crisp telescope of
-CrispIdentityFromFlatPaths.agda and substitution for those binders.
+Curry the uniform section and its computation against the same choice
+of induction for the source products in CrispIdentityFromFlatPaths.agda.
+Use that choice in the based comparison and prove substitution for those binders.
 Compare both clients above by specializing a single generic construction
 through the first crisp binder and the universe parameter. This requires
 the dependent Code and Family squares and the chosen induction and

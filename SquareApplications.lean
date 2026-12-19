@@ -50,6 +50,7 @@ import Examples.SmoothPathPair
 import Examples.SmoothBasedDecode
 import Examples.SmoothOrdinaryDecode
 import Examples.SmoothCohereChange
+import Examples.SmoothCrispTriple
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch
