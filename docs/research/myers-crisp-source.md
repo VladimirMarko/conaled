@@ -891,6 +891,41 @@ further substitution sends the path to reflexivity. The computations
 end at the chosen reflexivity datum and the composite datum of
 encode-box-path. The two inductions and those data are still semantic.
 
+## Open expressions for the recovery datum
+
+[The diagonal grammar](../../SquareKit/Internal/Cubical/SmoothDatumSyntax.lean)
+uses three nodes in Code at the box of a crisp point. They are encode
+of box-path at reflexivity, encode of reflexivity, and boxed reflexivity.
+Each variable has specified source and target nodes. The primitives
+are the mapped box-path computation and encode-refl. Reflexivity,
+reversal and composition generate paths, with a shared middle node
+for composition. An assignment replaces variables with expressions
+at the same endpoints.
+
+[Evaluation](../../SquareKit/Internal/Cubical/SmoothDatumEvaluation.lean)
+retains each composition square. A valid valuation gives both endpoints
+and verticality for every reading. Lawful composition gives existence.
+[Substitution](../../SquareKit/Internal/Cubical/SmoothDatumChange.lean)
+with specified readings for the assigned expressions preserves the
+result line and uses the original squares at composition nodes.
+Restriction pulls back [the square](../../SquareKit/Internal/Cubical/SmoothCompositeChange.lean)
+along the cylinder map. It commutes with substitution and composes
+on the full reading. There is no uniqueness assertion for fillings.
+
+[At the named decoder](../../SquareKit/Internal/Cubical/SmoothRecoveryDatum.lean)
+the first primitive uses the actual beta line followed by the inverse
+map. The second uses reversed transport at reflexivity. The chosen
+square is the one used to construct the recovery. The [client](../../Examples/SmoothRecoveryDatum.lean)
+substitutes both primitives into an open composite. It recovers the
+same reading and checks the restricted square, datum and computation
+endpoint after two type and first-point changes. A further test uses
+the general existence theorem on a composite followed by its reverse.
+
+This interprets a path expression over a specified diagonal. The
+primitive operations and the motive of the induction are still supplied
+by the model. General congruence and transport syntax and abstraction
+of the motive and datum over their source telescopes remain open.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
