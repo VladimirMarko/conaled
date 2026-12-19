@@ -921,10 +921,48 @@ same reading and checks the restricted square, datum and computation
 endpoint after two type and first-point changes. A further test uses
 the general existence theorem on a composite followed by its reverse.
 
-This interprets a path expression over a specified diagonal. The
-primitive operations and the motive of the induction are still supplied
-by the model. General congruence and transport syntax and abstraction
-of the motive and datum over their source telescopes remain open.
+## Path-valued motives over the generic triple
+
+[The scope](../../SquareKit/Internal/Cubical/SmoothMotiveSyntax.lean)
+has two sorts of variables. An endpoint variable ranges over terms of
+Code at the two boxed endpoints, in the context of crisp x, y and
+p from x to y. Its index specifies the node at reflexivity. A datum
+variable ranges over lines between such nodes at x. A motive is a
+path between two endpoint expressions. Its datum must have the two
+indicated indices. Substitution replaces both sorts by open expressions
+and satisfies identity and composition.
+
+[Valuations](../../SquareKit/Internal/Cubical/SmoothMotiveValues.lean)
+give maps over the generic triple with their diagonal equations and
+valid lines at the first point. For any substitution into a valuation,
+`act` obtains an induced valuation with readings of the assigned lines.
+[Induction](../../SquareKit/Internal/Cubical/SmoothMotiveInduction.lean)
+uses the chosen rule on the path display of the two interpreted terms.
+The diagonal equations give the boundary needed to run this rule on
+any reading of the datum. The output is a vertical path with the two
+specified endpoints. Its computation is a square read from the whole
+beta line, with the value at reflexivity and the datum as opposite sides.
+
+[Uniqueness](../../SquareKit/Internal/Cubical/SmoothPathResultUnique.lean)
+uses the same rule, classification, path family and datum line.
+The projection and the line determine the map representing the datum.
+The earlier parameter comparison then determines the entire application.
+[Simultaneous substitution](../../SquareKit/Internal/Cubical/SmoothMotiveSubstitution.lean)
+compares fresh applications at the transported reading, including the
+three parameter maps, result path and computation square. The comparison
+does not identify different readings of a composite.
+
+[The test](../../Examples/SmoothMotiveInduction.lean) substitutes
+encode of box-path and box of p for the endpoint variables and an open
+composite for the datum. A second assignment supplies both components.
+With the square from the named decoder, the fresh application agrees with
+its encode-box-path recovery. The changed-argument test compares the
+result and square after two substitutions with the same observations
+at the pasted substitution. This bounded grammar treats encode of
+box-path, the mapped computation and encode-refl as primitive expressions
+interpreted by the chosen decoder. General congruence and transport syntax,
+the derivation of box-path as an earlier source application, and general
+abstraction over source telescopes remain open.
 
 ## Remaining source work
 
