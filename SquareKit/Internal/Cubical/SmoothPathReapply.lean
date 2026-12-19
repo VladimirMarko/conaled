@@ -85,3 +85,43 @@ theorem reapply : Nonempty (R.Reapplied d l i j a' b' x' f H' J) := by
       (congrArg (fun B => Line.val B z n) p) ((a z n).trans (v z n).symm)
 
 end SquareKit.Cubical.SmoothModes.Crisp.AtType.PathResult
+
+namespace SquareKit.Cubical.SmoothModes.Crisp.AtType.Extended
+open CategoryTheory Limits IndexedTree Points StageFilling Presheaf Vertical Mixed
+universe u
+variable {A X L : Context.{u+1}} {a : A ⟶ L} {b : X ⟶ A} {x : A ⟶ X}
+    {E : AtType a b x} {T D Y : Ordinary.{u+1}} {q : T ⟶ D} {P : Y ⟶ D}
+    {m : Bool → (Y ⟶ T)} {e : Along q P m} {ι : δ X ⟶ Y}
+    {Q : LocalOperations q} {s : SmallFibers.{u+1,u} q} {H : Line (δ A) T}
+    (U : Extended E e Q s H ι)
+    {A' X' L' : Context.{u+1}} {a' : A' ⟶ L'} {b' : X' ⟶ A'} {x' : A' ⟶ X'}
+    {l : L' ⟶ L} {i : A' ⟶ A} {j : X' ⟶ X}
+    (h : IsPullback i a' a l) (k : IsPullback j b' b i)
+    (hx : x' ≫ b' = 𝟙 _) (ex : x' ≫ j = i ≫ x)
+    {T' D' Y' : Ordinary.{u+1}} {q' : T' ⟶ D'} {P' : Y' ⟶ D'}
+    {m' : Bool → (Y' ⟶ T')} (d : Along q' P' m') {ι' : δ X' ⟶ Y'} {n : Y' ⟶ Y}
+    {f : T' ⟶ T} {g : D' ⟶ D} (t : IsPullback f q' q g)
+    (z : ι' ≫ n = delta j ≫ ι)
+    {H' : Line (δ A') T'} {J : Line Y' T'}
+    (o : H'.Above q' (Line.const (delta x' ≫ ι' ≫ P')))
+    (v : J.Above q' (Line.const P')) (a₀ : J.atEnd false = m' false) (a₁ : J.atEnd true = m' true)
+    (w : H'.post f = H.reindex (delta i)) (r : J.post f = U.line.reindex n)
+
+include h k hx ex t z o v a₀ a₁ w r in
+theorem reapply :
+    Nonempty (U.branch.Reapplied (on_leaf (i := ι') d) l i j a' b' x' f H' (J.reindex ι')) := by
+  have p : (J.reindex ι').post f = U.branch.line.reindex (delta j) := by
+    rw [← U.restrict]
+    exact (congrArg (Line.reindex · ι') r).trans (congrArg U.line.reindex z)
+  refine U.branch.reapply h k hx ex _ t ?_ H' _ o (fun c n => v (atLabel ι' c) n) w p
+  intro b
+  have y := congrArg (fun L => Line.atEnd L b) p
+  change (ι' ≫ J.atEnd b) ≫ f = delta j ≫ U.branch.line.atEnd b at y
+  rw [U.branch.endpoint] at y
+  cases b
+  · rw [a₀] at y
+    exact y
+  · rw [a₁] at y
+    exact y
+
+end SquareKit.Cubical.SmoothModes.Crisp.AtType.Extended

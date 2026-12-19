@@ -62,23 +62,8 @@ theorem branch : Nonempty (C.Branch R v e S y x T U J) := by
     ((pathMap_square C.right C.ends X.M.over Y.M.over).app here).paste_vert (C.first.app here)
   have l : Flat.box (proj X.t X.ends) ≫ onSource C.right C.ends X.M.over Y.M.over =
       delta C.pathIndex ≫ Flat.box (proj Y.t Y.ends) := mapTrees_leaf _
-  have p₀ : (J.reindex (Flat.box (proj X.t X.ends))).post (onTarget R.right R.ends) =
-      U.branch.line.reindex (delta C.pathIndex) := by
-    rw [← U.restrict]
-    exact (congrArg (Line.reindex · (Flat.box (proj X.t X.ends))) r).trans
-      (congrArg U.line.reindex l)
-  refine U.branch.reapply (k.app here) rest X.M.diagonal C.diagonal _
-    (target_square R.right R.ends X'.M.over Y'.M.over) ?_ T.path _ ?_ ?_ path p₀
-  · intro n
-    have b := congrArg (fun H => Line.atEnd H n) p₀
-    change (Flat.box (proj X.t X.ends) ≫ J.atEnd n) ≫ onTarget R.right R.ends =
-      delta C.pathIndex ≫ U.branch.line.atEnd n at b
-    rw [U.branch.endpoint] at b
-    cases n
-    · rw [d] at b
-      exact b
-    · rw [g] at b
-      exact b
+  refine U.reapply (k.app here) rest X.M.diagonal C.diagonal (X.U.natural_along y x X'.U)
+    (target_square R.right R.ends X'.M.over Y'.M.over) l ?_ o d g path r
   · have t := X.U.intro_over
     rw [X.path] at t
     have z : delta X.M.reflIndex ≫ Flat.box (proj X.t X.ends) ≫ source X.t X.ends ≫ delta (i.app here) =
@@ -87,6 +72,5 @@ theorem branch : Nonempty (C.Branch R v e S y x T U J) := by
       exact (congrArg (· ≫ delta (i.app here)) t).trans (congrArg delta (NatTrans.congr_app a₂ here))
     intro P I c n
     exact (T.above c n).trans (congrArg (fun f => atLabel f c) z.symm)
-  · exact fun c n => o (atLabel (Flat.box (proj X.t X.ends)) c) n
 
 end SquareKit.Cubical.SmoothModes.Crisp.Syntax.PathCode.Fiber.Change

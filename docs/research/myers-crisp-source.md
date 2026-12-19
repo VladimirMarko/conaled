@@ -1111,6 +1111,23 @@ the chosen ordinary extension pulled back along the function square.
 No uniqueness of ordinary extensions or equality between independent
 classifications is assumed.
 
+## Specializing the counit
+
+The [named counit](../../SquareKit/Internal/Cubical/SmoothFiberCounit.lean)
+compares the action of evaluation on the decoded path with evaluation
+of the boxed path. Pull the point evaluation and the path evaluation
+along their respective display squares. Both retain strict computation
+at the box. The action on paths takes the changed decoder computation
+to the changed datum for the path-valued rule.
+
+[Reapplication at an ordinary extension](../../SquareKit/Internal/Cubical/SmoothPathReapply.lean)
+now serves both naturality and counit. Restriction at the branch
+commutes with the change of parameters by the square of branch
+inclusions. The two endpoints give the required comparison of path
+families. [The counit test](../../Examples/SmoothFiberCounit.lean)
+uses a free input and reads the changed computation over the cylinder.
+The two evaluations come from the named family throughout.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
