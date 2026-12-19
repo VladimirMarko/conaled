@@ -2,6 +2,7 @@ import Examples.MixedQuotient
 import Examples.ProbeComposition
 import Examples.ProlongGroupoid
 import Examples.VerticalStack
+import Examples.Velocity
 import Examples.VerticalFamilies
 import Examples.TangentStages
 import Examples.AtlasProbe
