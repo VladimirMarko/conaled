@@ -310,14 +310,47 @@ checks the parameter, value and line of the box-path branch.
 Comparing with another presentation of Code or of the target path
 family needs the corresponding change of coordinates.
 
+## Recovery at the fixed decoder
+
+In the two inverse proofs in `CrispIdentity.agda`, the same two
+computations occur in opposite orders. Write B for the box-path
+computation and T for [the reverse of the chosen transport line at
+reflexivity](../../SquareKit/Internal/Cubical/SmoothEncodeBoxPath.lean).
+Both are vertical there. T goes from encode at reflexivity to the
+code of reflexivity. A [composition square](../../SquareKit/Internal/Cubical/SmoothPathComposite.lean)
+takes the first path up the left edge and the second down the right,
+with constant top at their joint. Its bottom edge is the composite.
+The model retains a filler with these faces. No uniqueness of fillers
+or strict preservation of a separately chosen composition is claimed.
+
+* For `encode-box-path`, map B by encode and then follow T.
+  [Path-valued crisp induction](../../SquareKit/Internal/Cubical/SmoothPathResult.lean)
+  at the same rule as box-path uses that composite as its datum.
+  The beta line lives in the path display and computes to the
+  composite. Lifting through the Code match extends the result to
+  `encode-decode`.
+* For `decode-encode`, map T by decode and then follow B.
+  [Ordinary path induction](../../SquareKit/Internal/Cubical/SmoothDecodeEncode.lean)
+  over the singleton starts at the given reflexivity point. The
+  induced section gives the other recovery and its induction witness
+  retains the computation at that point.
+
+[`Marked.recover`](../../SquareKit/Internal/Cubical/SmoothFixedRecovery.lean)
+records the two proofs at one decoder with the original transport.
+The [ordinary comparison](../../Examples/SmoothFixedRecovery.lean)
+extends these choices through the first match. Restricting its left
+recovery to the boxed path gives the crisp induction line mapped into
+ordinary Code. Restricting the right recovery at the first box gives
+the ordinary induction line mapped into the path family. These are
+equalities of entire lines.
+
 ## Remaining source work
 
 This fragment treats the path equations as interpreted judgments.
 It does not yet present general dependent binders, type substitutions,
 or arbitrary matches as syntax.
-Identify encode-box-path at the corresponding motive of this rule.
-The inverse laws above give recovery but do not yet identify that
-particular proof term. Prove substitution through changes of the
+Identify the counit and naturality proofs at the fixed induction rule.
+Prove substitution through changes of the
 target and both matches with the chosen induction fixed.
 Compare both clients above by specializing a single generic construction
 through the first crisp binder and the universe parameter. This requires

@@ -55,6 +55,7 @@ import Examples.SmoothCohereChange
 import Examples.SmoothCrispTriple
 import Examples.SmoothIdentityProducts
 import Examples.SmoothFixedDecode
+import Examples.SmoothFixedRecovery
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch
