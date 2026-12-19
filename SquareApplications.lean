@@ -87,6 +87,7 @@ import Examples.SmoothEquivInput
 import Examples.SmoothEquivAbstraction
 import Examples.SmoothFunctionInput
 import Examples.SmoothCongMap
+import Examples.SmoothCongTerm
 import Examples.SmoothCodeFunction
 import Examples.SmoothPartialCode
 import Examples.SmoothOrdinaryRecovery

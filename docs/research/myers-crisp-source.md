@@ -1359,8 +1359,39 @@ It therefore supplies the same maps on both sides of naturality.
 [The client](../../Examples/SmoothCongMap.lean) reads the specialized
 line at an arbitrary argument and compares it to the generic line.
 Composition here concerns the actions. No equality of independently
-chosen naturality proofs follows. Typed substitution for functions,
-endpoint expressions and path arguments together remains open.
+chosen naturality proofs follows.
+
+## Substituting functions and path arguments
+
+[Declare each path variable](../../SquareKit/Internal/Cubical/SmoothCongSyntax.lean)
+with two crisp endpoint expressions at a vertex of the function
+diagram. Crisp paths admit variables, reflexivity and congruence.
+Ordinary arguments admit variables in Flat of a path type, weakened
+boxes and Flat maps of congruences. A substitution replaces the
+function words, endpoint terms and path arguments. The replacement
+must have both substituted endpoints literally. This covers the
+displayed substitutions without a general conversion procedure.
+
+[Choose the fibers](../../SquareKit/Internal/Cubical/SmoothCongValues.lean)
+at the given names and classifying squares of one decoder. At the
+point context, the two endpoint evaluations determine a unique
+pair. [Evaluation](../../SquareKit/Internal/Cubical/SmoothCongEvaluation.lean)
+projects to that pair in the crisp context. For a free ordinary
+argument the projection must factor through the ordinary context
+map and the same crisp pair. This excludes an ordinary parameter
+that varies the endpoints independently of the crisp context.
+[Substitution](../../SquareKit/Internal/Cubical/SmoothCongSubstitution.lean)
+preserves this condition and the evaluated argument, using the
+original fibers at the substituted vertices.
+
+[The graph test](../../Examples/SmoothCongTerm.lean) sends f to
+h followed by f and maps the argument by h. Both endpoint
+expressions see h twice before f, even when h moves the points.
+A second substitution supplies a box. Reflexivity can then replace
+the crisp path after identifying its endpoints. The negative test
+rejects that box of reflexivity with the two distinct variable
+names unchanged. Reading the chosen naturality induction through
+these substitutions remains open.
 
 ## Code-valued functions
 
