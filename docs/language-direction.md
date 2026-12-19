@@ -827,8 +827,13 @@ is observable. Require that bound for transparent bounded sharing.
 from a consumer that controls both readers. A filter can retry a balanced
 child indefinitely within its bound. Filtering just one occurrence can
 require a separate argument about the source and its selectivity.
-Otherwise keep independent evaluation or expose refusal and retry to
-the caller. Keep the named loop experimental and defer recursive syntax.
+For [two identical filtered readers](research/source-demand.md) under
+left-first zip, bound the time to the next yield at every delivery
+boundary, including the seed. This condition exactly characterizes the
+capacity of the clocked queue. Equal stream values and productivity
+alone leave it undecided. Without a capacity proof, keep independent
+evaluation or expose refusal and retry to the caller. Keep the named
+loop experimental and defer recursive syntax.
 
 For language implementation planning, see the [resource survey](research/language-resources.md).
 Try the [named packet compiler and follow its author experiments](research/language-programme/README.md).
