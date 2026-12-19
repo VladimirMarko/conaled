@@ -995,6 +995,32 @@ maps. The path-valued grammar above still uses names for encode of
 box-path and the two datum primitives. A general term former for
 transport or congruence is outside these two input grammars.
 
+## Ordinary affine KL through the section adjunction
+
+The [ordinary client](../../SquareKit/SmoothOpenKL.lean) on the open
+site uses sheaves of sets and the first-order disk. Its argument is
+the first factor of the sheaf product. On embedding as cube-constant
+presheaves, the [section adjunction](../../SquareKit/Internal/Cubical/SmoothSectionSpace.lean)
+puts the parameter first in the pullback. The flipped product square
+identifies the two presentations.
+
+[Transpose](../../SquareKit/Internal/Cubical/SmoothConstantTranspose.lean)
+the embedded body by the inverse of `SectionSpace.read`. Evaluating
+the transported sheaf curry on a generalized pair recovers the same
+body by both projections. Injectivity of `read` identifies these maps
+in the slice. Postcomposition with the exponential comparison gives
+the embedded sheaf curry. This commutes with changing the parameter.
+
+[The affine test](../../Examples/SmoothAffineTranspose.lean) identifies
+the transpose of evaluation and the transpose of the affine body.
+Both inverse equations hold with the open-site KL inverse transported
+by the comparison. Any pair of coefficient maps is recovered after
+parameter substitution. An uncurried sheaf function gives the same
+coefficients as the direct inverse. Transposing the increment recovers
+the direct derivative. These results use the ordinary sheaf universe
+at Type 0 and require no modal inputs. They do not supply the internal
+truncation comparisons for #748.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.

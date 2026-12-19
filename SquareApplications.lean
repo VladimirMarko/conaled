@@ -45,6 +45,7 @@ import Examples.SmoothExchangeSource
 import Examples.SmoothCrispNerve
 import Examples.SmoothInternalEquivalence
 import Examples.SmoothConstantKL
+import Examples.SmoothAffineTranspose
 import Examples.SmoothCrispExchange
 import Examples.SmoothFlatNerve
 import Examples.SmoothFlatLaws
