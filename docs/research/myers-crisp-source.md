@@ -1338,6 +1338,30 @@ naturality line all restrict from this one choice.
 with any map between the pulled types, constructs its argument by
 transposition and reads back the restricted line and parameter.
 
+## Congruence at moving endpoints
+
+[Lift a function](../../SquareKit/Internal/Cubical/SmoothCongMap.lean)
+over the common base through the two marked displays. The first
+target pullback determines the map on pairs from its projections.
+The second determines the map on the last display. Thus the
+maps chosen for a naturality proof agree with these lifts. A
+function from a type to itself can move both endpoints.
+
+[The three actions](../../SquareKit/Internal/Cubical/SmoothCongAction.lean)
+on paths, Flat of paths and paths of Flat preserve identity and
+composition. Projecting the evaluated lines along both displays
+recovers postcomposition by the function and by its Flat action
+respectively. [The function specialization](../../SquareKit/Internal/Cubical/SmoothFunctionNaturality.lean)
+now retains the first projection equation from
+[the lifted square](../../SquareKit/Internal/Cubical/SmoothFiberNatural.lean).
+It therefore supplies the same maps on both sides of naturality.
+
+[The client](../../Examples/SmoothCongMap.lean) reads the specialized
+line at an arbitrary argument and compares it to the generic line.
+Composition here concerns the actions. No equality of independently
+chosen naturality proofs follows. Typed substitution for functions,
+endpoint expressions and path arguments together remains open.
+
 ## Code-valued functions
 
 [The source function layer](../../SquareKit/Internal/Cubical/SmoothCodeFunction.lean)

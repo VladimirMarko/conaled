@@ -47,6 +47,7 @@ structure AtFunction (C : Change k X Y) (R : Change k' X' Y') (a : A ⟶ A') (H 
   j : X.C ⟶ X'.C
   y : j ≫ X'.t = X.t ≫ delta (i.app here)
   x : ∀ n, X.ends n ≫ j = delta (i.app here) ≫ X'.ends n
+  first : i ≫ X'.q = X.q ≫ delta (a.app here)
   left : i ≫ X'.l = X.l ≫ a
   right : j ≫ X'.j = X.j ≫ i
   datum : PathComposite (Flat.target X'.t X'.ends) (delta (a.app here ≫ X'.x.app here))
@@ -63,12 +64,12 @@ structure AtFunction (C : Change k X Y) (R : Change k' X' Y') (a : A ⟶ A') (H 
 
 include ha z in
 theorem Naturality.at_function : Nonempty (AtFunction C R a H) := by
-  obtain ⟨i, j, y, x, p₀, p₁, j₀, j₁, a₂⟩ := C.lift_square R ha z H.v H.first H.left H.right
+  obtain ⟨i, j, y, x, a₀, p₀, p₁, j₀, j₁, a₂⟩ := C.lift_square_first R ha z H.v H.first H.left H.right
   obtain ⟨T, sq, path⟩ := C.square R z H.v H.e H.datum y x j₀ j₁ a₂
   obtain ⟨J, hJ, d, g, o⟩ := natural_change y H.v (NatTrans.congr_app j₀ here) j₁ x H.e C.ends R.ends
     C.right R.right X.M.over X'.M.over Y.M.over Y'.M.over C.laws R.laws H.run.above H.run.start H.run.finish
   obtain ⟨B⟩ := C.branch R H.v H.e H.datum y x a₂ T path H.run J hJ d g o
-  exact ⟨⟨i, j, y, x, p₀, p₁, T, sq, path, J, hJ, d, g, o, B⟩⟩
+  exact ⟨⟨i, j, y, x, a₀, p₀, p₁, T, sq, path, J, hJ, d, g, o, B⟩⟩
 
 include hb in
 theorem naturality (Y : Fiber Z h) (Y' : Fiber Z h') : Nonempty (Naturality Y Y' b) := by

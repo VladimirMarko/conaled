@@ -48,9 +48,10 @@ variable {F : FlatCodes.{u+1}} {N : PathCode F} {E : N.InductionAt} {D : N.Decod
     (g : H.atEnd true = mapPathBox v e ≫ Y'.U.decode)
 
 include ha z l r t v in
-theorem lift_square :
+theorem lift_square_first :
     ∃ (i : X.B ⟶ X'.B) (j : X.C ⟶ X'.C) (_ : j ≫ X'.t = X.t ≫ delta (i.app here))
       (_ : ∀ n, X.ends n ≫ j = delta (i.app here) ≫ X'.ends n),
+      i ≫ X'.q = X.q ≫ delta (a.app here) ∧
       i ≫ X'.l = X.l ≫ a ∧ j ≫ X'.j = X.j ≫ i ∧ i ≫ R.i = C.i ≫ w ∧ j ≫ R.u = C.u ≫ u ∧
       X.x ≫ i = delta (a.app here) ≫ X'.x := by
   obtain ⟨i, a₀, a₁⟩ := lift_map X.first X'.first ha (NatTrans.congr_app ha here)
@@ -59,7 +60,16 @@ theorem lift_square :
     X'.M.left X'.M.right a₀ a₂
   have j₀ := commute Y'.first z a₀ R.first.w C.first.w l a₁ R.lift C.lift r
   have j₁ := commute Y'.M.square j₀ y R.right.w C.right.w v b₁ R.second C.second t
-  exact ⟨i, j, y, x, a₁, b₁, j₀, j₁, a₂⟩
+  exact ⟨i, j, y, x, a₀, a₁, b₁, j₀, j₁, a₂⟩
+
+include ha z l r t v in
+theorem lift_square :
+    ∃ (i : X.B ⟶ X'.B) (j : X.C ⟶ X'.C) (_ : j ≫ X'.t = X.t ≫ delta (i.app here))
+      (_ : ∀ n, X.ends n ≫ j = delta (i.app here) ≫ X'.ends n),
+      i ≫ X'.l = X.l ≫ a ∧ j ≫ X'.j = X.j ≫ i ∧ i ≫ R.i = C.i ≫ w ∧ j ≫ R.u = C.u ≫ u ∧
+      X.x ≫ i = delta (a.app here) ≫ X'.x := by
+  obtain ⟨i, j, y, x, _, H⟩ := C.lift_square_first R ha z v l r t
+  exact ⟨i, j, y, x, H⟩
 
 include ha z l r t o d g in
 theorem natural :
