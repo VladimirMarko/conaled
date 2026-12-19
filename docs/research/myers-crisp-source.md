@@ -1319,6 +1319,30 @@ the supplied pullbacks, together with both restricted recovery lines.
 The local and ambient packages share the mapped inverse data. Their
 internal proof components have not been identified.
 
+## Projecting evidence at flat-map
+
+The source `flat-preserves-isEquiv` in `CrispIdentity.agda` pairs
+a crisp function with its evidence, applies `flat-equivalence` and
+takes the second projection. To interpret that projection, fix the
+two cartesian squares and a map between their domains over the
+parameter. [Transpose the map](../../SquareKit/Internal/Cubical/SmoothEquivProjection.lean)
+into the original function display. A proof at this map is a lift of
+the transpose through the isEquiv display. The arrow into the total
+space is the pair. Reading it gives the specified function by
+evaluation and the range pullback. Conversely, the domain pullback
+and extensionality identify the first projection of any representative
+with this transpose.
+
+[Apply the existing abstraction](../../SquareKit/Internal/Cubical/SmoothFlatEquivProof.lean)
+to this pair. Its first projection is the transpose of flat-map on the
+supplied function. The proof at flat-map keeps this very application
+as its total term. Under a further crisp substitution both the function
+name and the evidence restrict by composition. The [client](../../Examples/SmoothFlatEquivProof.lean)
+checks both projections and exhibits the mapped inverse and both
+restricted recovery lines alongside them. This uses the chosen generic
+inverse throughout. Equality of functions alone gives no identification
+of separately chosen evidence here.
+
 ## The generic function parameter
 
 For naturality the argument can be any crisp function. Pull both

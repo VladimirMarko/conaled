@@ -85,6 +85,7 @@ import Examples.SmoothFiberCounit
 import Examples.SmoothFiberAction
 import Examples.SmoothEquivInput
 import Examples.SmoothEquivAbstraction
+import Examples.SmoothFlatEquivProof
 import Examples.SmoothFunctionInput
 import Examples.SmoothCongMap
 import Examples.SmoothCongTerm

@@ -1,3 +1,4 @@
+import SquareKit.Internal.Cubical.SmoothEquivProjection
 import SquareKit.Internal.Cubical.SmoothPatchPaths
 import SquareKit.Internal.Cubical.SmoothUnivalence
 
@@ -69,19 +70,6 @@ theorem forget_transport (L : Line W V)
   · exact (LineTransport.over local_lawful L s q).trans (LineTransport.over composition_lawful
       (L.post drop) (s.paste_horiz forget_square) (q.paste_horiz forget_square)).symm
 
-private theorem same_function {P X Y : Ordinary.{u+1}} {i : P ⟶ W} {r : X ⟶ P} {b : Y ⟶ P}
-    {j : X ⟶ T} {k : Y ⟶ A} (l : IsPullback j r t i)
-    {z z' : P ⟶ EquivalenceSpace.total t a} {g f : X ⟶ Y}
-    (u : EquivalenceSpace.Represents t a i z r b g j k)
-    (v : EquivalenceSpace.Represents t a i z' r b f j k) (e : g = f) :
-    z ≫ EquivalenceSpace.forget t a = z' ≫ EquivalenceSpace.forget t a := by
-  have w : (z ≫ EquivalenceSpace.forget t a) ≫ FunctionGraph.base t a = i :=
-    (Category.assoc _ _ _).trans u.2.1
-  have w' : (z' ≫ EquivalenceSpace.forget t a) ≫ FunctionGraph.base t a = i :=
-    (Category.assoc _ _ _).trans v.2.1
-  exact SectionSpace.atSquare_ext l.flip (i := t) (q := a) w w'
-    ((eval_eq l u w).trans ((congrArg (· ≫ k) e).trans (eval_eq l v w').symm))
-
 /-- Project a local code path to the filled universe. The complete forward
 maps are joined over their common underlying function. -/
 theorem forget_equivalence (c : Bool → (W ⟶ V))
@@ -109,7 +97,7 @@ theorem forget_equivalence (c : Bool → (W ⟶ V))
     (s.paste_horiz forget_square) (q.paste_horiz forget_square) w e
     (Category.assoc _ _ _).symm (Category.assoc _ _ _).symm
     ((start c s).paste_horiz forget_square) ((finish c q).paste_horiz forget_square)
-  have eq := same_function (source c) u v (forget_transport L (start c s) (finish c q))
+  have eq := EquivalenceSpace.Represents.same_function (source c) u v (forget_transport L (start c s) (finish c q))
   let ops : LocalOperations localMap.{u} := ⟨_, local_lawful, localPatch⟩
   exact ⟨eq, witnesses (ops.pull s) (ops.pull q) eq⟩
 
