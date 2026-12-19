@@ -67,16 +67,21 @@ theorem composition_edges :
       (congrArg (fun L => (Line.reindex L (G.argument γ x)).traceMap)
         (u _))⟩
 
+theorem argument_pre {U : Presheaf.Context.{l+1}} {Y : Ordinary.{l+1}} {π : Y ⟶ δ U}
+    (k : U ⟶ L) (m : Y ⟶ X) (e : m ≫ ρ = π ≫ delta k) :
+    G.argument (precompose M γ k m e) x = m ≫ G.argument γ x := by
+  have h : G.point (precompose M γ k m e) x = k ≫ G.point γ x :=
+    NatTrans.congr_app (x.eval_pre M G.ops γ k m e) here
+  rw [argument, h, argument, ← Category.assoc m, e]
+  rfl
+
 theorem squares_pre {U : Presheaf.Context.{l+1}} {Y : Ordinary.{l+1}} {π : Y ⟶ δ U}
     (k : U ⟶ L) (m : Y ⟶ X) (e : m ≫ ρ = π ≫ delta k) :
     let ζ := precompose M γ k m e
     G.computation ζ f R x = (G.computation γ f R x).reindex (cylinderMap m) ∧
     G.composition ζ f R x = (G.composition γ f R x).reindex (cylinderMap m) := by
   intro ζ
-  have h : G.argument ζ x = m ≫ G.argument γ x := by
-    have l : G.point ζ x = k ≫ G.point γ x := NatTrans.congr_app (x.eval_pre M G.ops γ k m e) here
-    rw [argument, l, argument, ← Category.assoc m, e]
-    rfl
+  have h : G.argument ζ x = m ≫ G.argument γ x := argument_pre G γ x k m e
   rw [computation, composition, h]
   exact ⟨rfl, rfl⟩
 

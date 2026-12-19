@@ -94,6 +94,7 @@ import Examples.SmoothCongTerm
 import Examples.SmoothCongNatural
 import Examples.SmoothCongGraph
 import Examples.SmoothCongHomotopy
+import Examples.SmoothCongCounit
 import Examples.SmoothCodeFunction
 import Examples.SmoothPartialCode
 import Examples.SmoothOrdinaryRecovery

@@ -1491,6 +1491,31 @@ context maps come from the original application by composition.
 The chosen composition square projects to the generic square
 along the cylinder of the first point map.
 
+## Counit on typed path arguments
+
+For `comparison-counit` in `CrispFlatPathCoherence.agda`, specialize
+one named counit at a vertex of the diagram. The two evaluations
+are the pulled counits for the point display and its path display.
+[Apply the line](../../SquareKit/Internal/Cubical/SmoothCongCounit.lean)
+at an ordinary argument over its declared crisp pair. The first
+endpoint maps the decoded path by point evaluation. The second
+evaluates the input by path evaluation. Projection gives the named
+line at the mapped input.
+
+A weakened box reads the reapplication of the induction branch.
+At boxed reflexivity its computation square ends at the reflexivity
+line of the comparison mapped by point evaluation. The whole square
+reindexes along with the line.
+
+[Represent the same decoder](../../SquareKit/Internal/Cubical/SmoothCongRecovery.lean)
+using the recovery from ordinary cubical path induction restricted
+through the two boxes to the chosen fiber. The center of the
+internal equivalence reads back as its encoder paired with this
+right recovery. The left recovery is unchanged. The [client](../../Examples/SmoothCongCounit.lean)
+checks its endpoints alongside counit at a free argument, moves
+the pair by an endomorphism and checks the box and diagonal cases.
+The substitution equations keep the chosen application throughout.
+
 ## Applying Flat to a crisp homotopy
 
 For `flat-homotopy` in `CrispIdentity.agda`, interpret the supplied
