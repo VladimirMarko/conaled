@@ -80,6 +80,7 @@ import Examples.SmoothFiberRestriction
 import Examples.SmoothFiberSquare
 import Examples.SmoothFiberCounit
 import Examples.SmoothFiberAction
+import Examples.SmoothEquivInput
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch

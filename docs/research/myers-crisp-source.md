@@ -1148,6 +1148,26 @@ by an internal equivalence. The constructed vertical inverse has the
 mapped inverse as its backward map. No equality of independently
 read inverse structures is required.
 
+## The generic equivalence parameter
+
+Over two named types, take the crisp context of the internal
+equivalence display. Its ordinary value is evaluation. Pull both
+types to this context, read the represented map and inverse data
+and [apply the named comparison](../../SquareKit/Internal/Cubical/SmoothEquivInput.lean)
+there. The resulting internal term lives in the equivalence display
+of the Flat images of the pulled types.
+
+[Restrict both inverses](../../SquareKit/Internal/Cubical/SmoothMappedRestriction.lean)
+at a supplied crisp argument. The forward and backward maps of the
+second restriction are the Flat images of those of the first, by
+the display squares. For an argument on given cartesian presentations,
+factor them through the two generic pullbacks. Evaluation of the
+represented map identifies the restricted function with the supplied
+one. [The section test](../../Examples/SmoothEquivInput.lean) supplies
+an equivalence and changes the ambient parameter. Both mapped recovery
+lines are the restrictions of the selected generic lines. This retains
+the generic choices without comparing independently read inverse data.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
