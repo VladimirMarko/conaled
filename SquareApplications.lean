@@ -8,6 +8,7 @@ import Examples.TangentStages
 import Examples.OrbitCore
 import Examples.FormalCircle
 import Examples.AtlasProbe
+import Examples.ChartJets
 import Examples.ProlongTensor
 import Examples.ProlongAction
 import Examples.ProbeLimits
