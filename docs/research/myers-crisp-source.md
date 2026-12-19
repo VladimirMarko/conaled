@@ -1168,6 +1168,18 @@ an equivalence and changes the ambient parameter. Both mapped recovery
 lines are the restrictions of the selected generic lines. This retains
 the generic choices without comparing independently read inverse data.
 
+To [abstract over the crisp equivalence](../../SquareKit/Internal/Cubical/SmoothEquivAbstraction.lean),
+use the Flat display squares to package the same mapped inverse
+in the equivalence display over the original context. Classify the
+resulting map from the crisp parameter into that display. Evaluation
+on the function graph at a supplied argument recovers the chosen
+representative by precomposition. This gives strict substitution for
+the resulting term. [The application test](../../Examples/SmoothEquivAbstraction.lean)
+changes the context of a section and checks its represented map on
+the supplied pullbacks, together with both restricted recovery lines.
+The local and ambient packages share the mapped inverse data. Their
+internal proof components have not been identified.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.

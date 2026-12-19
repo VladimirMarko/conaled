@@ -81,6 +81,7 @@ import Examples.SmoothFiberSquare
 import Examples.SmoothFiberCounit
 import Examples.SmoothFiberAction
 import Examples.SmoothEquivInput
+import Examples.SmoothEquivAbstraction
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch
