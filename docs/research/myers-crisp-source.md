@@ -1319,6 +1319,33 @@ endpoints and sends the crisp path to reflexivity. The exclusion of
 ordinary variables and encodings from the reserved slots concerns
 syntax. Their interpretations need not be distinct.
 
+## Computed branches under a crisp binder
+
+[Ordinary substitution](../../SquareKit/Internal/Cubical/SmoothOrdinaryScope.lean)
+lifts through both zones. For an assignment whose images already
+mention the new variable, plug its argument into every image. This
+gives the same expression as applying the assignment first and then
+plugging the changed argument.
+
+[Read the branch](../../SquareKit/Internal/Cubical/SmoothOrdinaryBranch.lean)
+in the extended crisp context. Compare both its map and its recovery
+line along the map of raw pullbacks. A valid assignment gives valid
+inputs in the original presentation via the inverse map.
+
+[The match](../../SquareKit/Internal/Cubical/SmoothOrdinaryMatch.lean)
+uses a Code motive over the new ordinary endpoint. Its branch can
+use nested encoders and decoders. Feed its evaluated map to the
+existing eliminator as one variable at the inferred branch boundary.
+The typing derivation supplies the conversion to the motive at the
+boxed fresh variable. This constructs a run and computes its result
+on a box. Runs before and after substitution use the same rule.
+
+[The example](../../Examples/SmoothOrdinaryBranch.lean) computes
+`encode (decode c)` for `c : Code (box x) v` with fresh crisp `x`
+and free ordinary `v`. A second substitution replaces `c` by
+`encode p`. Both orders of plugging and replacing agree, including
+on recovery lines. The round trip itself still needs its homotopy.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
