@@ -712,6 +712,33 @@ transport reading at one instance. This does not identify fresh
 transport choices. Deriving all these maps from typed source
 replacements remains open.
 
+## Typed substitutions at the staged Family
+
+[Extract the two rules and their run](../../SquareKit/Internal/Cubical/SmoothStagedReading.lean)
+from the induction construction before supplying either input.
+The binding agrees with the induction rule. At each instance
+`Stages.Reads` retains the intermediate result compared with the
+original run, the second match and the transport reading at the
+same parameter, first point, triple, value and computation line.
+
+[Compare the fresh applications](../../SquareKit/Internal/Cubical/SmoothStagedSubstitution.lean)
+at a fixed stage choice. The sole constructor of `Together` uses
+one instance and its reading on both sides. For the box path,
+substitution identifies the interpreted endpoint and loop. For
+recovery, first identify the two endpoints of the path display.
+The common datum line then determines its representative in that
+display. Uniqueness at the fixed rule and classification gives
+the same instance, including the entire computation.
+
+[The examples](../../Examples/SmoothStagedReading.lean) use the
+second endpoint followed by reflexivity, then the endpoint
+expressions and the pieces of the recovery datum. The mapped
+computation of the first application enters the chosen composition
+square. The second application computes at its path. Both allow
+the same stage choice at the named decoder. Comparing these
+readings through further type changes and arbitrary dependent
+binders remains open.
+
 ## Extending both zones by a dependent variable
 
 [The two zones](../../SquareKit/Internal/Cubical/SmoothZones.lean)
