@@ -63,6 +63,31 @@ pullback squares. This is a semantic rule for open families and
 branches. It does not classify fresh motives compatibly by arbitrary
 independent choices or give a general syntax for level expressions.
 
+## Ordinary parameters of Flat elimination
+
+[Pull the input and display](../../SquareKit/Internal/Cubical/SmoothParameterElimination.lean)
+to any ordinary context over the crisp base. The motive on this
+display and the branch on this input may depend on the entire
+context. Apply the universal rule to their classified maps.
+The two projections of the classifying square recover a section
+whose application to a box computes strictly to the branch
+at the supplied argument.
+
+[Change the ordinary context](../../SquareKit/Internal/Cubical/SmoothParameterChange.lean)
+and pull the motive along the induced display map. The induced
+input map commutes with boxing, so the original branch lifts.
+Naturality of the universal rule compares the fresh result in
+decoder coordinates. The classifying square then gives equality
+in the original family, also after application to a free argument.
+Successive and direct changes agree on the section, the branch
+and the decoder result.
+
+[The Flat client](../../Examples/SmoothParameterElimination.lean)
+uses independent domain and motive bounds in the common ambient
+universe. This gives the semantic application of `flat-elim`
+over ordinary parameters. Typed substitution for general dependent
+source contexts remains open.
+
 ## Flat on crisp maps
 
 A map x of displays over δs is available before ordinary weakening.

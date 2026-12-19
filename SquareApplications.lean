@@ -94,6 +94,7 @@ import Examples.SmoothMixedTerm
 import Examples.SmoothOrdinaryBranch
 import Examples.SmoothOrdinaryBoxes
 import Examples.SmoothWideElimination
+import Examples.SmoothParameterElimination
 import Examples.SmoothMapTerm
 import Examples.SmoothStagedChange
 import Examples.SmoothStagedReading
