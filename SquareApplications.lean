@@ -7,6 +7,7 @@ import Examples.VerticalFamilies
 import Examples.TangentStages
 import Examples.AtlasProbe
 import Examples.ProlongTensor
+import Examples.ProlongAction
 import Examples.ProbeLimits
 import Examples.MixedFamilies
 import Examples.DualTower
