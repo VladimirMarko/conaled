@@ -79,6 +79,7 @@ import Examples.SmoothFiberComparison
 import Examples.SmoothFiberRestriction
 import Examples.SmoothFiberSquare
 import Examples.SmoothFiberCounit
+import Examples.SmoothFiberAction
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch

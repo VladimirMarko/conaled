@@ -1128,6 +1128,26 @@ families. [The counit test](../../Examples/SmoothFiberCounit.lean)
 uses a free input and reads the changed computation over the cylinder.
 The two evaluations come from the named family throughout.
 
+## Action on equivalences at two names
+
+[Use the named comparison](../../SquareKit/Internal/Cubical/SmoothFiberAction.lean)
+at both fibers over one parameter. For each inverse law, lift the
+supplied homotopy to the first endpoint and form its path argument
+at the second. Apply the specialized decoder to its box. Projection
+through the two endpoint contexts recovers the mapped endpoints.
+[Extension over the leaf](../../SquareKit/Internal/Cubical/SmoothFixedHomotopy.lean)
+and [assembly of the inverse](../../SquareKit/Internal/Cubical/SmoothFixedAction.lean)
+retain this choice of line.
+
+[The tests](../../Examples/SmoothFiberAction.lean) project both
+recoveries at boxes to the original named decoder. The same path
+arguments read back as the given inverse homotopies on raw inputs.
+For a free internal equivalence section, read its represented function
+and inverse data, then represent the actual Flat map of that function
+by an internal equivalence. The constructed vertical inverse has the
+mapped inverse as its backward map. No equality of independently
+read inverse structures is required.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.

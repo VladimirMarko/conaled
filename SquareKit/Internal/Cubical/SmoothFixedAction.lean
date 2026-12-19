@@ -53,17 +53,35 @@ end
 
 variable (X : Action p) (Y : Action d) {f : A ⟶ D} (v : VerticalInverse p d f)
 
+theorem preserve_by {P : Line (Flat.space p) (Flat.space p) → Prop}
+    {T : Line (Flat.space d) (Flat.space d) → Prop}
+    (left : ∃ L : Line (Flat.space p) (Flat.space p),
+      L.Above (Flat.display p) (Line.const (Flat.display p)) ∧
+      L.atEnd false = mapped (f := f ≫ v.inv) (d := p) (p := p)
+        (by rw [Category.assoc, v.inv_over, v.over]) ∧
+      L.atEnd true = mapped (p := p) (Category.id_comp p) ∧ P L)
+    (right : ∃ R : Line (Flat.space d) (Flat.space d),
+      R.Above (Flat.display d) (Line.const (Flat.display d)) ∧
+      R.atEnd false = mapped (f := v.inv ≫ f) (d := d) (p := d)
+        (by rw [Category.assoc, v.over, v.inv_over]) ∧
+      R.atEnd true = mapped (p := d) (Category.id_comp d) ∧ T R) :
+    ∃ V : VerticalInverse (Flat.display p) (Flat.display d) (mapped v.over),
+      V.inv = mapped v.inv_over ∧ P V.left ∧ T V.right := by
+  obtain ⟨L, o, l, r, h⟩ := left
+  obtain ⟨R, u, a, b, k⟩ := right
+  exact ⟨⟨mapped_over v.over, mapped v.inv_over, mapped_over v.inv_over, L, o,
+    l.trans (mapped_comp v.over v.inv_over), r.trans (onMap_id p), R, u,
+    a.trans (mapped_comp v.inv_over v.over), b.trans (onMap_id d)⟩, rfl, h, k⟩
+
 theorem preserve :
     ∃ V : VerticalInverse (Flat.display p) (Flat.display d) (mapped v.over),
       V.inv = mapped v.inv_over ∧ X.Acts (f := f ≫ v.inv) v.left V.left ∧
       Y.Acts (f := v.inv ≫ f) v.right V.right := by
-  obtain ⟨L, o, l, r, h⟩ := X.lift_line (f := f ≫ v.inv) (g := 𝟙 A)
-    (by rw [Category.assoc, v.inv_over, v.over]) (Category.id_comp _) v.left v.left_over v.left_start v.left_finish
-  obtain ⟨R, u, a, b, k⟩ := Y.lift_line (f := v.inv ≫ f) (g := 𝟙 D)
-    (by rw [Category.assoc, v.over, v.inv_over]) (Category.id_comp _) v.right v.right_over v.right_start v.right_finish
-  exact ⟨⟨mapped_over v.over, mapped v.inv_over, mapped_over v.inv_over, L, o,
-    l.trans (mapped_comp v.over v.inv_over), r.trans (onMap_id p), R, u,
-    a.trans (mapped_comp v.inv_over v.over), b.trans (onMap_id d)⟩, rfl, h, k⟩
+  refine preserve_by v (P := X.Acts (f := f ≫ v.inv) v.left) (T := Y.Acts (f := v.inv ≫ f) v.right) ?_ ?_
+  · exact X.lift_line (f := f ≫ v.inv) (g := 𝟙 A)
+      (by rw [Category.assoc, v.inv_over, v.over]) (Category.id_comp _) v.left v.left_over v.left_start v.left_finish
+  · exact Y.lift_line (f := v.inv ≫ f) (g := 𝟙 D)
+      (by rw [Category.assoc, v.over, v.inv_over]) (Category.id_comp _) v.right v.right_over v.right_start v.right_finish
 
 open Decoding
 

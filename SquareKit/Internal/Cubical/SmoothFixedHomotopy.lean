@@ -45,8 +45,15 @@ theorem generic_leaf {z : δ (A.obj here) ⟶ B} (u : z ≫ n = Flat.eval A ≫ 
   erw [onMap_intro, u, introMap, raw.map_comp, raw_eval_id, Category.id_comp]
   exact (onMap_box _).symm
 
-include y o l r in
-theorem fixed_homotopy :
+variable (boxLine : (δ (A.obj here) ⟶ paths t a) → Line (δ (A.obj here)) (Flat.space q))
+
+include y o l r M Q in
+theorem homotopy_by
+    (laws : ∀ (U : Line (δ (A.obj here)) B) (z : δ (A.obj here) ⟶ paths t a),
+      U.Above q (Line.const (raw.map f)) → U.atEnd false = raw.map f ≫ x →
+      z ≫ proj t a = raw.map (U.atEnd true) →
+      (boxLine z).Above (Flat.display q) (Line.const (delta (f.app here))) ∧
+      ∀ j, (boxLine z).atEnd j = introMap q (U.atEnd j)) :
     ∃ (H : Line (Flat.space p) (Flat.space d)) (U : Line (δ (A.obj here)) B)
       (z : δ (A.obj here) ⟶ paths t a),
       H.Above (Flat.display d) (Line.const (Flat.display p)) ∧
@@ -54,11 +61,11 @@ theorem fixed_homotopy :
       U.post n = L.reindex (Flat.eval A) ∧ U.Above q (Line.const (raw.map f)) ∧
       U.atEnd false = raw.map f ≫ x ∧ z ≫ proj t a = raw.map (U.atEnd true) ∧
       (Vertical.eval z).post m = U ∧ H.reindex (Flat.box p) =
-        (M.boxed E (Q.pull e) (SmallFibers.pull s e) c R z).post (Flat.change e) := by
+        (boxLine z).post (Flat.change e) := by
   obtain ⟨U, v, w, a₀⟩ := lift_homotopy e y hf L o l M.point
   obtain ⟨z, i, j⟩ := M.argument (j := f.app here) U w a₀
-  let Z := M.boxed E (Q.pull e) (SmallFibers.pull s e) c R z
-  obtain ⟨u, k⟩ := M.boxed_laws E (Q.pull e) (SmallFibers.pull s e) c R (j := f.app here) U w a₀ i
+  let Z := boxLine z
+  obtain ⟨u, k⟩ := laws U z w a₀ i
   have endpoint (t) : U.atEnd t ≫ n = Flat.eval A ≫ L.atEnd t := congrArg (fun T => Line.atEnd T t) v
   have start : (Z.post (Flat.change e)).atEnd false = Flat.box p ≫ mapped hf :=
     (congrArg (· ≫ Flat.change e) (k false)).trans
@@ -76,4 +83,19 @@ theorem fixed_homotopy :
   obtain ⟨H, h, s, t, k⟩ := LocalLifting.line (LocalLifting.leaf _) (Flat.patch d) (Flat.filled Q.lawful)
     (mapped_over hf) (mapped_over hg) _ over start finish
   exact ⟨H, U, z, h, s, t, v, w, a₀, i, j, k⟩
+
+include y o l r in
+theorem fixed_homotopy :
+    ∃ (H : Line (Flat.space p) (Flat.space d)) (U : Line (δ (A.obj here)) B)
+      (z : δ (A.obj here) ⟶ paths t a),
+      H.Above (Flat.display d) (Line.const (Flat.display p)) ∧
+      H.atEnd false = mapped hf ∧ H.atEnd true = mapped hg ∧
+      U.post n = L.reindex (Flat.eval A) ∧ U.Above q (Line.const (raw.map f)) ∧
+      U.atEnd false = raw.map f ≫ x ∧ z ≫ proj t a = raw.map (U.atEnd true) ∧
+      (Vertical.eval z).post m = U ∧ H.reindex (Flat.box p) =
+        (M.boxed E (Q.pull e) (SmallFibers.pull s e) c R z).post (Flat.change e) := by
+  exact homotopy_by e y M Q hf hg L o l r
+    (M.boxed E (Q.pull e) (SmallFibers.pull s e) c R)
+    (fun U _ w a₀ i => M.boxed_laws E (Q.pull e) (SmallFibers.pull s e) c R (j := f.app here) U w a₀ i)
+
 end SquareKit.Cubical.SmoothModes.Crisp
