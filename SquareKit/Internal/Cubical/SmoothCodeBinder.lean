@@ -58,8 +58,14 @@ theorem captured :
     applySection (forget F ρ D b) _
       (currySection _ _ (carry b m n N ρ D γ w hw)) (argument F ρ D b (u.eval F ρ D γ)) ≫
       pullback.fst N.code.outerCode.display (target b m n ρ D γ) = w := by
-  erw [apply_curry, Category.assoc, carry, pullback.lift_fst, ← Category.assoc, argument_over,
-    Category.id_comp]
+  have e : (carry b m n N ρ D γ w hw).val ≫ pullback.fst N.code.outerCode.display (target b m n ρ D γ) =
+      forget F ρ D b ≫ w := by
+    unfold carry
+    exact pullback.lift_fst _ _ _
+  let g := argument F ρ D b (u.eval F ρ D γ)
+  refine (congrArg (· ≫ pullback.fst _ _) (apply_curry _ _ (carry b m n N ρ D γ w hw) g)).trans ?_
+  refine (Category.assoc _ _ _).trans ((congrArg (g ≫ ·) e).trans ?_)
+  rw [← Category.assoc, argument_over, Category.id_comp]
 
 end Binder
 open Mixed Flat
@@ -68,8 +74,6 @@ variable {F : FlatCodes.{u+1}} (N : PathCode F)
     (D : α → (K ⟶ F.codes)) (γ : Env F ρ D Γ)
     {l r : Raw α V .crisp} (m : HasType Γ l a) (n : HasType Γ r a)
     (w : X ⟶ N.code.outerCode.space) (hw : w ≫ N.code.outerCode.display = pair F ρ D γ (boxed m) (boxed n))
-
-abbrev PathCode.branch (N : PathCode F) := codeBranch F.operations N.small N.h N.marked
 
 include hw in
 theorem read_leaf :

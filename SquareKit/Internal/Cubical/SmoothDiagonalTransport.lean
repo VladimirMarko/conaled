@@ -110,15 +110,23 @@ structure Binding (π : A ⟶ K) (hx : x ≫ r = 𝟙 _) (Q : LocalOperations d)
   transport : Realized afterDatum.pulled Q.lawful (datum_over π r x hx U d)
     (afterDatum.family_leaf computes) rule
 
-include R L Q hr hp in
-theorem binding : Nonempty (Binding R π hx Q) := by
+abbrev Before (π : A ⟶ K) (hx : x ≫ r = 𝟙 _) (U : Ordinary.{u}) :=
+  Change R (forget π r U) (rest π r U) (path π r U) (point π r x hx U)
+
+include L hr hp in
+theorem binding_with
+    (test : Before R π hx U → (pullback p (delta (forget π r U)) ⟶ U) → Prop)
+    (make : ∀ Z : Before R π hx U,
+      ∃ θ, Z.leaf ≫ θ = motive π r U ∧ test Z θ) :
+    ∃ J : Binding R π hx Q, test J.before J.familyName := by
   have a := Composition.total_lawful hr hp
   let J := L.product (toUnit _) a
   have h := (Flat.Pair.stagesAt J.lawful).compose_lawful
   have b := Composition.pull_lawful h (constant_square (IsPullback.of_hasPullback π (motives π r U)).flip)
   obtain ⟨j, D, e, q, g⟩ := pull_parameters R
     (IsPullback.of_hasPullback r (forget π r U)) (point_over π r x hx U) (point_map π r x hx U) b
-  obtain ⟨θ, w⟩ := extend D L (motive π r U)
+  let Z₁ : Change R (forget π r U) (rest π r U) (path π r U) (point π r x hx U) := ⟨j, D, e, q, g⟩
+  obtain ⟨θ, w, w₁⟩ := make Z₁
   have r₁ := Composition.pull_lawful hp (constant_square (IsPullback.of_hasPullback π (motives π r U)))
   let Z := Q.product (datumCode π r x hx U) r₁
   have u := (Flat.Pair.stagesAt Z.lawful).compose_lawful
@@ -126,11 +134,17 @@ theorem binding : Nonempty (Binding R π hx Q) := by
     (constant_square (IsPullback.of_hasPullback (first π r U) (branches π r x hx U d)).flip)
   obtain ⟨j₂, D₂, e₂, q₂, g₂⟩ := pull_parameters D (IsPullback.of_hasPullback (rest π r U) (toFirst π r x hx U d))
     (y := finalPoint π r x hx U d) (pullback.lift_snd _ _ _) (pullback.lift_fst _ _ _) v
-  let Z₁ : Change R (forget π r U) (rest π r U) (path π r U) (point π r x hx U) := ⟨j, D, e, q, g⟩
   let Z₂ : Change D (toFirst π r x hx U d) (finalRest π r x hx U d)
       (finalPath π r x hx U d) (finalPoint π r x hx U d) := ⟨j₂, D₂, e₂, q₂, g₂⟩
   obtain ⟨I, S, rI⟩ := solve D₂ Q.lawful (datum_over π r x hx U d) (Z₂.family_leaf w)
-  exact ⟨⟨Z₁, θ, w, Z₂, S, I, rI⟩⟩
+  exact ⟨⟨Z₁, θ, w, Z₂, S, I, rI⟩, w₁⟩
+
+include R L Q hr hp in
+theorem binding : Nonempty (Binding R π hx Q) := by
+  obtain ⟨J, _⟩ := binding_with R L Q hr hx hp (fun _ _ => True) (fun Z => by
+    obtain ⟨θ, e⟩ := extend Z.pulled L (motive π r U)
+    exact ⟨θ, e, trivial⟩)
+  exact ⟨J⟩
 
 include R L Q hr hp in
 theorem bind : Nonempty (Rule π r x hx d) := by

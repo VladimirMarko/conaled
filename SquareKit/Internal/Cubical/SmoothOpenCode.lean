@@ -1,3 +1,4 @@
+import SquareKit.Internal.Cubical.SmoothCompositionalFlat
 import SquareKit.Internal.Cubical.SmoothCodeArguments
 
 /-! Interpret open Code by a single pair of named matches on the
@@ -27,7 +28,10 @@ structure PathCode where
   j : C ⟶ B
   ends : Bool → (δ (B.obj here) ⟶ C)
   marked : Marked q x t j ends
-  code : NamedCode h (codeBranch F.operations small h marked)
+  code : NamedCode h (Types.flatten (Types.path h marked F.operations small))
+
+abbrev PathCode.branch {F : FlatCodes.{u+1}} (N : PathCode F) :=
+  Types.flatten (Types.path N.h N.marked F.operations N.small)
 
 variable {X : Ordinary.{u+1}} {K : Presheaf.Context.{u+1}} (ρ : X ⟶ δ K)
     (D : α → (K ⟶ F.codes)) (E : β → (K ⟶ F.codes))
@@ -74,7 +78,7 @@ theorem code_both :
     ∃ z : δ K ⟶ N.B, z ≫ N.q = raw.map (p.eval F ρ D γ).val ∧
       z ≫ N.l = (q.eval F ρ D γ).val ∧
       pair F ρ D γ (boxed p) (boxed q) ≫ N.code.outerCode.code =
-        ρ ≫ raw.map z ≫ (codeBranch F.operations N.small N.h N.marked).code := by
+        ρ ≫ raw.map z ≫ N.branch.code := by
   have o : (p.eval F ρ D γ).val ≫ F.family = delta (a.eval F D) := (p.eval F ρ D γ).property
   have u : (q.eval F ρ D γ).val ≫ F.family = delta (a.eval F D) := (q.eval F ρ D γ).property
   obtain ⟨z, b, c, l, r, t⟩ := N.code.at_boxes o u

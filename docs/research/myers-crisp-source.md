@@ -95,6 +95,37 @@ identifies the forward function. These results do not assert strict
 equality between a chosen external inverse and every inverse extracted
 from internal proof data.
 
+## A loop at the closed witness
+
+The [nerve test](../../Examples/SmoothCrispNerve.lean) starts with
+the codiscrete two-element group nerve from
+[the model control](../../Examples/SmoothFlatNerve.lean). Raise the
+display from ambient level zero to one, preserving the bound zero on
+the fibers, the composition and the patching. Classify this very
+display, take equal endpoints, and read the closed rule at the resulting
+tuple. `represented_output` identifies its represented forward map.
+
+Box the generator and apply this map. Postcompose the resulting line
+with the inverse tree isomorphism and lower it to level zero.
+`observe` compares the entire result with the earlier loop by
+computation on the leaf. The earlier exchange and the closed rule can
+use different inverses. `recoveries` checks both recovery lines of
+the chosen rule on this input and its image.
+
+At the point, the interval values identify the native loop. Naturality
+determines its values also at every restriction of a cube.
+`observes_generator` gives such a loop. `separated` excludes a based
+null homotopy for any native loop with these observations by the
+earlier retraction proof.
+
+A smooth line of loops would give a square at the point. `readSquare`
+evaluates both interval coordinates before lowering. `Surface.line`
+uses cube naturality to construct a term in the native path family
+over the interval. Its two endpoint restrictions would contradict
+the same retraction. Thus `no_line` excludes a smooth line from
+any path evaluating to the constant line at the boxed basepoint
+to the actual raised output.
+
 ## Based crisp identity induction
 
 Fix a small local display A over δK as above, with a crisp point x.
@@ -556,6 +587,43 @@ applications alongside code-refl. For a term-valued use,
 `dependent_term` takes a section of the inner match as branch.
 It produces a section of Code on pairs whose restriction along
 the first box is the image of that branch under the outer unit.
+
+## Flat of Path and the two matches of Family
+
+A flat type applied to a path has two potential names. One can classify
+the resulting display afresh or apply the generic Flat operation to
+the Path name. Open Code uses the latter.
+[`Types.flatten`](../../SquareKit/Internal/Cubical/SmoothCompositionalFlat.lean)
+pulls back the generic name along the Flat square of the classifying
+map. It carries the transported local operations. `flatten_pre` compares
+both the name and the total map after changing context. There is no
+claim that another choice of filling would give the same name.
+
+In [the open example](../../Examples/SmoothOpenCode.lean), `actual`
+uses the original square of the generic display. `Types.own_identity`
+identifies its classifying map. `branch_type` reads the two boxes
+as the generic Flat type on the marked Path name. `branch_term` reads
+a boxed path through both units as the generic box on the classified
+term, including after changing its base. `branch_refl` gives this same
+description for the term used by `term_at_diagonal`.
+
+For Family, an extension along the composite leaf alone would only
+supply the final computation. Factor the pulled leaf through the
+pullback of the outer leaf.
+[`TwoSteps`](../../SquareKit/Internal/Cubical/SmoothTwoSteps.lean)
+retains the two applications of universe-valued elimination. The
+outer branch is the exact result of the inner application. Thus
+`outer` computes with a free ordinary Flat path. `inner` computes
+on its box. Pasting gives `both`.
+
+[`Marked.staged`](../../SquareKit/Internal/Cubical/SmoothStagedFamily.lean)
+uses the path leaf and the unit of the inner Code extension.
+[`staged_binding`](../../SquareKit/Internal/Cubical/SmoothStagedBinding.lean)
+supplies their result to `binding_with` at the motive parameter,
+before the datum is chosen. The witness in `diagonal_decode` ties
+both applications to the family name used in transport. This gives
+semantic computations at the chosen presentation. Substitution of
+source expressions for the motive and datum is still open.
 
 ## Remaining source work
 

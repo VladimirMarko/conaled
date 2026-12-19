@@ -1,3 +1,4 @@
+import SquareKit.Internal.Cubical.SmoothStagedFamily
 import SquareKit.Internal.Cubical.SmoothEliminateCode
 import Examples.SmoothFixedRecovery
 import SquareKit.Internal.Cubical.SmoothNamedInduction
@@ -18,21 +19,27 @@ variable {K : Context.{u+1}} {A B C : Ordinary.{u+1}} {p : A ⟶ δ K}
     {t : C ⟶ δ (B.obj here)} {j : C ⟶ B} {a : Bool → (δ (B.obj here) ⟶ C)}
     (M : Marked q x t j a)
 
+variable (C₀ : LocalCode P Decoding.decoderOps.{u})
+
 def exchangeAt :=
-  Pair.instanceAt (M.square.paste_horiz (h.paste_horiz (Decoding.classifyLocal s P).square))
+  Pair.instanceAt (M.square.paste_horiz (h.paste_horiz C₀.square))
     M.over Pair.localRule
 
-variable (N : NamedCode h (codeBranch P s h M))
+variable {T : LocalOperations (Flat.source t a)} (C₁ : LocalCode T Decoding.decoderOps.{u})
+variable (N : NamedCode h C₁)
 
-abbrev Trace (H : M.WithExchange (exchangeAt P s h M).inverse N.innerCode) :=
+abbrev Trace (H : M.WithExchange (exchangeAt P h M C₀).inverse N.innerCode) :=
   Diagonal.Binding (H.presentation (P.pull h)) (p.app here) M.diagonal Decoding.decoderOps.{u}
 
 include l in
 theorem diagonal_decode :
-    ∃ (N : NamedCode h (codeBranch P s h M))
-      (_ : ByElimination h (codeBranch P s h M) N)
-      (H : M.WithExchange (exchangeAt P s h M).inverse N.innerCode)
-      (J : Trace P s h M N H),
+    ∃ (N : NamedCode h C₁)
+      (_ : ByElimination h C₁ N)
+      (H : M.WithExchange (exchangeAt P h M C₀).inverse N.innerCode)
+      (J : Trace P h M C₀ C₁ N H)
+      (I : Match (Flat.box (proj t a)) (N.innerCode.unit ≫ Marked.totalBase N.innerCode))
+      (O : Match N.innerCode.unit (Marked.totalBase N.innerCode))
+      (_ : Nonempty (Diagonal.Along M.diagonal (H.presentation (P.pull h)) I O J.before J.familyName)),
       let E := AtType.generic M.diagonal J.rule
       ∃ (b : δ (A.obj here) ⟶ M.boxPaths.total)
         (R : M.Branch E (P.pull h) (SmallFibers.pull s h) N.innerCode b)
@@ -44,12 +51,13 @@ theorem diagonal_decode :
         (v : VerticalInverse N.outerCode.display (pairPaths p) f),
         v.Restricts D.laws N.outerCode.unit n ∧
         z ≫ N.outerCode.display = diag p ∧
-        (Flat.box p ≫ diag p) ≫ N.outerCode.code = raw.map x ≫ (codeBranch P s h M).code ∧
+        (Flat.box p ≫ diag p) ≫ N.outerCode.code = raw.map x ≫ C₁.code ∧
         (Flat.box p ≫ z) ≫ N.outerCode.front =
-          (raw.map M.reflPath ≫ Flat.box (proj t a)) ≫ (codeBranch P s h M).map := by
-  obtain ⟨N, W⟩ := by_elimination P h (codeBranch P s h M)
-  obtain ⟨H, ⟨J⟩⟩ := Identity.at_names P s h M N (exchangeAt P s h M).inverse
-  refine ⟨N, W, H, J, ?_⟩
+          (raw.map M.reflPath ≫ Flat.box (proj t a)) ≫ C₁.map := by
+  obtain ⟨N, W⟩ := by_elimination P h C₁
+  obtain ⟨H⟩ := M.with_exchange (P.pull h) (exchangeAt P h M C₀).inverse N.innerCode
+  obtain ⟨I, O, J, b⟩ := M.staged (P.pull h) H (Pair.stagesAt P.lawful).compose_lawful
+  refine ⟨N, W, H, J, I, O, b, ?_⟩
   let E := AtType.generic M.diagonal J.rule
   have hc := N.outer_leaf.recover.1
   obtain ⟨b, H, T, ⟨R⟩⟩ := M.box_path E (P.pull h) (SmallFibers.pull s h) N.innerCode
@@ -65,6 +73,7 @@ theorem diagonal_decode :
       N.restrict.map]
     exact (Category.assoc _ _ _).symm
 end Examples.SmoothNamedCode
+
 
 namespace Examples.SmoothNamedCode
 open CategoryTheory Limits SquareKit.Cubical.SmoothModes SquareKit.Cubical.Presheaf

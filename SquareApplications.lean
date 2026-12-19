@@ -42,6 +42,7 @@ import Examples.SmoothLiftTower
 import Examples.SmoothConstructorCode
 import Examples.SmoothExchangeTerm
 import Examples.SmoothExchangeSource
+import Examples.SmoothCrispNerve
 import Examples.SmoothInternalEquivalence
 import Examples.SmoothConstantKL
 import Examples.SmoothCrispExchange

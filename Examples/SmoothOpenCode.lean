@@ -103,7 +103,7 @@ theorem second_stage :
       z ≫ N.l = (diagonal.eval F ρ D η).val ∧
       twoSteps F ρ D η ≫ N.code.outerCode.code = oneStep F ρ D η ≫ N.code.outerCode.code ∧
       twoSteps F ρ D η ≫ N.code.outerCode.code =
-        ρ ≫ Flat.raw.map z ≫ (codeBranch F.operations N.small N.h N.marked).code := by
+        ρ ≫ Flat.raw.map z ≫ N.branch.code := by
   obtain ⟨z, a, b, c⟩ := code_both F ρ D N η diagonal diagonal
   exact ⟨z, a, b, congrArg (· ≫ N.code.outerCode.code) (same_pair F ρ D η), c⟩
 end Examples.SmoothOpenCode
@@ -113,7 +113,9 @@ open CategoryTheory Limits SquareKit.Cubical.SmoothModes Crisp Crisp.Syntax Inde
 universe u
 variable (F : FlatCodes.{u+1})
 
-theorem from_decoder (s : SmallFibers.{u+1,u} F.family) :
+theorem from_decoder (s : SmallFibers.{u+1,u} F.family)
+    (C₀ : LocalCode F.operations Mixed.Decoding.decoderOps.{u} :=
+      Mixed.Decoding.classifyLocal s F.operations) :
     ∃ N : PathCode F, Flat.ByElimination N.h N.branch N.code ∧
         Nonempty (Reflexivity N) := by
   let h := IsPullback.of_hasPullback F.family (delta (F.family.app here))
@@ -123,8 +125,9 @@ theorem from_decoder (s : SmallFibers.{u+1,u} F.family) :
     erw [Flat.eval_constant, Category.comp_id]
     exact h
   obtain ⟨x, b, w, M⟩ := Triple.generic a (IsPullback.of_hasPullback q (delta (q.app here)))
-  obtain ⟨N, W, _, _, _, _, _, _, z, _, _, _, _, over, _, computes⟩ :=
-    SmoothNamedCode.diagonal_decode F.operations s h w M
+  obtain ⟨N, W, _, _, _, _, _, _, _, _, _, z, _, _, _, _, over, _, computes⟩ :=
+    SmoothNamedCode.diagonal_decode F.operations s h w M C₀
+      (Types.flatten (Types.path h M F.operations s))
   exact ⟨⟨s, _, _, _, _, x, h, w, _, _, b, M, N⟩, W, ⟨⟨z, over, computes⟩⟩⟩
 
 variable {K : SquareKit.Cubical.Presheaf.Context.{u+1}} {X : Ordinary.{u+1}}
@@ -148,7 +151,7 @@ theorem term_at_diagonal (N : PathCode F) (R : Reflexivity N) :
 
 theorem actual : ∃ N : PathCode flatCodes.{u},
     Flat.ByElimination N.h N.branch N.code ∧ Nonempty (Reflexivity N) :=
-  from_decoder _ Types.small
+  from_decoder _ Types.small Types.own
 end Examples.SmoothOpenCode
 
 namespace Examples.SmoothOpenCode
@@ -216,5 +219,31 @@ theorem read_argument (F : FlatCodes.{u+1}) {t : K ⟶ F.codes} (x : FlatCodes.V
     FlatCodes.Value.read (b := delta t) x.box = Flat.introMap F.family x.val ∧
       FlatCodes.Value.counit (b := delta t) x.box = x :=
   ⟨x.read_box, x.counit_box⟩
+
+end Examples.SmoothOpenCode
+
+namespace Examples.SmoothOpenCode
+open CategoryTheory Limits SquareKit.Cubical.SmoothModes Crisp Crisp.Syntax IndexedTree Points
+  StageFilling Mixed Flat
+universe u
+variable {F : FlatCodes.{u+1}} (N : PathCode F)
+abbrev path := Types.path N.h N.marked F.operations N.small
+
+theorem branch_type :
+    (box N.q ≫ N.code.first) ≫ N.code.outerCode.code =
+      delta ((path N).code.app here ≫ Types.nextType) ≫ Flat.eval PatchCode.V :=
+  Types.at_code N.h N.marked F.operations N.small N.code
+
+theorem branch_term {J : SquareKit.Cubical.Presheaf.Context.{u+1}}
+    {t : J ⟶ N.B.obj here} (w : δ J ⟶ Vertical.paths N.t N.ends)
+    (e : w ≫ Vertical.proj N.t N.ends = delta t) :
+    (introMap (Vertical.proj N.t N.ends) w ≫ N.code.innerCode.unit ≫ N.code.outerCode.unit) ≫
+      N.code.outerCode.front = (Types.term (path N) w e).box.val ≫ pullback.fst _ _ :=
+  Types.at_term N.h N.marked F.operations N.small N.code w e
+
+theorem branch_refl :
+    N.reflName = (Types.term (path N) (t := N.x.app here) N.marked.reflPath
+      N.marked.refl_over).box.val ≫ pullback.fst _ _ :=
+  Types.compositional_box (path N) (t := N.x.app here) N.marked.reflPath N.marked.refl_over
 
 end Examples.SmoothOpenCode

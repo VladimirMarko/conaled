@@ -17,7 +17,7 @@ structure Reflexivity where
   over : sectionMap ≫ N.code.outerCode.display = Flat.diag F.family
   computes : (Flat.box F.family ≫ sectionMap) ≫ N.code.outerCode.front =
     (Flat.raw.map N.marked.reflPath ≫ Flat.box (proj N.t N.ends)) ≫
-      (codeBranch F.operations N.small N.h N.marked).map
+      N.branch.map
 
 variable {N} (R : Reflexivity N)
     (ρ : X ⟶ δ K) (D : α → (K ⟶ F.codes)) (γ : Env F ρ D Γ)
@@ -40,7 +40,7 @@ theorem Reflexivity.named :
 
 abbrev PathCode.reflName (N : PathCode F) :=
   (Flat.raw.map N.marked.reflPath ≫ Flat.box (proj N.t N.ends)) ≫
-    (codeBranch F.operations N.small N.h N.marked).map
+    N.branch.map
 
 theorem Reflexivity.at_box {r : Raw α V .crisp} (p : HasType Γ r a) :
     R.term ρ D γ (boxed p) ≫ N.code.outerCode.front =
