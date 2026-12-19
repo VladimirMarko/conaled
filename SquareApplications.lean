@@ -1177,6 +1177,9 @@ import Examples.PacketQuotient
 import Examples.PacketDiscovery
 import Examples.InverseSpecialization
 import Examples.PacketReadout
+import Examples.PacketOrigins
+import Examples.OriginControls
+import Examples.DecoderSelection
 import Examples.InverseLookup
 import Examples.DecoderReplay
 import Examples.PacketEdits
