@@ -42,6 +42,29 @@ structure Decoded (hx : x ≫ p = 𝟙 _) (c : Extension (box p) (source q a)) w
   encode_refl : Witness.Joined c.display (reflBox ≫ (singleton (intro_over p hx)).display)
     (reflBox ≫ laws.inv) (raw.map reflPath ≫ inner c)
 
+include P in
+/-- Extend a prescribed box-path branch. The equalities let clients use the
+given computation line itself at the resulting decoder. -/
+theorem reconstruct_with (s : SmallFibers.{u+1,u} p)
+    {z : δ K ⟶ paths q a} (e : z ≫ proj q a = raw.map x)
+    (t : Vertical.eval z = Line.const (raw.map x ≫ a false))
+    (J : BasedInduction (raw.map z))
+    {b : δ K ⟶ (singleton (intro_over p hx)).total}
+    (h : b ≫ (singleton (intro_over p hx)).display = introMap p x)
+    (r : (singleton (intro_over p hx)).line b = Line.const (introMap p x))
+    {branch : raw.obj (paths q a) ⟶ (singleton (intro_over p hx)).total}
+    (o : branch ≫ (singleton (intro_over p hx)).display = inner c ≫ c.display)
+    (w : Witness.Joined (singleton (intro_over p hx)).display
+      (raw.map z ≫ inner c ≫ c.display) (raw.map z ≫ branch) b) :
+    ∃ D : Decoded hx c, D.reflPath = z ∧ D.reflBox = b ∧ inner c ≫ D.decode = branch := by
+  let U : LocalOperations c.display := ⟨_, c.filled, c.patch⟩
+  let V : LocalOperations (display p) := ⟨_, filled P.lawful, patch p⟩
+  have u : (raw.map z ≫ inner c) ≫ c.display = introMap p x := boxed_point c.unit_square e
+  obtain ⟨g, k, L, B, liftEq, v, a₀, a₁, E⟩ :=
+    comparison_with (intro_over p hx) J (inner_lifting c) u U c.small V (small s) h r o w
+  rw [← B] at w
+  exact ⟨⟨z, e, t, J, b, h, r, g, k, w, L, liftEq, v, a₀, a₁, E⟩, rfl, rfl, B⟩
+
 include h ha l r P v in
 theorem reconstruct (s : SmallFibers.{u+1,u} p) : Nonempty (Decoded hx c) := by
   obtain ⟨z, e, t, J⟩ := based_induction hx h ha l r P c v

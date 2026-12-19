@@ -166,6 +166,32 @@ variable {X : Ordinary.{u+1}} {i : X ⟶ T} {x : W ⟶ X} {p : T ⟶ Y}
     (P : LocalOperations p) (s : SmallFibers.{u+1,u} p)
     (Q' : LocalOperations q) (t : SmallFibers.{u+1,u} q)
 
+/- Extend a specified branch with computation at the chosen reflexive path. -/
+include J H hx P s Q' t in
+theorem comparison_with {b : W ⟶ (singleton hy).total} {branch : X ⟶ (singleton hy).total}
+    (h : b ≫ (singleton hy).display = y) (r : (singleton hy).line b = Line.const y)
+    (o : branch ≫ (singleton hy).display = i ≫ p)
+    (w : Witness.Joined (singleton hy).display (x ≫ i ≫ p) (x ≫ branch) b) :
+    let a := singleton hy
+    ∃ (decode : T ⟶ a.total) (v : VerticalInverse p a.display decode) (L : Line a.total T),
+      i ≫ decode = branch ∧ L = codeLift hy P.comp hx ∧ L.Above p (a.line (𝟙 _)) ∧
+      L.atEnd false = (a.display ≫ q) ≫ (x ≫ i) ∧ v.inv = L.atEnd true ∧
+      Witness.Joined p (b ≫ a.display) (b ≫ v.inv) (x ≫ i) := by
+  let a := singleton hy
+  let U := Q'.paths a
+  have small : SmallFibers.{u+1,u} a.display :=
+    Vertical.small_fibers (SmallFibers.pull t (IsPullback.of_hasPullback q q))
+  have e : b ≫ a.display = (x ≫ i) ≫ p := h.trans hx.symm
+  obtain ⟨decode, d, u⟩ := H.lift U.patch U.lawful branch p o
+  have k : Witness.Joined a.display ((x ≫ i) ≫ p) ((x ≫ i) ≫ decode) b := by
+    rw [Category.assoc, Category.assoc, d]
+    exact w
+  let L := codeLift hy P.comp hx
+  obtain ⟨l, f, g, z⟩ := encode hy P.lawful hx h r
+  obtain ⟨v, inv⟩ := BasedInduction.inverse (J.extend H) (path_induction Q'.lawful hy h)
+    P s U small e u g k z
+  exact ⟨decode, v, L, d, rfl, l, f, inv, by rw [inv]; exact z⟩
+
 include J H hx P s Q' t in
 theorem comparison :
     let a := singleton hy
@@ -182,15 +208,8 @@ theorem comparison :
   obtain ⟨b, h, r⟩ := refl_point hy
   have e : b ≫ a.display = (x ≫ i) ≫ p := h.trans hx.symm
   obtain ⟨branch, o, w⟩ := J.map U small (i ≫ p) (e.trans (Category.assoc _ _ _))
-  obtain ⟨decode, d, u⟩ := H.lift U.patch U.lawful branch p o
-  have k : Witness.Joined a.display ((x ≫ i) ≫ p) ((x ≫ i) ≫ decode) b := by
-    rw [Category.assoc, Category.assoc, d]
-    exact w
-  let L := codeLift hy P.comp hx
-  obtain ⟨l, f, g, z⟩ := encode hy P.lawful hx h r
-  obtain ⟨v, inv⟩ := BasedInduction.inverse (J.extend H) (path_induction Q'.lawful hy h)
-    P s U small e u g k z
-  exact ⟨b, branch, decode, v, L, h, r, d, w, rfl, l, f, inv, by rw [inv]; exact z⟩
+  obtain ⟨decode, v, L, d, l, f, g, inv, z⟩ := comparison_with hy J H hx P s Q' t h r o w
+  exact ⟨b, branch, decode, v, L, h, r, d, w, l, f, g, inv, z⟩
 
 end Recenter
 end SquareKit.Cubical.SmoothModes

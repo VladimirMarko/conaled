@@ -267,14 +267,58 @@ recovered arguments and both evaluation equations. The motive binder
 uses the bundled representation with the conversion above. No
 judgmental equality of these presentations is asserted.
 
+## Box-path at a fixed rule
+
+Start with the same u-small local display over δK as in the ordinary
+comparison. The generic first point and moving second point give a
+marked path context. [`Triple.fromRule`](../../SquareKit/Internal/Cubical/SmoothFixedDecode.lean)
+pulls a specified rule through the type change, with the endpoint and
+path squares fixed before any motive. `fromRule_paths` identifies the
+path argument map with the map induced by those endpoint squares.
+The [`at_type` client](../../Examples/SmoothFixedDecode.lean)
+uses the small display's classification and `Identity.generic`.
+
+For a small local target q, a family of base points P and a compatible
+datum z, [`AtType.run`](../../SquareKit/Internal/Cubical/SmoothRuleInstance.lean)
+applies the same rule at the classifying code of q composed with P.
+It pulls the section and the vertical line back through the classifying
+square. The instance records the parameter maps, their squares and the
+equations recovering both outputs. For a split path projection,
+`Instance.curried` expresses the same equations by applying the six
+and four arguments. `AtType.based` uses this construction at the
+identity base map to discharge based elimination for the subsequent
+inverse laws.
+
+[`Marked.box_path`](../../SquareKit/Internal/Cubical/SmoothBoxPath.lean)
+uses the singleton of paths starting at box x. The motive evaluates
+this display at the second box. The datum is the constant path at
+box x. Thus the value gives box-path on crisp paths and the vertical
+line is its computation at reflexivity. The construction retains the
+coordinates of the chosen Code match. [`reconstruct_with`](../../SquareKit/Internal/Cubical/SmoothBasedDecode.lean)
+extends this specific value. [`comparison_with`](../../SquareKit/Internal/Cubical/SmoothBasedComparison.lean)
+uses its computation to establish the two inverse laws with transport
+as inverse. The ordinary client extends the very same line through
+the outer match. Its restriction along the first box equals the
+original computation mapped into the ordinary path family. The
+comparison identifies the second endpoint map with `Flat.change` and
+the action on represented lines with postcomposition.
+
+Here `restrict_paste` compares the entire instance after two further
+changes with a single restriction. The classifying square of the
+target stays fixed. [`pull_branch`](../../Examples/SmoothFixedDecode.lean)
+checks the parameter, value and line of the box-path branch.
+Comparing with another presentation of Code or of the target path
+family needs the corresponding change of coordinates.
+
 ## Remaining source work
 
 This fragment treats the path equations as interpreted judgments.
 It does not yet present general dependent binders, type substitutions,
 or arbitrary matches as syntax.
-Use the curried rule in the based comparison, including the box-path
-and encode-box-path motives. Prove substitution for these terms and
-their computation laws with the chosen induction fixed.
+Identify encode-box-path at the corresponding motive of this rule.
+The inverse laws above give recovery but do not yet identify that
+particular proof term. Prove substitution through changes of the
+target and both matches with the chosen induction fixed.
 Compare both clients above by specializing a single generic construction
 through the first crisp binder and the universe parameter. This requires
 the dependent Code and Family squares and the chosen induction and
