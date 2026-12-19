@@ -6,10 +6,12 @@ import Examples.Velocity
 import Examples.VerticalFamilies
 import Examples.TangentStages
 import Examples.OrbitCore
+import Examples.FormalCircle
 import Examples.AtlasProbe
 import Examples.ProlongTensor
 import Examples.ProlongAction
 import Examples.ProbeLimits
+import Examples.Axes
 import Examples.MixedFamilies
 import Examples.DualTower
 import Examples.MixedPartitions
@@ -1965,6 +1967,7 @@ import Examples.DecoderSheafification
 import Examples.FiniteHigherCompletion
 import Examples.FiniteOverlap
 import Examples.HigherRefinement
+import Examples.DoubleDescent
 
 import Examples.PrincipalBibundle
 import Examples.PrincipalBibundleNoninvertible
