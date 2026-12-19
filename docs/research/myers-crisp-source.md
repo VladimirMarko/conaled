@@ -129,6 +129,35 @@ with transport after precomposition. `compute` and `twice` restrict
 the fixed computation path. These calculations do not identify separate
 choices of classifiers or extensions.
 
+## Reconstruction at a fixed first endpoint
+
+The section `CrispIdentity.Theory` constructs a new equivalence. In the
+same ambient u+1 with u-small fibers, let i include the two leaves of
+Family into Total. Write z for the diagonal substitution into the branch.
+[`BasedInduction z`](../../SquareKit/Internal/Cubical/SmoothBasedComparison.lean)
+asks for elimination into any small local motive and a vertical path
+from its value at z to the datum. The preceding based construction
+provides this rule. Extending a section on the branch along i gives
+the analogous rule at zi. Applying the rule to a path display compares
+two maps when their restrictions are joined.
+
+| Source | Direction and hypotheses | Lean observation |
+|---|---|---|
+| box-path and decode | Apply based induction to the path family from box x to the moving endpoint with the constant path as datum. Extend along i. | `Recenter.comparison` gives the branch, the extension equation and propositional computation. |
+| code-refl, encode and encode-refl | From a path to a code, starting at the box of reflexivity | `Recenter.codeLift` follows the universal path using the chosen composition. `encode` reads the reverse lift on the constant path. |
+| encode-decode and decode-encode | Compare the composites with identities at the distinguished points first | `BasedInduction.recover` applies the path motive. `inverse` uses it in both directions, with `Recenter.path_induction` on the singleton. The resulting vertical inverse retains both paths. |
+| code≃identity and flat-identity-equivalence | At the fixed first box the second endpoint is ordinary. Restrict it to a box. | [`Decoded` and `Decoded.restrict`](../../SquareKit/Internal/Cubical/SmoothBasedDecode.lean) retain transport and compare both maps and both homotopies. [`at_pair`](../../SquareKit/Internal/Cubical/SmoothFlatPreservation.lean) restricts again to any specified second section. The client `represents_at_pair` represents the resulting function internally. |
+| comparison-refl and comparison-counit | At the variable crisp endpoint compare decode of boxed reflexivity with reflexivity, then counit after decode with counit of the path | `Decoded.refl` pulls the computation path through the target square. `Decoded.counit` uses the based path motive for all ordinary Flat paths. No strict leaf computation for the reconstructed counit comparison is assumed. |
+| comparison-natural | For f over the crisp base, compare applying Flat f to the decoded path with decoding after Flat of the path action of f | [`generic_natural`](../../SquareKit/Internal/Cubical/SmoothComparisonNatural.lean) derives the map of generic endpoint contexts. `ReflexiveComparison.natural` uses both computation paths over the marked substitution. The resulting path has the whole source display as domain. |
+| flat-homotopy, flat-equivalence and flat-preserves-isEquiv | Lift the supplied homotopy on the generic leaf and extend to all ordinary Flat elements | `homotopy` uses `boxPath` from the recovered comparison. `preserve` lifts the given inverse and both specified laws. `preserve_internal` reads an internal equivalence and represents Flat of its actual function. |
+
+The [client](../../Examples/SmoothBasedDecode.lean) uses the #802 input
+via `SmoothRecenter.exchange`. The new comparison is constructed by
+induction. It carries no equality with that input. The naturality proof
+also permits separate choices at source and target. At the generic
+endpoint it concerns ordinary Flat paths, including paths away from
+the generating leaves.
+
 ## Remaining source work
 
 This fragment treats the path equations as interpreted judgments.
@@ -138,9 +167,11 @@ The based result needs assembly over the full crisp telescope of
 CrispIdentityFromFlatPaths.agda and substitution for those binders.
 In particular, compare specialization of a fixed two-argument Code
 and Family with the branch data through the chosen squares.
-CrispIdentity.agda needs encode and decode with both recoveries.
-CrispFlatPathCoherence.agda needs the reconstructed comparison, its
-counit and naturality, without identifying it with the input.
+The reconstruction is based at a crisp first endpoint. The full
+ordinary two-endpoint encode and decode and their recoveries still need
+assembly. Compare specialization of the generic counit and naturality
+paths with both endpoint substitutions, including successive changes
+of parameter, for the complete source rule.
 No BranchChart, ordinary inductive J or resizing is used. Ordinary
 Code and Truth stay at u+1 and u+2. This gives no finite slice or
 quotient comparison for #746 or #747 and no properness result for #724.
