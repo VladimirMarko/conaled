@@ -889,7 +889,7 @@ valuation. Successive and pasted assignments give the same box-path,
 recovery line and both computation lines of the fixed decoder. A
 further substitution sends the path to reflexivity. The computations
 end at the chosen reflexivity datum and the composite datum of
-encode-box-path. The two inductions and those data are still semantic.
+encode-box-path. This test uses the semantic induction applications directly.
 
 ## Open expressions for the recovery datum
 
@@ -958,11 +958,42 @@ composite for the datum. A second assignment supplies both components.
 With the square from the named decoder, the fresh application agrees with
 its encode-box-path recovery. The changed-argument test compares the
 result and square after two substitutions with the same observations
-at the pasted substitution. This bounded grammar treats encode of
-box-path, the mapped computation and encode-refl as primitive expressions
-interpreted by the chosen decoder. General congruence and transport syntax,
-the derivation of box-path as an earlier source application, and general
-abstraction over source telescopes remain open.
+at the pasted substitution.
+
+## Deriving box-path before encoding
+
+[The first input](../../SquareKit/Internal/Cubical/SmoothBoxInput.lean)
+has two contextual bodies. The motive is the path from box x to an
+endpoint over x,y,p that restricts to box x on the diagonal. The
+datum is a loop there over x. Each body may be a variable. The
+endpoint also admits box x and box y, and the loop admits reflexivity.
+[The two endpoint maps](../../SquareKit/Internal/Cubical/SmoothBoxInputValues.lean)
+have the required projection and diagonal. A loop variable needs only
+its projection to box x in the singleton path display.
+
+[The rule application](../../SquareKit/Internal/Cubical/SmoothBoxInputRun.lean)
+requires the marked family and the crisp rule. It reads the path and
+the square with its two computation sides before choosing a decoder.
+[Changing both bodies](../../SquareKit/Internal/Cubical/SmoothBoxInputChange.lean)
+preserves the three parameter maps, entire value and beta line, and
+hence the path and square.
+
+[For the second endpoint and reflexivity](../../SquareKit/Internal/Cubical/SmoothBoxInputEncode.lean)
+the inner Code square identifies the motive map, and the projection
+and constant line determine the reflexivity point. A fresh application
+therefore agrees with the specified decoder branch at the same rule.
+The transport endpoint applied to its value and beta gives the encoded
+endpoint of the next motive and its mapped computation. Reversing
+transport at the source reflexivity point supplies the other component.
+The original composition square has exactly these sides.
+
+[The client](../../Examples/SmoothBoxInput.lean) first supplies box y
+and then reflexivity. It compares both applications through the
+composite datum and restricts the first application and its mapped
+beta at typed arguments. The connection uses equalities of interpreted
+maps. The path-valued grammar above still uses names for encode of
+box-path and the two datum primitives. A general term former for
+transport or congruence is outside these two input grammars.
 
 ## Remaining source work
 
