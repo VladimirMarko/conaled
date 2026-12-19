@@ -1162,6 +1162,7 @@ import Examples.PartialSpineZip
 import Examples.SequencePrograms
 import Examples.RelationalStreams
 import Examples.RelationalZip
+import Examples.SharedProducer
 import Examples.Nested
 import Examples.CommandClock
 import Examples.CommandChange

@@ -812,8 +812,13 @@ map preserve the interpretation when decisions agree and retained values
 are related. Check productivity again after filtering. For
 [two independent producers](research/relational-zip.md), preserve the
 demand order, both residuals and the held left observation. Left-first
-zip needs productivity on both sides. Keep the named loop experimental
-and defer recursive syntax.
+zip needs productivity on both sides. For [two readers of one pure
+producer](research/shared-producer.md), the bounded sharing policy accepts
+every request exactly when the readers' pull counts differ by at most
+the buffer capacity at every prefix. Count silent ticks when the clock
+is observable. Require that bound for transparent bounded sharing.
+Otherwise keep independent evaluation or expose refusal and retry to
+the caller. Keep the named loop experimental and defer recursive syntax.
 
 For language implementation planning, see the [resource survey](research/language-resources.md).
 Try the [named packet compiler and follow its author experiments](research/language-programme/README.md).
