@@ -224,14 +224,57 @@ the section and its entire computation line by restriction. This is
 an uncurried semantic judgment. The motive parameter ranges over codes
 and carries no claim of smallness at u.
 
+## Curried induction and computation
+
+The two fields of CrispIdentityInduction in CrispIdentity.agda use
+different lists of arguments. The computation type mentions the
+particular induction term applied on the diagonal.
+
+* **Motive.** For cartesian presentations of x, y and the path,
+  [`motiveEquiv`](../../SquareKit/Internal/Cubical/SmoothIdentityProducts.lean)
+  converts a point of the bundled motive product into an ordinary
+  generalized element of the nested product over the constant context.
+  Both presentations read to the same map to the universe.
+  `motive_at` reads the nested argument at the very parameter and
+  pullbacks used in an application, recovering its restricted family.
+  `motive_pre` compares the conversions after restriction through
+  commuting maps of the three squares. The underlying
+  [product equivalence](../../SquareKit/Internal/Cubical/SmoothNestedArgument.lean)
+  also works over ordinary parameters.
+* **crisp-J.** After the type, motive and datum,
+  [`Diagonal.split`](../../SquareKit/Internal/Cubical/SmoothSplitTriple.lean)
+  separates the last two binders by factoring the pulled projection
+  through the second endpoint. [`Solution.induction`](../../SquareKit/Internal/Cubical/SmoothSolution.lean)
+  curries the chosen section over the six binders A, P, d, x, y, p.
+  Applying the two successive blocks at any generalized argument
+  recovers the chosen value in the decoder.
+* **crisp-J-refl.** `Solution.along` uses that section on the
+  diagonal and the given datum as endpoints. `Solution.reflection`
+  curries a section of this path display over A, P, d, x.
+  `Solution.beta_at` reads the entire chosen line after application.
+  [`applySix_curry` and `applyFour_curry`](../../SquareKit/Internal/Cubical/SmoothApplyNested.lean)
+  supply the two evaluation laws.
+
+The [decoder and change clients](../../Examples/SmoothIdentityProducts.lean)
+use the rule from the preceding construction. For each such rule,
+the two closed products have local operations in ambient u+1. The
+datum parameter and the two inner products over the remaining
+arguments have u-small fibers. A cartesian change of display yields
+maps independent of the choice of motive and datum. For every
+compatible application, [`Diagonal.Evaluates`](../../SquareKit/Internal/Cubical/SmoothIdentityProducts.lean)
+retains the parameter, both squares, the diagonal equation, the
+recovered arguments and both evaluation equations. The motive binder
+uses the bundled representation with the conversion above. No
+judgmental equality of these presentations is asserted.
+
 ## Remaining source work
 
 This fragment treats the path equations as interpreted judgments.
 It does not yet present general dependent binders, type substitutions,
 or arbitrary matches as syntax.
-Curry the uniform section and its computation against the same choice
-of induction for the source products in CrispIdentityFromFlatPaths.agda.
-Use that choice in the based comparison and prove substitution for those binders.
+Use the curried rule in the based comparison, including the box-path
+and encode-box-path motives. Prove substitution for these terms and
+their computation laws with the chosen induction fixed.
 Compare both clients above by specializing a single generic construction
 through the first crisp binder and the universe parameter. This requires
 the dependent Code and Family squares and the chosen induction and
