@@ -1390,8 +1390,31 @@ expressions see h twice before f, even when h moves the points.
 A second substitution supplies a box. Reflexivity can then replace
 the crisp path after identifying its endpoints. The negative test
 rejects that box of reflexivity with the two distinct variable
-names unchanged. Reading the chosen naturality induction through
-these substitutions remains open.
+names unchanged.
+
+## Naturality through typed path assignments
+
+[Apply comparison naturality](../../SquareKit/Internal/Cubical/SmoothCongNatural.lean)
+at a word of crisp functions and a free ordinary Flat argument.
+The existing induction at the interpreted map gives a line from
+mapping the decoded path to decoding the mapped argument. Its
+projection is constant at the mapped crisp pair. On a weakened box
+it restricts to the specified induction branch.
+
+[At boxed reflexivity](../../SquareKit/Internal/Cubical/SmoothCongComputation.lean)
+the computation square starts at that line and finishes at the
+path of the composition square. The sides of the latter recover
+the mapped reflexivity computation and the target computation.
+The second computation enters the composite reversed, so its
+trace runs forward along the right edge of the square.
+
+[The tests](../../Examples/SmoothCongNatural.lean) replace the
+function and argument together, supply a box, paste assignments,
+and identify endpoints. Both squares respect substitution of
+the point and function, and restrict with the line under context
+change. The two sides use a single induction at the substituted
+word. Comparing the typed application directly with specialization
+from the generic function parameter still requires work.
 
 ## Code-valued functions
 
