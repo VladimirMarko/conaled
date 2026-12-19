@@ -1199,12 +1199,36 @@ naturality line all restrict from this one choice.
 with any map between the pulled types, constructs its argument by
 transposition and reads back the restricted line and parameter.
 
+## Code-valued functions
+
+[The source function layer](../../SquareKit/Internal/Cubical/SmoothCodeFunction.lean)
+admits a variable or an abstraction over one crisp argument. The
+codomain is a Code boundary in the extension. A contextual variable
+in the body stands for its function at the fresh argument. Application
+takes a typed crisp term and produces a Code term in the context of
+the declarations instantiated at that term. The interpretation reads
+the supplied dependent sections by uncurrying and curries the body.
+At a variable this recovers the original section. Evaluation gives the
+plugged term over the substituted endpoints.
+
+Replacements on extended contexts have identity and composition.
+For [semantic substitution](../../SquareKit/Internal/Cubical/SmoothCodeFunctionChange.lean)
+use a replacement over the lift of a typed prefix substitution. Pull
+the assigned bodies through the inverse comparison of the two raw
+contexts and abstract them. Uncurrying recovers the assigned maps.
+The forward comparison preserves the argument by both projections,
+so the comparison of whole bodies gives equality on application.
+[The test](../../Examples/SmoothCodeFunction.lean) changes the domain
+from Flat B to Flat (Flat C) and replaces a function variable by
+code-refl on the box of the fresh variable. Application computes on
+the diagonal, including the result type.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
 The dependent parameter in `carry_code` is a semantic section.
-General dependent contexts and conversion, abstraction as a source
-term, general path operations, nested elimination beyond this grammar and
+General dependent contexts and conversion, abstraction beyond the one
+Code-valued binder, general path operations, nested elimination beyond this grammar and
 preservation for the remaining selected source terms are open.
 Compare the induction clients by specializing one generic construction
 through the first crisp binder and universe parameter. Track the
