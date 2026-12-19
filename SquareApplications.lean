@@ -946,6 +946,7 @@ import Examples.ChoiceFamilies
 import Examples.ChoiceTraversal
 import Applications.Stack.PeriodicRows
 import Applications.Stack.PrimitiveCalls
+import Applications.Stack.PowerProgram
 import Applications.Stack.Sampling
 import Examples.NamedChoices
 import Examples.ChoiceCertificates
@@ -1168,6 +1169,7 @@ import Examples.PacketRecognition
 import Examples.PacketWitness
 import Examples.PacketQuotient
 import Examples.PacketDiscovery
+import Examples.InverseSpecialization
 import Examples.DecoderReplay
 import Examples.PacketEdits
 import Examples.DecoderDemand
