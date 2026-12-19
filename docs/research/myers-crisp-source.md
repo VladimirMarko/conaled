@@ -1223,6 +1223,26 @@ from Flat B to Flat (Flat C) and replaces a function variable by
 code-refl on the box of the fresh variable. Application computes on
 the diagonal, including the result type.
 
+## Partial application of Code
+
+In `CrispIdentity.agda`, encode transports code-refl in the family
+`Code u`. [Curry the pair of named matches](../../SquareKit/Internal/Cubical/SmoothPartialCode.lean)
+in the ordinary function space into the local universe. At the first
+endpoint u, this gives a function term over the type of u. Its
+substitution and change of valuation equations hold before supplying
+the second argument. Evaluation on the ordinary extension gives the
+original name along the map to pairs.
+
+[Decode this evaluation](../../SquareKit/Internal/Cubical/SmoothPartialDecode.lean)
+and lift the chosen code-refl to the fiber at u. The map to pairs is
+cartesian over the first endpoint and takes the new section to the
+diagonal. Its change of based paths carries the whole path line.
+Recovery of composition identifies transport in the evaluated family
+with the inverse of the same decoder along that change.
+[The test](../../Examples/SmoothPartialCode.lean) changes the first
+argument with a free second endpoint and checks the recovery from
+decoding this transport to the original path.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
