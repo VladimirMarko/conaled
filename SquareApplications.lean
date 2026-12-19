@@ -645,6 +645,8 @@ import Compiler
 import Dependent
 import Examples.ArithmeticPipeline
 import Examples.ScaledCompiler
+import Examples.PacketScale
+import Examples.PacketTangent
 import Examples.UpdateStack
 import Examples.SecondIntegration
 import Examples.CategoryInstances
