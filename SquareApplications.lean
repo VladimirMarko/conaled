@@ -76,6 +76,7 @@ import Examples.SmoothMotiveInduction
 import Examples.SmoothBoxInput
 import Examples.SmoothNamedCoherence
 import Examples.SmoothFiberComparison
+import Examples.SmoothFiberRestriction
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch

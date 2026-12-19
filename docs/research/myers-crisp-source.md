@@ -1060,8 +1060,25 @@ computations. [The test](../../Examples/SmoothFiberComparison.lean)
 uses a single named decoder for both types, traces the two recovery
 lines and computation back through both boxes, and reads the
 naturality line and its computation at the supplied function.
-Further substitution of the function and its naturality witness
-requires tracking the chosen composite and extension.
+
+## Changing the parameter of a function
+
+[Specialize afresh](../../SquareKit/Internal/Cubical/SmoothFiberRestriction.lean)
+at the composite type name using the pasted display square. The two
+endpoint maps into the named family agree by pullback uniqueness.
+Cancel the outer squares using uniqueness of the restricted inverse
+data. This compares both maps and both recovery lines. For computation,
+the map into the original path family and the projection to the changed
+first point jointly determine the whole line.
+
+[Change the function](../../SquareKit/Internal/Cubical/SmoothFiberNatural.lean)
+by a commuting square over the parameter change. The square lifts
+through both endpoint contexts. [The example](../../Examples/SmoothFiberRestriction.lean)
+pulls the line returned by the original naturality application through
+the target square and recovers both changed composites as endpoints.
+Comparison of its branch computation and the chosen composition square
+under this change remains open. No uniqueness of ordinary extensions
+is assumed.
 
 ## Remaining source work
 

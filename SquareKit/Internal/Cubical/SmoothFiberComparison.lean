@@ -69,6 +69,18 @@ variable {Z h} (X : Fiber Z h)
 
 abbrev inductionAt := E.pre (h.app here) X.rest X.M.diagonal X.diag
 
+theorem map_point {L : Presheaf.Context.{u+1}} {G : FlatCodes.{u+1}} {O : PathCode G}
+    {R : O.InductionAt} {T : O.Decoder R} {W : Leaf T} {B : Ordinary.{u+1}} {q : B ⟶ δ L}
+    {g : B ⟶ G.total} {v : L ⟶ G.codes} {b : IsPullback g q G.family (delta v)}
+    (Y : Fiber W b) {m : A ⟶ B} {w : X.B ⟶ Y.B}
+    (e : w ≫ Y.q = X.q ≫ delta (m.app here)) (z : w ≫ Y.l = X.l ≫ m) :
+    X.x ≫ w = delta (m.app here) ≫ Y.x := by
+  apply Y.first.hom_ext
+  · rw [Category.assoc, z, ← Category.assoc, X.center, Category.assoc, Y.center]
+    exact (constantMode.adjunction.counit.naturality m).symm
+  · rw [Category.assoc, e, ← Category.assoc, X.M.point, Category.id_comp, Category.assoc,
+      Y.M.point, Category.comp_id]
+
 variable {G : FlatCodes.{u+1}} {O : PathCode G} {R : O.InductionAt} {T : O.Decoder R}
     {W : Leaf T} {B : Ordinary.{u+1}} {q : B ⟶ δ K} {g : B ⟶ G.total} {v : K ⟶ G.codes}
     {b : IsPullback g q G.family (delta v)} (Y : Fiber W b) {m : A ⟶ B} (hm : m ≫ q = p)
@@ -88,12 +100,7 @@ theorem natural :
         S.path (Flat.box (proj X.t X.ends))) := by
   intro Q small
   obtain ⟨w, e, z⟩ := lift_map X.first Y.first hm (NatTrans.congr_app hm here)
-  have j : X.x ≫ w = delta (m.app here) ≫ Y.x := by
-    apply Y.first.hom_ext
-    · rw [Category.assoc, z, ← Category.assoc, X.center, Category.assoc, Y.center]
-      exact (constantMode.adjunction.counit.naturality m).symm
-    · rw [Category.assoc, e, ← Category.assoc, X.M.point, Category.id_comp, Category.assoc,
-        Y.M.point, Category.comp_id]
+  have j := X.map_point Y e z
   obtain ⟨u, a, k, l⟩ := lift_endpoints X.M.square Y.M.square X.M.over Y.M.over X.M.left X.M.right
     Y.M.left Y.M.right e j
   obtain ⟨S, H⟩ := X.U.fixed_natural X.inductionAt (NatTrans.congr_app X.path here)
