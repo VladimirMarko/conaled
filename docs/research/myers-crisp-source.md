@@ -1180,6 +1180,25 @@ the supplied pullbacks, together with both restricted recovery lines.
 The local and ambient packages share the mapped inverse data. Their
 internal proof components have not been identified.
 
+## The generic function parameter
+
+For naturality the argument can be any crisp function. Pull both
+types back along the parameter of the function display at the point.
+[Evaluate the generic function](../../SquareKit/Internal/Cubical/SmoothFunctionInput.lean)
+on the first pullback and lift through the second. For a supplied
+argument, factor its two type presentations through the generic ones.
+Naturality of evaluation and the point counit equation give the
+commuting square with the supplied map.
+
+[Choose the composite and induction once](../../SquareKit/Internal/Cubical/SmoothFunctionNaturality.lean)
+at that generic function. The square lets us apply the same
+restriction argument as in the datum check above. In particular,
+the induction parameter, its computation square and the ordinary
+naturality line all restrict from this one choice.
+[The function test](../../Examples/SmoothFunctionInput.lean) starts
+with any map between the pulled types, constructs its argument by
+transposition and reads back the restricted line and parameter.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.

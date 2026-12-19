@@ -1,5 +1,5 @@
 import Examples.SmoothFiberRestriction
-import SquareKit.Internal.Cubical.SmoothFiberBranch
+import SquareKit.Internal.Cubical.SmoothFunctionNaturality
 
 /-! Specialize at two names, then change their shared parameter.
 Compare the ordinary line and the full computation of its branch. -/
@@ -53,14 +53,12 @@ theorem change_datum :
         B.term.parameter = σ ≫ U.branch.term.parameter ∧
         (D.line B.term.beta.traceMap).post (onTarget R.right R.ends) =
           (G.line U.branch.term.beta.traceMap).reindex (cylinderMap (delta (m.app here))) := by
-  obtain ⟨w, u, v, e, S, l, r, _, t, ⟨U⟩⟩ := Y.natural Y' hb
-  obtain ⟨i, j, y, x, p₀, p₁, j₀, j₁, a₂⟩ := C.lift_square R ha z v l r t
-  obtain ⟨T, sq, path⟩ := C.square R z v e S y x j₀ j₁ a₂
-  obtain ⟨J, hJ, d, g, o⟩ := natural_change y v (NatTrans.congr_app j₀ here) j₁ x e C.ends R.ends
-    C.right R.right X.M.over X'.M.over Y.M.over Y'.M.over C.laws R.laws U.above U.start U.finish
-  obtain ⟨B⟩ := C.branch R v e S y x a₂ T path U J hJ d g o
-  exact ⟨w, u, v, e, S, U, i, j, y, x, T, J, p₀, p₁, r, t, sq,
-    path.trans (congrArg (Line.reindex · (delta (m.app here))) U.branch.compute.2.symm), d, g, o,
-    B, B.read, B.result, B.parameter, B.square⟩
+  obtain ⟨H⟩ := Fiber.naturality hb Y Y'
+  obtain ⟨W⟩ := H.at_function C R ha z
+  exact ⟨H.w, H.u, H.v, H.e, H.datum, H.run, W.i, W.j, W.y, W.x, W.datum, W.line,
+    W.left, W.right, H.left, H.right, W.square,
+    W.path.trans (congrArg (Line.reindex · (delta (m.app here))) H.run.branch.compute.2.symm),
+    W.start, W.finish, W.restrict, W.branch, W.branch.read, W.branch.result, W.branch.parameter,
+    W.branch.square⟩
 
 end Examples.SmoothFiberSquare
