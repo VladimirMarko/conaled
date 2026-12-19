@@ -512,12 +512,57 @@ inside another box followed by the change from B to Flat C.
 crisp binder. `carry_code` also checks an ordinary parameter of the
 dependent Code family there.
 
+## Ordinary elimination with a varying motive
+
+Take a leaf inclusion i from A to B over W. Suppose i has local
+lifting and both B and A are filled over W. For a fixed motive P on B
+with values in U, let q over U be a local display. The space of
+branches over W consists of sections of q at P restricted along i.
+Its projection is filled by dependent product. Pull that projection
+back to B and use stability of lifting along filled maps. Extending
+the evaluation map gives one section depending on the branch.
+[Currying](../../SquareKit/Internal/Cubical/SmoothExtensionRule.lean)
+gives the rule, with equality on the entire space of branches.
+
+When U itself is local over the terminal object, do this on the space
+of motives with evaluation for P. Again the new projection has
+composition. The [first application](../../SquareKit/Internal/Cubical/SmoothMotiveApplication.lean)
+represents the supplied motive at the requested pullback. The
+[second](../../SquareKit/Internal/Cubical/SmoothRuleApplication.lean)
+represents the branch and evaluates the section. `Run.natural`
+compares values even when the applications use different pullback
+presentations. The parameter equations come from uniqueness of
+currying. The comparison uses the same extension rule on both sides.
+
+For [ordinary Flat elimination](../../SquareKit/Internal/Cubical/SmoothFlatElimination.lean)
+the raw and reflected projections have the required compositions.
+Use the local decoder for q. A motive is a map from the pulled-back
+Flat space to its universe, and the branch is a map from the raw
+extension into the total space over that motive at box.
+`Run.compute` gives strict computation. `specialize` and
+`paste_specialize` compare results along one and two changes of crisp
+context. These operations provide the semantics before imposing source
+syntax on the motives.
+
+For a match *into* the universe use its terminal projection for q.
+[Both matches](../../SquareKit/Internal/Cubical/SmoothEliminateCode.lean)
+use the same rule on the original type. The inner match pulls it
+back to the crisp first endpoint. The outer match takes the ordinary
+second endpoint as a parameter, with that inner result as branch.
+The [decoder example](../../Examples/SmoothNamedCode.lean) feeds
+their chosen names into induction. The
+[open example](../../Examples/SmoothOpenCode.lean) retains these
+applications alongside code-refl. For a term-valued use,
+`dependent_term` takes a section of the inner match as branch.
+It produces a section of Code on pairs whose restriction along
+the first box is the image of that branch under the outer unit.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
 The dependent parameter in `carry_code` is a semantic section.
 General dependent contexts and conversion, abstraction as a source
-term, arbitrary motives and branches of Flat elimination and
+term, syntax for varying motives and branches of Flat elimination and
 preservation for the remaining selected source terms are open.
 Compare the induction clients by specializing one generic construction
 through the first crisp binder and universe parameter. Track the

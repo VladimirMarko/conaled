@@ -114,7 +114,8 @@ universe u
 variable (F : FlatCodes.{u+1})
 
 theorem from_decoder (s : SmallFibers.{u+1,u} F.family) :
-    ∃ N : PathCode F, Nonempty (Reflexivity N) := by
+    ∃ N : PathCode F, Flat.ByElimination N.h N.branch N.code ∧
+        Nonempty (Reflexivity N) := by
   let h := IsPullback.of_hasPullback F.family (delta (F.family.app here))
   let q := pullback.snd F.family (delta (F.family.app here))
   have a : IsPullback (pullback.fst F.family (delta (F.family.app here))) q F.family
@@ -122,9 +123,9 @@ theorem from_decoder (s : SmallFibers.{u+1,u} F.family) :
     erw [Flat.eval_constant, Category.comp_id]
     exact h
   obtain ⟨x, b, w, M⟩ := Triple.generic a (IsPullback.of_hasPullback q (delta (q.app here)))
-  obtain ⟨N, _, _, _, _, _, _, z, _, _, _, _, over, _, computes⟩ :=
+  obtain ⟨N, W, _, _, _, _, _, _, z, _, _, _, _, over, _, computes⟩ :=
     SmoothNamedCode.diagonal_decode F.operations s h w M
-  exact ⟨⟨s, _, _, _, _, x, h, w, _, _, b, M, N⟩, ⟨⟨z, over, computes⟩⟩⟩
+  exact ⟨⟨s, _, _, _, _, x, h, w, _, _, b, M, N⟩, W, ⟨⟨z, over, computes⟩⟩⟩
 
 variable {K : SquareKit.Cubical.Presheaf.Context.{u+1}} {X : Ordinary.{u+1}}
     (ρ : X ⟶ δ K) (D : Unit → (K ⟶ F.codes)) (η : Env F ρ D finish)
@@ -145,7 +146,8 @@ theorem term_at_diagonal (N : PathCode F) (R : Reflexivity N) :
   exact (R.named ρ D η (boxed diagonal)).trans
     (congrArg (· ≫ N.code.outerCode.code) (same_pair F ρ D η).symm)
 
-theorem actual : ∃ N : PathCode flatCodes.{u}, Nonempty (Reflexivity N) :=
+theorem actual : ∃ N : PathCode flatCodes.{u},
+    Flat.ByElimination N.h N.branch N.code ∧ Nonempty (Reflexivity N) :=
   from_decoder _ Types.small
 end Examples.SmoothOpenCode
 

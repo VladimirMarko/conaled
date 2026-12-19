@@ -905,3 +905,29 @@ Use `rows.all fun x => decide (P x)` for the intended bounded traversal.
 The same logical certificate now runs on 64 rows in a space with
 4 × 64^64 elements. Inspect the implicit arguments even when the
 small example and the proof both pass.
+
+## Specializing a rule over two dependent products (#803)
+
+The [extension rule](../../SquareKit/Internal/Cubical/SmoothExtensionRule.lean)
+first abstracts over branches and then over motives. Initially
+`SectionSpace.Universal i p q` was an abbreviation for the inner
+`ExtensionRule` at the generic motive. Applying it to a branch means
+forming an `Application` at two pullback squares which themselves
+depend on the supplied motive parameter. A first attempt to retain
+both applications in a structure for the nested Code matches timed
+out at `whnf` at 200,000 heartbeats. Recording their existence
+propositionally passed but specialization remained expensive.
+
+Keep the inner rule as a single field `extension` of `Universal`.
+Project it in the [definition and construction of a run](../../SquareKit/Internal/Cubical/SmoothMotiveApplication.lean).
+The [change of base](../../SquareKit/Internal/Cubical/SmoothFlatElimination.lean)
+and [two matches](../../SquareKit/Internal/Cubical/SmoothEliminateCode.lean)
+still take one rule and use it at different parameter squares.
+
+In successive focused builds of `Examples.SmoothOpenCode` on dalco
+with Lean 4.35.0, Lake reported 74 s and 77 s for those last two
+modules with the abbreviation, then 2.2 s each with the structure.
+The builds used the default proof limits. In a separate profiling
+run of the first slow module, Lean reported 72.1 s for type checking
+and 9.05 s for elaboration. These are local observations. The
+experiment does not isolate a particular kernel reduction.
