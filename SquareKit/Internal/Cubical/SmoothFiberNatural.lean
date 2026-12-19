@@ -47,6 +47,20 @@ variable {F : FlatCodes.{u+1}} {N : PathCode F} {E : N.InductionAt} {D : N.Decod
     (d : H.atEnd false = Y.U.decode ≫ mapBoxPath v e)
     (g : H.atEnd true = mapPathBox v e ≫ Y'.U.decode)
 
+include ha z l r t v in
+theorem lift_square :
+    ∃ (i : X.B ⟶ X'.B) (j : X.C ⟶ X'.C) (_ : j ≫ X'.t = X.t ≫ delta (i.app here))
+      (_ : ∀ n, X.ends n ≫ j = delta (i.app here) ≫ X'.ends n),
+      i ≫ X'.l = X.l ≫ a ∧ j ≫ X'.j = X.j ≫ i ∧ i ≫ R.i = C.i ≫ w ∧ j ≫ R.u = C.u ≫ u ∧
+      X.x ≫ i = delta (a.app here) ≫ X'.x := by
+  obtain ⟨i, a₀, a₁⟩ := lift_map X.first X'.first ha (NatTrans.congr_app ha here)
+  have a₂ := X.map_point X' a₀ a₁
+  obtain ⟨j, y, x, b₁⟩ := lift_endpoints X.M.square X'.M.square X.M.over X'.M.over X.M.left X.M.right
+    X'.M.left X'.M.right a₀ a₂
+  have j₀ := commute Y'.first z a₀ R.first.w C.first.w l a₁ R.lift C.lift r
+  have j₁ := commute Y'.M.square j₀ y R.right.w C.right.w v b₁ R.second C.second t
+  exact ⟨i, j, y, x, a₁, b₁, j₀, j₁, a₂⟩
+
 include ha z l r t o d g in
 theorem natural :
     ∃ (i : X.B ⟶ X'.B) (j : X.C ⟶ X'.C) (y : j ≫ X'.t = X.t ≫ delta (i.app here))
@@ -56,12 +70,7 @@ theorem natural :
       J.Above (Flat.target X'.t X'.ends) (Line.const (source X.t X.ends ≫ delta (i.app here))) ∧
       J.atEnd false = X.U.decode ≫ mapBoxPath y x ∧ J.atEnd true = mapPathBox y x ≫ X'.U.decode ∧
       J.post (onTarget R.right R.ends) = H.reindex (onSource C.right C.ends X.M.over Y.M.over) := by
-  obtain ⟨i, a₀, a₁⟩ := lift_map X.first X'.first ha (NatTrans.congr_app ha here)
-  have a₂ := X.map_point X' a₀ a₁
-  obtain ⟨j, y, x, b₁⟩ := lift_endpoints X.M.square X'.M.square X.M.over X'.M.over X.M.left X.M.right
-    X'.M.left X'.M.right a₀ a₂
-  have j₀ := commute Y'.first z a₀ R.first.w C.first.w l a₁ R.lift C.lift r
-  have j₁ := commute Y'.M.square j₀ y R.right.w C.right.w v b₁ R.second C.second t
+  obtain ⟨i, j, y, x, a₁, b₁, j₀, j₁, _⟩ := C.lift_square R ha z v l r t
   obtain ⟨J, hJ⟩ := natural_change y v (NatTrans.congr_app j₀ here) j₁ x e C.ends R.ends
     C.right R.right X.M.over X'.M.over Y.M.over Y'.M.over C.laws R.laws o d g
   exact ⟨i, j, y, x, J, a₁, b₁, j₀, j₁, hJ⟩

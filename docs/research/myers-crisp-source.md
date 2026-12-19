@@ -1076,9 +1076,22 @@ by a commuting square over the parameter change. The square lifts
 through both endpoint contexts. [The example](../../Examples/SmoothFiberRestriction.lean)
 pulls the line returned by the original naturality application through
 the target square and recovers both changed composites as endpoints.
-Comparison of its branch computation and the chosen composition square
-under this change remains open. No uniqueness of ordinary extensions
-is assumed.
+
+The [composition square](../../SquareKit/Internal/Cubical/SmoothCompositePull.lean)
+lifts with the two specified sides. Pull the line over the cylinder
+through the target square. Its restriction at the top is constant
+by the two pullback projections. The opposite edge gives the changed
+composite. [For naturality](../../SquareKit/Internal/Cubical/SmoothFiberSquare.lean),
+the source side commutes by the square of maps on boxed paths.
+The other side uses the function square on the first argument
+and reverses the changed target computation.
+
+[The datum check](../../Examples/SmoothFiberSquare.lean) uses the
+same endpoint maps for this square and the naturality line. The
+changed composite projects to the datum read at the final endpoint
+of the original induction computation. Comparing the whole branch
+computation under this change remains open. No uniqueness of ordinary
+extensions is assumed.
 
 ## Remaining source work
 
