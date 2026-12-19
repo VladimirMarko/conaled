@@ -121,7 +121,7 @@ cost of list operations.
 
 Run `bash experiments/expressions/restore/replay.sh` in the project
 shell. It emits ordinary Lean, checks explicit replay and matches
-243 entries against the independently read source. Its temporary
+261 entries against the independently read source. Its temporary
 directory holds separate logs for the host proofs and compiler checks.
 This exercises a particular source and the host reader. The
 mathematical proofs quantify over models and requests as stated above.
@@ -132,5 +132,5 @@ proofs. The [author assessment](author.md) proposed testing the same
 source argument on both theories. The [alternatives assessment](alternatives.md)
 suggested the pair presentation. All three completed. Keep recovery
 available as a library construction alongside direct installation.
-The next useful comparison is how much source evidence a library
-can reuse when two independent equations must hold at once.
+The [combined construction](combined.md) tests how much of that
+argument survives when the unit and involution laws must hold together.

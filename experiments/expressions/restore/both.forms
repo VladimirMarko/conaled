@@ -1,0 +1,68 @@
+(def unitPair ((A Small) (f (Op A)) (d (Ops Letter profile A))) Truth
+  (all ((x A) (side Letter))
+    (Equal A (byBit A side (f (emptyAt A d) x) (f x (emptyAt A d))) x)))
+(def Joint () Large (Relative unitPair inverseTag))
+(def Layer ((A Small)) Small (Flag (PlusOne A)))
+(def injectOld ((A Small) (x A)) (Layer A) (plain (PlusOne A) (older A x)))
+(def inspect ((A Small) (d (Ops Letter profile A))) (Map (Layer A) (PlusOne A))
+  (lowerFlag (PlusOne A) (liftedOps A d)))
+(def forgetBoth ((A Small) (d (Ops Letter profile A)) (x (Layer A))) A
+  (restore A d (inspect A d x)))
+(def jointOp ((A Small) (f (Op A)) (d (Ops Letter profile A)) (x (Layer A)) (y (Layer A))) (Layer A)
+  (extendBy A (Layer A) y
+    (fn ((v A)) (extendBy A (Layer A) x
+      (fn ((w A)) (injectOld A (f v w))) (inspect A d y)))
+    (inspect A d x)))
+(def jointOps ((A Small) (d (Ops Letter profile A))) (Ops Letter profile (Layer A))
+  (flagged (PlusOne A) (liftedOps A d) (latest A)))
+(def jointBody ((A Small) (d (Ops Letter profile A)) (b (Endo A)) (x (Layer A))) (Layer A)
+  (injectOld A (b (forgetBoth A d x))))
+(def firstJoint () Joint
+  (fn ((A Small) (f (Op A)) (d (Ops Letter profile A)) (units (unitPair A f d))
+       (twiceLaw (inverseTag A f d)) (s A) (b (Endo A)))
+    (b (f (emptyAt A d) (act A d (act A d s))))))
+(def secondJoint () Joint
+  (fn ((A Small) (f (Op A)) (d (Ops Letter profile A)) (units (unitPair A f d))
+       (twiceLaw (inverseTag A f d)) (s A) (b (Endo A)))
+    (b (f (act A d (emptyAt A d)) (f (act A d (act A d s)) (emptyAt A d))))))
+(def firstDirect () C (applyBody Letter profile ready))
+(def secondDirect () C
+  (applyBody Letter profile (glueC
+    (invoke Letter profile blue (fn ((i (Index one))) (invoke Letter profile red
+      (noCases (fn ((j (Index nilIndex))) C))))) ready)))
+(prove jointTag ((A Small) (f (Op A)) (d (Ops Letter profile A)))
+  (inverseTag (Layer A) (jointOp A f d) (jointOps A d))
+  (toggles (PlusOne A) (unital A f) (liftedOps A d) (latest A)))
+(prove firstFit () (Fits unitPair inverseTag firstJoint firstDirect)
+  (fn ((A Small) (f (Op A)) (d (Ops Letter profile A)) (units (unitPair A f d))
+       (twiceLaw (inverseTag A f d)) (s A) (b (Endo A)))
+    (congruence A A b (f (emptyAt A d) (act A d (act A d s))) s
+      (chain A (f (emptyAt A d) (act A d (act A d s))) (act A d (act A d s)) s
+        (units (act A d (act A d s)) red) (twiceLaw s)))))
+(prove doubled ((A Small) (B Small) (d (Ops Letter profile A)) (e (Ops Letter profile B))
+    (k (Map A B)) (hd (Preserves Letter profile A B d e k)) (s A))
+  (Equal B (k (act A d (act A d s))) (act B e (act B e (k s))))
+  (carries A B d e k hd (act A d s) (act B e (k s))
+    (carries A B d e k hd s (k s) (same B (k s)))))
+(def PointMap () Truth
+  (all ((A Small) (B Small) (d (Ops Letter profile A)) (e (Ops Letter profile B))
+    (k (Map A B)) (hd (Preserves Letter profile A B d e k)))
+    (Equal B (k (emptyAt A d)) (emptyAt B e))))
+(prove firstLaw ((carriesPoint PointMap)) (RespectsRules unitPair inverseTag firstJoint)
+  (fn ((A Small) (B Small) (f (Op A)) (d (Ops Letter profile A)) (g (Op B)) (e (Ops Letter profile B))
+       (p (unitPair A f d)) (q (inverseTag A f d)) (r (unitPair B g e)) (w (inverseTag B g e))
+       (s A) (b (Endo A)) (c (Endo B)) (k (Map A B)) (hf (KeepsOp A B f g k))
+       (hd (Preserves Letter profile A B d e k)) (hb (KeepsBody A B b c k)))
+    (chain B (k (b (f (emptyAt A d) (act A d (act A d s)))))
+      (c (k (f (emptyAt A d) (act A d (act A d s)))))
+      (c (g (emptyAt B e) (act B e (act B e (k s)))))
+      (hb (f (emptyAt A d) (act A d (act A d s))))
+      (congruence B B c (k (f (emptyAt A d) (act A d (act A d s))))
+        (g (emptyAt B e) (act B e (act B e (k s))))
+        (chain B (k (f (emptyAt A d) (act A d (act A d s))))
+          (g (k (emptyAt A d)) (k (act A d (act A d s))))
+          (g (emptyAt B e) (act B e (act B e (k s))))
+          (hf (emptyAt A d) (act A d (act A d s)))
+          (congruence2 B g (k (emptyAt A d)) (k (act A d (act A d s)))
+            (emptyAt B e) (act B e (act B e (k s)))
+            (carriesPoint A B d e k hd) (doubled A B d e k hd s)))))))

@@ -7,9 +7,9 @@ echo "Evidence in $out"
 mkdir "$out/support" "$out/project"
 cp "$d/../correspondence"/{Source,Reader}.lean "$old/Check.lean" "$out/support/"
 cp "$old"/{Arity,Bridge,Lower}.lean "$d/../relative"/{Install,Normalize}.lean \
-  "$d/../rules"/{Transfer,Derive}.lean "$d"/{Extension,Swap,TurnClass,Reverse}.lean "$out/project/"
+  "$d/../rules"/{Transfer,Derive}.lean "$d"/{Extension,Swap,TurnClass,Reverse,Combined}.lean "$out/project/"
 cat "$old/author.forms" "$d/../relative/laws.forms" "$d/../rules/lib.forms" \
-  "$d"/{square,turn,lift,client}.forms >"$out/request.forms"
+  "$d"/{square,turn,lift,client,both}.forms >"$out/request.forms"
 lake build Examples.ExpressionLibrary Applications.Stack.PrimitiveCalls \
   SquareKit.FirstOrderRepresentation SquareKit.FirstOrderRelative \
   SquareKit.Internal.GraphArtifactEquality >"$out/build.log" 2>&1 || { tail -18 "$out/build.log"; exit 1; }
@@ -29,7 +29,7 @@ for m in Source Reader Check; do compile "$m"; done
 lean -j1 -EhasSorry --run Check.lean "$out/project" "$out/request.forms"
 cd "$out/project"
 export LEAN_PATH="$PWD:$LEAN_PATH"
-for m in Arity Bridge Lower Install Normalize Transfer Derive Extension Swap TurnClass Reverse; do
+for m in Arity Bridge Lower Install Normalize Transfer Derive Extension Swap TurnClass Reverse Combined; do
   compile "$m"
 done
 RUN

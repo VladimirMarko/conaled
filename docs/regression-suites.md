@@ -519,7 +519,8 @@ run `bash experiments/expressions/universe/replay.sh` after changing level
 selection, core symbol substitution or the shared term reader.
 For [extension and restoration](research/language-programme/restore/README.md#replay),
 run `bash experiments/expressions/restore/replay.sh` after changing the
-flag or pair construction, the rule library or scoped lowering.
+flag, pair or combined unit and involution construction, the rule library
+or scoped lowering.
 For [equation completeness and selected proofs](research/language-programme/projects/derivation.md),
 run `bash experiments/expressions/derivation/replay.sh` after changes to
 the completion or its certificate clients. It includes the relative and
