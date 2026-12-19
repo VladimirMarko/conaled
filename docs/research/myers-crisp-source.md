@@ -1089,9 +1089,27 @@ and reverses the changed target computation.
 [The datum check](../../Examples/SmoothFiberSquare.lean) uses the
 same endpoint maps for this square and the naturality line. The
 changed composite projects to the datum read at the final endpoint
-of the original induction computation. Comparing the whole branch
-computation under this change remains open. No uniqueness of ordinary
-extensions is assumed.
+of the original induction computation.
+
+## Reapplying the naturality branch
+
+[Reapply a path-valued rule](../../SquareKit/Internal/Cubical/SmoothPathReapply.lean)
+in a changed family of paths. Use the display square to transport the
+original classification. Lift the datum along the map of path families.
+The two pullback projections identify its reading with the given
+changed line. The same argument identifies the reading of the new
+value. The parameter, first point, path argument and whole computation
+are compared by specialization of the original rule.
+
+[For naturality](../../SquareKit/Internal/Cubical/SmoothFiberBranch.lean)
+the based path square comes from the source endpoint change.
+The changed datum is the composite from the lifted composition square.
+The changed value reads as the restriction of the changed naturality
+line at the box. The [same test](../../Examples/SmoothFiberSquare.lean)
+reads the entire induction computation over the cylinder. This uses
+the chosen ordinary extension pulled back along the function square.
+No uniqueness of ordinary extensions or equality between independent
+classifications is assumed.
 
 ## Remaining source work
 
