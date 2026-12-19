@@ -381,12 +381,43 @@ naturality in the given map of types. Stability of the whole choice
 of Code and rule interpretation under arbitrary type substitutions
 remains separate.
 
+## Homotopies at the fixed branch
+
+For `flat-homotopy` in `CrispIdentity.agda`, take a vertical line
+from f to g. At the generic point of the domain, [pull the
+line](../../SquareKit/Internal/Cubical/SmoothFixedHomotopy.lean)
+through the target's first endpoint square along f. In that family
+the start is the marked point. [The second endpoint
+square](../../SquareKit/Internal/Cubical/SmoothMarkedArgument.lean)
+now supplies a path argument z. Projecting its evaluated line through
+the two squares recovers the entire supplied line at the generic
+point. Evaluate the fixed box-path branch at z and extend over Flat.
+The extension goes from flat-map f to flat-map g and its leaf
+restriction is the chosen branch in target coordinates.
+
+[`Crisp.Action`](../../SquareKit/Internal/Cubical/SmoothFixedAction.lean)
+retains that rule, Code and branch for multiple uses at a given type.
+The [client](../../Examples/SmoothFixedAction.lean) obtains the
+action from the comparison with both specified recoveries and
+the restricted computation used for counit and naturality.
+
+* With a specified vertical inverse, `preserve` maps the forward and
+  inverse functions and lifts the supplied left and right homotopies.
+  `Acts` identifies each leaf restriction and the original path used
+  there.
+* For `flat-preserves-isEquiv`, `preserve_isEquiv` takes an internal
+  equivalence representing the specified f. It reads inverse data
+  from the contractible fibers and represents flat-map f internally.
+* For `flat-equivalence`, `preserve_internal` first reads the function.
+  `EquivalenceSpace.Represents` identifies the function. The inverse
+  and homotopies are exhibited alongside the internal terms. This
+  statement does not equate independently chosen inverse witnesses.
+
 ## Remaining source work
 
 This fragment treats the path equations as interpreted judgments.
 It does not yet present general dependent binders, type substitutions,
 or arbitrary matches as syntax.
-Use the fixed branch for homotopies and preservation of equivalences.
 Prove substitution through changes of the
 target and both matches with the chosen induction fixed.
 Compare both clients above by specializing a single generic construction

@@ -57,6 +57,7 @@ import Examples.SmoothIdentityProducts
 import Examples.SmoothFixedDecode
 import Examples.SmoothFixedRecovery
 import Examples.SmoothFixedCoherence
+import Examples.SmoothFixedAction
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch
