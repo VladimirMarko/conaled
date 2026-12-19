@@ -86,6 +86,38 @@ at the generic point and applies the second counit law to an ordinary
 variable. The map is a semantic parameter. The term grammar still
 has three types.
 
+## Substituting crisp functions and mapped terms
+
+[Mapped terms](../../SquareKit/Internal/Cubical/SmoothMapWord.lean)
+give each vertex its own three types and two zones. Arrows are crisp
+functions between the underlying types. An application acts either
+on the underlying argument or under Flat. A substitution uses a functor
+on the vertices and arrows, and replaces each variable by a term at
+the resulting vertex, in its original zone. These images can include
+further mapped terms.
+
+[Interpret the arrows](../../SquareKit/Internal/Cubical/SmoothMapTerm.lean)
+over δK before supplying the ordinary context. Term substitution
+precomposes the interpreting functor and evaluates the images of
+variables. The original expressions embed with the same substitutions
+and interpretations at each vertex.
+
+[Composition](../../SquareKit/Internal/Cubical/SmoothMapLaw.lean) compares
+mapping a composite with two successive applications. The constant
+line uses the equality of these evaluations. Counit naturality uses
+the chosen extension above. Both lines survive joint substitution
+with the induced interpretation. The ordinary and crisp coordinates
+can also change along a commuting square. This uses fixed displays
+and operations throughout, without comparing fresh choices of exit
+or naturality across different presentations.
+
+[The example](../../Examples/SmoothMapTerm.lean) uses Mathlib's free
+category on typed function variables. Replace f and g by composites,
+and map the free ordinary input by another variable. Next send both
+extra loops to identities and supply a weakened box. The entire
+naturality line computes to reflexivity there. The composition test
+keeps the fiber bounds 0, 2 and 1 in ambient 3.
+
 ## The uniform Flat–Path input
 
 `CrispIdentityFromFlatPaths.FlatPathEquivalences` binds a crisp code
