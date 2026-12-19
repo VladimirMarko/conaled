@@ -1441,6 +1441,27 @@ context maps come from the original application by composition.
 The chosen composition square projects to the generic square
 along the cylinder of the first point map.
 
+## Applying Flat to a crisp homotopy
+
+For `flat-homotopy` in `CrispIdentity.agda`, interpret the supplied
+crisp homotopy between parallel function words as a vertical line
+over the crisp base. The [lift](../../SquareKit/Internal/Cubical/SmoothCongHomotopy.lean)
+uses the comparison at the target. Its source may be a different
+type. Retain the argument of the decoder chosen in the lift.
+
+[At an ordinary input](../../SquareKit/Internal/Cubical/SmoothHomotopyApplication.lean)
+the line joins the applications of the two mapped functions.
+At a weakened box of a crisp term x the line computes by decoding
+the boxed argument. Both projections of that argument give the
+interpreted endpoint pair at x by pullback uniqueness. Evaluating
+the underlying path recovers the entire supplied homotopy at x.
+
+[The client](../../Examples/SmoothCongHomotopy.lean) compares f
+and h ≫ f, moves x by h and substitutes into both words and the
+input. The same lift supplies the line and argument under replacement
+and change of context. This takes the homotopy as a premise and
+does not compare independently chosen lifts.
+
 ## Code-valued functions
 
 [The source function layer](../../SquareKit/Internal/Cubical/SmoothCodeFunction.lean)

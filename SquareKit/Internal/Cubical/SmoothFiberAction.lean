@@ -15,10 +15,14 @@ variable {F : FlatCodes.{u+1}} {N : PathCode F} {E : N.InductionAt} {D : N.Decod
     {s : K ⟶ F.codes} {f : A ⟶ F.total} {h : IsPullback f p F.family (delta s)}
     (X : Fiber Z h)
 
-def boxed (z : δ (A.obj here) ⟶ paths X.t X.ends) :=
+variable {T : Ordinary.{u+1}} {t : T ⟶ δ K}
+
+variable {L₀ : Presheaf.Context.{u+1}}
+
+def boxed (z : δ (L₀) ⟶ paths X.t X.ends) :=
   (Vertical.eval (introMap (proj X.t X.ends) z ≫ X.U.decode)).post (Flat.change X.M.square)
 
-theorem boxed_change (z : δ (A.obj here) ⟶ paths X.t X.ends) :
+theorem boxed_change (z : δ (L₀) ⟶ paths X.t X.ends) :
     (X.boxed z).post (Flat.change X.left) =
       (Vertical.eval (introMap (proj N.t N.ends) (z ≫ pathMap X.right.w X.atEnd) ≫ Z.U.decode)).post
         (Flat.change N.marked.square) := by
@@ -38,9 +42,9 @@ theorem boxed_change (z : δ (A.obj here) ⟶ paths X.t X.ends) :
       ((pathMap_eval (Flat.square X.right).w (change_ends X.right X.atEnd) y).symm.trans
         (congrArg Vertical.eval e)))
 
-variable {m n : A ⟶ A} (hm : m ≫ p = p) (hn : n ≫ p = p)
+variable {m n : T ⟶ A} (hm : m ≫ p = t) (hn : n ≫ p = t)
 
-theorem boxed_laws (U : Line (δ (A.obj here)) X.B) (z : δ (A.obj here) ⟶ paths X.t X.ends)
+theorem boxed_laws (U : Line (δ (T.obj here)) X.B) (z : δ (T.obj here) ⟶ paths X.t X.ends)
     (w : U.Above X.q (Line.const (raw.map m))) (l : U.atEnd false = raw.map m ≫ X.x)
     (e : z ≫ proj X.t X.ends = raw.map (U.atEnd true)) :
     (X.boxed z).Above (Flat.display X.q) (Line.const (delta (m.app here))) ∧
@@ -72,16 +76,19 @@ theorem boxed_laws (U : Line (δ (A.obj here)) X.B) (z : δ (A.obj here) ⟶ pat
       exact raw_eval (U.atEnd true)
   exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ Flat.box X.q) (congrArg raw.map h))
 
-def Acts (m : A ⟶ A) (L : Line A A) (H : Line (Flat.space p) (Flat.space p)) : Prop :=
-  ∃ (U : Line (δ (A.obj here)) X.B) (z : δ (A.obj here) ⟶ paths X.t X.ends),
-    U.post X.l = L.reindex (Flat.eval A) ∧ U.Above X.q (Line.const (raw.map m)) ∧
+def ActsAt (t : T ⟶ δ K) (m : T ⟶ A) (L : Line T A) (H : Line (Flat.space t) (Flat.space p)) : Prop :=
+  ∃ (U : Line (δ (T.obj here)) X.B) (z : δ (T.obj here) ⟶ paths X.t X.ends),
+    U.post X.l = L.reindex (Flat.eval T) ∧ U.Above X.q (Line.const (raw.map m)) ∧
     U.atEnd false = raw.map m ≫ X.x ∧ z ≫ proj X.t X.ends = raw.map (U.atEnd true) ∧
-    (Vertical.eval z).post X.j = U ∧ H.reindex (Flat.box p) = (X.boxed z).post (Flat.change X.first)
+    (Vertical.eval z).post X.j = U ∧ H.reindex (Flat.box t) = (X.boxed z).post (Flat.change X.first)
 
-theorem lift_line (L : Line A A) (o : L.Above p (Line.const p))
+abbrev Acts (m : A ⟶ A) (L : Line A A) (H : Line (Flat.space p) (Flat.space p)) : Prop :=
+  X.ActsAt p m L H
+
+theorem lift_line (L : Line T A) (o : L.Above p (Line.const t))
     (l : L.atEnd false = m) (r : L.atEnd true = n) :
-    ∃ H : Line (Flat.space p) (Flat.space p), H.Above (Flat.display p) (Line.const (Flat.display p)) ∧
-      H.atEnd false = mapped hm ∧ H.atEnd true = mapped hn ∧ X.Acts m L H := by
+    ∃ H : Line (Flat.space t) (Flat.space p), H.Above (Flat.display p) (Line.const (Flat.display t)) ∧
+      H.atEnd false = mapped hm ∧ H.atEnd true = mapped hn ∧ X.ActsAt t m L H := by
   obtain ⟨H, U, z, a, b, c, d⟩ := homotopy_by X.first X.center X.M (F.operations.pull h) hm hn L o l r
     X.boxed X.boxed_laws
   exact ⟨H, a, b, c, U, z, d⟩
