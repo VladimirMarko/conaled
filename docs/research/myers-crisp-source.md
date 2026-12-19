@@ -1037,9 +1037,31 @@ naturality, lift a map of total families over a map of type parameters
 through both endpoint contexts. Compose the mapped computation with
 the reverse of the target computation at the changed first argument.
 Both lines restrict on the box to the corresponding induction terms.
-This covers maps on the supplied total families. Specializing to an
-arbitrary function between two fibers still requires comparison with
-the decoder after changing the type name.
+This covers maps on the supplied total families.
+
+## Functions between two fibers
+
+For two type names over the same crisp parameter, take their actual
+pullbacks of the universal display. The function may be any map
+between these displays over the parameter. No extension to the
+universal family is needed.
+
+[Pull the comparison](../../SquareKit/Internal/Cubical/SmoothComparisonPull.lean)
+through the changed endpoint square. The constant line at the first
+box gives the new reflexivity witness. The original computation lifts
+between the resulting endpoints by the path pullback. Both inverse
+homotopies lift through their respective squares.
+
+[Specialize the rule](../../SquareKit/Internal/Cubical/SmoothFiberComparison.lean)
+with the first point and based path pullbacks determined by the type
+name. This supplies based induction at the new diagonal. Apply this
+specialized rule to the composite formed from the two lifted
+computations. [The test](../../Examples/SmoothFiberComparison.lean)
+uses a single named decoder for both types, traces the two recovery
+lines and computation back through both boxes, and reads the
+naturality line and its computation at the supplied function.
+Further substitution of the function and its naturality witness
+requires tracking the chosen composite and extension.
 
 ## Remaining source work
 

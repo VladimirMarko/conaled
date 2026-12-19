@@ -11,19 +11,6 @@ namespace SquareKit.Cubical.SmoothModes
 open CategoryTheory Limits IndexedTree Points StageFilling Vertical Mixed Flat Recenter
 universe u
 
-theorem VerticalInverse.Restricts.trans
-    {A B W X Y V S T U : Ordinary.{u}} {p : A ⟶ W} {q : B ⟶ W} {r : X ⟶ V} {s : Y ⟶ V}
-    {i : S ⟶ U} {j : T ⟶ U} {f : A ⟶ B} {g : X ⟶ Y} {h : S ⟶ T}
-    {v : VerticalInverse p q f} {w : VerticalInverse r s g} {z : VerticalInverse i j h}
-    {a : X ⟶ A} {b : Y ⟶ B} {c : S ⟶ X} {d : T ⟶ Y}
-    (l : v.Restricts w a b) (k : w.Restricts z c d) :
-    v.Restricts z (c ≫ a) (d ≫ b) := by
-  constructor
-  · rw [← Category.assoc, k.forward, Category.assoc, l.forward, Category.assoc]
-  · rw [← Category.assoc, k.backward, Category.assoc, l.backward, Category.assoc]
-  · exact (congrArg (Line.post · a) k.left).trans (congrArg (Line.reindex · c) l.left)
-  · exact (congrArg (Line.post · b) k.right).trans (congrArg (Line.reindex · d) l.right)
-
 namespace Crisp.Syntax.PathCode
 variable {F : FlatCodes.{u+1}} {N : PathCode F} {E : N.InductionAt} (D : N.Decoder E)
 
@@ -41,7 +28,7 @@ theorem at_boxes :
       (Flat.box N.q ≫ N.code.first) ∧
     D.laws.Restricts Z.U.laws (N.code.innerCode.unit ≫ N.code.outerCode.unit) (Z.n ≫ D.along) ∧
     Z.H.post (Z.n ≫ D.along) = D.branch.beta.post D.along :=
-  ⟨Z.square.paste_horiz D.square, D.restricts.trans Z.laws,
+  ⟨Z.square.paste_horiz D.square, D.restricts.paste Z.laws,
     congrArg (Line.post · D.along) Z.compute⟩
 
 variable {G : FlatCodes.{u+1}} {M : PathCode G} {I : M.InductionAt} {J : M.Decoder I}
