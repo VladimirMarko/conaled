@@ -4,6 +4,7 @@ import Examples.ProlongGroupoid
 import Examples.VerticalStack
 import Examples.Velocity
 import Examples.SourceLifts
+import Examples.CircleDescent
 import Examples.VerticalFamilies
 import Examples.TangentStages
 import Examples.OrbitCore
