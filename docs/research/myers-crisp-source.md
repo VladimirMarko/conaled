@@ -1266,6 +1266,36 @@ computation at a free ordinary endpoint and checks the center of
 the internal equivalence. The center contains the encoder and the
 line from the new induction.
 
+## Substituting ordinary paths and codes
+
+[One grammar](../../SquareKit/Internal/Cubical/SmoothOrdinaryTerm.lean)
+admits ordinary variables and reflexivity in two sorts over a common
+pair of ordinary Flat endpoints. Encode and decode switch sorts and
+can nest. An assignment supplies a term for each variable in both
+sorts, checking both endpoints after prefix substitution. The older
+Code terms embed, with substitution for assignments agreeing on
+their images. This layer has no rule promoting an ordinary path to
+a crisp argument.
+
+[Interpret both sorts](../../SquareKit/Internal/Cubical/SmoothOrdinaryEvaluation.lean)
+at the same named decoder and ordinary induction. Code-refl uses the
+decoder's section. Ordinary reflexivity uses the point of the induction.
+Encode and decode act by the two maps. For an ordinary path term,
+[lift its evaluation](../../SquareKit/Internal/Cubical/SmoothOrdinaryTransport.lean)
+through the change of based paths for its own first endpoint. The
+second endpoint supplies the other projection of the lift. This
+recovers the path line and computes the interpreted encoder by
+transport of code-refl in the partially applied family.
+
+[The recovery laws](../../SquareKit/Internal/Cubical/SmoothOrdinarySubstitution.lean)
+compare each round trip with its input and retain the entire line
+under substitution. [The client](../../Examples/SmoothOrdinaryTerm.lean)
+changes the type and first endpoint, replacing the code variable by
+an encoding and the path variable by a decoding. The second endpoint
+stays free. A second substitution closes both on the diagonal. The
+maps and recovery lines agree with pasted substitution, and at
+reflexivity the induction computes at the chosen composite.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
