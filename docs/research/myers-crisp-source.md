@@ -456,18 +456,74 @@ comparison. No law identifies this comparison with the initial
 exchange. The theorem works at each classified type. It leaves open
 how the whole construction varies with the type parameter.
 
+## Substitution in open Code
+
+The ordinary arguments of Code can change along with their crisp type.
+[`Crisp.Syntax`](../../SquareKit/Internal/Cubical/SmoothCrispSyntax.lean)
+uses type variables and iterated Flat. A context assigns one of these
+types to each variable in each zone. The raw expressions distinguish
+crisp and ordinary variables, weakening, box and counit. A separate
+typing derivation checks the result type and the annotation on counit.
+A substitution can change both types and terms. Its variable clauses
+must preserve typing in their respective zones. The conversion rules
+close the counit computation on a box under congruence and equivalence.
+`Conv.subst` preserves these derivations. `Conv.sound` interprets
+each derivation as equality of maps.
+
+The [classifier](../../SquareKit/Internal/Cubical/SmoothCrispTypes.lean)
+uses the smooth points of the local universe as a single crisp context.
+Pull the decoder back along evaluation and classify Flat of this
+family once. Every supplied name over a crisp context gives a cartesian
+comparison with that family. Precomposition acts on the total map too.
+[`FlatCodes`](../../SquareKit/Internal/Cubical/SmoothFlatCodes.lean)
+records just the display and its Flat square needed by the evaluator.
+The inverse on a fiber reads ordinary Flat arguments. The underlying
+value of counit at box computes strictly.
+
+[`HasType.eval_subst` and `eval_pre`](../../SquareKit/Internal/Cubical/SmoothCrispSemantics.lean)
+compare substitution with valuation and reindexing. The latter allows
+an arbitrary commuting map of two-zone contexts.
+[`pair_paste`](../../SquareKit/Internal/Cubical/SmoothCodeArguments.lean)
+compares the entire map to the ordinary argument pair, including the
+decoded coordinates. [`code_first` and `code_both`](../../SquareKit/Internal/Cubical/SmoothOpenCode.lean)
+then compute on this map. The second computation returns the chosen
+classification of Flat of the path display. [`read_leaf`](../../SquareKit/Internal/Cubical/SmoothCodeBinder.lean)
+recovers any term at these arguments on that display with its same
+image in the total space of the universe.
+
+A [fresh variable](../../SquareKit/Internal/Cubical/SmoothCrispScope.lean)
+in either zone supports weakening, lifting and instantiation. A crisp
+binder [pulls the ordinary context back](../../SquareKit/Internal/Cubical/SmoothCrispBinder.lean)
+along the projection from the new crisp context. For an ordinary
+body, `Binder.application` identifies evaluation of its curried section
+with interpretation after plugging in a typed crisp argument.
+
+The [open example](../../Examples/SmoothOpenCode.lean) starts with
+ordinary u,v in Flat A. Put A := Flat B and u := box x for crisp
+x in Flat B, keeping an ordinary variable for v. Then put B := Flat C,
+x := box c and v := box (box c), for crisp c in Flat C. The composite
+substitution agrees with the two successive ones. The same
+[code-refl](../../SquareKit/Internal/Cubical/SmoothCodeReflexivity.lean)
+lies over both maps and its image is the image of boxed reflexivity.
+`convert_then_substitute` tests this section after a counit computation
+inside another box followed by the change from B to Flat C.
+`from_decoder` obtains the section from `diagonal_decode`.
+`constant_body` and `no_box` test a free ordinary variable under the
+crisp binder. `carry_code` also checks an ordinary parameter of the
+dependent Code family there.
+
 ## Remaining source work
 
-This fragment treats the path equations as interpreted judgments.
-It does not yet present general dependent binders, type substitutions,
-or arbitrary matches as syntax.
-Prove substitution through changes of the
-target and both matches with the chosen induction fixed.
-Compare both clients above by specializing a single generic construction
-through the first crisp binder and the universe parameter. This requires
-the dependent Code and Family squares and the chosen induction and
-computation paths along those substitutions. The pair results do not
-identify independently selected local extensions.
+Code and code-refl are interpreted judgments over typed arguments.
+The dependent parameter in `carry_code` is a semantic section.
+General dependent contexts and conversion, abstraction as a source
+term, arbitrary motives and branches of Flat elimination and
+preservation for the remaining selected source terms are open.
+Compare the induction clients by specializing one generic construction
+through the first crisp binder and universe parameter. Track the
+chosen Family, recentering and computation lines through those
+substitutions. The pair results do not identify independently selected
+local extensions.
 No BranchChart, ordinary inductive J or resizing is used. Ordinary
 Code and Truth stay at u+1 and u+2. This gives no finite slice or
 quotient comparison for #746 or #747 and no properness result for #724.
