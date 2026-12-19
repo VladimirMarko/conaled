@@ -36,6 +36,32 @@ path operations commute with expression substitution and changes of both zones.
 `change_twice` checks the outer recovery on the composite, keeping the fixed
 presentation. Fresh classification need not preserve chosen fillers.
 
+## Discreteness under a change of type presentation
+
+For `CrispFlat.agda`, [restrict the application](../../SquareKit/Internal/Cubical/SmoothCrispApplication.lean)
+over a pullback of the type at points and a pullback of the motive
+over the induced action on Flat. Paste the original argument square
+with the type square. Pull the branch along the leaf by naturality
+of the unit. Lift the induction result through the motive square.
+Both the result in decoder coordinates and the separate computation
+line use the pasted argument maps. Identity recovers the term.
+Two changes agree with the composite on the term and the branch.
+
+For `flat-is-discrete`, [project the evidence](../../SquareKit/Internal/Cubical/SmoothFlatDiscrete.lean)
+from the same idempotence equivalence. Under a crisp pullback the
+function is the pulled outer counit. The inverse is duplicate by
+naturality. The two endpoint equations for duplicate and box give
+a cartesian change of the path motive. The changed branch is
+reflexivity by uniqueness in that pullback.
+
+[The client](../../Examples/SmoothFlatDiscrete.lean) checks the
+restricted proof over the transpose of the pulled counit. On boxes
+the left recovery gives the changed induction result in the new
+motive and the right recovery gives a constant line. The separate
+computation term reads as a constant line at the classified
+reflexivity branch. This does not impose a judgmental computation
+rule on the source or identify newly chosen extensions.
+
 ## Ordinary Flat elimination at independent levels
 
 In `Crisp.agda`, `flat-elim` allows the level of the dependent motive

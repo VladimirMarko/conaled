@@ -53,6 +53,7 @@ import Examples.SmoothCrispExchange
 import Examples.SmoothFlatNerve
 import Examples.SmoothFlatLaws
 import Examples.SmoothFlatSource
+import Examples.SmoothFlatDiscrete
 import Examples.SmoothPathPair
 import Examples.SmoothBasedDecode
 import Examples.SmoothOrdinaryDecode
