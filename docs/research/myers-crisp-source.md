@@ -692,6 +692,36 @@ checks their display and decoder coordinates. `converted` substitutes
 a different representative using the counit computation and obtains
 the same map.
 
+## Code bodies under a binder
+
+[Weakening](../../SquareKit/Internal/Cubical/SmoothCodeScope.lean)
+acts on both endpoints of every declaration. An assignment lifted
+under a fresh variable in either zone weakens the assigned terms
+and preserves both endpoint conversions. `boundary_plug` compares
+the types obtained by lifting and instantiating in either order.
+For a body over the weakened Code declarations, `lift_plug` gives
+the corresponding syntactic equality of terms.
+
+[Application](../../SquareKit/Internal/Cubical/SmoothCodeApplication.lean)
+takes a crisp binder with a Code body. Evaluate the prefix at the
+generic variable. Restrict the free Code variables along the ordinary
+projection. `run_over` places the evaluated body over the resulting
+endpoint pair, which can mention the new variable. Curry the resulting
+section of the pulled Code display. Applying this section to a typed
+crisp argument and projecting to the display gives exactly evaluation
+after plugging. `application_pre` and `application_subst` compare those
+maps after changes of valuation and simultaneous source assignments.
+
+[The tests](../../Examples/SmoothUnderCode.lean) use the middle
+context with its free ordinary Code variable. One body returns
+that variable. A second uses code-refl at the box of the fresh
+crisp argument. Before the closing substitution these bodies need
+not even have the same type. Applying them at the pivot after that
+substitution gives the same diagonal code-refl map. This interprets
+application of a contextual body. First-class functions and bodies
+using more operations on the captured variable remain outside this
+syntax.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.

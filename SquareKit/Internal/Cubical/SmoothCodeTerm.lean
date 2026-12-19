@@ -42,7 +42,7 @@ def Assignment.paste : Assignment P S (h.paste g) where
     rw [← Boundary.paste]
     exact (CodeTerm.typed k (f.value i)).trans ((f.typed i).subst g)
 
-private theorem refl_eq {a b : Ty α} {x y : Raw α V .ordinary}
+theorem refl_eq {a b : Ty α} {x y : Raw α V .ordinary}
     (m : HasType Γ x a.flat) (n : HasType Γ y b.flat) (u : a = b) (v : x = y) :
     CodeTerm.refl (I := I) m = .refl n := by
   subst b
