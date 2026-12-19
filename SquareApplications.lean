@@ -1202,6 +1202,7 @@ import Examples.SequencePrograms
 import Examples.RelationalStreams
 import Examples.RelationalZip
 import Examples.SharedProducer
+import Examples.StreamDemand
 import Examples.Nested
 import Examples.CommandClock
 import Examples.CommandChange

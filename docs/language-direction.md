@@ -823,6 +823,10 @@ producer](research/shared-producer.md), the bounded sharing policy accepts
 every request exactly when the readers' pull counts differ by at most
 the buffer capacity at every prefix. Count silent ticks when the clock
 is observable. Require that bound for transparent bounded sharing.
+[Signed demand](research/stream-demand.md) derives a sufficient capacity
+from a consumer that controls both readers. A filter can retry a balanced
+child indefinitely within its bound. Filtering just one occurrence can
+require a separate argument about the source and its selectivity.
 Otherwise keep independent evaluation or expose refusal and retry to
 the caller. Keep the named loop experimental and defer recursive syntax.
 
