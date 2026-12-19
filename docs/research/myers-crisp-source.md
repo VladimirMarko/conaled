@@ -752,6 +752,31 @@ motive `Code z z` and a constant motive with a free ordinary branch
 brings the endpoints to the diagonal and sends `c` to code-refl.
 Substitution and computation recover that whole map.
 
+## One induction for the open decoder
+
+[`Named.Induces`](../../SquareKit/Internal/Cubical/SmoothNamedTrace.lean)
+identifies the induction used in the comparison with the rule of a
+specific binding. The exchange is the instance at the supplied
+classifier. Both matches producing the family before the datum are
+retained at this binding. [`Named.Comparison`](../../SquareKit/Internal/Cubical/SmoothNamedRecovery.lean)
+keeps the application to box-path, both induction witnesses for the
+based decoder, the actual extension to ordinary endpoints and its
+inverse by transport. The extension restricts in both directions
+and on both homotopies. Its computation at code-refl restricts to
+the original box-path computation line.
+
+[`PathCode.realize`](../../SquareKit/Internal/Cubical/SmoothOpenDecode.lean)
+constructs this data at the generic marked family. Its code-refl and
+decoder are available together. [`actual`](../../Examples/SmoothOpenDecode.lean)
+uses the original classifier `Types.own`. With a valid valuation of
+free Code variables, `decoded_over` gives the interpreted pair of
+endpoints. For arbitrary variable maps, `decoded_subst` preserves the
+decoded map and the recovery line under substitution at this decoder.
+The examples keep the second endpoint free and then send the variable
+to code-refl. They also test arbitrary maps to the raw path object
+and the based path object, recovering the two induction lines after
+restriction. These last tests take semantic path arguments.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.

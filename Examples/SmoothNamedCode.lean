@@ -1,7 +1,5 @@
-import SquareKit.Internal.Cubical.SmoothStagedFamily
-import SquareKit.Internal.Cubical.SmoothEliminateCode
+import SquareKit.Internal.Cubical.SmoothNamedTrace
 import Examples.SmoothFixedRecovery
-import SquareKit.Internal.Cubical.SmoothNamedInduction
 
 /-! Use both named extensions for the decoder and recover code-refl
 on the diagonal in the total space of the universe. -/
@@ -21,9 +19,7 @@ variable {K : Context.{u+1}} {A B C : Ordinary.{u+1}} {p : A ⟶ δ K}
 
 variable (C₀ : LocalCode P Decoding.decoderOps.{u})
 
-def exchangeAt :=
-  Pair.instanceAt (M.square.paste_horiz (h.paste_horiz C₀.square))
-    M.over Pair.localRule
+abbrev exchangeAt := Named.exchangeAt P h M C₀
 
 variable {T : LocalOperations (Flat.source t a)} (C₁ : LocalCode T Decoding.decoderOps.{u})
 variable (N : NamedCode h C₁)
@@ -54,24 +50,13 @@ theorem diagonal_decode :
         (Flat.box p ≫ diag p) ≫ N.outerCode.code = raw.map x ≫ C₁.code ∧
         (Flat.box p ≫ z) ≫ N.outerCode.front =
           (raw.map M.reflPath ≫ Flat.box (proj t a)) ≫ C₁.map := by
-  obtain ⟨N, W⟩ := by_elimination P h C₁
-  obtain ⟨H⟩ := M.with_exchange (P.pull h) (exchangeAt P h M C₀).inverse N.innerCode
-  obtain ⟨I, O, J, b⟩ := M.staged (P.pull h) H (Pair.stagesAt P.lawful).compose_lawful
-  refine ⟨N, W, H, J, I, O, b, ?_⟩
-  let E := AtType.generic M.diagonal J.rule
-  have hc := N.outer_leaf.recover.1
-  obtain ⟨b, H, T, ⟨R⟩⟩ := M.box_path E (P.pull h) (SmallFibers.pull s h) N.innerCode
-  obtain ⟨D, u, _, ⟨J⟩⟩ := M.recover E (P.pull h) (SmallFibers.pull s h) N.innerCode R H T
-  obtain ⟨z, hz, n, f, v, d, _, _, B, _⟩ :=
-    both_decode h l N.square N.second D N.outerCode hc P
-  refine ⟨b, R, D, J, z, n, f, v, B, hz, ?_, ?_⟩
-  · rw [← diag_box h M.point l N.square N.second]
-    erw [introMap, Category.assoc, Category.assoc, ← Category.assoc (Flat.box q), N.branch]
-    rfl
-  · rw [← d, centerCode, u]
-    erw [Flat.inner, Category.assoc, Category.assoc, Category.assoc, ← Category.assoc N.innerCode.unit,
-      N.restrict.map]
-    exact (Category.assoc _ _ _).symm
+  obtain ⟨N, W, H, J, I, O, b, ⟨D⟩⟩ := Named.construct P s h l M C₀ C₁
+  refine ⟨N, W, H, J, I, O, b, D.base,
+    D.branch, D.based, D.recovery, D.sectionMap, D.along, D.decode, D.laws,
+    D.restricts, D.over, ?_, D.computes⟩
+  rw [← diag_box h M.point l N.square N.second]
+  erw [introMap, Category.assoc, Category.assoc, ← Category.assoc (Flat.box q), N.branch]
+  rfl
 end Examples.SmoothNamedCode
 
 

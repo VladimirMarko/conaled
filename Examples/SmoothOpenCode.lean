@@ -1,3 +1,4 @@
+import SquareKit.Internal.Cubical.SmoothOpenDecode
 import Examples.SmoothNamedCode
 import SquareKit.Internal.Cubical.SmoothCodeReflexivity
 import SquareKit.Internal.Cubical.SmoothCodeBinder
@@ -118,17 +119,8 @@ theorem from_decoder (s : SmallFibers.{u+1,u} F.family)
       Mixed.Decoding.classifyLocal s F.operations) :
     ∃ N : PathCode F, Flat.ByElimination N.h N.branch N.code ∧
         Nonempty (Reflexivity N) := by
-  let h := IsPullback.of_hasPullback F.family (delta (F.family.app here))
-  let q := pullback.snd F.family (delta (F.family.app here))
-  have a : IsPullback (pullback.fst F.family (delta (F.family.app here))) q F.family
-      (Flat.raw.map F.family ≫ Flat.eval (δ F.codes)) := by
-    erw [Flat.eval_constant, Category.comp_id]
-    exact h
-  obtain ⟨x, b, w, M⟩ := Triple.generic a (IsPullback.of_hasPullback q (delta (q.app here)))
-  obtain ⟨N, W, _, _, _, _, _, _, _, _, _, z, _, _, _, _, over, _, computes⟩ :=
-    SmoothNamedCode.diagonal_decode F.operations s h w M C₀
-      (Types.flatten (Types.path h M F.operations s))
-  exact ⟨⟨s, _, _, _, _, x, h, w, _, _, b, M, N⟩, W, ⟨⟨z, over, computes⟩⟩⟩
+  obtain ⟨N, E, W, _, ⟨D⟩⟩ := PathCode.realize C₀ s
+  exact ⟨N, W, ⟨PathCode.reflexivity D⟩⟩
 
 variable {K : SquareKit.Cubical.Presheaf.Context.{u+1}} {X : Ordinary.{u+1}}
     (ρ : X ⟶ δ K) (D : Unit → (K ⟶ F.codes)) (η : Env F ρ D finish)
