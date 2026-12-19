@@ -809,8 +809,11 @@ intermediate schedule across pauses. A common logical tick can fail even
 for a deterministic signed sum. For [productive codata](research/relational-streams.md),
 relate emissions and carry potential through each yield. A fused filter and
 map preserve the interpretation when decisions agree and retained values
-are related. Check productivity again after filtering. Keep the named loop
-experimental and defer recursive syntax.
+are related. Check productivity again after filtering. For
+[two independent producers](research/relational-zip.md), preserve the
+demand order, both residuals and the held left observation. Left-first
+zip needs productivity on both sides. Keep the named loop experimental
+and defer recursive syntax.
 
 For language implementation planning, see the [resource survey](research/language-resources.md).
 Try the [named packet compiler and follow its author experiments](research/language-programme/README.md).
