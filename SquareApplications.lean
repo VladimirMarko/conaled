@@ -1179,6 +1179,8 @@ import Examples.PacketDiscovery
 import Examples.InverseSpecialization
 import Examples.PacketReadout
 import Examples.PacketOrigins
+import Examples.PacketResume
+import Examples.QueueCalculation
 import Examples.OriginControls
 import Examples.DecoderSelection
 import Examples.InverseLookup
