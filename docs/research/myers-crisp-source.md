@@ -1258,13 +1258,35 @@ over the display of pairs with the diagonal section. The datum reads
 as the composite above. The induction supplies the right recovery and
 its computation at reflexivity. The forward map, the inverse and the
 left recovery stay unchanged. No equality with the earlier right
-recovery is asserted. In particular its restriction to the based
-induction requires a separate comparison.
+recovery is asserted. The restriction below carries the new choice
+through the based context.
 
 [The client](../../Examples/SmoothOrdinaryRecovery.lean) reads the
 computation at a free ordinary endpoint and checks the center of
 the internal equivalence. The center contains the encoder and the
 line from the new induction.
+
+## Ordinary induction through both boxes
+
+[Restrict a changed right homotopy](../../SquareKit/Internal/Cubical/SmoothRightRestriction.lean)
+along a target pullback when the original inverse data already restrict.
+The forward and inverse maps fix its starting endpoint, so the new
+line lifts with that endpoint and the identity as its other endpoint.
+Keep the old left homotopy on the smaller display.
+
+[Apply this twice](../../SquareKit/Internal/Cubical/SmoothOrdinaryBoxes.lean)
+to the named decoder, first over the first box and then at both
+boxes. The resulting reflexive comparison has the original decoder,
+encoder, left recovery and computation at reflexivity. Its right
+recovery maps to the ordinary induction line. At reflexivity the
+induction square starts at that line and ends at the specified
+composite, whose decode-refl edge reads the fixed branch computation.
+
+[Change the type](../../Examples/SmoothOrdinaryBoxes.lean) and read
+these edges again. Restriction along a further type change agrees
+with specialization at the composite by pullback uniqueness. All
+these comparisons start from one ordinary induction. They give no
+equality with the right line from a separate based induction.
 
 ## Substituting ordinary paths and codes
 
