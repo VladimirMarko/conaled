@@ -64,6 +64,7 @@ import Examples.SmoothOpenCode
 import Examples.SmoothTypedZones
 import Examples.SmoothOpenVariable
 import Examples.SmoothUnderCode
+import Examples.SmoothCodeElim
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch

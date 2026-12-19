@@ -722,12 +722,42 @@ application of a contextual body. First-class functions and bodies
 using more operations on the captured variable remain outside this
 syntax.
 
+## Ordinary matches at Code motives
+
+[`CodeElim.Elim`](../../SquareKit/Internal/Cubical/SmoothMatchSyntax.lean)
+uses a boundary over a fresh ordinary variable `z : Flat A`. Its
+branch is a Code term over a fresh crisp `x : A`. The branch boundary
+must convert to the motive at the weakened box of `x`. A simultaneous
+assignment lifts under each binder. The two ways of substituting into
+the branch type agree by `branch_type`.
+
+[`calculate`](../../SquareKit/Internal/Cubical/SmoothMatchComputation.lean)
+applies a single local rule to the interpreted motive and branch. For
+an ordinary argument, `termAt` pairs the resulting decoded term with
+the endpoints of the instantiated motive. At a box, `term_box` gives
+the branch with the crisp argument plugged in, as a map into the
+outer Code display.
+
+[`term_change`](../../SquareKit/Internal/Cubical/SmoothMatchNatural.lean)
+allows a simultaneous assignment and a commuting change of valuations.
+It compares the two pullbacks, the branch on the raw extension, the
+motive on the reflected extension and the argument section. Naturality
+of the rule then gives equality of the resulting terms after restriction.
+Both runs use the same rule and code-refl. With identity context maps
+and the induced valuation this gives `term_subst`.
+
+[Checked examples](../../Examples/SmoothCodeElim.lean) use the varying
+motive `Code z z` and a constant motive with a free ordinary branch
+`c : Code u v`. In `close_branch`, the assignment changes the type,
+brings the endpoints to the diagonal and sends `c` to code-refl.
+Substitution and computation recover that whole map.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.
 The dependent parameter in `carry_code` is a semantic section.
 General dependent contexts and conversion, abstraction as a source
-term, syntax for varying motives and branches of Flat elimination and
+term, nested elimination beyond this Code grammar and
 preservation for the remaining selected source terms are open.
 Compare the induction clients by specializing one generic construction
 through the first crisp binder and universe parameter. Track the
