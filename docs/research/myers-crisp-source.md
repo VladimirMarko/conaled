@@ -169,6 +169,32 @@ extra loops to identities and supply a weakened box. The entire
 naturality line computes to reflexivity there. The composition test
 keeps the fiber bounds 0, 2 and 1 in ambient 3.
 
+## Changing the diagram of crisp functions
+
+A [change of diagram](../../SquareKit/Internal/Cubical/SmoothMapPull.lean)
+over a crisp map takes a pullback at each vertex and a commuting
+square for each arrow. The original valuation lives over the
+composite base map. At each vertex the type square and its first
+and second Flat images give unique lifts of values in both zones.
+Lifting respects identity and pasting.
+
+[Each constructor](../../SquareKit/Internal/Cubical/SmoothMapConstructors.lean)
+computes in the new diagram. The function applications use the
+new arrows. Both counits use the evaluations pulled from the
+original diagram. Their leaf equations still hold. This construction
+does not compare independently chosen evaluations.
+
+[Lift counit naturality](../../SquareKit/Internal/Cubical/SmoothMapPullLaws.lean)
+through the target square. The two projections determine the entire
+line. They give computation on boxes, weakening and agreement with
+substitution of words and terms and with changes of both zones.
+The line over a composite change projects to the line over the first
+change. The [client](../../Examples/SmoothMapPull.lean) replaces
+a free input by a weakened box. It also changes a composite word
+and its input while retaining the separate fiber bounds 0, 2 and 1
+in ambient 3. The commuting square for Flat works at any ambient
+level.
+
 ## The uniform Flat–Path input
 
 `CrispIdentityFromFlatPaths.FlatPathEquivalences` binds a crisp code

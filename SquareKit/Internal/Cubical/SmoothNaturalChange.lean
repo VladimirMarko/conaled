@@ -7,6 +7,26 @@ noncomputable section
 namespace SquareKit.Cubical.SmoothModes.Flat
 open CategoryTheory Limits IndexedTree Points StageFilling Presheaf Vertical
 universe u
+section
+variable {K L J N : Context.{u}} {A B C D : Ordinary.{u}}
+    {p : A ⟶ δ K} {q : B ⟶ δ L} {r : C ⟶ δ J} {t : D ⟶ δ N}
+    {s : K ⟶ L} {u : J ⟶ N} {i : K ⟶ J} {j : L ⟶ N}
+    {f : A ⟶ B} {g : C ⟶ D} {m : A ⟶ C} {n : B ⟶ D}
+    (hf : f ≫ q = p ≫ delta s) (hg : g ≫ t = r ≫ delta u)
+    (hm : m ≫ r = p ≫ delta i) (hn : n ≫ t = q ≫ delta j)
+    (v : s ≫ j = i ≫ u) (w : f ≫ n = m ≫ g)
+
+include v w in
+theorem onMap_commute : onMap hf ≫ onMap hn = onMap hm ≫ onMap hg := by
+  rw [← onMap_comp, ← onMap_comp]
+  have e {l l' : K ⟶ N} {z z' : A ⟶ D} (a : z ≫ t = p ≫ delta l)
+      (b : z' ≫ t = p ≫ delta l') (x : l = l') (y : z = z') : onMap a = onMap b := by
+    subst z' l'
+    rfl
+  exact e _ _ v w
+
+end
+
 variable {K L J N : Context.{u+1}} {A B C D : Ordinary.{u+1}}
     {p : A ⟶ δ K} {q : B ⟶ δ L} {r : C ⟶ δ J} {t : D ⟶ δ N}
     {s : K ⟶ L} {u : J ⟶ N} {i : K ⟶ J} {j : L ⟶ N}
@@ -18,15 +38,6 @@ variable {K L J N : Context.{u+1}} {A B C D : Ordinary.{u+1}}
     {c : Bool → (δ J ⟶ C)} {d : Bool → (δ N ⟶ D)}
     (kf : ∀ l, a l ≫ f = delta s ≫ b l) (kg : ∀ l, c l ≫ g = delta u ≫ d l)
     (km : ∀ l, a l ≫ m = delta i ≫ c l) (kn : ∀ l, b l ≫ n = delta j ≫ d l)
-
-include v w in
-theorem onMap_commute : onMap hf ≫ onMap hn = onMap hm ≫ onMap hg := by
-  rw [← onMap_comp, ← onMap_comp]
-  have e {l l' : K ⟶ N} {z z' : A ⟶ D} (a : z ≫ t = p ≫ delta l)
-      (b : z' ≫ t = p ≫ delta l') (x : l = l') (y : z = z') : onMap a = onMap b := by
-    subst z' l'
-    rfl
-  exact e _ _ v w
 
 include v w in
 theorem pathMap_commute :

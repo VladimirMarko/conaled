@@ -105,6 +105,7 @@ import Examples.SmoothOrdinaryBoxes
 import Examples.SmoothWideElimination
 import Examples.SmoothParameterElimination
 import Examples.SmoothMapTerm
+import Examples.SmoothMapPull
 import Examples.SmoothStagedChange
 import Examples.SmoothStagedReading
 import Examples.SmoothRecenter
