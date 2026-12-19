@@ -1021,6 +1021,26 @@ the direct derivative. These results use the ordinary sheaf universe
 at Type 0 and require no modal inputs. They do not supply the internal
 truncation comparisons for #748.
 
+## Coherence after both named matches
+
+[Restrict the named decoder](../../SquareKit/Internal/Cubical/SmoothNamedCoherence.lean)
+at the first box and then the second. Pasting the two path squares
+identifies the target over the pair of boxes. The two maps and both
+inverse lines commute with the composite restrictions. The computation
+at reflexivity projects to the actual box-path computation, including
+when that term is obtained from the open induction input.
+
+[The coherence client](../../Examples/SmoothNamedCoherence.lean)
+uses the restricted computation as input to the same path-valued rule.
+For counit, postcompose with the action of counit on paths. For
+naturality, lift a map of total families over a map of type parameters
+through both endpoint contexts. Compose the mapped computation with
+the reverse of the target computation at the changed first argument.
+Both lines restrict on the box to the corresponding induction terms.
+This covers maps on the supplied total families. Specializing to an
+arbitrary function between two fibers still requires comparison with
+the decoder after changing the type name.
+
 ## Remaining source work
 
 Code and code-refl are interpreted judgments over typed arguments.

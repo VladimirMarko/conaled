@@ -74,6 +74,7 @@ import Examples.SmoothPathInstance
 import Examples.SmoothRecoveryDatum
 import Examples.SmoothMotiveInduction
 import Examples.SmoothBoxInput
+import Examples.SmoothNamedCoherence
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch
