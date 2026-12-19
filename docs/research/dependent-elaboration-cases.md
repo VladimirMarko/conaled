@@ -931,3 +931,26 @@ The builds used the default proof limits. In a separate profiling
 run of the first slow module, Lean reported 72.1 s for type checking
 and 9.05 s for elaboration. These are local observations. The
 experiment does not isolate a particular kernel reduction.
+
+## Reading a dependent assignment (#803)
+
+In a Lean 4.35.0 trial an assignment returned a function sending
+each variable i to a subtype. Its value was a map w to the chosen
+Code display. Its proof showed that w followed by the projection
+was the pair of evaluated endpoints at i. Evaluating a term also
+returned this subtype. For a variable, the substitution equation
+compared the first projection after lookup with the first projection
+of evaluation of the assigned term. The two expressions reduced to
+the same map.
+
+Checking the substitution theorem with a reflexivity proof for that
+case reached a deterministic kernel timeout. Isolating the projection
+equation as a separate reflexivity lemma reached the same timeout
+there. Both trials used the default limits with the open Code client
+imported. This does not isolate the expensive reduction.
+
+[CodeValuation](../../SquareKit/Internal/Cubical/SmoothCodeValuation.lean)
+uses a function to maps and a separate predicate on that function.
+The substitution equation now passes with reflexivity at a variable.
+The separate typing proofs remain essential. Check both
+`Assignment.valid` and `eval_subst` when adapting the repair.

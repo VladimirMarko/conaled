@@ -650,9 +650,47 @@ a variable of Code at two typed ordinary endpoints. The decoder
 square recovers a map into the chosen Code display. Both coordinates
 commute with changes of the valuation. On the diagonal, plugging
 code-refl into the extension recovers its whole map into this display.
-This gives a semantic context for the open variable. A source
-telescope with its own typed substitution judgment remains to be
-interpreted.
+This supplies the generic valuation used below.
+
+## Simultaneous substitution for Code variables
+
+Take the typed prefix Γ from the two-zone syntax. Each further
+ordinary declaration c has type Code u v where u and v have type
+Flat A in Γ. This adds a layer of declarations indexed by a type I.
+The endpoints can depend on Γ. No endpoint in this layer mentions
+a variable from the same layer.
+
+A [boundary](../../SquareKit/Internal/Cubical/SmoothCodeBoundary.lean)
+packages A, u, v and their typings. Two boundaries at the same source
+type agree by conversion at **each** endpoint.
+[`CodeTerm`](../../SquareKit/Internal/Cubical/SmoothCodeTerm.lean)
+admits a variable from I or code-refl at an ordinary term of type
+Flat A. These are ordinary terms. They do not enter the grammar of
+crisp box arguments. An assignment over a typed prefix substitution
+checks each term against the substituted boundary. Its definition
+requires no semantic input. Assignment composition uses substitution
+of the two conversions and the syntactic pasting law for boundaries.
+
+[Evaluation](../../SquareKit/Internal/Cubical/SmoothCodeValuation.lean)
+uses one PathCode and its chosen reflexivity. A valuation supplies a
+map to the outer Code display for each variable. `Valid` places the
+map over its two evaluated arguments. `eval_over` proves this for
+every term. `Assignment.valid` pulls the valuation back along a typed
+assignment, using `congr_args` to handle conversion. `eval_subst`
+compares the full maps. Evaluation also commutes with arbitrary
+changes of both zones. Identity and composition hold for the action
+on maps, including the change of the prefix valuation in composition.
+
+[The example](../../Examples/SmoothOpenVariable.lean) starts with
+u, v and c of type Code u v. The first substitution changes A to
+Flat B and u to box x, keeping v and the variable of the changed Code.
+`generic` interprets this variable by the generic term of the
+extension above. Only the next substitution, changing B to Flat C,
+places the endpoints on the same diagonal. Now `close` supplies
+code-refl. `whole` compares the successive and composite terms and
+checks their display and decoder coordinates. `converted` substitutes
+a different representative using the counit computation and obtains
+the same map.
 
 ## Remaining source work
 
