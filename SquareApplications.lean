@@ -93,6 +93,7 @@ import Examples.SmoothOrdinaryTerm
 import Examples.SmoothMixedTerm
 import Examples.SmoothOrdinaryBranch
 import Examples.SmoothOrdinaryBoxes
+import Examples.SmoothWideElimination
 import Examples.SmoothRecenter
 import Examples.SmoothReflectedPath
 import Examples.SmoothLocalPatch

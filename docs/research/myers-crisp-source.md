@@ -36,6 +36,33 @@ path operations commute with expression substitution and changes of both zones.
 `change_twice` checks the outer recovery on the composite, keeping the fixed
 presentation. Fresh classification need not preserve chosen fillers.
 
+## Ordinary Flat elimination at independent levels
+
+In `Crisp.agda`, `flat-elim` allows the level of the dependent motive
+to differ from the level of the crisp type. For bounds u and v use
+ambient max (u+1) (v+1). Flat retains the u bound. For the motive
+use the raised level-v local decoder. Its code object has operations
+over the raised terminal object. The
+[terminal square](../../SquareKit/Internal/Cubical/SmoothWideElimination.lean)
+pulls these operations back to the ambient terminal object, keeping
+the code object fixed. This supplies one rule before choosing the
+motive or branch.
+
+[Classify the motive](../../SquareKit/Internal/Cubical/SmoothWideMotive.lean)
+with its v bound. Given a branch over the box map, apply the rule
+and lift the result through the classifying square. The two
+projections identify the section and recover the decoder result.
+On a box this section computes to the supplied branch. For changed
+displays, use the induced classification and pull back the branch.
+The same rule compares the section, branch and decoder result along
+successive changes.
+
+[The tests](../../Examples/SmoothWideElimination.lean) specialize
+(u,v) to (0,1) and (1,0) and check two changes with arbitrary
+pullback squares. This is a semantic rule for open families and
+branches. It does not classify fresh motives compatibly by arbitrary
+independent choices or give a general syntax for level expressions.
+
 ## Flat on crisp maps
 
 A map x of displays over δs is available before ordinary weakening.
